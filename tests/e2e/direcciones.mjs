@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict';
+import { mkdir, readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { extname, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium, expect } from '@playwright/test';
+
+const maquetas = resolve(fileURLToPath(new URL('../../design/direcciones/', import.meta.url)));
+const carpetaCapturas = join(maquetas, 'capturas');
+const capturar = process.argv.includes('--capturas');
+const tamanos = {movil:{width:360,height:800}, escritorio:{width:1366,height:900}};
+const tipos = new Map(Object.entries({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.webp':'image/webp','.jpg':'image/jpeg'}));
+
+function servirMaquetas(peticion, respuesta) {
+  const ruta = new URL(peticion.url, 'http://localhost').pathname;
+  const archivo = resolve(maquetas, '.' + decodeURIComponent(ruta === '/' ? '/index.html' : ruta));
+  if (!archivo.startsWith(maquetas + sep)) {
+    respuesta.writeHead(404).end();
+    return;
+  }
+  readFile(archivo).then(bytes => {
+    respuesta.writeHead(200, {'Content-Type': tipos.get(extname(archivo)) ?? 'application/octet-stream'}).end(bytes);
+  }).catch(() => respuesta.writeHead(404).end());
+}
+
+async function comprobarReflujo(pagina) {
+  const ancho = await pagina.evaluate(() => ({
+    contenido: document.documentElement.scrollWidth,
+    ventana: document.documentElement.clientWidth,
+  }));
+  assert.ok(ancho.contenido <= ancho.ventana + 1, `Desbordamiento en ${pagina.url()} a ${ancho.ventana} px`);
+}
+
+async function comprobarContrasteReticula(pagina) {
+  const [linea, fondo] = await pagina.locator('.campo').evaluate(campo => {
+    const gradiente = getComputedStyle(campo).backgroundImage;
+    const tinta = gradiente.match(/rgb\(\d+,\s*\d+,\s*\d+\)/)?.[0];
+    return [tinta, getComputedStyle(campo.closest('.resumen')).backgroundColor];
+  });
+  const luminancia = color => {
+    assert.ok(color, 'La retícula debe tener un color visible');
+    const [r, g, b] = color.match(/\d+/g).map(componente => {
+      const n = Number(componente) / 255;
+      return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const niveles = [luminancia(linea), luminancia(fondo)].sort((a,b) => a - b);
+  assert.ok((niveles[1] + 0.05) / (niveles[0] + 0.05) >= 3, 'La retícula debe distinguir las cinco zonas');
+}
+
+async function recorrido(contexto, origen, direccion, tamano, tema) {
+  const pagina = await contexto.newPage();
+  const problemas = [];
+  pagina.on('pageerror', error => problemas.push(error.message));
+  pagina.on('console', mensaje => {
+    if (mensaje.type() === 'error') problemas.push(mensaje.text());
+  });
+  await pagina.route('**/*', ruta => {
+    const peticion = ruta.request();
+    if (new URL(peticion.url()).origin !== origen || peticion.method() !== 'GET' || ['fetch','xhr'].includes(peticion.resourceType())) {
+      problemas.push(`Petición inesperada ${peticion.resourceType()}`);
+      return ruta.abort();
+    }
+    return ruta.continue();
+  });
+  // Las imágenes de las tres direcciones muestran la misma permutación para compararlas.
+  await pagina.addInitScript(() => {
+    let semilla = 71;
+    Math.random = () => {
+      semilla = (semilla * 48271) % 2147483647;
+      return semilla / 2147483647;
+    };
+  });
+  async function comprobarPantalla(id) {
+    await pagina.mouse.move(0,0);
+    await expect(pagina.locator(`#${id}`)).toBeVisible();
+    await pagina.evaluate(() => document.fonts.ready);
+    await comprobarReflujo(pagina);
+    if (capturar) {
+      const archivo = `${direccion}-${id}-${tamano}-${tema}.jpg`;
+      await pagina.screenshot({path:join(carpetaCapturas,archivo),fullPage:true,animations:'disabled',type:'jpeg',quality:86});
+    }
+  }
+  try {
+    await pagina.goto(`${origen}/${direccion}.html`);
+    await comprobarPantalla('portada');
+    const selector = pagina.getByRole('combobox', {name:'Tema'});
+    const fondoInicial = await pagina.locator('body').evaluate(nodo => getComputedStyle(nodo).backgroundColor);
+    await selector.selectOption(tema === 'claro' ? 'oscuro' : 'claro');
+    assert.notEqual(await pagina.locator('body').evaluate(nodo => getComputedStyle(nodo).backgroundColor), fondoInicial);
+    await selector.selectOption('auto');
+    await pagina.getByRole('link', {name:'Probar un caso',exact:true}).click();
+    await comprobarPantalla('caso');
+    await expect(pagina.locator('#opciones input')).toHaveCount(4);
+    await expect(pagina.locator('input:checked')).toHaveCount(0);
+    await pagina.getByRole('radio',{name:/Alargar el horario/}).check();
+    await pagina.getByRole('radio',{name:'Lo diría de otra forma'}).check();
+    await pagina.getByLabel('Tu respuesta, en tus palabras').fill('Texto de prueba local');
+    await pagina.getByRole('radio',{name:'No lo tengo claro'}).check();
+    await expect(pagina.getByLabel('Tu respuesta, en tus palabras')).toBeHidden();
+    await pagina.getByRole('link',{name:'Ver el mapa de ejemplo',exact:true}).click();
+    await comprobarPantalla('mapa');
+    await comprobarContrasteReticula(pagina);
+    await expect(pagina.locator('.eje')).toHaveCount(4);
+    await expect(pagina.getByText('Este resumen comprime el perfil.',{exact:false})).toBeVisible();
+    await pagina.locator('.lectura summary').focus();
+    await pagina.keyboard.press('Enter');
+    await expect(pagina.getByRole('table')).toBeVisible();
+    await expect(pagina.locator('.lectura tbody tr')).toHaveCount(4);
+    await comprobarReflujo(pagina);
+    await pagina.getByRole('link',{name:'Volver al caso'}).click();
+    await pagina.getByRole('link',{name:'Saltar el caso'}).click();
+    await expect(pagina.locator('#tit-mapa')).toBeFocused();
+    await pagina.goBack();
+    await expect(pagina.locator('#caso')).toBeVisible();
+    assert.deepEqual(problemas, []);
+  } finally { await pagina.close(); }
+}
+
+async function probar() {
+  const servidor = createServer(servirMaquetas);
+  await new Promise((ok,fallo) => servidor.once('error',fallo).listen(0,'127.0.0.1',ok));
+  let navegador;
+  try {
+    const origen = `http://127.0.0.1:${servidor.address().port}`;
+    navegador = await chromium.launch({channel:process.env.ENTENDERSE_CANAL_CHROMIUM || undefined});
+    if (capturar) await mkdir(carpetaCapturas,{recursive:true});
+    for (const [tamano,viewport] of Object.entries(tamanos)) {
+      for (const [tema,colorScheme] of [['claro','light'],['oscuro','dark']]) {
+        const esMovil = tamano === 'movil';
+        const contexto = await navegador.newContext({viewport,colorScheme,isMobile:esMovil,hasTouch:esMovil,locale:'es-ES',reducedMotion:'reduce'});
+        for (const direccion of ['cuaderno','pregunta','atlas']) await recorrido(contexto,origen,direccion,tamano,tema);
+        await contexto.close();
+        console.log(`${tamano}, tema ${tema}: nueve pantallas comprobadas.`);
+      }
+    }
+    const estrecho = await navegador.newContext({viewport:{width:320,height:740},javaScriptEnabled:false});
+    const pagina = await estrecho.newPage();
+    for (const direccion of ['cuaderno','pregunta','atlas']) {
+      await pagina.goto(`${origen}/${direccion}.html`);
+      await comprobarReflujo(pagina);
+      await pagina.getByRole('link',{name:'Probar un caso',exact:true}).click();
+      await comprobarReflujo(pagina);
+      await pagina.getByRole('link',{name:'Saltar el caso'}).click();
+      await comprobarReflujo(pagina);
+    }
+    await estrecho.close();
+    console.log('Reflujo a 320 px y navegación sin JavaScript correctos.');
+  } finally {
+    if (navegador) await navegador.close();
+    await new Promise(ok => servidor.close(ok));
+  }
+}
+
+await probar();
