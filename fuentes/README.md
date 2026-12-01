@@ -11,3 +11,4 @@ Originales que alimentan los datos de Entenderse. Reglas:
 | --- | --- |
 | `manual29n/` | Solo un aviso: el paquete del manual del 29-N vive en el repo privado `entenderse-fuentes` (D-025) |
 | `investigacion/` | Investigaciones legal y de datos públicos del 1-dic-2026 |
+| `resultados-29n/` | Resultados provisionales del Congreso del 29-N (Ministerio del Interior) y cifras generales, transcritos de las fuentes oficiales con su URL y fecha (C-104). Se rehacen con el resultado oficial de la Junta Electoral Central |

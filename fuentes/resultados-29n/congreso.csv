@@ -1,0 +1,15 @@
+candidatura_id,nombre_oficial,siglas_oficiales,votos,porcentaje_votos_validos,escanos,fuente_url,fecha_consulta,estado
+PP,PARTIDO POPULAR,PP,9203551,32.53,132,https://resultados.29neleccionesgenerales.es/escrutinio/congreso,2026-12-01,provisional
+PSOE,PARTIDO SOCIALISTA OBRERO ESPAÑOL,PSOE,8168941,28.87,116,https://resultados.29neleccionesgenerales.es/escrutinio/congreso,2026-12-01,provisional
+VOX,VOX,VOX,4555225,16.10,52,https://resultados.29neleccionesgenerales.es/escrutinio/congreso,2026-12-01,provisional
+ERC,ESQUERRA REPUBLICANA DE CATALUNYA,ERC,849520,3.00,11,https://resultados.29neleccionesgenerales.es/escrutinio/congreso,2026-12-01,provisional
+FA,Frente Amplio,FA,1434767,5.07,10,https://resultados.29neleccionesgenerales.es/escrutinio/congreso,2026-12-01,provisional
+EH,EUSKAL HERRIA BILDU,EH BILDU,514281,1.81,7,https://resultados.29neleccionesgenerales.es/escrutinio/congreso,2026-12-01,provisional
+JUNTS,JUNTS PER CATALUNYA,JxCat,428895,1.51,5,https://resultados.29neleccionesgenerales.es/escrutinio/congreso,2026-12-01,provisional
+AA,ADELANTE ANDALUCÍA,ADELANTE ANDALUCÍA,541427,1.91,4,https://resultados.29neleccionesgenerales.es/escrutinio/congreso,2026-12-01,provisional
+COMPROMÍS-FV,COMPROMÍS: FRONT VALENCIÀ,COMPROMIS-EUPV-PODEM-ERPV,395727,1.39,3,https://resultados.29neleccionesgenerales.es/escrutinio/congreso,2026-12-01,provisional
+BNG,BLOQUE NACIONALISTA GALEGO,BNG,287072,1.01,3,https://resultados.29neleccionesgenerales.es/escrutinio/congreso,2026-12-01,provisional
+PNV,EUZKO ALDERDI JELTZALEA-PARTIDO NACIONALISTA VASCO,EAJ-PNV,257067,0.90,3,https://resultados.29neleccionesgenerales.es/escrutinio/congreso,2026-12-01,provisional
+CC-1CAN,Coalición Canaria-Municipalistas Primero Canarias,CCa-1ºCAN,129066,0.45,2,https://resultados.29neleccionesgenerales.es/escrutinio/congreso,2026-12-01,provisional
+UPN-PP,UNIÓN DEL PUEBLO NAVARRO EN COALICIÓN CON EL PARTIDO POPULAR,UPN-PP,118540,0.41,2,https://resultados.29neleccionesgenerales.es/escrutinio/congreso,2026-12-01,provisional
+SALF,SE ACABÓ LA FIESTA,SALF,462618,1.63,0,https://resultados.29neleccionesgenerales.es/escrutinio/congreso,2026-12-01,provisional
