@@ -1,0 +1,26 @@
+node_modules/
+dist/
+coverage/
+.vite/
+.wrangler/
+playwright-report/
+test-results/
+*.log
+*.tmp
+
+# Cerrojos de sesión fuera de git (normalmente viven en el directorio común de git)
+.cerrojos/
+
+# Secretos: nunca en el repo
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Configuración local de cada agente
+.claude/settings.local.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
