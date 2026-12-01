@@ -274,6 +274,20 @@ describe('motor: contrato, determinismo y opciones', () => {
     expect(con('abogado').comparacion!.candidaturas.some((x) => x.apta)).toBe(false);
   });
 
+  it('intercambio de etiquetas: cambiar el nombre de dos listas solo intercambia sus resultados (revisión de Codex del PR #14)', () => {
+    const respuestas = elegir(['CA-001-a', 'CA-002-a', 'CA-003-c', 'CA-004-b', 'CA-005-d', 'CA-006-a', 'CA-007-b', 'CA-008-b', 'CA-009-b']);
+    const cambio: Record<string, string> = { ALFA: 'GAMMA', GAMMA: 'ALFA' };
+    const cambiadas = { ...posiciones, posiciones: posiciones.posiciones.map((p) => ({ ...p, candidaturaId: cambio[p.candidaturaId] ?? p.candidaturaId })) };
+    const a = calcular(entrada(registro(respuestas)));
+    const b = calcular({ ejes, casos, registro: registro(respuestas), candidaturas: { candidaturas, enunciados, posiciones: cambiadas } });
+    for (const x of a.comparacion!.candidaturas) {
+      const y = b.comparacion!.candidaturas.find((z) => z.candidaturaId === (cambio[x.candidaturaId] ?? x.candidaturaId))!;
+      expect({ ...y, candidaturaId: x.candidaturaId }).toEqual(x);
+    }
+    expect(b.comparacion!.empate).toBe(a.comparacion!.empate);
+    expect([...b.comparacion!.empatadas].map((id) => cambio[id] ?? id).sort()).toEqual(a.comparacion!.empatadas);
+  });
+
   it('el orden en que se responde no cambia nada, tampoco los intervalos ni el empate', () => {
     const a = calcular(entrada(registro(MANO)));
     const b = calcular(entrada(registro([...MANO].reverse())));

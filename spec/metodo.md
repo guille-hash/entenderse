@@ -64,7 +64,7 @@ C-204 calculará las posiciones por caso con votaciones y márgenes. Esta regla 
    - si todo pesa 0, todo pesa igual.
 3. La distancia total es la media ponderada de las distancias por tema.
 4. **Coincidencia** = 100 · (1 − distancia / 4), en porcentaje.
-5. **Intervalo del 90 %:** remuestreo de los casos de la base común, con la semilla de cada candidatura.
+5. **Intervalo del 90 %:** remuestreo de los casos que respondió la persona, con las mismas muestras para todas las candidaturas (semilla del cálculo). Cada candidatura usa, en cada muestra, los casos de su base común. Así el intervalo no depende del nombre de la candidatura: intercambiar las etiquetas de dos listas solo intercambia sus resultados, y una prueba lo comprueba.
 
 ### 3.4 Contraste con dos métodos más
 
@@ -136,7 +136,7 @@ Están en `tests/core/motor.test.ts` y se ejecutan en `npm run check`. Las cifra
   - lo publica;
   - lo mide con el banco real en C-205, con umbrales fijados antes de medir;
   - si es grande, lo corrige con el diseño del banco (opciones equilibradas) y lo explica en «Cómo leer este informe».
-- **Con intervalos:** con 2.000 perfiles al azar y 500 remuestreos, se declara empate en el 98,3 % de los casos. Con nueve casos comunes, los intervalos son anchos y el motor casi nunca da un primer puesto claro a una persona que responde al azar. Así debe ser. Con el banco real, de 40 a 60 casos, los intervalos se estrechan, y C-205 medirá cuánto.
+- **Con intervalos:** con 2.000 perfiles al azar y 500 remuestreos, se declara empate en el 98,1 % de los casos. Con nueve casos comunes, los intervalos son anchos y el motor casi nunca da un primer puesto claro a una persona que responde al azar. Así debe ser. Con el banco real, de 40 a 60 casos, los intervalos se estrechan, y C-205 medirá cuánto.
 
 ## 7. Lo que queda para otras tareas
 

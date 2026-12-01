@@ -11,7 +11,7 @@
  * - Empate: si el primer puesto cambia entre métodos o los intervalos se solapan.
  */
 import type { Caso, ComparacionCandidatura, Enunciado, Posicion } from '../../data/schemas/contrato.ts';
-import { remuestrear, semillaDe } from './azar.ts';
+import { cuantil, generador } from './azar.ts';
 
 export type Canal = Posicion['canal'];
 
@@ -188,6 +188,18 @@ export function comparar(
   const euclidea = new Map<string, number>();
   const acuerdos = new Map<string, number>();
 
+  // Muestras comunes: se sortean una vez sobre los casos de la persona, con la semilla del cálculo.
+  const casosPersona = [...persona.keys()].sort((a, b) => a.localeCompare(b));
+  const muestras: number[][] = [];
+  if (opciones.remuestreos > 0 && casosPersona.length > 0) {
+    const azar = generador(opciones.semilla);
+    for (let r = 0; r < opciones.remuestreos; r += 1) {
+      const muestra = new Array<number>(casosPersona.length);
+      for (let i = 0; i < casosPersona.length; i += 1) muestra[i] = Math.floor(azar() * casosPersona.length);
+      muestras.push(muestra);
+    }
+  }
+
   for (const id of candidaturas) {
     const suyos = valores.get(id) ?? new Map<string, number>();
     const lista: Par[] = [];
@@ -218,14 +230,19 @@ export function comparar(
       continue;
     }
     const distancia = distanciaPrincipal(lista, bloqueDe, importancia);
-    const intervalo =
-      opciones.remuestreos > 0
-        ? (remuestrear(lista.length, (indices) => aCoincidencia(distanciaPrincipal(lista, bloqueDe, importancia, indices)), {
-            semilla: semillaDe(opciones.semilla, id),
-            veces: opciones.remuestreos,
-            nivel: opciones.nivel,
-          }) as [number, number])
-        : null;
+    // Las mismas muestras de casos para todas las candidaturas: el intervalo no depende de su nombre (intercambio de etiquetas).
+    let intervalo: [number, number] | null = null;
+    if (muestras.length > 0) {
+      const posicion = new Map(lista.map((p, i) => [p.casoId, i]));
+      const valoresMuestra: number[] = [];
+      for (const muestra of muestras) {
+        const indices = muestra.map((k) => posicion.get(casosPersona[k] as string)).filter((x): x is number => x !== undefined);
+        if (indices.length > 0) valoresMuestra.push(aCoincidencia(distanciaPrincipal(lista, bloqueDe, importancia, indices)));
+      }
+      valoresMuestra.sort((a, b) => a - b);
+      const cola = (1 - opciones.nivel) / 2;
+      if (valoresMuestra.length > 0) intervalo = [cuantil(valoresMuestra, cola), cuantil(valoresMuestra, 1 - cola)];
+    }
     principal.set(id, aCoincidencia(distancia));
     euclidea.set(id, distanciaEuclidea(lista));
     acuerdos.set(id, porcentajeAcuerdos(lista));
