@@ -1,0 +1,256 @@
+/**
+ * Comparación con las candidaturas (C-102; spec/metodo.md §3 y §4).
+ *
+ * - Valor de una candidatura en un caso: media de sus posiciones en los enunciados que
+ *   anclan el caso, en la dirección del eje del caso. Un vacío no es un 0: sin posición
+ *   documentada, la candidatura no tiene valor en ese caso.
+ * - Base común: casos de ejes comparables con respuesta de la persona y valor de la candidatura.
+ * - Método principal: distancia media dentro de cada tema, ponderada por la importancia
+ *   del bloque, en una escala de 0 a 4, como porcentaje de coincidencia con su intervalo.
+ * - Contraste: distancia euclídea media por ejes y porcentaje simple de acuerdos.
+ * - Empate: si el primer puesto cambia entre métodos o los intervalos se solapan.
+ */
+import type { Caso, ComparacionCandidatura, Enunciado, Posicion } from '../../data/schemas/contrato.ts';
+import { remuestrear, semillaDe } from './azar.ts';
+
+export type Canal = Posicion['canal'];
+
+export const ESCALA = 4;
+/** Cobertura mínima: tres casos por eje en tres ejes comparables (como en el manual del 29-N). */
+export const MINIMO_CASOS_POR_EJE = 3;
+export const MINIMO_EJES_COMPARABLES = 3;
+/** «Del mismo lado»: una diferencia de un punto o menos. */
+export const UMBRAL_ACUERDO = 1;
+/** «Te separas»: una diferencia de dos puntos o más. */
+export const UMBRAL_SEPARACION = 2;
+const TOLERANCIA = 1e-9;
+
+export interface OpcionesValores {
+  canales: readonly Canal[];
+  soloValidadas: boolean;
+}
+
+/** Valor de cada candidatura en cada caso: candidatura → caso → valor en el eje del caso. */
+export function valoresPorCaso(
+  casos: readonly Caso[],
+  enunciados: readonly Enunciado[],
+  posiciones: readonly Posicion[],
+  opciones: OpcionesValores,
+): Map<string, Map<string, number>> {
+  const porEnunciado = new Map(enunciados.map((e) => [e.id, e]));
+  const elegida = new Map<string, Posicion>();
+  const prioridad = (canal: Canal) => {
+    const i = opciones.canales.indexOf(canal);
+    return i === -1 ? Number.POSITIVE_INFINITY : i;
+  };
+  for (const p of posiciones) {
+    if (p.valor === null || p.procedencia.validacion.estado === 'rechazada') continue;
+    if (opciones.soloValidadas && !['validada', 'corregida'].includes(p.procedencia.validacion.estado)) continue;
+    if (prioridad(p.canal) === Number.POSITIVE_INFINITY) continue;
+    const clave = `${p.candidaturaId}\u0000${p.enunciadoId}`;
+    const previa = elegida.get(clave);
+    if (!previa || prioridad(p.canal) < prioridad(previa.canal)) elegida.set(clave, p);
+  }
+  const candidaturas = new Set([...elegida.values()].map((p) => p.candidaturaId));
+  const salida = new Map<string, Map<string, number>>();
+  for (const candidatura of candidaturas) {
+    const valores = new Map<string, number>();
+    for (const caso of casos) {
+      let suma = 0;
+      let n = 0;
+      for (const ancla of caso.anclas) {
+        const e = porEnunciado.get(ancla);
+        const p = elegida.get(`${candidatura}\u0000${ancla}`);
+        if (!e || !p || p.valor === null) continue;
+        const direccion = e.ejeId === caso.ejeId ? e.direccion : e.ejeSecundario?.ejeId === caso.ejeId ? e.ejeSecundario.direccion : 0;
+        if (direccion === 0) continue;
+        suma += direccion * p.valor;
+        n += 1;
+      }
+      if (n > 0) valores.set(caso.id, suma / n);
+    }
+    salida.set(candidatura, valores);
+  }
+  return salida;
+}
+
+/** Un caso de la base común: lo que respondió la persona y el valor de la candidatura. */
+export interface Par {
+  casoId: string;
+  temaId: string;
+  ejeId: string;
+  persona: number;
+  candidatura: number;
+}
+
+/** Peso de cada tema: la importancia de su bloque, repartida entre los temas del bloque presentes. */
+function pesosDeTemas(temasPresentes: ReadonlySet<string>, bloqueDe: ReadonlyMap<string, string>, importancia: ReadonlyMap<string, number>) {
+  const temasPorBloque = new Map<string, number>();
+  for (const t of temasPresentes) {
+    const b = bloqueDe.get(t) ?? '';
+    temasPorBloque.set(b, (temasPorBloque.get(b) ?? 0) + 1);
+  }
+  const pesos = new Map<string, number>();
+  for (const t of temasPresentes) {
+    const b = bloqueDe.get(t) ?? '';
+    pesos.set(t, (importancia.get(b) ?? 1) / (temasPorBloque.get(b) as number));
+  }
+  const total = [...pesos.values()].reduce((s, p) => s + p, 0);
+  if (total <= 0) for (const t of temasPresentes) pesos.set(t, 1);
+  return pesos;
+}
+
+/** Distancia del método principal (0 a 4) sobre una lista de pares. */
+export function distanciaPrincipal(
+  pares: readonly Par[],
+  bloqueDe: ReadonlyMap<string, string>,
+  importancia: ReadonlyMap<string, number>,
+  indices?: readonly number[],
+): number {
+  const porTema = new Map<string, { suma: number; n: number }>();
+  const n = indices ? indices.length : pares.length;
+  for (let i = 0; i < n; i += 1) {
+    const p = pares[indices ? (indices[i] as number) : i] as Par;
+    const t = porTema.get(p.temaId) ?? { suma: 0, n: 0 };
+    t.suma += Math.abs(p.persona - p.candidatura);
+    t.n += 1;
+    porTema.set(p.temaId, t);
+  }
+  const pesos = pesosDeTemas(new Set(porTema.keys()), bloqueDe, importancia);
+  let suma = 0;
+  let total = 0;
+  for (const [tema, { suma: s, n: k }] of porTema) {
+    const w = pesos.get(tema) as number;
+    suma += w * (s / k);
+    total += w;
+  }
+  return suma / total;
+}
+
+export const aCoincidencia = (distancia: number) => 100 * (1 - distancia / ESCALA);
+
+/** Distancia euclídea media por ejes (raíz de la media de los cuadrados de las diferencias de medias por eje). */
+export function distanciaEuclidea(pares: readonly Par[]): number {
+  const porEje = new Map<string, { p: number; c: number; n: number }>();
+  for (const x of pares) {
+    const e = porEje.get(x.ejeId) ?? { p: 0, c: 0, n: 0 };
+    e.p += x.persona;
+    e.c += x.candidatura;
+    e.n += 1;
+    porEje.set(x.ejeId, e);
+  }
+  let suma = 0;
+  for (const { p, c, n } of porEje.values()) suma += (p / n - c / n) ** 2;
+  return Math.sqrt(suma / porEje.size);
+}
+
+/** Porcentaje simple de acuerdos: casos del mismo lado (diferencia de un punto o menos). */
+export function porcentajeAcuerdos(pares: readonly Par[]): number {
+  return (100 * pares.filter((x) => Math.abs(x.persona - x.candidatura) <= UMBRAL_ACUERDO + TOLERANCIA).length) / pares.length;
+}
+
+/** Puesto con empates compartidos (1, 2, 2, 4): `mejor` dice si un valor es mejor que otro. */
+function puestos(valores: ReadonlyMap<string, number>, mayorEsMejor: boolean): Map<string, number> {
+  const salida = new Map<string, number>();
+  for (const [id, v] of valores) {
+    let mejores = 0;
+    for (const w of valores.values()) if (mayorEsMejor ? w > v + TOLERANCIA : w < v - TOLERANCIA) mejores += 1;
+    salida.set(id, mejores + 1);
+  }
+  return salida;
+}
+
+export interface OpcionesComparacion {
+  semilla: number;
+  remuestreos: number;
+  nivel: number;
+}
+
+export interface Comparacion {
+  candidaturas: ComparacionCandidatura[];
+  empate: boolean;
+  empatadas: string[];
+  pares: Map<string, Par[]>;
+}
+
+export function comparar(
+  persona: ReadonlyMap<string, { valor: number; temaId: string; ejeId: string }>,
+  valores: ReadonlyMap<string, ReadonlyMap<string, number>>,
+  candidaturas: readonly string[],
+  bloqueDe: ReadonlyMap<string, string>,
+  importancia: ReadonlyMap<string, number>,
+  opciones: OpcionesComparacion,
+): Comparacion {
+  const pares = new Map<string, Par[]>();
+  const resultados: ComparacionCandidatura[] = [];
+  const principal = new Map<string, number>();
+  const euclidea = new Map<string, number>();
+  const acuerdos = new Map<string, number>();
+
+  for (const id of candidaturas) {
+    const suyos = valores.get(id) ?? new Map<string, number>();
+    const lista: Par[] = [];
+    for (const [casoId, p] of persona) {
+      const c = suyos.get(casoId);
+      if (c !== undefined) lista.push({ casoId, temaId: p.temaId, ejeId: p.ejeId, persona: p.valor, candidatura: c });
+    }
+    pares.set(id, lista);
+    const porEje = new Map<string, number>();
+    for (const x of lista) porEje.set(x.ejeId, (porEje.get(x.ejeId) ?? 0) + 1);
+    const ejesComparables = [...porEje.values()].filter((n) => n >= MINIMO_CASOS_POR_EJE).length;
+    const apta = ejesComparables >= MINIMO_EJES_COMPARABLES;
+
+    const porTemaMapa = new Map<string, { suma: number; n: number }>();
+    for (const x of lista) {
+      const t = porTemaMapa.get(x.temaId) ?? { suma: 0, n: 0 };
+      t.suma += Math.abs(x.persona - x.candidatura);
+      t.n += 1;
+      porTemaMapa.set(x.temaId, t);
+    }
+    const porTema = [...porTemaMapa.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([temaId, { suma, n }]) => ({ temaId, coincidencia: aCoincidencia(suma / n), casos: n }));
+
+    if (!apta) {
+      resultados.push({ candidaturaId: id, apta, coincidencia: null, intervalo: null, casosComunes: lista.length, ejesComparables, porTema, puestos: null });
+      continue;
+    }
+    const distancia = distanciaPrincipal(lista, bloqueDe, importancia);
+    const intervalo =
+      opciones.remuestreos > 0
+        ? (remuestrear(lista.length, (indices) => aCoincidencia(distanciaPrincipal(lista, bloqueDe, importancia, indices)), {
+            semilla: semillaDe(opciones.semilla, id),
+            veces: opciones.remuestreos,
+            nivel: opciones.nivel,
+          }) as [number, number])
+        : null;
+    principal.set(id, aCoincidencia(distancia));
+    euclidea.set(id, distanciaEuclidea(lista));
+    acuerdos.set(id, porcentajeAcuerdos(lista));
+    resultados.push({ candidaturaId: id, apta, coincidencia: aCoincidencia(distancia), intervalo, casosComunes: lista.length, ejesComparables, porTema, puestos: null });
+  }
+
+  const rPrincipal = puestos(principal, true);
+  const rEuclidea = puestos(euclidea, false);
+  const rAcuerdos = puestos(acuerdos, true);
+  for (const r of resultados) {
+    if (!r.apta) continue;
+    r.puestos = { principal: rPrincipal.get(r.candidaturaId) as number, euclidea: rEuclidea.get(r.candidaturaId) as number, acuerdos: rAcuerdos.get(r.candidaturaId) as number };
+  }
+
+  // Empate: primeros de cualquier método, más quien solape su intervalo con el primero del principal.
+  const aptas = resultados.filter((r) => r.apta);
+  const empatadas = new Set<string>();
+  if (aptas.length > 1) {
+    for (const r of aptas) if (r.puestos && (r.puestos.principal === 1 || r.puestos.euclidea === 1 || r.puestos.acuerdos === 1)) empatadas.add(r.candidaturaId);
+    const primeras = aptas.filter((r) => r.puestos?.principal === 1);
+    for (const p of primeras) {
+      if (!p.intervalo) continue;
+      for (const r of aptas) {
+        if (r.intervalo && r.intervalo[0] <= p.intervalo[1] && p.intervalo[0] <= r.intervalo[1]) empatadas.add(r.candidaturaId);
+      }
+    }
+  }
+  const lista = [...empatadas].sort();
+  return { candidaturas: resultados, empate: lista.length > 1, empatadas: lista.length > 1 ? lista : [], pares };
+}

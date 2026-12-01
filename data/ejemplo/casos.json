@@ -370,7 +370,10 @@
           }
         }
       ],
-      "anclas": [],
+      "anclas": [
+        "EN005",
+        "EN006"
+      ],
       "expres": false,
       "ola": 1,
       "procedencia": {
@@ -542,6 +545,7 @@
         }
       ],
       "anclas": [
+        "EN008",
         "EN009"
       ],
       "expres": false,

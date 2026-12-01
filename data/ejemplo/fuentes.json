@@ -43,6 +43,13 @@
       "tipo": "oficial",
       "url": "https://example.org/resultados",
       "fechaConsulta": "2026-12-01"
+    },
+    {
+      "id": "F-0006",
+      "titulo": "Programa de ejemplo de la Lista Delta",
+      "tipo": "programa",
+      "url": "https://example.org/delta",
+      "fechaConsulta": "2026-12-01"
     }
   ]
 }

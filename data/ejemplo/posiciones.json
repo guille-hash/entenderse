@@ -250,16 +250,22 @@
       "candidaturaId": "BETA",
       "enunciadoId": "EN003",
       "canal": "programa",
-      "valor": null,
-      "margen": null,
-      "confianza": "sin-evidencia",
+      "valor": -1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0002",
+        "localizador": "p. 5"
+      },
       "procedencia": {
         "codificacion": "ia",
         "modelos": [
           "ejemplo"
         ],
         "validacion": {
-          "estado": "pendiente"
+          "estado": "validada",
+          "rol": "politologo",
+          "fecha": "2026-12-01"
         }
       }
     },
@@ -574,6 +580,169 @@
         "fuenteId": "F-0003",
         "localizador": "p. 11"
       },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN001",
+      "canal": "programa",
+      "valor": 1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0006",
+        "localizador": "p. 3"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "validada",
+          "rol": "politologo",
+          "fecha": "2026-12-01"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN002",
+      "canal": "programa",
+      "valor": null,
+      "margen": null,
+      "confianza": "sin-evidencia",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN003",
+      "canal": "programa",
+      "valor": null,
+      "margen": null,
+      "confianza": "sin-evidencia",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN004",
+      "canal": "programa",
+      "valor": -1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0006",
+        "localizador": "p. 6"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN005",
+      "canal": "programa",
+      "valor": null,
+      "margen": null,
+      "confianza": "sin-evidencia",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN006",
+      "canal": "programa",
+      "valor": null,
+      "margen": null,
+      "confianza": "sin-evidencia",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN007",
+      "canal": "programa",
+      "valor": null,
+      "margen": null,
+      "confianza": "sin-evidencia",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN008",
+      "canal": "programa",
+      "valor": null,
+      "margen": null,
+      "confianza": "sin-evidencia",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN009",
+      "canal": "programa",
+      "valor": null,
+      "margen": null,
+      "confianza": "sin-evidencia",
       "procedencia": {
         "codificacion": "ia",
         "modelos": [

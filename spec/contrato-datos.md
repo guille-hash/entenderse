@@ -58,7 +58,8 @@ Usan los identificadores del paquete del 29-N (PP, PSOE, COMPROMÍS-FV…), con 
   - Puede tener un eje secundario con su peso, su origen y sus fuentes.
 - **Posición:** de una candidatura en un enunciado, por `canal` (programa, votos, declaraciones o síntesis).
   - **Un vacío no es un 0.** Sin posición documentada, `valor` es `null`, sin margen y con confianza `sin-evidencia`. Una abstención también es una postura desconocida.
-  - Con valor (de −2 a +2) lleva `margen`, `confianza` (alta, media o baja) y `cita`.
+  - El `valor` es el **acuerdo con el enunciado**, de −2 (muy en contra) a +2 (muy a favor). En el eje cuenta el valor por la dirección del enunciado (método en `spec/metodo.md` §3.1).
+  - Con valor lleva `margen`, `confianza` (alta, media o baja) y `cita`.
   - **El voto vale como mucho ±1** (canal `votos`).
   - `procedencia`: si la codificó una persona o una IA, y su validación humana. Estados: pendiente, validada, corregida o rechazada. Una validación hecha lleva el rol y la fecha, nunca un nombre. Lo codificado por IA y pendiente se marca en pantalla (D-017 y P-022).
 

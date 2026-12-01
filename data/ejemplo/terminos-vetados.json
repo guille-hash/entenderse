@@ -62,6 +62,23 @@
       }
     },
     {
+      "id": "TV-005",
+      "termino": "Lista Delta",
+      "variantes": [
+        "DELTA"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "DELTA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Programa de ejemplo de la Lista Delta",
+        "url": "https://example.org/delta",
+        "fechaConsulta": "2026-12-01"
+      }
+    },
+    {
       "id": "TV-004",
       "termino": "Adelante",
       "variantes": [],

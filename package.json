@@ -16,7 +16,9 @@
     "cerrojo": "node scripts/cerrojo.mjs",
     "importar:manual29n": "node factory/importar-manual29n.mjs",
     "sincronizar": "node scripts/sincronizar.mjs",
-    "esquemas": "node scripts/exportar-esquemas.ts"
+    "esquemas": "node scripts/exportar-esquemas.ts",
+    "ejemplo": "node scripts/ejemplo-resultado.ts",
+    "informe-motor": "node scripts/informe-motor.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

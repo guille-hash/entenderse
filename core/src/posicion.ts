@@ -1,0 +1,94 @@
+/**
+ * Posición de la persona en cada eje (C-102; spec/metodo.md §2).
+ *
+ * - Cada respuesta aporta el valor de su opción en el eje del caso y, si la opción
+ *   tiene eje secundario, su valor allí con su peso.
+ * - «Lo diría de otra forma» aporta la opción a la que se parece o el punto medio
+ *   de las dos entre las que queda.
+ * - «No lo tengo claro» cuenta como dato, pero no como un 0: no mueve la posición y
+ *   se informa aparte. «Saltar» no cuenta.
+ * - El contexto personal («Tu situación») no entra aquí: nunca mueve la posición.
+ */
+import type { Caso, Eje, PosicionPersona, Respuesta } from '../../data/schemas/contrato.ts';
+import { remuestrear, semillaDe } from './azar.ts';
+
+/** Con menos de este número de casos en un eje, no se informa su posición. */
+export const MINIMO_RESPUESTAS_EJE = 2;
+
+export interface Aporte {
+  casoId: string;
+  ejeId: string;
+  valor: number;
+  peso: number;
+}
+
+/** Lo que una respuesta aporta a cada eje; vacío para «no lo tengo claro» y «saltar». */
+export function aportes(respuesta: Respuesta, caso: Caso): Aporte[] {
+  const opcion = (id: string) => {
+    const o = caso.opciones.find((x) => x.id === id);
+    if (!o) throw new Error(`La opción ${id} no es del caso ${caso.id}`);
+    return o;
+  };
+  let elegidas: { valor: Caso['opciones'][number]['valor']; parte: number }[];
+  if (respuesta.tipo === 'opcion') elegidas = [{ valor: opcion(respuesta.opcionId).valor, parte: 1 }];
+  else if (respuesta.tipo === 'libre') elegidas = respuesta.parecidaA.map((id) => ({ valor: opcion(id).valor, parte: 1 / respuesta.parecidaA.length }));
+  else return [];
+
+  const salida: Aporte[] = [{ casoId: caso.id, ejeId: caso.ejeId, valor: elegidas.reduce((s, e) => s + e.parte * e.valor.principal, 0), peso: 1 }];
+  const secundarios = new Map<string, { suma: number; peso: number }>();
+  for (const e of elegidas) {
+    const s = e.valor.secundario;
+    if (!s) continue;
+    const previo = secundarios.get(s.ejeId) ?? { suma: 0, peso: 0 };
+    previo.suma += e.parte * s.peso * s.valor;
+    previo.peso += e.parte * s.peso;
+    secundarios.set(s.ejeId, previo);
+  }
+  for (const [ejeId, { suma, peso }] of secundarios) salida.push({ casoId: caso.id, ejeId, valor: suma / peso, peso });
+  return salida;
+}
+
+const mediaPonderada = (lista: readonly Aporte[], indices?: readonly number[]) => {
+  let suma = 0;
+  let pesos = 0;
+  const n = indices ? indices.length : lista.length;
+  for (let i = 0; i < n; i += 1) {
+    const a = lista[indices ? (indices[i] as number) : i] as Aporte;
+    suma += a.peso * a.valor;
+    pesos += a.peso;
+  }
+  return suma / pesos;
+};
+
+export interface OpcionesPosicion {
+  semilla: number;
+  remuestreos: number;
+  nivel: number;
+}
+
+/** Posición, intervalo y recuentos de cada eje, en el orden de `ejes`. */
+export function posiciones(
+  ejes: readonly Eje[],
+  respuestas: readonly Respuesta[],
+  casos: ReadonlyMap<string, Caso>,
+  opciones: OpcionesPosicion,
+): PosicionPersona[] {
+  const porEje = new Map<string, Aporte[]>();
+  const noClaro = new Map<string, number>();
+  for (const r of respuestas) {
+    const caso = casos.get(r.casoId);
+    if (!caso) continue;
+    if (r.tipo === 'no-claro') noClaro.set(caso.ejeId, (noClaro.get(caso.ejeId) ?? 0) + 1);
+    for (const a of aportes(r, caso)) porEje.set(a.ejeId, [...(porEje.get(a.ejeId) ?? []), a]);
+  }
+  return ejes.map((eje) => {
+    const lista = porEje.get(eje.id) ?? [];
+    const base = { ejeId: eje.id, respuestas: lista.length, noClaro: noClaro.get(eje.id) ?? 0 };
+    if (lista.length < MINIMO_RESPUESTAS_EJE) return { ...base, informable: false, valor: null, intervalo: null };
+    const intervalo =
+      opciones.remuestreos > 0
+        ? remuestrear(lista.length, (indices) => mediaPonderada(lista, indices), { ...opciones, semilla: semillaDe(opciones.semilla, eje.id), veces: opciones.remuestreos })
+        : null;
+    return { ...base, informable: true, valor: mediaPonderada(lista), intervalo };
+  });
+}

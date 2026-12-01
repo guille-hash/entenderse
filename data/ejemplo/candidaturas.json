@@ -41,6 +41,17 @@
           "fuenteId": "F-0003"
         }
       ]
+    },
+    {
+      "id": "DELTA",
+      "nombre": "Lista Delta",
+      "siglas": "DELTA",
+      "ambito": "estatal",
+      "fuentes": [
+        {
+          "fuenteId": "F-0006"
+        }
+      ]
     }
   ]
 }
