@@ -7,7 +7,6 @@
 | # | Qué | Para cuándo | Si no llega |
 | --- | --- | --- | --- |
 | 1 | Poner la tarea programada «Entenderse · Claude trabaja su tablero» en modo Auto (Programadas → editar). Claude la reactivó el 1-dic al fusionar el PR #2. Después pulsa «Ejecutar ahora»: si hay otra sesión de Claude activa, debe terminar sin tocar nada; si no, empieza a trabajar F1 | Hoy | Sin modo Auto, cada ejecución se para a pedir permiso |
-| 1b | Decir a Claude si copia al repo las investigaciones que sostienen las especificaciones (P-026) | Hoy o mañana | Están en una carpeta temporal que puede borrarse |
 | 2 | Lanzar Codex (su rama ya está al día con `main`): en la app de Codex, proyecto `C:\Users\Guille\Projects\criterio-web-codex` (rama `codex`), pegando `base/semilla/PROMPT-codex.md`. Crear después su ejecución cada hora con el texto «Trabaja tu tablero según AGENTS.md y coord/PROTOCOLO.md.» | 2-dic | Sin Codex no hay diseño ni revisiones; un PR que espere 48 h se te pregunta (protocolo §2) |
 | 3 | GitHub Pro (P-003) | Esta semana | `main` protegida solo por el protocolo |
 | 4 | Cuenta de Cloudflare y autorización A-003 (P-002) | 11-dic | Sin vista previa privada; si no está el 8-ene, la beta se retrasa |

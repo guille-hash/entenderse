@@ -11,7 +11,7 @@ Identificadores propios de este documento: dictámenes **L1 a L3**, preguntas **
 
 **Aviso.** No es asesoramiento jurídico. Es el análisis de un agente de IA con fuentes abiertas consultadas el 1-dic-2026: hipótesis para el abogado. Lo marcado **[no verificado]** no se pudo confirmar en una fuente oficial.
 
-Base: la investigación legal del 1-dic-2026, más la IA por API (D-013, D-016), Cloudflare (D-019) y las etapas (D-004, D-015). Fuera de alcance: testimonios, Mesa compartida y Tu bolsillo (después del lanzamiento, D-012).
+Base: la investigación legal del 1-dic-2026 (`fuentes/investigacion/investigacion-legal.md`), más la IA por API (D-013, D-016), Cloudflare (D-019) y las etapas (D-004, D-015). Fuera de alcance: testimonios, Mesa compartida y Tu bolsillo (después del lanzamiento, D-012).
 
 ### Reglas para los agentes hasta el dictamen
 
