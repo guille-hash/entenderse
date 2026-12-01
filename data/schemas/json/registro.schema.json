@@ -1,6 +1,6 @@
 {
   "title": "Entenderse · registro",
-  "description": "Contrato de datos 0.2.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano.",
+  "description": "Contrato de datos 0.2.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano. Este JSON Schema comprueba la forma, pero no las reglas entre campos (un vacío no es un 0, el voto vale como mucho ±1, una respuesta por caso…): esas solo las comprueban el contrato Zod y npm run check.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
@@ -267,7 +267,23 @@
         "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
         "description": "Situación de «Tu situación», en minúsculas con guiones."
       },
-      "description": "Contexto personal: nunca mueve la posición y nunca sale del dispositivo."
+      "description": "Contexto personal: nunca mueve la posición. Solo sale del dispositivo si la persona lo pide para su informe con IA (spec/producto-v2.md §5)."
+    },
+    "orientaciones": {
+      "description": "Orientación sorteada para los ejes con orientación «sorteo», fija para la persona.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^D\\d{2}$",
+        "description": "Eje del codebook: D01…D11."
+      },
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "directa",
+          "invertida"
+        ]
+      }
     },
     "ciegas": {
       "description": "Letras de la comparación a ciegas, sorteadas una vez y fijas para la persona.",
@@ -279,7 +295,7 @@
             "type": "string",
             "maxLength": 40,
             "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
-            "description": "Candidatura, con los identificadores del paquete del 29-N (PP, PSOE, COMPROMÍS-FV…)."
+            "description": "Candidatura, con el identificador del paquete del 29-N en mayúsculas y con guiones."
           },
           "additionalProperties": {
             "type": "string",

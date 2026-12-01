@@ -24,7 +24,7 @@ Este documento resume el contrato para leerlo sin abrir el código. La fuente ú
 | Qué | Dónde | Quién lo escribe |
 | --- | --- | --- |
 | Esquemas y comprobaciones entre archivos | `data/schemas/contrato.ts` e `integridad.ts` | Claude |
-| JSON Schema exportados | `data/schemas/json/*.schema.json` | `npm run esquemas` (no se editan a mano) |
+| JSON Schema exportados | `data/schemas/json/*.schema.json` | `npm run esquemas` (no se editan a mano). Comprueban la forma, pero **no las reglas entre campos** (un vacío no es un 0, el voto vale como mucho ±1, una respuesta por caso…): esas solo las comprueban el contrato Zod y `npm run check` |
 | Datos de ejemplo inventados | `data/ejemplo/` | A mano; sin parecido con ninguna candidatura real |
 | Datos reales | `data/*.json` | Scripts de `factory/`; nunca a mano |
 | Banco de casos | `content/casos/*.json` | Claude (C-202); revisan Codex y el panel |
@@ -57,7 +57,7 @@ Cada archivo es un objeto JSON con `meta`:
 
 ### Candidaturas (`tipo: candidaturas`)
 
-Usan los identificadores del paquete del 29-N (PP, PSOE, COMPROMÍS-FV…), con nombre, siglas, ámbito, provincias si se conocen y al menos una cita de fuente.
+Usan el identificador del paquete del 29-N, en mayúsculas y con guiones, con nombre, siglas, ámbito y provincias si constan con fuente, y al menos una cita de fuente.
 
 ### Enunciados y posiciones (`tipo: enunciados` y `tipo: posiciones`)
 
@@ -104,7 +104,12 @@ Cada respuesta es de uno de estos tipos:
 - **no-claro**, que cuenta como dato;
 - **saltar**.
 
-Hay una respuesta por caso. El texto libre y el contexto personal solo salen del dispositivo para el informe con IA, con consentimiento (§5 de la especificación de producto).
+Hay una respuesta por caso. Qué sale del dispositivo, como en `spec/producto-v2.md` §5:
+- **la variante vista,** nunca;
+- **el contexto personal,** solo si la persona lo pide para su informe con IA;
+- **el texto libre confirmado,** solo para el informe con IA, con consentimiento explícito y separado.
+
+Registros y resultados de personas nunca entran en el repo: la prueba del contrato falla si aparecen en `data/` o en `content/`. El registro guarda también la orientación sorteada de los ejes con orientación «sorteo» (`orientaciones`). La validación humana la hace siempre una persona, por su rol (politólogo, panel o abogado): una IA no valida lo que codifica otra IA (D-017).
 
 ### Resultado del motor (`tipo: resultado`)
 
@@ -154,6 +159,8 @@ C-102 fija el método en `spec/metodo.md` y puede ajustar este bloque.
 - Codex no edita `data/schemas/`: propone en `coord/CAMBIOS-CONTRATO.md`.
 
 ## 6. Pendiente para las tareas siguientes
+
+- **Casos en varias lenguas (D-009):** las traducciones llegan después del lanzamiento. La forma (carpetas por lengua con los mismos ID) se fija con el banco, en C-202, y la prueba del contrato la acogerá entonces.
 
 - **C-102:** el método del motor (`spec/metodo.md`) puede ajustar el resultado: cómo cuenta «no lo tengo claro», y qué son exactamente los puentes y las coincidencias lejanas.
 - **C-103:** la migración del 29-N decide cómo se pasan los identificadores del manual (AF###, A-Dxx-yy y AFI-####) y deja todo lo codificado por IA como pendiente de validación.

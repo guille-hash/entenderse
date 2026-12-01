@@ -61,7 +61,10 @@
       "expres": true,
       "ola": 1,
       "procedencia": {
-        "codificacion": "humana",
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
         "validacion": {
           "estado": "pendiente"
         }
@@ -120,7 +123,10 @@
       "expres": true,
       "ola": 1,
       "procedencia": {
-        "codificacion": "humana",
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
         "validacion": {
           "estado": "pendiente"
         }
@@ -190,7 +196,10 @@
       "expres": false,
       "ola": 1,
       "procedencia": {
-        "codificacion": "humana",
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
         "validacion": {
           "estado": "pendiente"
         }
@@ -248,7 +257,10 @@
       "expres": true,
       "ola": 1,
       "procedencia": {
-        "codificacion": "humana",
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
         "validacion": {
           "estado": "pendiente"
         }
@@ -305,7 +317,10 @@
       "expres": true,
       "ola": 1,
       "procedencia": {
-        "codificacion": "humana",
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
         "validacion": {
           "estado": "pendiente"
         }
@@ -377,7 +392,10 @@
       "expres": false,
       "ola": 1,
       "procedencia": {
-        "codificacion": "humana",
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
         "validacion": {
           "estado": "pendiente"
         }
@@ -435,7 +453,10 @@
       "expres": true,
       "ola": 1,
       "procedencia": {
-        "codificacion": "humana",
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
         "validacion": {
           "estado": "pendiente"
         }
@@ -493,7 +514,10 @@
       "expres": true,
       "ola": 1,
       "procedencia": {
-        "codificacion": "humana",
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
         "validacion": {
           "estado": "pendiente"
         }
@@ -551,7 +575,10 @@
       "expres": false,
       "ola": 1,
       "procedencia": {
-        "codificacion": "humana",
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
         "validacion": {
           "estado": "pendiente"
         }
@@ -606,7 +633,10 @@
       "expres": true,
       "ola": 1,
       "procedencia": {
-        "codificacion": "humana",
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
         "validacion": {
           "estado": "pendiente"
         }
@@ -661,7 +691,10 @@
       "expres": true,
       "ola": 1,
       "procedencia": {
-        "codificacion": "humana",
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
         "validacion": {
           "estado": "pendiente"
         }

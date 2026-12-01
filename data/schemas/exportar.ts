@@ -12,7 +12,7 @@ export function esquemasJson(): Record<string, string> {
     const json = z.toJSONSchema(esquema);
     const documento = {
       title: `Entenderse · ${tipo}`,
-      description: `Contrato de datos ${VERSION_CONTRATO}. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano.`,
+      description: `Contrato de datos ${VERSION_CONTRATO}. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano. Este JSON Schema comprueba la forma, pero no las reglas entre campos (un vacío no es un 0, el voto vale como mucho ±1, una respuesta por caso…): esas solo las comprueban el contrato Zod y npm run check.`,
       ...json,
     };
     salida[`${tipo}.schema.json`] = `${JSON.stringify(documento, null, 2)}\n`;

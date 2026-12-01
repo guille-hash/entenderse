@@ -24,6 +24,15 @@
         }
       },
       "ancla0": "Libre pacto inicial con prórrogas obligatorias de duración mínima para el inquilino, como en el RDL 7/2019.",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
       "uso": "personal",
       "orientacion": "sorteo"
     },
@@ -42,6 +51,15 @@
         }
       },
       "ancla0": "IRPF progresivo con mínimo personal y familiar y deducciones acotadas de la Ley 35/2006.",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
       "uso": "personal",
       "orientacion": "sorteo"
     },
@@ -60,6 +78,15 @@
         }
       },
       "ancla0": "Red del Sistema Nacional de Salud con responsabilidad pública y posibilidad de concertar medios ajenos, art. 90 de la Ley General de Sanidad.",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
       "uso": "personal",
       "orientacion": "sorteo"
     },
@@ -78,6 +105,15 @@
         }
       },
       "ancla0": "Reagrupación de familiares bajo condiciones de vínculo, recursos y alojamiento, arts. 16–18 LO 4/2000.",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
       "uso": "comparable",
       "orientacion": "sorteo"
     },
@@ -96,6 +132,15 @@
         }
       },
       "ancla0": "España, Ley Orgánica 9/1985: despenalización del aborto en tres supuestos (riesgo para la madre, violación y malformación fetal) [EJE-0014].",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
       "uso": "personal",
       "orientacion": "sorteo"
     },
@@ -114,6 +159,15 @@
         }
       },
       "ancla0": "Permitir una identificación policial por indicios con límites de finalidad, tiempo y constancia escrita, art. 16 LO 4/2015.",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
       "uso": "comparable",
       "orientacion": "sorteo"
     },
@@ -132,6 +186,15 @@
         }
       },
       "ancla0": "Distribuir materias entre Estado y comunidades con estatutos y control constitucional, arts. 147–149 de la Constitución de 1978.",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
       "uso": "comparable",
       "orientacion": "sorteo"
     },
@@ -150,6 +213,15 @@
         }
       },
       "ancla0": "Habilitar una cooperación reforzada entre Estados miembros que deseen avanzar juntos, art. 20 TUE.",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
       "uso": "personal",
       "orientacion": "sorteo"
     },
@@ -168,6 +240,15 @@
         }
       },
       "ancla0": "UE, Ley Europea del Clima (Reglamento (UE) 2021/1119): neutralidad climática en 2050 y reducción neta del 55 % en 2030 respecto a 1990 [EJE-0026].",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
       "uso": "personal",
       "orientacion": "sorteo"
     },
@@ -186,6 +267,15 @@
         }
       },
       "ancla0": "Veto del Senado superable por el Congreso con mayoría y plazo regulados, art. 90.2 de la Constitución española.",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
       "uso": "personal",
       "orientacion": "sorteo"
     }

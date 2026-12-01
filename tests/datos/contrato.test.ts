@@ -120,6 +120,8 @@ describe('contrato de datos: datos reales y contenidos', () => {
     const validados = REALES.map(validar);
     expect(validados.flatMap((v) => v.problemas)).toEqual([]);
     for (const v of validados) expect(v.meta?.datosDeEjemplo, relativa(v.ruta)).toBe(false);
+    // Registros y resultados de personas nunca entran en el repo: viven en su dispositivo.
+    for (const v of validados) expect(['registro', 'resultado'], relativa(v.ruta)).not.toContain(v.tipo);
     expect(comprobarIntegridad(conjunto(validados))).toEqual([]);
   });
 });

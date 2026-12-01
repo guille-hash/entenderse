@@ -1,6 +1,6 @@
 {
   "title": "Entenderse · resultado",
-  "description": "Contrato de datos 0.2.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano.",
+  "description": "Contrato de datos 0.2.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano. Este JSON Schema comprueba la forma, pero no las reglas entre campos (un vacío no es un 0, el voto vale como mucho ±1, una respuesta por caso…): esas solo las comprueban el contrato Zod y npm run check.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
@@ -190,7 +190,7 @@
                     "type": "string",
                     "maxLength": 40,
                     "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
-                    "description": "Candidatura, con los identificadores del paquete del 29-N (PP, PSOE, COMPROMÍS-FV…)."
+                    "description": "Candidatura, con el identificador del paquete del 29-N en mayúsculas y con guiones."
                   },
                   "apta": {
                     "type": "boolean",
@@ -334,7 +334,7 @@
                 "type": "string",
                 "maxLength": 40,
                 "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
-                "description": "Candidatura, con los identificadores del paquete del 29-N (PP, PSOE, COMPROMÍS-FV…)."
+                "description": "Candidatura, con el identificador del paquete del 29-N en mayúsculas y con guiones."
               }
             }
           },
@@ -372,7 +372,7 @@
             "type": "string",
             "maxLength": 40,
             "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
-            "description": "Candidatura, con los identificadores del paquete del 29-N (PP, PSOE, COMPROMÍS-FV…)."
+            "description": "Candidatura, con el identificador del paquete del 29-N en mayúsculas y con guiones."
           },
           "distancia": {
             "type": "number",
@@ -403,7 +403,7 @@
             "type": "string",
             "maxLength": 40,
             "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
-            "description": "Candidatura, con los identificadores del paquete del 29-N (PP, PSOE, COMPROMÍS-FV…)."
+            "description": "Candidatura, con el identificador del paquete del 29-N en mayúsculas y con guiones."
           }
         },
         "required": [

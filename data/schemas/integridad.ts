@@ -97,6 +97,12 @@ export function comprobarIntegridad(c: Conjunto): string[] {
     existe(ejes, k.ejeId, 'el eje', donde);
     existe(temas, k.temaId, 'el tema', donde);
     k.anclas.forEach((a) => existe(enunciados, a, 'el enunciado', donde));
+    const tema = c.ejes?.temas.find((t) => t.id === k.temaId);
+    if (tema && !tema.ejes.includes(k.ejeId)) problemas.push(`${donde}: su tema ${k.temaId} no incluye su eje ${k.ejeId}`);
+    for (const a of k.anclas) {
+      const e = c.enunciados?.enunciados.find((x) => x.id === a);
+      if (e && e.ejeId !== k.ejeId && e.ejeSecundario?.ejeId !== k.ejeId) problemas.push(`${donde}: el ancla ${a} no es del eje ${k.ejeId}`);
+    }
     k.opciones.forEach((o) => {
       if (o.valor.secundario) existe(ejes, o.valor.secundario.ejeId, 'el eje', `${donde}, opción ${o.id}`);
     });

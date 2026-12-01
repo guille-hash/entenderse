@@ -80,8 +80,10 @@
     },
     {
       "id": "TV-004",
-      "termino": "Adelante",
-      "variantes": [],
+      "termino": "Faro",
+      "variantes": [
+        "faros"
+      ],
       "tipo": "lema",
       "candidaturas": [
         "ALFA"

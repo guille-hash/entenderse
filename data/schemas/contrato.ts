@@ -32,6 +32,7 @@ const entero = (minimo = 0) => z.number().int().min(minimo);
 export const FechaISO = z.iso.date().meta({ description: 'Fecha AAAA-MM-DD.' });
 export const VersionSemantica = z.string().regex(/^\d+\.\d+\.\d+$/, 'Versión semántica X.Y.Z');
 export const Sha256 = z.string().regex(/^[0-9a-f]{64}$/, 'SHA-256 en hexadecimal');
+export const UrlWeb = z.url({ protocol: /^https?$/ }).meta({ description: 'Dirección web http o https.' });
 
 /** Identificador en mayúsculas, con guiones: AF004, A-D01-01, AFI-0001, EN001… */
 const idMayusculas = (descripcion: string) =>
@@ -44,7 +45,7 @@ const idMayusculas = (descripcion: string) =>
 export const IdEje = z.string().regex(/^D\d{2}$/).meta({ description: 'Eje del codebook: D01…D11.' });
 export const IdTema = z.string().regex(/^T\d{2}$/).meta({ description: 'Tema: T01…T15.' });
 export const IdBloque = z.string().regex(/^B\d{2}$/).meta({ description: 'Bloque de temas para repartir la importancia.' });
-export const IdCandidatura = idMayusculas('Candidatura, con los identificadores del paquete del 29-N (PP, PSOE, COMPROMÍS-FV…).');
+export const IdCandidatura = idMayusculas('Candidatura, con el identificador del paquete del 29-N en mayúsculas y con guiones.');
 export const IdEnunciado = idMayusculas('Enunciado: AF### y A-Dxx-yy del manual, EN### nuevos y VT#### de votaciones.');
 export const IdFuente = idMayusculas('Fuente: AFI-#### del manual y F-#### nuevas.');
 export const IdCaso = z.string().regex(/^CA-\d{3}$/).meta({ description: 'Caso del banco: CA-001…' });
@@ -79,7 +80,10 @@ const Direccion = z
 export const Validacion = z
   .strictObject({
     estado: z.enum(['pendiente', 'validada', 'corregida', 'rechazada']),
-    rol: z.enum(['politologo', 'panel', 'abogado', 'claude', 'codex']).optional().meta({ description: 'Quién valida: un rol, nunca un nombre.' }),
+    rol: z
+      .enum(['politologo', 'panel', 'abogado'])
+      .optional()
+      .meta({ description: 'Quién valida: una persona, por su rol y nunca por su nombre. Una IA no valida lo que codifica otra IA (D-017).' }),
     fecha: FechaISO.optional(),
     nota: texto(1000).optional(),
   })
@@ -95,7 +99,7 @@ export const Procedencia = z
 
 export const Cita = z.strictObject({
   fuenteId: IdFuente,
-  localizador: texto(200).optional().meta({ description: 'Página, artículo, votación…' }),
+  localizador: texto(500).optional().meta({ description: 'Página, artículo, votación…' }),
   cita: texto(1000).optional().meta({ description: 'Fragmento literal breve.' }),
 });
 
@@ -141,6 +145,7 @@ export const Eje = z.strictObject({
   definicion: texto(400),
   polos: z.strictObject({ menos2: Polo, mas2: Polo }),
   ancla0: texto(600),
+  procedencia: Procedencia.optional(),
   uso: z
     .enum(['comparable', 'personal', 'pruebas'])
     .meta({ description: 'comparable: entra en la comparación; personal: solo para conocerte; pruebas: eje nuevo, fuera de la comparación.' }),
@@ -198,6 +203,7 @@ export const Enunciado = z.strictObject({
     .optional()
     .meta({ description: 'Respuestas razonadas del test del 29-N, de −2 (muy en contra) a +2 (muy a favor).' }),
   test29n: z.strictObject({ numero: z.number().int().min(1).max(40) }).optional().meta({ description: 'Número en el test de 40 del 29-N.' }),
+  procedencia: Procedencia.optional().meta({ description: 'Si lo redactó una IA, su validación humana.' }),
 });
 
 export const ArchivoEnunciados = z.strictObject({ meta: Meta, enunciados: z.array(Enunciado).min(1) });
@@ -225,6 +231,7 @@ export const Posicion = z
       if (p.cita === undefined) ctx.addIssue({ code: 'custom', path: ['cita'], message: 'Una posición documentada lleva su cita' });
       if (p.confianza === 'sin-evidencia') ctx.addIssue({ code: 'custom', path: ['confianza'], message: 'Con valor, la confianza no puede ser «sin-evidencia»' });
       if (p.canal === 'votos' && Math.abs(p.valor) > 1) ctx.addIssue({ code: 'custom', path: ['valor'], message: 'El voto vale como mucho ±1' });
+      if (p.canal === 'votos' && p.valor === 0) ctx.addIssue({ code: 'custom', path: ['valor'], message: 'Una abstención es una postura desconocida: null, no 0' });
     }
   });
 
@@ -343,7 +350,13 @@ export const Registro = z
     bancoVersion: VersionSemantica,
     respuestas: z.array(Respuesta),
     importancias: z.record(IdBloque, z.number().min(0)).meta({ description: 'Reparto del peso entre bloques; el motor lo normaliza.' }),
-    situaciones: z.array(IdSituacion).meta({ description: 'Contexto personal: nunca mueve la posición y nunca sale del dispositivo.' }),
+    situaciones: z
+      .array(IdSituacion)
+      .meta({ description: 'Contexto personal: nunca mueve la posición. Solo sale del dispositivo si la persona lo pide para su informe con IA (spec/producto-v2.md §5).' }),
+    orientaciones: z
+      .record(IdEje, z.enum(['directa', 'invertida']))
+      .optional()
+      .meta({ description: 'Orientación sorteada para los ejes con orientación «sorteo», fija para la persona.' }),
     ciegas: z
       .strictObject({ letras: z.record(IdCandidatura, z.string().regex(/^[A-Z]$/)) })
       .optional()
@@ -431,7 +444,7 @@ export const Fuente = z.strictObject({
   titulo: texto(1000),
   tipo: z.enum(['oficial', 'programa', 'votacion', 'estudio', 'prensa', 'otra']),
   editor: texto(200).optional(),
-  url: z.url().optional(),
+  url: UrlWeb.optional(),
   fechaConsulta: FechaISO,
   sha256: Sha256.optional(),
 });
@@ -498,7 +511,7 @@ export const TerminoVetado = z.strictObject({
   alcance: z
     .enum(['todo', 'principal'])
     .meta({ description: 'todo: vetado en cualquier texto; principal: solo como palabra principal de un botón, un título o un lema.' }),
-  fuente: z.strictObject({ titulo: texto(300), url: z.url(), fechaConsulta: FechaISO }),
+  fuente: z.strictObject({ titulo: texto(300), url: UrlWeb, fechaConsulta: FechaISO }),
   nota: texto(1000).optional(),
 });
 

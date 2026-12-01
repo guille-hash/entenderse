@@ -78,6 +78,10 @@ for (const archivo of archivos(path.join(RAIZ, 'core'), ['.ts', '.mts', '.cts', 
       if (modulo.startsWith('node:')) anotar(indice, 'no puede usar módulos de Node');
       else if (!modulo.startsWith('.') && !modulo.startsWith('/')) anotar(indice, `no importa paquetes externos (${modulo}); solo «import type»`);
       else if (/(^|\/)(ia|app|stats)\//.test(modulo)) anotar(indice, 'no depende de ia/, app/ ni stats/');
+      else if (path.relative(path.join(RAIZ, 'core'), path.resolve(path.dirname(archivo), modulo)).startsWith('..')) {
+        // Fuera de core/ solo se importan tipos: un valor del contrato arrastraría Zod al motor.
+        anotar(indice, `solo importa tipos de fuera de core/ (${modulo}); usa «import type»`);
+      }
     }
   }
 

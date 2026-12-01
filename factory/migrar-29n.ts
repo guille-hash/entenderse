@@ -175,6 +175,7 @@ export function migrar(entrada: Entrada): Salida {
     definicion: e.definicion as string,
     polos: { menos2: { etiqueta: e.polo_menos2 as string, ancla: e.ancla_menos2 as string }, mas2: { etiqueta: e.polo_mas2 as string, ancla: e.ancla_mas2 as string } },
     ancla0: e.ancla_0 as string,
+    procedencia: pendiente(['codebook v1 del manual del 29-N: Claude y Codex']),
     uso: EJES_COMPARABLES.has(e.eje_id as string) ? 'comparable' : 'personal',
     orientacion: 'sorteo',
   }));
@@ -241,6 +242,7 @@ export function migrar(entrada: Entrada): Salida {
       direccion: Number(a.direccion) === -1 ? -1 : 1,
       origen: 'manual29n',
       fuentes: [{ fuenteId: 'F-MANUAL-29N', localizador: 'afirmaciones.csv' }],
+      procedencia: pendiente(['manual del 29-N: Claude y Codex']),
     };
     if (a.explicacion_neutral) e.explicacion = recortar(a.explicacion_neutral, 2000, avisos);
     if (a.argumento_a_favor && a.argumento_en_contra) e.argumentos = { aFavor: recortar(a.argumento_a_favor, 2000, avisos), enContra: recortar(a.argumento_en_contra, 2000, avisos) };
@@ -267,7 +269,7 @@ export function migrar(entrada: Entrada): Salida {
       valor: Number(p.posicion_final),
       margen: MARGEN[confianza],
       confianza,
-      cita: { fuenteId, ...(p.pagina ? { localizador: recortar(p.pagina, 200, avisos) } : {}), ...(p.cita ? { cita: recortar(p.cita, 1000, avisos) } : {}) },
+      cita: { fuenteId, ...(p.pagina ? { localizador: recortar(p.pagina, 500, avisos) } : {}), ...(p.cita ? { cita: recortar(p.cita, 1000, avisos) } : {}) },
       procedencia: pendiente(MODELOS[p.modelos_sostienen_final ?? 'ninguno'] ?? MODELOS.ninguno),
     });
   }

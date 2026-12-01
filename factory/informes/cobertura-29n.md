@@ -33,7 +33,7 @@ Posiciones documentadas (canal síntesis) de cada candidatura sobre los 240 enun
 - Enunciados con eje secundario en el manual, sin dirección ni peso: 47. Quedan fuera hasta el codebook v2 (C-201).
 - Posiciones documentadas sin fuente localizable: 0. No se migran.
 - Medidas sin tema o sin fuente localizable: 0 y 0. No se migran.
-- Textos recortados al máximo del contrato (con «…»): 73.
+- Textos recortados al máximo del contrato (con «…»): 5.
 - Solo se migra el canal «síntesis» (la posición final del manual). Programa, votos y declaraciones por separado, con sus fuentes, en C-204.
 - Ejes comparables según el manual: D04, D06 y D07 (exploratorio). El resto, «para conocerte» hasta el codebook v2 y la regla de aptitud (C-201).
 - Un bloque de importancia por tema: agruparlos es una decisión de diseño que queda para C-201.
