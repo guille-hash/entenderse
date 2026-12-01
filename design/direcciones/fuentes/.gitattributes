@@ -1,0 +1,2 @@
+# Conservar los bytes de las licencias originales para verificar sus SHA-256.
+OFL-*.txt -text -whitespace

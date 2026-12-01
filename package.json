@@ -12,12 +12,14 @@
     "typecheck": "tsc -p core/tsconfig.json && tsc -p tsconfig.json",
     "limites": "node scripts/comprobar-limites.mjs",
     "test": "vitest run",
+    "test:e2e:diseno": "node tests/e2e/direcciones.mjs",
     "test:watch": "vitest",
     "cerrojo": "node scripts/cerrojo.mjs",
     "importar:manual29n": "node factory/importar-manual29n.mjs",
     "sincronizar": "node scripts/sincronizar.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

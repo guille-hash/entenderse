@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="color-scheme" content="light dark"><title>Sistema de diseño · Entenderse</title>
+  <link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="componentes.css"><script defer src="muestra.js"></script></head>
+<body>
+  <a class="salto" href="#portada">Ir al contenido</a>
+  <header class="cabecera"><div class="limite barra"><a class="marca" href="#portada"><i aria-hidden="true"></i>Entenderse</a>
+    <nav class="indice" aria-label="Secciones de la muestra"><a href="#portada">Portada</a><a href="#caso">Caso</a><a href="#mapa">Mapa</a></nav><label class="tema" data-selector-tema hidden><span>Tema</span>
+    <select><option value="auto">Sistema</option><option value="claro">Claro</option><option value="oscuro">Oscuro</option></select></label></div></header>
+  <main>
+    <section class="portada" aria-labelledby="portada"><div class="limite">
+      <div class="apertura"><div class="entrada"><h1 id="portada" tabindex="-1">¿Qué pesa más para ti?</h1>
+        <p class="entradilla">Explora cómo piensas la política a partir de decisiones cotidianas. Descubre qué tienes en común con quienes ven las cosas de otra manera.</p>
+        <div class="acciones"><a class="boton" href="#caso">Probar un caso<i class="flecha" aria-hidden="true"></i></a><a class="enlace" href="#mapa">Ver el mapa de ejemplo</a></div>
+        <p class="duracion">Exprés, unos 10 min · Completo, unos 25 min</p></div><figure class="billete"><div class="talon"><span>Movilidad cotidiana</span><span>Línea de barrio</span></div>
+    <div class="viaje"><b>El último autobús</b><div class="linea-viaje" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="paradas"><span>Barrio</span><span>Centro</span></div></div>
+    <figcaption class="salida"><span>Última salida</span><strong>21:00</strong></figcaption></figure></div>
+      <div class="nota-portada"><span>Un proyecto cívico gratuito.</span><span>Tus respuestas se quedan en este dispositivo.</span></div>
+    </div></section>
+    <section class="caso" aria-labelledby="caso"><div class="columna-caso">
+      <p class="metadatos"><span>Caso 1 de 1</span><span>Movilidad</span></p>
+      <h2 class="titulo" id="caso" tabindex="-1">El último autobús</h2><p class="entradilla">El último autobús de tu barrio sale a las nueve. El ayuntamiento puede hacer un cambio con el presupuesto actual.</p>
+      <fieldset class="respuestas"><legend>¿Qué cambiarías?</legend>
+    <div class="opciones" data-barajar>
+    <label class="opcion"><input type="radio" name="movilidad" value="horario">
+      <span><strong>Alargar el horario</strong><small>Volver más tarde, aunque haya menos salidas por la mañana.</small></span></label>
+    <label class="opcion"><input type="radio" name="movilidad" value="frecuencia">
+      <span><strong>Aumentar la frecuencia</strong><small>Esperar menos en hora punta, aunque el último siga saliendo a las nueve.</small></span></label>
+    <label class="opcion"><input type="radio" name="movilidad" value="recorrido">
+      <span><strong>Ampliar el recorrido</strong><small>Llegar a más calles, aunque cada trayecto dure unos minutos más.</small></span></label>
+    <label class="opcion"><input type="radio" name="movilidad" value="precio">
+      <span><strong>Bajar el precio</strong><small>Pagar menos por viaje, aunque haya que reducir algunas salidas.</small></span></label></div>
+    <div class="alternativas">
+      <label><input type="radio" name="movilidad" value="otra">Lo diría de otra forma</label>
+      <label><input type="radio" name="movilidad" value="duda">No lo tengo claro</label>
+    </div>
+    <label class="palabras"><span>Tu respuesta, en tus palabras</span><textarea rows="3"></textarea></label>
+  </fieldset>
+      <div class="acciones"><a class="boton" href="#mapa">Ver el mapa de ejemplo<i class="flecha" aria-hidden="true"></i></a>
+        <a class="enlace" href="#mapa">Saltar el caso</a></div>
+    </div></section>
+    <section class="atlas" aria-labelledby="mapa"><div class="limite mapa">
+      <header class="apertura-mapa"><div><p class="metadatos">Datos de ejemplo</p><h2 class="titulo" id="mapa" tabindex="-1">Tu mapa</h2></div>
+        <p class="entradilla">Estas cuatro tiras describen a una persona inventada. El punto marca su posición. La banda indica el margen de duda.</p></header>
+      <div class="perfil"><h3>Tu perfil por ejes</h3><div class="leyenda"><span><i class="clave-punto" aria-hidden="true"></i>Tu posición</span>
+        <span><i class="clave-banda" aria-hidden="true"></i>Margen de duda</span></div></div>
+      <ul class="ejes"><li class="eje"><div class="eje-cab"><h4>Economía y mercado</h4><span>Fiabilidad · Media</span></div>
+    <div class="tira" aria-hidden="true"><i class="regla"></i>
+      <i class="banda" data-desde="1" data-hasta="3"></i>
+      <i class="punto" data-x="2"></i></div>
+    <div class="polos"><span>Más competencia</span><span>Más regulación</span></div>
+    <span class="solo-lector">Zona 2 de cinco. Margen de 1 a 3.</span></li><li class="eje"><div class="eje-cab"><h4>Transición energética</h4><span>Fiabilidad · Media</span></div>
+    <div class="tira" aria-hidden="true"><i class="regla"></i>
+      <i class="banda" data-desde="3" data-hasta="5"></i>
+      <i class="punto" data-x="4"></i></div>
+    <div class="polos"><span>Cambio gradual</span><span>Cambio rápido</span></div>
+    <span class="solo-lector">Zona 4 de cinco. Margen de 3 a 5.</span></li><li class="eje"><div class="eje-cab"><h4>Impuestos y servicios</h4><span>Fiabilidad · Baja</span></div>
+    <div class="tira" aria-hidden="true"><i class="regla"></i>
+      <i class="banda" data-desde="2" data-hasta="4"></i>
+      <i class="punto" data-x="3"></i></div>
+    <div class="polos"><span>Ampliar los servicios</span><span>Reducir los impuestos</span></div>
+    <span class="solo-lector">Zona 3 de cinco. Margen de 2 a 4.</span></li><li class="eje"><div class="eje-cab"><h4>Organización territorial</h4><span>Fiabilidad · Media</span></div>
+    <div class="tira" aria-hidden="true"><i class="regla"></i>
+      <i class="banda" data-desde="2" data-hasta="3"></i>
+      <i class="punto" data-x="2"></i></div>
+    <div class="polos"><span>Más autogobierno</span><span>Más decisión común</span></div>
+    <span class="solo-lector">Zona 2 de cinco. Margen de 2 a 3.</span></li></ul><details class="lectura"><summary>Leer los mismos datos en una tabla</summary><p>Las zonas van del primer polo al segundo. Cada eje tiene cinco zonas.</p>
+    <table><caption class="solo-lector">Tu perfil por ejes</caption><thead><tr><th scope="col">Eje y polos</th><th scope="col">Posición</th><th scope="col">Margen</th><th scope="col">Fiabilidad</th></tr></thead><tbody><tr><th scope="row">Economía y mercado<small>Más competencia / Más regulación</small></th><td>2</td><td>1–3</td><td>Media</td></tr><tr><th scope="row">Transición energética<small>Cambio gradual / Cambio rápido</small></th><td>4</td><td>3–5</td><td>Media</td></tr><tr><th scope="row">Impuestos y servicios<small>Ampliar los servicios / Reducir los impuestos</small></th><td>3</td><td>2–4</td><td>Baja</td></tr><tr><th scope="row">Organización territorial<small>Más autogobierno / Más decisión común</small></th><td>2</td><td>2–3</td><td>Media</td></tr></tbody></table>
+  </details>
+      <aside class="resumen" aria-labelledby="resumen"><div><h3 id="resumen">Resumen en dos ejes</h3><p>Este resumen comprime el perfil. Solo muestra economía y energía. Las cuatro tiras conservan el detalle.</p></div>
+        <figure class="plano"><div aria-hidden="true">
+    <div class="polo-y">Cambio rápido</div>
+    <div class="campo"><i class="banda" data-desde="1" data-hasta="3" data-abajo="3" data-arriba="5"></i>
+      <i class="punto" data-x="2" data-y="4"></i></div>
+    <div class="polo-y">Cambio gradual</div>
+    <div class="polos"><span>Más competencia</span><span>Más regulación</span></div></div>
+    <figcaption class="solo-lector">Horizontal, de izquierda a derecha, Economía y mercado. De «Más competencia» a «Más regulación». Zona 2 de cinco. Margen de 1 a 3. Vertical, de abajo arriba, Transición energética. De «Cambio gradual» a «Cambio rápido». Zona 4 de cinco. Margen de 3 a 5.</figcaption></figure></aside>
+    </div></section>
+  </main>
+  <footer class="pie"><div class="limite"><span>Muestra del sistema de diseño</span><a class="enlace" href="#portada">Volver arriba</a></div></footer>
+</body></html>

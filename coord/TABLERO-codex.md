@@ -12,9 +12,9 @@ Primera versión preparada por Claude el 1-dic; a partir de aquí lo mantiene Co
 
 | ID | P | Tarea | Depende de | Criterio de hecho | Estado |
 | --- | --- | --- | --- | --- | --- |
-| X-001 | P0 | **Arranque:**<br>- leer `AGENTS.md`, el protocolo, las decisiones, `spec/producto-v2.md` y `design/brief.md`;<br>- pedir a Guille permisos y red;<br>- proponerle las dependencias de la web (P-025);<br>- comprobar que `npm run check` pasa y que puedes hacer commit y push desde tu sandbox. | — | Nota en `coord/ESTADO-codex.md`; dependencias anotadas en tu buzón | pendiente |
-| X-101 | P0 | **Investigación de diseño:** de 15 a 20 referencias de al menos tres sectores lejanos a la política, con capturas en escritorio y móvil | X-001 | `design/referencias.md` con qué tomarías de cada una y por qué | pendiente |
-| X-102 | P0 | **Tres direcciones** con maquetas HTML (portada, tarjeta de caso y mapa, en móvil y escritorio) y capturas; pregunta a Guille con tu recomendación (puerta 2) | X-101 | `design/direcciones/` completo; pregunta hecha o en tu buzón | pendiente |
+| X-001 | P0 | **Arranque:**<br>- leer `AGENTS.md`, el protocolo, las decisiones, `spec/producto-v2.md` y `design/brief.md`;<br>- pedir a Guille permisos y red;<br>- proponerle las dependencias de la web (P-025);<br>- comprobar que `npm run check` pasa y que puedes hacer commit y push desde tu sandbox. | — | Nota en `coord/ESTADO-codex.md`; dependencias anotadas en tu buzón | en revisión ([PR #2](https://github.com/guille-hash/entenderse/pull/2)), dependencias aprobadas en BZ-001 |
+| X-101 | P0 | **Investigación de diseño:** de 15 a 20 referencias de al menos tres sectores lejanos a la política, con capturas en escritorio y móvil | X-001 | `design/referencias.md` con qué tomarías de cada una y por qué | en revisión ([PR #3](https://github.com/guille-hash/entenderse/pull/3)), 16 referencias con 32 capturas locales |
+| X-102 | P0 | **Tres direcciones** con maquetas HTML (portada, tarjeta de caso y mapa, en móvil y escritorio) y capturas; pregunta a Guille con tu recomendación (puerta 2) | X-101 | `design/direcciones/` completo; pregunta hecha o en tu buzón | en revisión ([PR #4](https://github.com/guille-hash/entenderse/pull/4)), tres maquetas y 36 capturas presentadas en BZ-003 |
 | X-103 | P0 | **Esqueleto de `app/`:** multilingüe desde el día 1, CSP estricta y sin terceros. Consume `core/` y `data/ejemplo/` con el aviso «datos de ejemplo». Playwright con una prueba de humo y capturas | C-101, P-025 | CI en verde; capturas en `tests/e2e/capturas/X-103/` | pendiente |
 | X-104 | P0 | **Entorno privado de vista previa:** Cloudflare Pages con Access. Hasta que exista, vista previa local y capturas en cada PR | P-002 | La URL privada y `*.pages.dev` (también las vistas previas) solo se abren con invitación | bloqueada (cuenta de Cloudflare) |
 | X-106 | P0 | **Auditoría adversarial** de la migración del 29-N (C-103): simetría, cobertura y valores mal asignados | C-103 | Informe en `coord/revisiones/` | pendiente |
@@ -23,7 +23,7 @@ Primera versión preparada por Claude el 1-dic; a partir de aquí lo mantiene Co
 
 | ID | P | Tarea | Depende de | Criterio de hecho | Estado |
 | --- | --- | --- | --- | --- | --- |
-| X-201 | P0 | **Sistema de diseño** con la dirección elegida: tokens en tema claro y oscuro, componentes base y página de muestra | Puerta 2 | Página de muestra con capturas | pendiente |
+| X-201 | P0 | **Sistema de diseño** con la dirección elegida: tokens en tema claro y oscuro, componentes base y página de muestra | Puerta 2 | Página de muestra con capturas | en revisión ([PR #5](https://github.com/guille-hash/entenderse/pull/5)), [muestra y cuatro capturas](../design/sistema/README.md), puerta 2 resuelta en BZ-003 |
 | X-202 | P0 | **Tarjeta de caso:** opciones barajadas, «Lo diría de otra forma», «No lo tengo claro», saltar, progreso y guardado local en IndexedDB | X-201, C-101, C-108 | e2e en verde | pendiente |
 | X-203 | P0 | **Tu mapa:** tiras por eje con margen y fiabilidad, perfil y resumen 2D con aviso de que comprime; colocación de los polos según `design/brief.md` | X-201, C-102 | e2e y capturas | pendiente |
 | X-204 | P0 | **Comparación a ciegas** con revelado (una a una o todas), cobertura, empates y coincidencias con las propuestas más lejanas (puentes) | X-201, C-102, C-206 | e2e y capturas | pendiente |
