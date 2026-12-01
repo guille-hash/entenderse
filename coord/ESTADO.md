@@ -9,7 +9,7 @@
 | # | Qué | Para cuándo | Si no llega |
 | --- | --- | --- | --- |
 | 1 | Activar en GitHub «Keep my email addresses private» (Settings → Emails; P-028) | Hoy | No se fusiona ningún PR: cada fusión publicaría tu correo real |
-| 2 | Poner la tarea programada «Entenderse · Claude trabaja su tablero» en modo Auto y crear la ejecución cada hora de Codex, si aún no están | Hoy | Los agentes solo trabajan cuando abres una sesión |
+| 2 | Tu parte de las tareas programadas: la de Claude ya está en modo Auto (2-dic). Falta confirmar que has creado la ejecución cada hora de Codex, en modo local sobre su carpeta | Hoy | Codex solo trabaja cuando abres una sesión suya, y los PR de Claude esperan su veredicto |
 | 3 | Pedir presupuesto a abogados y elegir uno (P-005). Perfil y dónde buscar en `coord/revisores.md` | 11-dic | Sin dictamen el 8-ene, la beta va con plantillas (P-019). El paquete para el abogado ya está listo (`legal/beta/`) |
 | 4 | Hecho el 2-dic: cuenta de Cloudflare y autorización A-004. Cuando Codex empiece X-104, te pedirá acceso a la cuenta (inicio de sesión o token limitado) | 11-dic | Sin vista previa privada; si no está el 8-ene, la beta se retrasa |
 | 5 | Enviar, si quieres, el correo a More in Common (P-027; borrador en `coord/borradores/permiso-more-in-common.md`) | 18-dic | La empatía del lanzamiento usa solo datos del CIS y del INE |
