@@ -120,6 +120,20 @@ describe('cerrojo de sesiones', () => {
     expect(cerrojo(repo, ['tomar', 'claude'], { env: { CERROJO_CAMBIOS_MIN: '0', CERROJO_CADUCADO_H: '0' } }).codigo).toBe(0);
   });
 
+  it('ve también un archivo modificado sin preparar', () => {
+    fs.appendFileSync(path.join(repo, '.gitignore'), '# cambio sin preparar\n');
+    expect(cerrojo(repo, ['tomar', 'claude']).codigo).toBe(3);
+  });
+
+  it('ve un archivo editado dentro de una carpeta nueva', () => {
+    const carpeta = path.join(repo, 'nueva');
+    fs.mkdirSync(carpeta);
+    fs.writeFileSync(path.join(carpeta, 'archivo.txt'), 'reciente');
+    const antiguo = new Date(Date.now() - 5 * 3600_000);
+    fs.utimesSync(carpeta, antiguo, antiguo);
+    expect(cerrojo(repo, ['tomar', 'claude']).codigo).toBe(3);
+  });
+
   it('el hook vincula el cerrojo a la sesión de Claude Code que lo toma, lo renueva y lo suelta al cerrar', () => {
     const tomado = cerrojo(repo, ['tomar', 'claude', '--tarea', 'inicio']);
     expect(tomado.codigo).toBe(0);
@@ -131,8 +145,11 @@ describe('cerrojo de sesiones', () => {
         tool_input: { command: 'node scripts/cerrojo.mjs tomar claude --tarea inicio' },
         tool_response: { stdout: salida, stderr: '' },
       });
-    // Otra sesión cuyo «tomar» falló no se vincula.
-    expect(cerrojo(repo, ['hook', 'claude'], { entrada: evento('S0', 'claude: OCUPADO por la sesión …') }).codigo).toBe(0);
+    // Otra sesión cuyo «tomar» falló no se vincula, aunque su salida real cite la sesión ganadora.
+    const fallido = cerrojo(repo, ['tomar', 'claude', '--tarea', 'inicio']);
+    expect(fallido.codigo).toBe(3);
+    expect(fallido.salida).toContain(tomado.salida);
+    expect(cerrojo(repo, ['hook', 'claude'], { entrada: evento('S0', fallido.salida) }).codigo).toBe(0);
     expect(leerCerrojo(repo).sesion_claude).toBeNull();
     expect(cerrojo(repo, ['hook', 'claude'], { entrada: evento('S1', tomado.salida) }).codigo).toBe(0);
     expect(leerCerrojo(repo).sesion_claude).toBe('S1');

@@ -50,7 +50,7 @@ Reglas comunes de los dos agentes. Las propias de cada uno están en `CLAUDE.md`
 
 - **`node scripts/cerrojo.mjs estado [agente]`:** informa sin escribir nada. Sale con 0 si está libre o caducado, 3 si está ocupado y 2 si hay un error. Sin agente, muestra los dos.
 - **`tomar <agente> --tarea inicio`:** imprime la sesión, que hay que guardar. Hay un solo cerrojo por agente en todo el repo: mira los de todos los worktrees.
-- **Si `tomar` sale con 3 aunque `estado` dijera libre,** otra sesión ha ganado la carrera, o la copia tiene cambios recientes: termina sin tocar nada. `tomar` trabaja en exclusión mutua, así que solo puede ganar uno.
+- **Si `tomar` sale con 3 aunque `estado` dijera libre,** otra sesión ha ganado la carrera, o la copia tiene cambios recientes: termina sin tocar nada. `tomar` trabaja en exclusión mutua dentro de cada worktree (cada agente trabaja solo en el suyo), así que solo puede ganar uno.
 - **Cualquier salida distinta de 0** (2 por un error, 4 por un cerrojo ajeno) significa no tocar nada.
 - **Guarda contra sesiones vivas que no renuevan:** con la copia sucia, `tomar` no toma un cerrojo caducado (ni ausente) si hay cambios de hace menos de 60 minutos o si caducó hace menos de 3 horas. La recuperación (§5) llega en una ejecución posterior.
 - **Renovación automática de Claude:** los hooks de `.claude/settings.json` vinculan el cerrojo a la sesión de Claude Code que lo toma, lo renuevan cada vez que usa una herramienta y lo sueltan al cerrarse. Si los hooks no funcionan (por ejemplo, en una sesión donde no se carguen), se renueva a mano con `renovar <agente> <sesión>` al cerrar cada tarea y al menos cada 30 minutos.

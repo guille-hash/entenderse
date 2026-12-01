@@ -175,13 +175,31 @@ function enExclusion(dir, agente, fn) {
   }
 }
 
-/** Cambios sin commitear en este checkout (rutas relativas). */
+/**
+ * Cambios sin commitear en este checkout (rutas relativas), también los de
+ * archivos dentro de carpetas nuevas. Sin trim: cada entrada empieza por dos
+ * letras de estado que pueden ser espacios (« M ruta»).
+ */
 function cambiosEnCopia() {
-  const salida = git(['status', '--porcelain', '-z']) ?? '';
-  return salida
-    .split('\0')
-    .filter((e) => e.length > 3)
-    .map((e) => e.slice(3));
+  let salida;
+  try {
+    salida = execFileSync('git', ['status', '--porcelain', '-z', '--untracked-files=all'], {
+      cwd: RAIZ,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+  } catch {
+    return [];
+  }
+  const partes = salida.split('\0');
+  const rutas = [];
+  for (let i = 0; i < partes.length; i++) {
+    const entrada = partes[i];
+    if (entrada.length < 4) continue;
+    rutas.push(entrada.slice(3));
+    if (entrada[0] === 'R' || entrada[0] === 'C') i++; // la ruta de origen viene en la parte siguiente
+  }
+  return rutas;
 }
 
 function cambioMasReciente(rutas) {
@@ -339,7 +357,11 @@ switch (orden) {
         // fallido no la imprime).
         const orden = String(entrada.tool_input?.command ?? '');
         const acabaDeTomarlo = new RegExp(`cerrojo(\\.mjs)?["']?\\s+(--\\s+)?tomar\\s+${agente}\\b`).test(orden);
-        const suSalida = JSON.stringify(entrada.tool_response ?? '').includes(actual.sesion);
+        // Una línea de la salida tiene que ser exactamente la sesión: así no vale
+        // el «OCUPADO por la sesión …» de un tomar fallido.
+        const respuesta = entrada.tool_response;
+        const textos = typeof respuesta === 'string' ? [respuesta] : Object.values(respuesta ?? {}).filter((v) => typeof v === 'string');
+        const suSalida = textos.some((t) => t.split(/\r?\n/).some((l) => l.trim() === actual.sesion));
         if (acabaDeTomarlo && suSalida && minutosDesde(actual.inicio) < 5) {
           escribirAtomico(ruta, { ...actual, sesion_claude: idSesion, latido: new Date().toISOString() });
         }
