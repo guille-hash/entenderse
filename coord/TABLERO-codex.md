@@ -29,10 +29,10 @@ Primera versión preparada por Claude el 1-dic; a partir de aquí lo mantiene Co
 
 | ID | P | Tarea | Depende de | Criterio de hecho | Estado |
 | --- | --- | --- | --- | --- | --- |
-| X-301 | P0 | **Informe** web e imprimible, con los bloques de IA marcados y plantillas de respaldo; copia en archivo con contraseña (WebCrypto) y borrado total | C-206, C-301 | e2e y capturas | pendiente |
+| X-301 | P0 | **Informe** web e imprimible. Los bloques de IA llevan la marca visible, la marca legible por máquina (art. 50.2) en la página y en las exportaciones, y el aviso de que la IA puede equivocarse. Plantillas de respaldo; copia en archivo con contraseña (WebCrypto) y borrado total | C-206, C-301 | e2e y capturas | pendiente |
 | X-302 | P0 | **Pantallas de empatía:** «Lo que creemos del otro» y «Argumenta como el otro» | C-303 | e2e y capturas | pendiente |
 | X-303 | P0 | **Accesibilidad AA y rendimiento:** interactiva en menos de 2 s en un móvil medio con 4G; auditoría y correcciones | X-206 | Informe en `coord/revisiones/` | pendiente |
-| X-304 | P0 | **Consentimiento y llamada al servidor de IA** (C-305), con estados de error y de tope agotado | C-305 | e2e con el servidor simulado | pendiente |
+| X-304 | P0 | **Consentimiento y llamada al servidor de IA** (C-305), con estados de error, de tope agotado y de IA apagada: en la beta, la IA no se abre a testers sin dictamen | C-305 | e2e con el servidor simulado; el recorrido entero funciona con la IA apagada | pendiente |
 
 ## F4 · Lo que piensa España, con datos sintéticos (4–14 ene)
 
@@ -44,7 +44,7 @@ Primera versión preparada por Claude el 1-dic; a partir de aquí lo mantiene Co
 
 | ID | P | Tarea | Depende de | Criterio de hecho | Estado |
 | --- | --- | --- | --- | --- | --- |
-| X-501 | P0 | **Despliegue privado de la beta** con Access para 20–50 personas, y correcciones | X-104 | Testers dentro | pendiente |
+| X-501 | P0 | **Despliegue privado de la beta** con Access para 20–50 personas (el plan gratuito admite 50 usuarios, contando a Guille y a los revisores), y correcciones | X-104 | Testers dentro | pendiente |
 
 ## F6 · Lanzamiento (hasta el 1 mar)
 

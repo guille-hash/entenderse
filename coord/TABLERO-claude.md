@@ -22,10 +22,12 @@ Formato y reglas en `coord/PROTOCOLO.md` §8. Orden: P0 antes que P1 y respetand
 | C-103 | P0 | **Migración del 29-N** con `factory/migrar-29n`: test de 40, clave, opciones razonadas, ejes, temas, enunciados, posiciones y medidas a `data/*.json` v0, marcados «codificación con IA, pendiente de validación humana». | C-101 | Script reproducible con pruebas; los datos validan; informe de cobertura por candidatura; auditoría adversarial de Codex (X-106) | pendiente |
 | C-104 | P0 | **Resultados oficiales del 29-N** y composición del Congreso de la nueva legislatura, con fuente oficial y fecha, en `data/legislatura.json`; propuesta de candidaturas de referencia (P-009) | — | Fuente oficial citada; P-009 respondida o con su opción por defecto aplicada | pendiente |
 | C-105 | P0 | **Coste por informe con IA:** precios oficiales de la API y tokens medidos con los prompts reales; propuesta de tope para la beta (P-004) | — | Tabla con fuente y fecha en `spec/ia.md`; pregunta a Guille con el tope propuesto | en curso: estimación preliminar y tope propuesto el 1-dic; falta medir con los prompts reales (C-304) |
-| C-106 | P0 | **Revisores:** encargo del abogado y perfiles del politólogo y del panel plural, con dónde buscarlos, en `coord/revisores.md` (P-005 y P-006) | C-004 | Listo para que Guille contacte | pendiente |
+| C-106 | P0 | **Revisores:** perfiles del politólogo y del panel plural y dónde buscar a los tres (abogado, politólogo y panel), en `coord/revisores.md` (P-005 y P-006). El encargo del abogado ya está en `spec/legal.md` §6 | C-004 | Listo para que Guille contacte | pendiente |
 | C-107 | P0 | **Dominios:** registrador europeo verificado que venda .se y .es, pasos de compra y DNS en Cloudflare (P-001) | — | Guía en `coord/PREGUNTAS.md`, con fuentes y fecha | pendiente |
 | C-108 | P1 | **Términos vetados:** siglas, líderes, lemas, palabras bandera y nombres de partidos en botones, en `content/terminos-vetados.json`, con prueba automática sobre el banco y los textos | C-101 | Prueba dentro de `npm run check` | pendiente |
 | C-109 | P0 | **Revisar los PR de Codex** con el formato F26 | — | Veredicto en cada PR en la sesión siguiente a su apertura | continuo |
+| C-110 | P0 | **Estatutos de la asociación** (borrador): fines; neutralidad e independencia (sin dinero de partidos ni de organizaciones con agenda electoral, con financiadores públicos); protección de datos y órganos. Es para que los fundadores firmen el acta en diciembre y el abogado lo revise en su reunión inicial (E0, 23-dic) | P-007 | Borrador listo antes del 15-dic | pendiente |
+| C-111 | P0 | **Paquete de la beta para el abogado (E1):** condiciones de la beta, aviso a testers por capas, consentimiento de la IA, flujo de datos con Cloudflare y el proveedor de IA, registro de actividades y EIPD breve del informe con IA | C-106 | Entregado antes del 18-dic, para el dictamen del 8-ene | pendiente |
 
 ## F2 · De los casos al mapa (9–22 dic) · sale cuando Guille revisa el banco (puerta 3)
 
@@ -43,11 +45,11 @@ Formato y reglas en `coord/PROTOCOLO.md` §8. Orden: P0 antes que P1 y respetand
 
 | ID | P | Tarea | Depende de | Criterio de hecho | Estado |
 | --- | --- | --- | --- | --- | --- |
-| C-301 | P0 | **Redactor del informe de criterio** (F8 adaptado) en `ia/prompts/`, con esquema de salida y plantillas de respaldo | C-206 | La salida valida; ninguna mención a partidos ni consejo de voto en 1.000 generaciones de prueba | pendiente |
+| C-301 | P0 | **Redactor del informe de criterio** (F8 adaptado) en `ia/prompts/`, con esquema de salida, marca legible por máquina (art. 50.2) y plantillas de respaldo | C-206 | La salida valida; ninguna mención a partidos ni consejo de voto en 1.000 generaciones de prueba hechas con datos sintéticos | pendiente |
 | C-302 | P0 | **Redactor del informe de empatía** (solo datos reales con fuente) y **lector de texto libre** (F6) | C-303 | Ídem | pendiente |
 | C-303 | P0 | **Contenidos de empatía:** «Lo que creemos del otro» y «Argumenta como el otro» (F18), con CIS, More in Common y el paquete del 29-N | C-201 | Cada dato con fuente y fecha; intercambio de etiquetas; revisión de Codex | pendiente |
 | C-304 | P0 | **Evaluación simétrica de la IA:** 500 pares espejo (extensión, tono y adjetivos valorativos), sin partidos ni consejo de voto | C-301, C-302 | Semáforo en verde en `coord/revisiones/` | pendiente |
-| C-305 | P0 | **Servidor de IA** (Cloudflare Worker en `ia/servidor/`): clave como secreto, tope diario y mensual, sin registros de contenido, consentimiento y minimización | C-301 | Pruebas en verde; desplegado en el entorno privado cuando haya cuenta (P-002) | pendiente |
+| C-305 | P0 | **Servidor de IA** (Cloudflare Worker en `ia/servidor/`): clave como secreto, tope diario y mensual y consentimiento. Registros desactivados (`observability.enabled = false`, sin `console.log` de contenido), sin el correo del token de Access y con minimización. Adaptador para la API de Anthropic y para Claude en la UE vía Bedrock (P-018) | C-301 | Pruebas en verde, incluida una que compruebe que no se registra contenido; desplegado en el entorno privado cuando haya cuenta (P-002); abierto a testers solo con el dictamen | pendiente |
 | C-306 | P1 | **Protocolo de testimonios** (F16) para después del lanzamiento | — | Documento en `content/empatia/` | pendiente |
 | C-307 | P1 | **Mesa compartida** sin servidor: especificación para después del lanzamiento | C-102 | Especificación en `spec/` | pendiente |
 
@@ -74,7 +76,7 @@ Las tareas detalladas salen de `spec/datos-publicos.md`. No se recoge ningún da
 
 | ID | P | Tarea | Depende de | Criterio de hecho | Estado |
 | --- | --- | --- | --- | --- | --- |
-| C-601 | P0 | **Paquete para el abogado** (F11): mapa del tratamiento, EIPD, memorando sobre el Reglamento de IA y preguntas | C-106, C-404 | Entregado | pendiente |
-| C-602 | P0 | **Borrador de estatutos** de la asociación, con cláusulas de neutralidad e independencia | P-007 | Listo para los fundadores | pendiente |
+| C-601 | P0 | **Paquete del lanzamiento para el abogado** (E2, F11): mapa del tratamiento, EIPD del informe con IA y de la donación, memorando sobre el Reglamento de IA y preguntas pendientes | C-111, C-404 | Entregado a tiempo para el dictamen del 12-feb | pendiente |
+| C-602 | — | (Los estatutos de la asociación pasan a C-110, en F1) | — | — | movida |
 | C-603 | P0 | **Textos legales:** aviso legal, privacidad y consentimientos (puerta 4) | C-601 | Visto bueno del abogado y de Guille | pendiente |
 | C-604 | P0 | **Lista de lanzamiento** y primer despliegue público (puerta 5) | Todo | OK escrito de Guille en «Autorizaciones» | pendiente |

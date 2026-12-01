@@ -66,7 +66,11 @@ Antes de nada, lee:
 - **La pantalla de donación aparece al final,** tras el resultado. Dice con claridad qué se envía y qué no, sin patrones oscuros, con un contador de personas que han aportado y un enlace al panel. Nunca condiciona el uso de la web.
   - No recoge datos reales hasta que Guille lo autorice tras el dictamen del abogado (D-015).
   - Prepara variantes del mensaje para probarlas; nunca variantes de la obligación.
-- **Los bloques de texto generados por IA** llevan la marca visible «Redactado con IA a partir de tus respuestas» (art. 50 del Reglamento de IA), y la interfaz sigue funcionando con plantillas si la IA falla.
+- **Los bloques de texto generados por IA** llevan:
+  - la marca visible «Redactado con IA a partir de tus respuestas» (art. 50.1 del Reglamento de IA);
+  - una marca legible por máquina en la página y en las exportaciones (art. 50.2);
+  - el aviso de que la IA puede equivocarse.
+- **La interfaz funciona entera con plantillas** si la IA falla, se agota el tope o no está activada. En la beta, la IA no se abre a testers sin el dictamen del abogado (`spec/legal.md` §1).
 
 ## 5. Lo que nunca haces sin el OK escrito de Guille en `coord/DECISIONES.md` («Autorizaciones»)
 

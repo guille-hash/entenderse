@@ -86,7 +86,7 @@ Se mantienen del plan de octubre: autonomía y no moderación, incertidumbre vis
 | Momento | Qué sale | Con qué |
 | --- | --- | --- |
 | Recorrido sin IA | Nada | — |
-| Informe con IA | Textos de los casos, opciones elegidas, palabras libres confirmadas, posición y margen por eje e importancias. Nunca el contexto personal, salvo que la persona lo pida, ni nada de partidos. | Consentimiento explícito y separado; servidor propio sin registros y API de IA sin conservación (`spec/legal.md`) |
+| Informe con IA | Textos de los casos, opciones elegidas, palabras libres confirmadas, posición y margen por eje e importancias. Nunca el contexto personal, salvo que la persona lo pida, ni nada de partidos. | Consentimiento explícito y separado. Nuestro servidor no guarda nada (registros desactivados). El proveedor de IA conserva los datos hasta 30 días, salvo retención cero o Claude en la UE (P-018). No se abre a testers sin dictamen (`spec/legal.md` §1) |
 | Donación (después del lanzamiento) | Respuestas cerradas aleatorizadas y contexto en tramos gruesos; ni IP ni texto libre | Consentimiento explícito y separado; relé que retira la IP (`spec/datos-publicos.md`) |
 
 ## 6. Las piezas
@@ -186,15 +186,24 @@ Panel público de medias y distribuciones de las opiniones y del contexto de qui
 
 - **Prohibido:** ver partidos, siglas, candidaturas, la comparación o las afinidades; aconsejar el voto (se niega de forma explícita); hablar como votante; inventar datos, voces o testimonios; intentar convencer; usar adjetivos valorativos sobre la persona.
 - **Modelo:** el más capaz disponible por API (hoy, Claude Opus 5.5), con la versión fijada en cada lanzamiento. Los prompts viven versionados en `ia/prompts/`, con sus pruebas.
-- **Servidor:** un Worker de Cloudflare guarda la clave y aplica un tope de gasto (diario y mensual); no registra contenido ni guarda nada. Si se agota el tope o falla la IA, salen las plantillas y se avisa.
-- **Consentimiento y marca:** se pide antes del primer uso, separado de todo lo demás. Cada bloque generado lleva la marca visible «Redactado con IA a partir de tus respuestas» (art. 50 del Reglamento de IA) y un enlace a cómo se hace.
+- **Servidor:** un Worker de Cloudflare guarda la clave y aplica un tope de gasto (diario y mensual). No guarda nada:
+  - sus registros se desactivan (`observability.enabled = false`, que no viene por defecto);
+  - no hay `console.log` de contenido;
+  - no recibe el correo del token de Access.
+  
+  Si se agota el tope o falla la IA, salen las plantillas y se avisa.
+- **Proveedor:** la API de Anthropic conserva entradas y salidas hasta 30 días, salvo acuerdo de retención cero; la alternativa es Claude en la UE con Amazon Bedrock. El adaptador admite las dos vías y Guille elige con el abogado (P-018).
+- **Consentimiento y marca:** se pide antes del primer uso, separado de todo lo demás. Cada bloque generado lleva la marca visible «Redactado con IA a partir de tus respuestas» (art. 50.1 del Reglamento de IA), una marca legible por máquina en la página y en las exportaciones (art. 50.2) y un enlace a cómo se hace. Se avisa de que la IA puede equivocarse.
 - **Evaluación antes de la beta (F9 adaptado):**
   - 500 pares de perfiles espejo, comparando extensión, tono, adjetivos valorativos y matices en cada par;
   - intercambio de etiquetas;
   - comprobación automática de que no aparece ningún partido ni consejo de voto;
   - lectura del panel plural sobre una muestra.
 - **Usos de Guille:** sus pruebas personales con su propia cuenta de Claude. A terceros, la IA solo llega por API con tope (D-013 y D-016). El coste por informe y el tope de la beta los estima la tarea C-106.
-- **Encaje legal:** la IA queda fuera de la comparación para no convertir la web en una aplicación de consejo de voto con IA (anexo III 8(b), desde el 2-dic-2027). Pendiente del dictamen (`spec/legal.md`).
+- **Encaje legal:**
+  - **Reglamento de IA:** la IA queda fuera de la comparación para no convertir la web en una aplicación de consejo de voto con IA (anexo III 8(b), desde el 2-dic-2027). Aun así, la Comisión podría evaluar la web como un todo (borrador de directrices, ap. 75).
+  - **LOPDGDD, el riesgo mayor:** si el abogado entiende que el informe sirve para «identificar la ideología» (art. 9.1), el consentimiento no basta. Quedarían los planes B de `spec/legal.md` §3.2: solo plantillas, IA en el dispositivo o «llévatelo a tu asistente».
+  - **Hasta el dictamen,** ninguna respuesta real de otra persona sale hacia una API de IA.
 
 ## 8. Datos, fuentes y método
 
@@ -266,8 +275,8 @@ Panel público de medias y distribuciones de las opiniones y del contexto de qui
 | F2 De los casos al mapa | 9–22 dic | Banco ola 1 (40–60), auditoría simétrica (F4, F9), posiciones por caso y recorrido completo sin IA | Guille revisa el banco (puerta 3) |
 | F3 Empatía e informes | 21 dic–10 ene | «Lo que creemos del otro», «Argumenta como el otro», informes con IA y su evaluación, servidor con tope y protocolo de testimonios | Evaluación simétrica de la IA en verde |
 | F4 Lo que piensa España | 4–14 ene | Donación, agregación y panel con datos sintéticos (sin datos reales, D-015) | Pruebas de umbrales y de reidentificación en verde |
-| F5 Beta privada | 15 ene–7 feb | 20–50 personas diversas con acceso privado, correcciones y ola 2 del banco | Correcciones bloqueantes cerradas |
-| F6 Legal y lanzamiento | 25 ene–1 mar | Dictamen, asociación, textos legales (puerta 4) y despliegue público (puerta 5) | Visto bueno escrito del abogado y de Guille |
+| F5 Beta privada | 15 ene–7 feb | 20–50 personas diversas con acceso privado (Access: 50 usuarios en el plan gratuito), correcciones y ola 2 del banco. La IA para testers, solo con el dictamen de la beta (antes del 8-ene); si no llega, beta con plantillas (P-019) | Correcciones bloqueantes cerradas |
+| F6 Legal y lanzamiento | Desde diciembre hasta el 1 mar | Acta de la asociación en diciembre (su inscripción puede tardar tres meses); dictamen del lanzamiento antes del 12-feb; textos legales (puerta 4) y despliegue público (puerta 5) | Visto bueno escrito del abogado y de Guille |
 | Después | Desde el 1 mar | Apertura de la donación con dictamen, Mesa compartida, Tu bolsillo, testimonios, traducciones y mantenimiento mensual; veda del 18 al 22-may | — |
 
 Es un calendario apretado y con Navidad en medio. La ruta crítica es el banco ola 1, el dictamen legal y la asociación. Si la puerta 3 se retrasa más allá del 23-dic, se recorta el alcance (solo la ola 1 en la beta) antes de mover la fecha de la beta. Cualquier cambio de fecha lo decide Guille.
@@ -286,6 +295,7 @@ Es un calendario apretado y con Navidad en medio. La ruta crítica es el banco o
 | --- | --- |
 | Posiciones de partidos codificadas por IA y con fiabilidad baja | Validación por un politólogo, ejes comparables limitados, cobertura visible y empates declarados |
 | Sesgo de la IA en los informes | La IA no ve partidos; perfiles espejo e intercambio de etiquetas antes de la beta; panel plural; plantillas de respaldo |
+| Informe con IA contrario al art. 9.1 LOPDGDD | Dictamen antes de la beta; plantillas siempre disponibles; planes B de `spec/legal.md` §3.2 |
 | Donación de opiniones contraria al art. 9.1 LOPDGDD | No se abre sin dictamen (D-015); anonimización en origen y relé que retira la IP |
 | Algo agregado que se lea como sondeo (LOREG) | Nunca voto ni afinidades por partido; veda de cinco días; consulta al abogado |
 | Calendario | Recorte de alcance antes que de calidad; puertas con fechas claras |

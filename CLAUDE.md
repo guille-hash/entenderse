@@ -61,6 +61,7 @@ Vale también para la tarea programada de cada hora, cuyo texto es «Trabaja tu 
 - Enviar correos o mensajes en nombre de nadie.
 - Tocar cuentas (crearlas o cambiar sus ajustes) o DNS.
 - Recoger datos reales de la donación (D-015).
+- Enviar a una API de IA respuestas reales de otras personas antes del dictamen del abogado (`spec/legal.md` §1, D-023).
 
 Lo que no esté autorizado se prepara hasta el último paso, se deja en `coord/PREGUNTAS.md` y espera.
 

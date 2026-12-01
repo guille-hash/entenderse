@@ -8,7 +8,9 @@
 2. Contratar GitHub Pro si tu cuenta no lo tiene (P-003).
 3. Crear la cuenta de Cloudflare y el token (P-002).
 4. Comprar entender.se y entenderse.es (P-001, cuando te deje el registrador).
-5. Buscar abogado, politólogo y panel (P-005 y P-006) y pensar en los tres fundadores (P-007).
+5. Pedir esta semana presupuesto a dos o tres abogados con el encargo de `spec/legal.md` §6 y elegir antes del 11-dic (P-005).
+6. Decidir los tres fundadores de la asociación para firmar el acta en diciembre (P-007).
+7. Buscar politólogo y panel plural (P-006).
 
 ## Claude
 
