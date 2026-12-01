@@ -1,0 +1,80 @@
+# Tablero de Claude
+
+Formato y reglas en `coord/PROTOCOLO.md` §8. Orden: P0 antes que P1 y respetando las dependencias. Estados: pendiente · en curso · en revisión (PR #n) · hecho · bloqueada (motivo).
+
+## F0 · Arranque (1–2 dic) · sale cuando Codex está trabajando
+
+| ID | P | Tarea | Depende de | Criterio de hecho | Estado |
+| --- | --- | --- | --- | --- | --- |
+| C-001 | P0 | Entrevista con Guille y registro de decisiones | — | D-001 a D-022 en `coord/DECISIONES.md`, con fecha, decisión y porqué | hecho |
+| C-002 | P0 | Repo, CI, cerrojo, repo privado en GitHub, ramas `claude` y `codex` y worktree de Codex | C-001 | PR de arranque con CI en verde; `main` protegida, o la falta de GitHub Pro anotada en PREGUNTAS; worktree en `..\criterio-web-codex` | en curso |
+| C-003 | P0 | `CLAUDE.md`, `AGENTS.md`, protocolo, tableros, preguntas y estado | C-001 | Revisados por un subagente independiente y corregidos | en curso |
+| C-004 | P0 | `spec/producto-v2.md`, `spec/datos-publicos.md`, `spec/legal.md` y `design/brief.md` | C-001 | Revisados por un subagente independiente y corregidos | en curso |
+| C-005 | P0 | Paquete de datos del 29-N en `fuentes/manual29n/`, con SHA-256 y procedencia | — | 310 archivos cuadran con `SHA256SUMS.txt`; `PROCEDENCIA.md` escrito | hecho |
+| C-006 | P0 | Tarea programada de cada hora y línea `/goal` de F1 | C-003 | Tarea creada; con el cerrojo ocupado termina sin tocar nada | pendiente |
+
+## F1 · Cimientos (2–11 dic) · sale cuando Guille elige la dirección de diseño (puerta 2)
+
+| ID | P | Tarea | Depende de | Criterio de hecho | Estado |
+| --- | --- | --- | --- | --- | --- |
+| C-101 | P0 | **Contrato de datos v0.** Esquemas Zod, exportados a JSON Schema en `data/schemas/`, para: ejes y temas; candidaturas; enunciados y posiciones (valor, margen, fuente, confianza y validación humana); casos y opciones (valor por eje, caso hermano y anclas); respuestas y registro de la persona; resultados; plantillas de texto; fuentes y versiones. Datos de ejemplo inventados en `data/ejemplo/`. Validación dentro de `npm run check`. Resumen en `spec/contrato-datos.md`. | C-002 | `npm run check` valida `data/ejemplo/`; revisión de Codex con veredicto | pendiente |
+| C-102 | P0 | **Motor v0** en `core/`: posición por eje con intervalo (remuestreo con semilla), comparación sobre base común, ponderación por tema e importancia, cobertura mínima, contraste con dos métodos, empates, coincidencias, criterio propio y puentes. Pruebas de control F7: votante aleatorio con 100.000 perfiles, persona sin opinión, autoafinidad, simetría y cálculos a mano. Método en `spec/metodo.md`. | C-101 | Pruebas en verde; informe de las pruebas de control en `spec/metodo.md`; revisión de Codex | pendiente |
+| C-103 | P0 | **Migración del 29-N** con `factory/migrar-29n`: test de 40, clave, opciones razonadas, ejes, temas, enunciados, posiciones y medidas a `data/*.json` v0, marcados «codificación con IA, pendiente de validación humana». | C-101 | Script reproducible con pruebas; los datos validan; informe de cobertura por candidatura; auditoría adversarial de Codex (X-106) | pendiente |
+| C-104 | P0 | **Resultados oficiales del 29-N** y composición del Congreso de la nueva legislatura, con fuente oficial y fecha, en `data/legislatura.json`; propuesta de candidaturas de referencia (P-009) | — | Fuente oficial citada; P-009 respondida o con su opción por defecto aplicada | pendiente |
+| C-105 | P0 | **Coste por informe con IA:** precios oficiales de la API y tokens medidos con los prompts reales; propuesta de tope para la beta (P-004) | — | Tabla con fuente y fecha en `spec/ia.md`; pregunta a Guille con el tope propuesto | pendiente |
+| C-106 | P0 | **Revisores:** encargo del abogado y perfiles del politólogo y del panel plural, con dónde buscarlos, en `coord/revisores.md` (P-005 y P-006) | C-004 | Listo para que Guille contacte | pendiente |
+| C-107 | P0 | **Dominios:** registrador europeo verificado que venda .se y .es, pasos de compra y DNS en Cloudflare (P-001) | — | Guía en `coord/PREGUNTAS.md`, con fuentes y fecha | pendiente |
+| C-108 | P1 | **Términos vetados:** siglas, líderes, lemas, palabras bandera y nombres de partidos en botones, en `content/terminos-vetados.json`, con prueba automática sobre el banco y los textos | C-101 | Prueba dentro de `npm run check` | pendiente |
+| C-109 | P0 | **Revisar los PR de Codex** con el formato F26 | — | Veredicto en cada PR en la sesión siguiente a su apertura | continuo |
+
+## F2 · De los casos al mapa (9–22 dic) · sale cuando Guille revisa el banco (puerta 3)
+
+| ID | P | Tarea | Depende de | Criterio de hecho | Estado |
+| --- | --- | --- | --- | --- | --- |
+| C-201 | P0 | **Codebook v2** (F1 adaptado): ejes D01–D11 con definición, polos y anclas; asignación de los 240 enunciados; nota de método | C-103 | En `data/` y en `spec/metodo.md`; revisión independiente | pendiente |
+| C-202 | P0 | **Banco de casos, ola 1** (40–60) en `content/casos/`: opciones con su mejor razón y su precio, caso hermano, valores, anclas a enunciados, «por qué mide» y «riesgo de sesgo»; selección exprés de unos 20 | C-201 | Valida contra el esquema; pasa C-108; al menos 4 casos por eje | pendiente |
+| C-203 | P0 | **Auditoría simétrica del banco:** F4 con un subagente independiente, auditoría adversarial de Codex (X-205) y correcciones | C-202 | Hallazgos de gravedad alta cerrados; métricas de equilibrio en `coord/revisiones/` | pendiente |
+| C-204 | P0 | **Posiciones de las candidaturas por caso,** a partir de enunciados y votaciones, con margen, fuente, cobertura y «pendiente de validación humana» | C-202, C-104 | Los datos validan; informe de cobertura; revisión de Codex | pendiente |
+| C-205 | P0 | **Pruebas de neutralidad F9** del motor con el banco real: votante aleatorio, autoafinidad, perfiles espejo e intercambio de etiquetas en las plantillas | C-102, C-204 | Panel de neutralidad con semáforo en `coord/revisiones/` | pendiente |
+| C-206 | P0 | **Plantillas** del informe sin IA y de la comparación a ciegas, con el mismo molde para todas las candidaturas | C-102 | Prueba de intercambio de etiquetas en verde | pendiente |
+| C-207 | P0 | **Puerta 3:** Guille revisa el banco ola 1, que se congela como banco v0.9 para la beta | C-203 | Su respuesta, en `coord/DECISIONES.md` | pendiente |
+
+## F3 · Empatía e informes con IA (21 dic–10 ene)
+
+| ID | P | Tarea | Depende de | Criterio de hecho | Estado |
+| --- | --- | --- | --- | --- | --- |
+| C-301 | P0 | **Redactor del informe de criterio** (F8 adaptado) en `ia/prompts/`, con esquema de salida y plantillas de respaldo | C-206 | La salida valida; ninguna mención a partidos ni consejo de voto en 1.000 generaciones de prueba | pendiente |
+| C-302 | P0 | **Redactor del informe de empatía** (solo datos reales con fuente) y **lector de texto libre** (F6) | C-303 | Ídem | pendiente |
+| C-303 | P0 | **Contenidos de empatía:** «Lo que creemos del otro» y «Argumenta como el otro» (F18), con CIS, More in Common y el paquete del 29-N | C-201 | Cada dato con fuente y fecha; intercambio de etiquetas; revisión de Codex | pendiente |
+| C-304 | P0 | **Evaluación simétrica de la IA:** 500 pares espejo (extensión, tono y adjetivos valorativos), sin partidos ni consejo de voto | C-301, C-302 | Semáforo en verde en `coord/revisiones/` | pendiente |
+| C-305 | P0 | **Servidor de IA** (Cloudflare Worker en `ia/servidor/`): clave como secreto, tope diario y mensual, sin registros de contenido, consentimiento y minimización | C-301 | Pruebas en verde; desplegado en el entorno privado cuando haya cuenta (P-002) | pendiente |
+| C-306 | P1 | **Protocolo de testimonios** (F16) para después del lanzamiento | — | Documento en `content/empatia/` | pendiente |
+| C-307 | P1 | **Mesa compartida** sin servidor: especificación para después del lanzamiento | C-102 | Especificación en `spec/` | pendiente |
+
+## F4 · Lo que piensa España, con datos sintéticos (4–14 ene)
+
+Las tareas detalladas salen de `spec/datos-publicos.md`. No se recoge ningún dato real (D-015).
+
+| ID | P | Tarea | Depende de | Criterio de hecho | Estado |
+| --- | --- | --- | --- | --- | --- |
+| C-401 | P0 | **Registro donado, aleatorización en el dispositivo y estimadores** (`stats/`) | C-101 | Pruebas de insesgadez con datos sintéticos | pendiente |
+| C-402 | P0 | **Agregación,** umbrales, supresión complementaria y ponderación con el INE | C-401 | Pruebas con datos sintéticos | pendiente |
+| C-403 | P0 | **Servidor mínimo de donación,** cerrado, y análisis de reidentificación con datos sintéticos | C-402 | Pruebas y análisis en `coord/revisiones/` | pendiente |
+| C-404 | P0 | **Borrador completo de la EIPD** | C-403 | Listo para el abogado | pendiente |
+| C-405 | P1 | **Modo simulación** de la donación para la beta | P-008 | Solo si Guille lo aprueba | pendiente |
+
+## F5 · Beta privada (15 ene–7 feb)
+
+| ID | P | Tarea | Depende de | Criterio de hecho | Estado |
+| --- | --- | --- | --- | --- | --- |
+| C-501 | P0 | **Plan de beta:** criterios para elegir 20–50 testers diversos, cuestionario de comprensión, texto de invitación (lo envía Guille) y aviso de privacidad para testers | C-106 | Listo antes del 8-ene | pendiente |
+| C-502 | P0 | **Correcciones de la beta** y ola 2 del banco (hasta unos 120 casos) | C-501 | Bloqueantes cerrados | pendiente |
+
+## F6 · Legal y lanzamiento (25 ene–1 mar)
+
+| ID | P | Tarea | Depende de | Criterio de hecho | Estado |
+| --- | --- | --- | --- | --- | --- |
+| C-601 | P0 | **Paquete para el abogado** (F11): mapa del tratamiento, EIPD, memorando sobre el Reglamento de IA y preguntas | C-106, C-404 | Entregado | pendiente |
+| C-602 | P0 | **Borrador de estatutos** de la asociación, con cláusulas de neutralidad e independencia | P-007 | Listo para los fundadores | pendiente |
+| C-603 | P0 | **Textos legales:** aviso legal, privacidad y consentimientos (puerta 4) | C-601 | Visto bueno del abogado y de Guille | pendiente |
+| C-604 | P0 | **Lista de lanzamiento** y primer despliegue público (puerta 5) | Todo | OK escrito de Guille en «Autorizaciones» | pendiente |

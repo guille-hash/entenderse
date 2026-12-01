@@ -1,0 +1,502 @@
+{
+ "1": {
+  "contexto": "Un desahucio es el desalojo de una vivienda ordenado por un juez, por ejemplo por impago. Se pregunta si antes debe exigirse un realojo público.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que realojar es tarea pública, y que sus retrasos no debe pagarlos un propietario con derecho a recuperar su casa."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: entiendo la protección, pero solo con plazos cortos; si la espera es indefinida, la acaban pagando los pequeños propietarios."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: para mí depende del propietario; no es igual una empresa con muchos pisos que un particular que vive de ese alquiler."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: creo que nadie vulnerable debería quedar en la calle, siempre que la vulnerabilidad se acredite con criterios claros y revisables."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que dejar a una familia vulnerable sin techo causa un daño difícil de reparar, sobre todo a menores y mayores."
+   }
+  ]
+ },
+ "2": {
+  "contexto": "La ley laboral fija un máximo de cuarenta horas semanales de trabajo ordinario, como promedio anual. Se pregunta si mantenerlo o reducirlo.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que la ley debe reducir la jornada; trabajar menos horas mejora la salud y la conciliación sin cobrar menos."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: veo bien reducirla por ley, pero de forma gradual y con ayudas para que las pequeñas empresas puedan adaptarse."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: para mí importa más que se cumpla la jornada real y se paguen las horas extra que cambiar la cifra legal."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: mantendría las cuarenta horas en la ley general, pero dejaría que convenios y empresas pacten jornadas menores donde sea viable."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que reducir horas por ley sin bajar sueldos encarece el empleo y pone en riesgo a muchas pequeñas empresas."
+   }
+  ]
+ },
+ "3": {
+  "contexto": "En el mercado eléctrico mayorista, todas las centrales cobran el precio de la oferta más cara necesaria para cubrir la demanda en cada momento.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que, si producen barato, deberían cobrar sus costes más un beneficio razonable, no el precio de la central más cara."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: aceptaría el mercado en tiempos normales, pero en crisis de precios pondría un tope temporal a lo que cobran estas centrales."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: acepto el precio de mercado si parte de lo que ganan cuando el precio sube mucho se usa para bajar la factura."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: mantendría el mismo precio para todas, pero fomentaría contratos a largo plazo para que los hogares no sufran los picos."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que cambiar las reglas solo a unas tecnologías frena la inversión y puede acabar encareciendo la luz."
+   }
+  ]
+ },
+ "4": {
+  "contexto": "El alquiler de temporada es por un tiempo limitado, por ejemplo por estudios o trabajo. El de vivienda habitual tiene por ley duraciones mínimas y más garantías.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que estudiantes y trabajadores desplazados necesitan contratos flexibles; con las mismas reglas, muchos propietarios dejarían de ofrecerlos."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: mantendría reglas distintas, pero vigilando que no se usen contratos de temporada cuando el inquilino vive allí de forma permanente."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: igualaría algunas garantías básicas del inquilino, pero no la duración mínima, que es justo lo que permite estancias cortas."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: pasado cierto tiempo, ya es su casa y merece la misma protección; dejaría reglas propias solo para estancias realmente cortas."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: si alguien vive ahí de forma estable, creo que merece la misma protección, sea cual sea el nombre del contrato."
+   }
+  ]
+ },
+ "5": {
+  "contexto": "El IRPF, el impuesto sobre la renta, se paga por tramos. Si los sueldos suben con los precios y los tramos no, se paga más sin ganar poder de compra.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: prefiero decidirlo cada año en el presupuesto; hacerlo automático resta ingresos públicos y ahorra más euros a quien más gana."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: no lo haría automático, pero sí actualizaría los tramos bajos cuando la inflación sea alta, para proteger las rentas modestas."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: lo haría solo cuando la inflación supere cierto nivel, para corregir los años malos sin atar las cuentas públicas en los normales."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: lo apoyo porque protege el poder de compra, siempre que se compense lo que se deja de recaudar."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que, sin actualizarlos, se paga más impuesto sin ganar más en realidad, y sin que el Parlamento lo vote."
+   }
+  ]
+ },
+ "6": {
+  "contexto": "El IPC mide cuánto suben los precios. Hoy la ley actualiza cada año las pensiones según la inflación media del año anterior.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: prefiero que la subida dependa también de la economía; atarla siempre a los precios carga la factura sobre los jóvenes."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: garantizaría el IPC a las pensiones bajas, pero en las más altas aceptaría subidas menores si la economía va mal."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: veo bien proteger el poder de compra, pero usaría una media de precios y salarios, para repartir el esfuerzo entre generaciones."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: lo mantendría como norma, pero revisaría la regla si el gasto en pensiones crece mucho más que la economía."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que un jubilado apenas puede compensar la subida de precios; sin esta garantía perdería poder de compra cada año."
+   }
+  ]
+ },
+ "7": {
+  "contexto": "Plantea el dilema clásico: menos impuestos y un Estado más pequeño, o más impuestos para financiar más sanidad, educación, pensiones y ayudas.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que la sanidad, la educación y las pensiones públicas protegen a todos cuando más lo necesitan, y eso exige financiarlas."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: no bajaría impuestos a costa de servicios, aunque sí revisaría el gasto que no funciona antes de pedir más esfuerzo."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: no elegiría en bloque; compararía servicio a servicio lo que cuesta con lo que aporta antes de bajar o subir impuestos."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: bajaría algo los impuestos, pero solo recortando gasto poco útil y sin tocar la protección de quien más lo necesita."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que cada persona administra mejor su dinero que el Estado, y prefiero decidir yo en qué gasto lo que gano."
+   }
+  ]
+ },
+ "8": {
+  "contexto": "Sería una ayuda universal por crianza: se cobraría por cada menor sin mirar la renta familiar. Existe en varios países europeos.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que la ayuda pública debe ir a quien la necesita; dársela a rentas altas cuesta mucho y aporta poco."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: prefiero ayudas según la renta, pero más sencillas de pedir, para que lleguen de verdad a las familias que las necesitan."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: la daría a todos, pero haría que tribute en el IRPF, para que las familias con más renta devuelvan una parte."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: la apoyo, pero empezaría por los niños más pequeños y la ampliaría poco a poco según lo permitan las cuentas."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que criar hijos beneficia a toda la sociedad, y una ayuda universal llega a todos sin trámites ni estigma."
+   }
+  ]
+ },
+ "9": {
+  "contexto": "Un concierto sanitario es un contrato por el que la sanidad pública paga a una clínica u hospital privado para que atienda a sus pacientes, gratis para ellos.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que ese dinero debería reforzar los centros públicos; derivar más pacientes debilita la sanidad pública a largo plazo."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: los usaría solo de forma puntual para listas de espera concretas, nunca como sustituto de contratar más personal público."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: no tengo una postura de principio; ampliaría o reduciría según qué salga mejor en coste y calidad, comparándolo caso a caso."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: los ampliaría para reducir esperas, pero con contratos temporales, control de calidad y sin quitar recursos a los centros públicos."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que lo importante es que el paciente sea atendido pronto; si la privada tiene capacidad libre, conviene usarla."
+   }
+  ]
+ },
+ "10": {
+  "contexto": "Los colegios concertados son centros privados que reciben dinero público a cambio de ser gratuitos en la enseñanza obligatoria y seguir normas públicas de admisión.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que las familias tienen derecho a elegir colegio; sin concierto, esa libertad quedaría solo para quien pueda pagar la privada."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: mantendría la financiación, pero exigiría a la concertada gratuidad real y que admita alumnado de todo tipo en igualdad."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: ni recortaría ni ampliaría por principio; ajustaría los conciertos a la demanda real de plazas de las familias en cada zona."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: priorizaría la pública al crear nuevas plazas, pero sin retirar conciertos a centros que hoy cubren una demanda real."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que el dinero público debe reforzar la escuela pública; financiar la concertada resta recursos y separa alumnos por nivel social."
+   }
+  ]
+ },
+ "11": {
+  "contexto": "La vivienda social es vivienda pública o protegida que se alquila o vende por debajo del precio de mercado a hogares con ingresos limitados.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que la vivienda pública es cara y lenta de construir; prefiero facilitar suelo y licencias para que se construya más."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: antes de construir más, gestionaría mejor la vivienda pública que ya existe y revisaría quién la ocupa."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: me importa menos quién la construya que el resultado; apoyaría la fórmula, pública o privada, que dé más viviendas asequibles por euro."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: la ampliaría, pero en alquiler y con revisión periódica de ingresos, para que llegue a quien la necesita en cada momento."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que sin suficiente vivienda pública los precios dependen solo del mercado, y muchos jóvenes y familias se quedan fuera."
+   }
+  ]
+ },
+ "12": {
+  "contexto": "El cheque escolar es una cantidad de dinero público que la familia entrega al colegio elegido; así, cada centro se financia según los alumnos que atrae.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que financiar colegios privados con dinero público debilita la escuela pública y separa a los alumnos según su origen social."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: entiendo la libertad de elegir, pero la limitaría a centros públicos y concertados, sin financiar colegios privados."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: lo aceptaría solo si los centros no pueden cobrar extra ni elegir alumnos; si no, favorecería a quien ya puede pagar."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: lo apoyo, pero con más cuantía para las familias con menos renta, para que poder elegir no dependa del dinero."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que la familia debe elegir colegio sin depender de su dinero, y la competencia anima a los centros a mejorar."
+   }
+  ]
+ },
+ "13": {
+  "contexto": "Una regularización extraordinaria permite, durante un plazo, que extranjeros que viven en España sin permiso lo obtengan si cumplen ciertos requisitos. En España ha habido varias.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que anima a venir de forma irregular esperando la siguiente, y es injusta con quien siguió la vía legal."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: no haría una regularización general, pero sí agilizaría las vías individuales para quien demuestre años aquí o una oferta de trabajo."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: la aceptaría una sola vez, con requisitos estrictos y junto a un control más firme de las entradas irregulares."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: la apoyo, pero con requisitos claros, como no tener antecedentes penales y llevar un tiempo mínimo en España."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que estas personas ya viven aquí; regularizarlas les permite trabajar con contrato, cotizar y salir de la economía sumergida."
+   }
+  ]
+ },
+ "14": {
+  "contexto": "Situación irregular es vivir en España sin permiso de residencia. Ya existen vías individuales, como el llamado arraigo, que exigen, entre otras cosas, un tiempo mínimo en España.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que quedarse de forma irregular no debería dar derecho a regularizarse; eso resta sentido a la vía legal."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: lo aceptaría caso a caso y de forma excepcional, pero no como norma general, para no animar a venir sin permiso."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: para mí depende de las necesidades del mercado laboral; lo vincularía a sectores donde faltan trabajadores."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: sí, porque ya contribuyen, siempre que acrediten el trabajo y los años aquí y no tengan antecedentes penales."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que quien trabaja y lleva años aquí ya forma parte de la sociedad; mantenerlo en la irregularidad favorece abusos laborales."
+   }
+  ]
+ },
+ "15": {
+  "contexto": "Es un paquete de normas de la UE, aprobado en 2024, que reparte responsabilidades sobre asilo entre países e incluye estudiar algunas solicitudes en la frontera con plazos cortos.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que los procedimientos rápidos en frontera estudian cada caso con poco tiempo y pueden desproteger a quien lo necesita."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: aplicaría el pacto, pero sin prisas en los procedimientos de frontera hasta asegurar asistencia legal y buenas condiciones de acogida."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: me parece razonable un sistema común, pero mi apoyo depende de que el reparto de responsabilidades entre países funcione de verdad."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: lo aplicaría a tiempo, pero con un control independiente en la frontera que garantice los derechos de cada solicitante."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que es un acuerdo común europeo; aplicarlo a tiempo da reglas claras, decisiones rápidas y más control de quién entra."
+   }
+  ]
+ },
+ "16": {
+  "contexto": "La ayuda al desarrollo es la ayuda pública a países con menos recursos. Readmitir es que un país acepte de vuelta a sus ciudadanos expulsados por estar en situación irregular.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que esta ayuda sirve para reducir la pobreza; recortarla perjudica a la población y puede dar más motivos para emigrar."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: condicionaría algunos visados, pero nunca la ayuda en salud o educación, porque ese recorte lo sufre la población, no su gobierno."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: prefiero premiar a los países que colaboran con más visados o ayuda, antes que sancionar a los que no lo hacen."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: lo haría, pero empezando por los visados y negociando, y dejando la ayuda al desarrollo como último recurso."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que la cooperación debe ser recíproca; si un país no readmite a los suyos, las expulsiones no se cumplen."
+   }
+  ]
+ },
+ "17": {
+  "contexto": "En España el aborto es legal a petición de la mujer hasta la semana 14. Los sanitarios pueden declararse objetores de conciencia y no practicarlo.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que contratar según la objeción discrimina a los profesionales por su conciencia, y objetar es un derecho que debe respetarse."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: me basta con garantizarlo cerca de casa y a tiempo, aunque sea en clínicas concertadas, sin exigirlo a cada hospital."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: exigiría al menos un hospital público que lo garantice en cada provincia, pero sin usar la objeción como criterio para contratar."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: creo que cada hospital debería garantizarlo, pero primero reorganizando su plantilla, y dejaría contratar según la objeción como último recurso."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que es una prestación legal y debe poder hacerse en el hospital público de cada zona, sin viajar lejos."
+   }
+  ]
+ },
+ "18": {
+  "contexto": "La educación afectivo-sexual trata el cuerpo, las relaciones, el consentimiento, la prevención de abusos y la salud sexual, con contenidos distintos según la edad.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que esta educación corresponde ante todo a las familias, según sus valores, y no debe ser obligatoria en la escuela."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: aceptaría contenidos de salud y prevención de abusos, pero lo afectivo y moral lo dejaría a las familias."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: la incluiría si las familias pueden conocer antes los materiales y quién los imparte, para que haya confianza entre escuela y casa."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: la apoyo si la imparten profesionales formados, con base científica y sin entrar en cuestiones morales que dividen a las familias."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que ayuda a prevenir abusos, embarazos no deseados y relaciones dañinas, y no todos los niños lo aprenden en casa."
+   }
+  ]
+ },
+ "19": {
+  "contexto": "En la renta puede marcarse una casilla para dar una pequeña parte del impuesto a la Iglesia católica, sin pagar más. Otra casilla es para fines sociales.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que el Estado debe ser neutral con las religiones; cada confesión debería financiarse con aportaciones directas de sus fieles."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: lo aceptaría durante un tiempo, pero con un plazo para que la Iglesia se financie solo con sus fieles."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: me parece bien la casilla si se abre en igualdad a otras confesiones, para que nadie tenga un trato especial."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: la mantendría, pero con cuentas públicas y detalladas, para que quien marca la casilla sepa a qué se destina."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que es una elección libre de cada contribuyente y respeta a quien quiere sostener su Iglesia y su labor social."
+   }
+  ]
+ },
+ "20": {
+  "contexto": "Según la ley estatal, violencia de género es la de un hombre contra la mujer que es o fue su pareja; tiene juzgados propios y, en algunos delitos, penas mayores.",
+  "opciones": [
+   {
+    "v": -2,
+    "texto": "Muy en contra: creo que esta violencia tiene causas propias, ligadas a la desigualdad entre hombres y mujeres, y necesita leyes y protección específicas."
+   },
+   {
+    "v": -1,
+    "texto": "Algo en contra: mantendría la protección específica, pero reforzaría también la de otras víctimas en el hogar, como mayores, menores u hombres."
+   },
+   {
+    "v": 0,
+    "texto": "En medio: mantendría los juzgados y la protección especializada, pero haría que las penas no dependan del sexo de quien agrede."
+   },
+   {
+    "v": 1,
+    "texto": "Algo a favor: las sustituiría por una ley de violencia en el hogar para todas las víctimas, conservando juzgados especializados y recursos de protección."
+   },
+   {
+    "v": 2,
+    "texto": "Muy a favor: creo que la ley debe proteger igual a toda víctima en el hogar, sin penas distintas según el sexo del agresor."
+   }
+  ]
+ }
+}
