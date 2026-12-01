@@ -1,0 +1,3673 @@
+{
+  "meta": {
+    "tipo": "terminos-vetados",
+    "version": "0.1.0",
+    "contrato": "0.2.0",
+    "fecha": "2026-12-02",
+    "generadoPor": "a mano (C-108)",
+    "datosDeEjemplo": false
+  },
+  "criterio": "Se vetan el nombre, las siglas y el lema completo de cada candidatura, sus líderes y cabezas de cartel, y las palabras bandera de cualquier lado; y la palabra distintiva de un nombre o lema cuando es la palabra principal de un botón, un título o un lema. «todo»: vetado en cualquier texto del banco y de la interfaz; «principal»: palabra corriente que solo se veta en botones, títulos y lemas.",
+  "terminos": [
+    {
+      "id": "TV-001",
+      "termino": "Adelante Andalucía",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "AA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial: «ADELANTE ANDALUCÍA (ADELANTE ANDALUCÍA)»; concurrió en solitario. La sigla «AA» es solo el identificador del paquete: no se ha visto en uso público y no se veta (casaría con «pilas AA»)."
+    },
+    {
+      "id": "TV-002",
+      "termino": "Adelante",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "AA"
+      ],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "Demócrata (16-oct-2026): cabezas de lista de Adelante Andalucía al Congreso",
+        "url": "https://www.democrata.es/elecciones-generales-espana/adelante-elige-a-siete-mujeres-y-un-hombre-sin-experiencia-institucional-como-cabezas-de-lista-al-congreso/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Palabra distintiva del nombre y forma corta con que lo nombra la prensa. Adverbio corriente: solo se veta en botones, títulos y lemas (D-022 la cita). También está en «Nuevo Extremeñismo-Adelante Extremadura», candidatura proclamada sin identificador en el paquete."
+    },
+    {
+      "id": "TV-003",
+      "termino": "Ara Més-Front Ampli",
+      "variantes": [
+        "Ara Més",
+        "ARAMÉS",
+        "ARAMÉS-EU-MS"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "ARAMÉS-FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial en Illes Balears: «ARAMÉS-FRONT AMPLI (ARAMÉS-EU-MS)». «Més» suelto no se veta: sin tilde coincide con «mes»."
+    },
+    {
+      "id": "TV-004",
+      "termino": "Més per Mallorca",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "ARAMÉS-FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Mallorca.com (16-oct-2026): pacto electoral de Ara Més con Sumar",
+        "url": "https://www.mallorca.com/en/magazin/news/ara-mes-sumar-election-pact-mallorca",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Partido de Ara Més, con Més per Menorca y Ara Eivissa; la coalición concurre con Sumar e Izquierda Unida (fuente en inglés)."
+    },
+    {
+      "id": "TV-005",
+      "termino": "Més per Menorca",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "ARAMÉS-FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Mallorca.com (16-oct-2026): pacto electoral de Ara Més con Sumar",
+        "url": "https://www.mallorca.com/en/magazin/news/ara-mes-sumar-election-pact-mallorca",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Partido de Ara Més (fuente en inglés)."
+    },
+    {
+      "id": "TV-006",
+      "termino": "Ara Eivissa",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "ARAMÉS-FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Mallorca.com (16-oct-2026): pacto electoral de Ara Més con Sumar",
+        "url": "https://www.mallorca.com/en/magazin/news/ara-mes-sumar-election-pact-mallorca",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Partido de Ara Més (fuente en inglés)."
+    },
+    {
+      "id": "TV-007",
+      "termino": "Bloque Nacionalista Galego",
+      "variantes": [
+        "Bloque Nacionalista Gallego"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "BNG"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial. La forma castellana no es oficial; se añade por prudencia."
+    },
+    {
+      "id": "TV-008",
+      "termino": "BNG",
+      "variantes": [
+        "B.N.G."
+      ],
+      "tipo": "sigla",
+      "candidaturas": [
+        "BNG"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "El BOE la imprime «BNG» y «B.N.G.»."
+    },
+    {
+      "id": "TV-009",
+      "termino": "Coalición Canaria",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "CC-1CAN"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial en Santa Cruz de Tenerife: «Coalición Canaria-Municipalistas Primero Canarias (CCa-1.ºCAN)»; en Las Palmas el orden es el inverso."
+    },
+    {
+      "id": "TV-010",
+      "termino": "Primero Canarias",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "CC-1CAN"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "RTVC (14-oct-2026): Primero Canarias y Coalición Canaria cierran su acuerdo para el 29-N",
+        "url": "https://rtvc.es/primero-canarias-coalicion-canaria-cierran-acuerdo-candidatura-unidad-canaria-29-n-14-octubre-2026/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Socio de CC en la candidatura: «Municipalistas Primero Canarias (1ºCAN)». En Las Palmas, «MUNICIPALISTAS PRIMERO CANARIAS-COALICIÓN CANARIA (1.ºCAN-CCa)» (BOE). «Primero» suelto no se veta."
+    },
+    {
+      "id": "TV-011",
+      "termino": "CC",
+      "variantes": [
+        "CCa",
+        "1.ºCAN",
+        "1ºCAN",
+        "1ªCAN"
+      ],
+      "tipo": "sigla",
+      "candidaturas": [
+        "CC-1CAN"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Coalición Canaria (9-nov-2026): CC y Primero Canarias presentan diez causas y cien medidas",
+        "url": "https://coalicioncanaria.org/cc-y-primero-canarias-presentan-diez-grandes-causas-y-cien-medidas-para-defender-canarias-en-madrid/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Siglas del BOE y de la web de CC («1ªCAN-CC»). «CC» suelta también casaría con «CC. OO.»: si un texto nombra un sindicato, revisar a mano."
+    },
+    {
+      "id": "TV-012",
+      "termino": "Chunta Aragonesista",
+      "variantes": [
+        "Chunta",
+        "CHA-Frente Amplio Aragón",
+        "CHA-Frente Amplio"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "CHA-FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial: «Chunta Aragonesista-Frente Amplio Aragón (CHA-IU-MS-FRENTE AMPLIO)», en Huesca y Zaragoza. La integran CHA, Izquierda Unida de Aragón, Movimiento Sumar, Partido Verde y Recortes Cero (web de CHA, 27-nov-2026)."
+    },
+    {
+      "id": "TV-013",
+      "termino": "CHA",
+      "variantes": [
+        "CHA-IU-MS-FRENTE AMPLIO"
+      ],
+      "tipo": "sigla",
+      "candidaturas": [
+        "CHA-FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Sigla de Chunta Aragonesista y de la candidatura."
+    },
+    {
+      "id": "TV-014",
+      "termino": "Partido Verde",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "CHA-FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "CHA (27-nov-2026): cierre de campaña de CHA-Frente Amplio Aragón",
+        "url": "https://www.chunta.org/cha-frente-amplio-aragon-pone-el-broche-final-a-la-campana-llamando-a-llenar-las-urnas-de-votos-aragonesistas-y-progresistas/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Integrante de CHA-Frente Amplio Aragón. [no verificado]: si es la federación aragonesa de Verdes Equo."
+    },
+    {
+      "id": "TV-015",
+      "termino": "Compromís",
+      "variantes": [
+        "Compromís: Front Valencià",
+        "Front Valencià",
+        "COMPROMIS-EUPV-PODEM-ERPV"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "COMPROMÍS-FV"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial: «COMPROMÍS: FRONT VALENCIÀ (COMPROMIS-EUPV-PODEM-ERPV)». La integran Compromís (Més Compromís e Iniciativa), EUPV, ERPV y Podem (NacióDigital, 18-oct-2026). En valenciano y catalán «compromís» es palabra corriente: con textos en esas lenguas, pasar a «principal» o añadir una excepción."
+    },
+    {
+      "id": "TV-016",
+      "termino": "Compromiso",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "COMPROMÍS-FV"
+      ],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Traducción castellana del nombre. Se veta en botones, títulos y lemas por la misma razón que «Juntos» (D-022). Ampliación propia: la decide la revisión."
+    },
+    {
+      "id": "TV-017",
+      "termino": "Més Compromís",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "COMPROMÍS-FV"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "NacióDigital (18-oct-2026): la candidatura unitaria Compromís-Front Valencià",
+        "url": "https://naciodigital.cat/politica/compromis-front-valencia-a-pesar-de-tot-unitat.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Uno de los dos partidos principales de Compromís, coordinado por Amparo Piquer."
+    },
+    {
+      "id": "TV-018",
+      "termino": "Esquerra Unida del País Valencià",
+      "variantes": [
+        "EUPV"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "COMPROMÍS-FV"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Demócrata (16-oct-2026): candidatura conjunta Compromís-Front Valencià",
+        "url": "https://www.democrata.es/elecciones-generales-espana/izquierda-valenciana-candidatura-conjunta-compromis-front-valencia/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Integrante de Compromís: Front Valencià."
+    },
+    {
+      "id": "TV-019",
+      "termino": "Esquerra Republicana del País Valencià",
+      "variantes": [
+        "ERPV"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "COMPROMÍS-FV"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Demócrata (16-oct-2026): candidatura conjunta Compromís-Front Valencià",
+        "url": "https://www.democrata.es/elecciones-generales-espana/izquierda-valenciana-candidatura-conjunta-compromis-front-valencia/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Integrante de Compromís: Front Valencià."
+    },
+    {
+      "id": "TV-020",
+      "termino": "Comuns-Front Ampli",
+      "variantes": [
+        "Comuns",
+        "los comunes",
+        "Catalunya en Comú"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "COMUNS-FA",
+        "FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial al Congreso en Cataluña; al Senado, «Comuns-Front Ampli per la democràcia» (Demócrata, 17-oct-2026). [no verificado]: que el partido sea Catalunya en Comú. En catalán «comuns» es palabra corriente: con textos en catalán, revisar."
+    },
+    {
+      "id": "TV-021",
+      "termino": "Democracia para el Siglo 21",
+      "variantes": [
+        "Democracia 21",
+        "Democracia21"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "D21"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial: «DEMOCRACIA PARA EL SIGLO 21 (D21)», solo en Madrid y Barcelona. Concurre en coalición con Ciudadanos y UCIN (Artículo 14, 7-nov-2026; una sola fuente). «Democracia» sola no se veta."
+    },
+    {
+      "id": "TV-022",
+      "termino": "D21",
+      "variantes": [],
+      "tipo": "sigla",
+      "candidaturas": [
+        "D21"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Sigla oficial."
+    },
+    {
+      "id": "TV-023",
+      "termino": "Ciudadanos",
+      "variantes": [
+        "Cs"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "D21"
+      ],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "Artículo 14 (7-nov-2026): Democracia 21, quién es Miriam González y con qué partidos concurre",
+        "url": "https://www.articulo14.es/politica/democracia-21-quien-es-miriam-gonzalez-y-con-que-partidos-concurre-al-29n-20261107.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Partido integrado en la coalición de D21 (una sola fuente). Palabra corriente: solo se veta en botones, títulos y lemas."
+    },
+    {
+      "id": "TV-024",
+      "termino": "Unión de Ciudadanos Independientes",
+      "variantes": [
+        "UCIN"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "D21"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Artículo 14 (7-nov-2026): Democracia 21, quién es Miriam González y con qué partidos concurre",
+        "url": "https://www.articulo14.es/politica/democracia-21-quien-es-miriam-gonzalez-y-con-que-partidos-concurre-al-29n-20261107.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Partido integrado en la coalición de D21 (una sola fuente)."
+    },
+    {
+      "id": "TV-025",
+      "termino": "Euskal Herria Bildu",
+      "variantes": [
+        "EH Bildu",
+        "EHBildu",
+        "Bildu"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "EH"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial: «EUSKAL HERRIA BILDU (EH BILDU)». En Navarra el BOE muestra «EH BILDU-ERC», que según Ara (10-oct-2026) es la candidatura conjunta al Senado: pendiente de cotejo. «EH» suelta no se veta (interjección «eh»). En euskera «bildu» es verbo corriente: con textos en euskera, revisar."
+    },
+    {
+      "id": "TV-026",
+      "termino": "Esquerra Republicana de Catalunya",
+      "variantes": [
+        "Esquerra Republicana",
+        "Esquerra"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "ERC"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial. Podemos contribuyó a su lista en Cataluña sin coalición formal (Orain, 12-oct-2026). En catalán «esquerra» significa «izquierda»: con textos en catalán, revisar."
+    },
+    {
+      "id": "TV-027",
+      "termino": "ERC",
+      "variantes": [],
+      "tipo": "sigla",
+      "candidaturas": [
+        "ERC"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Sigla oficial."
+    },
+    {
+      "id": "TV-028",
+      "termino": "Frente Amplio",
+      "variantes": [
+        "Frente Amplio Andaluz",
+        "Fronte Zabala",
+        "Frente Ampliu",
+        "Fronte Ampla",
+        "Front Ampli"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "FA",
+        "COMUNS-FA",
+        "CHA-FA",
+        "ARAMÉS-FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominaciones del BOE: «Frente Amplio (FA)», «Frente Amplio Andaluz», «Frente Amplio-Fronte Zabala», «Frente Ampliu por Asturies» y «Frente Amplio-Fronte Ampla». La sigla «FA» suelta no se veta: en catalán «fa» es palabra corriente."
+    },
+    {
+      "id": "TV-029",
+      "termino": "Movimiento Sumar",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "FA",
+        "COMUNS-FA",
+        "CHA-FA",
+        "ARAMÉS-FA",
+        "UPC"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Demócrata (17-oct-2026): los Comuns confirman a Ernest Urtasun como número 2 de Frente Amplio por Barcelona",
+        "url": "https://www.democrata.es/politica/los-comuns-confirman-a-urtasun-como-numero-2-de-frente-amplio-por-barcelona/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Integrante de la coalición estatal con IU, Más Madrid y los Comuns (Demócrata, 17-oct-2026); es la «MS» de las siglas de CHA-FA y ARAMÉS-FA y el «SUMAR» de las de UPC (BOE). «MS» suelta no se veta."
+    },
+    {
+      "id": "TV-030",
+      "termino": "Sumar",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "FA",
+        "COMUNS-FA",
+        "CHA-FA",
+        "ARAMÉS-FA",
+        "UPC"
+      ],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Verbo corriente: solo se veta en botones, títulos y lemas. D-022 la cita: por eso el botón de la donación es «Aportar mis respuestas». Aparece en la denominación oficial de UPC."
+    },
+    {
+      "id": "TV-031",
+      "termino": "Izquierda Unida",
+      "variantes": [
+        "IU",
+        "Esquerra Unida"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "FA",
+        "CHA-FA",
+        "UPC",
+        "ARAMÉS-FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Demócrata (17-oct-2026): los Comuns confirman a Ernest Urtasun como número 2 de Frente Amplio por Barcelona",
+        "url": "https://www.democrata.es/politica/los-comuns-confirman-a-urtasun-como-numero-2-de-frente-amplio-por-barcelona/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Integrante de Frente Amplio; en Aragón, Izquierda Unida de Aragón (CHA-FA); en Canarias, dentro de UPC; en Baleares, la «EU» de ARAMÉS-EU-MS. «EU» suelta no se veta (en gallego «eu» es «yo»)."
+    },
+    {
+      "id": "TV-032",
+      "termino": "Más Madrid",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Demócrata (17-oct-2026): los Comuns confirman a Ernest Urtasun como número 2 de Frente Amplio por Barcelona",
+        "url": "https://www.democrata.es/politica/los-comuns-confirman-a-urtasun-como-numero-2-de-frente-amplio-por-barcelona/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Integrante de Frente Amplio. «Más» suelto no se veta."
+    },
+    {
+      "id": "TV-033",
+      "termino": "Verdes Equo",
+      "variantes": [
+        "Equo",
+        "Partido Verde Canarias"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "FA",
+        "UPC"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de Frente Amplio (frenteamplio.info)",
+        "url": "https://frenteamplio.info/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Está entre los partidos de la web de Frente Amplio; en Canarias, «Partido Verde Canarias (Verdes Equo)» se suma a UPC por acuerdo electoral (web de UPC)."
+    },
+    {
+      "id": "TV-034",
+      "termino": "Recortes Cero",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "FA",
+        "CHA-FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de Frente Amplio (frenteamplio.info)",
+        "url": "https://frenteamplio.info/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Está en la web de Frente Amplio y entre los integrantes de CHA-Frente Amplio Aragón (web de CHA, 27-nov-2026)."
+    },
+    {
+      "id": "TV-035",
+      "termino": "Izquierda Asturiana",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de Frente Amplio (frenteamplio.info)",
+        "url": "https://frenteamplio.info/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Partido de la web de Frente Amplio (nombres tomados de los textos de sus logotipos)."
+    },
+    {
+      "id": "TV-036",
+      "termino": "Batzarre",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de Frente Amplio (frenteamplio.info)",
+        "url": "https://frenteamplio.info/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Partido de la web de Frente Amplio (nombres tomados de los textos de sus logotipos)."
+    },
+    {
+      "id": "TV-037",
+      "termino": "Iniciativa del Pueblo Andaluz",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de Frente Amplio (frenteamplio.info)",
+        "url": "https://frenteamplio.info/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Partido de la web de Frente Amplio (nombres tomados de los textos de sus logotipos)."
+    },
+    {
+      "id": "TV-038",
+      "termino": "Somos Asturies",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de Frente Amplio (frenteamplio.info)",
+        "url": "https://frenteamplio.info/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Partido de la web de Frente Amplio (nombres tomados de los textos de sus logotipos)."
+    },
+    {
+      "id": "TV-039",
+      "termino": "Alternativa Republicana",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de Frente Amplio (frenteamplio.info)",
+        "url": "https://frenteamplio.info/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Partido de la web de Frente Amplio (nombres tomados de los textos de sus logotipos)."
+    },
+    {
+      "id": "TV-040",
+      "termino": "Geroa Bai",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "GBAI"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial: «GEROA BAI (GBAI)»; su web se presenta como «Coalición Electoral Geroa Bai»."
+    },
+    {
+      "id": "TV-041",
+      "termino": "GBAI",
+      "variantes": [],
+      "tipo": "sigla",
+      "candidaturas": [
+        "GBAI"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Sigla oficial."
+    },
+    {
+      "id": "TV-042",
+      "termino": "Geroa Socialverdes",
+      "variantes": [
+        "Socialverdes"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "GBAI"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Onda Vasca (18-sep-2026): Uxue Barkos repetirá como candidata de Geroa Bai",
+        "url": "https://www.ondavasca.com/uxue-barkos-repetira-como-candidata-de-geroa-bai-en-las-elecciones-forales-de-2027/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Integrante de Geroa Bai con EAJ-PNV y Atarrabia Taldea según Onda Vasca (18-sep-2026). [no verificado] para el 29-N: ninguna pieza de la campaña lo confirma."
+    },
+    {
+      "id": "TV-043",
+      "termino": "Atarrabia Taldea",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "GBAI"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Onda Vasca (18-sep-2026): Uxue Barkos repetirá como candidata de Geroa Bai",
+        "url": "https://www.ondavasca.com/uxue-barkos-repetira-como-candidata-de-geroa-bai-en-las-elecciones-forales-de-2027/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Integrante de Geroa Bai según Onda Vasca (18-sep-2026). [no verificado] para el 29-N."
+    },
+    {
+      "id": "TV-044",
+      "termino": "Junts per Catalunya",
+      "variantes": [
+        "Junts"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "JUNTS"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial: «JUNTS PER CATALUNYA (JxCat)». En catalán «junts» es palabra corriente («juntos»): con textos en catalán, pasar a «principal» o añadir una excepción."
+    },
+    {
+      "id": "TV-045",
+      "termino": "JxCat",
+      "variantes": [],
+      "tipo": "sigla",
+      "candidaturas": [
+        "JUNTS"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Sigla oficial."
+    },
+    {
+      "id": "TV-046",
+      "termino": "Juntos",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "JUNTS"
+      ],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Traducción de «Junts»; D-022 la cita. Solo se veta en botones, títulos y lemas."
+    },
+    {
+      "id": "TV-047",
+      "termino": "Partido Nacionalista Vasco",
+      "variantes": [
+        "Euzko Alderdi Jeltzalea",
+        "jeltzale",
+        "jeltzales"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "PNV",
+        "GBAI"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial: «EUZKO ALDERDI JELTZALEA-PARTIDO NACIONALISTA VASCO (EAJ-PNV)». En Navarra, EAJ-PNV forma parte de Geroa Bai según Onda Vasca (18-sep-2026), [no verificado] para el 29-N. «Jeltzale», como llama la prensa a sus afiliados, solo se vio en el buscador."
+    },
+    {
+      "id": "TV-048",
+      "termino": "EAJ-PNV",
+      "variantes": [
+        "PNV",
+        "EAJ"
+      ],
+      "tipo": "sigla",
+      "candidaturas": [
+        "PNV",
+        "GBAI"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Siglas oficiales. GBAI, por la misma razón que en «Partido Nacionalista Vasco»."
+    },
+    {
+      "id": "TV-049",
+      "termino": "Nacionalista",
+      "variantes": [
+        "Nacionalistas"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "PNV",
+        "BNG"
+      ],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Palabra distintiva de los nombres del PNV y del BNG; también etiqueta de bloque en el debate territorial. Solo se veta en botones, títulos y lemas."
+    },
+    {
+      "id": "TV-050",
+      "termino": "Podemos",
+      "variantes": [
+        "Podem"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "PODEMOS",
+        "COMPROMÍS-FV",
+        "UPC"
+      ],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial: «PODEMOS (PODEMOS)»; en Ceuta, «PODEMOS (PAZ,CASA Y TRABAJO)»; «PODEM» va en las siglas de Compromís: Front Valencià y «PODEMOS» en las de UPC. Forma verbal corriente: solo se veta en botones, títulos y lemas (D-022); en catalán y valenciano «podem» también es verbo. En los casos no la detecta la prueba: la revisa la auditoría."
+    },
+    {
+      "id": "TV-051",
+      "termino": "Partido Popular",
+      "variantes": [
+        "Partit Popular"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "PP",
+        "UPN-PP"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial: «PARTIDO POPULAR (PP)»; en Cataluña, «PARTIT POPULAR / PARTIDO POPULAR (PP)»; en Navarra concurre dentro de UPN-PP."
+    },
+    {
+      "id": "TV-052",
+      "termino": "PP",
+      "variantes": [],
+      "tipo": "sigla",
+      "candidaturas": [
+        "PP",
+        "UPN-PP"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Sigla oficial. La comparación no distingue mayúsculas: también casaría con «pp.» (páginas) en un texto del banco o de la interfaz."
+    },
+    {
+      "id": "TV-053",
+      "termino": "Popular",
+      "variantes": [
+        "Populares"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "PP"
+      ],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Palabra distintiva del nombre; «los populares» es como la prensa llama a sus dirigentes (visto solo en el buscador). Adjetivo corriente: solo se veta en botones, títulos y lemas."
+    },
+    {
+      "id": "TV-054",
+      "termino": "Partido Socialista Obrero Español",
+      "variantes": [
+        "Partido Socialista",
+        "Partit dels Socialistes de Catalunya",
+        "Partido dos Socialistas de Galicia"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "PSOE"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial y marcas territoriales del BOE: Partit dels Socialistes de Catalunya, Partido Socialista de Euskadi-Euskadiko Ezkerra, Partido Socialista de las Islas Baleares, Partido dos Socialistas de Galicia, Partido Socialista de Navarra y, en Huelva, Partido Socialista de Huelva."
+    },
+    {
+      "id": "TV-055",
+      "termino": "PSOE",
+      "variantes": [
+        "PSC",
+        "PSE-EE",
+        "PSIB",
+        "PSdeG",
+        "PSN"
+      ],
+      "tipo": "sigla",
+      "candidaturas": [
+        "PSOE"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Sigla oficial y siglas de las marcas territoriales del BOE (PSC-PSOE, PSE-EE, PSIB-PSOE, PSdeG-PSOE, PSN-PSOE)."
+    },
+    {
+      "id": "TV-056",
+      "termino": "Socialista",
+      "variantes": [
+        "Socialistas"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "PSOE"
+      ],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Palabra distintiva del nombre; «los socialistas» es como la prensa llama a sus dirigentes. Término doctrinal e histórico: solo se veta en botones, títulos y lemas."
+    },
+    {
+      "id": "TV-057",
+      "termino": "Se Acabó La Fiesta",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "SALF"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial: «SE ACABÓ LA FIESTA (SALF)». El encargo de C-108 lista 20 candidaturas, pero data/candidaturas.json incluye SALF: se cubre con el mismo cuidado. La frase hecha también se veta en las escenas de los casos."
+    },
+    {
+      "id": "TV-058",
+      "termino": "SALF",
+      "variantes": [],
+      "tipo": "sigla",
+      "candidaturas": [
+        "SALF"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Sigla oficial."
+    },
+    {
+      "id": "TV-059",
+      "termino": "Unidad del Pueblo Canario",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "UPC"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial: «UNIDAD DEL PUEBLO CANARIO UPC (NC-BC, PODEMOS, IU, SUMAR)»; se suma Partido Verde Canarias (web de UPC)."
+    },
+    {
+      "id": "TV-060",
+      "termino": "UPC",
+      "variantes": [],
+      "tipo": "sigla",
+      "candidaturas": [
+        "UPC"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Sigla oficial."
+    },
+    {
+      "id": "TV-061",
+      "termino": "Nueva Canarias-Bloque Canarista",
+      "variantes": [
+        "Nueva Canarias",
+        "Bloque Canarista",
+        "NC-BC"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "UPC"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "UPC (26-oct-2026): UPC registra sus candidaturas al Congreso y al Senado",
+        "url": "https://www.unidadpueblocanario.org/noticias/upc-registra-sus-candidaturas-para-reforzar-la-voz-de-canarias-en-el-congreso-y",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Integrante de UPC. «NC» suelta no se veta."
+    },
+    {
+      "id": "TV-062",
+      "termino": "Unión del Pueblo Navarro",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "UPN-PP"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial de la coalición: «UNIÓN DEL PUEBLO NAVARRO EN COALICIÓN CON EL PARTIDO POPULAR (UPN-PP)»."
+    },
+    {
+      "id": "TV-063",
+      "termino": "UPN-PP",
+      "variantes": [
+        "UPN"
+      ],
+      "tipo": "sigla",
+      "candidaturas": [
+        "UPN-PP"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Siglas oficiales."
+    },
+    {
+      "id": "TV-064",
+      "termino": "Vox",
+      "variantes": [],
+      "tipo": "nombre",
+      "candidaturas": [
+        "VOX"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Denominación oficial: «VOX (VOX)». También casaría con la locución latina «vox populi»: si hiciera falta, «voz del pueblo»."
+    },
+    {
+      "id": "TV-065",
+      "termino": "José Ignacio García",
+      "variantes": [],
+      "tipo": "lider",
+      "candidaturas": [
+        "AA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Demócrata (16-oct-2026): cabezas de lista de Adelante Andalucía al Congreso",
+        "url": "https://www.democrata.es/elecciones-generales-espana/adelante-elige-a-siete-mujeres-y-un-hombre-sin-experiencia-institucional-como-cabezas-de-lista-al-congreso/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Portavoz de Adelante Andalucía (Demócrata, 16-oct-2026); no era candidato. Sus ocho listas tenían cabezas distintas y ninguna se presentó como principal: no se añade cabeza de cartel. «García» suelto no se veta (apellido muy frecuente). [no verificado]: nada posterior al 29-N."
+    },
+    {
+      "id": "TV-066",
+      "termino": "Lluís Apesteguia",
+      "variantes": [
+        "Apesteguia"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "ARAMÉS-FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Ara Balears (30-nov-2026): resultado de Ara Més-Front Ampli",
+        "url": "https://www.arabalears.cat/politica/ara-mes-front-ampli-resisteix-vot-util-mante-l-esco-congres_1_5928322.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Secretario general de Més per Mallorca (Ara Balears, 30-nov-2026); sin dimisión anunciada."
+    },
+    {
+      "id": "TV-067",
+      "termino": "Carme Gomila",
+      "variantes": [
+        "Gomila"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "ARAMÉS-FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Més per Mallorca (6-nov-2026): ARAMÉS–FRONT AMPLI presenta su lema de campaña",
+        "url": "https://mespermallorca.cat/noticies/aramesfront-ampli-presenta-viure-be-viure-aqui-com-a-lema-de-campanya-per-a-les-eleccions-del-29-de-novembre/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Candidata al Congreso por Illes Balears y cabeza de cartel; elegida según Ara Balears (30-nov-2026). Preside ERC en Baleares según Mallorca.com (24-oct-2026)."
+    },
+    {
+      "id": "TV-068",
+      "termino": "Ana Pontón",
+      "variantes": [
+        "Pontón"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "BNG"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BNG (14-nov-2026): Ana Pontón pide concentrar el voto en el BNG",
+        "url": "https://www.bng.gal/novas/ana-ponton-chama-concentrar-voto-pais-bng-29n-que-galiza-gane-avanzar-dereitos/20261114153038043929.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Portavoz nacional del BNG. [no verificado]: sin noticias de cambio tras el 29-N."
+    },
+    {
+      "id": "TV-069",
+      "termino": "Néstor Rego",
+      "variantes": [],
+      "tipo": "lider",
+      "candidaturas": [
+        "BNG"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Demócrata (8-nov-2026): el BNG inicia la campaña",
+        "url": "https://www.democrata.es/politica/ampliacion-el-bng-inicia-la-campana-hacia-un-apoyo-masivo-en-las-urnas-cambiemos-el-guion-que-nos-tienen-escrito/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Cabeza de lista por A Coruña. «Rego» suelto no se veta: en gallego es palabra corriente."
+    },
+    {
+      "id": "TV-070",
+      "termino": "Fernando Clavijo",
+      "variantes": [
+        "Clavijo"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "CC-1CAN"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "RTVC (6-abr-2025): Fernando Clavijo, reelegido secretario nacional de CC (titular visto solo en el buscador)",
+        "url": "https://rtvc.es/fernando-clavijo-es-reelegido-secretario-nacional-de-cc-6-abril-2025/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Secretario nacional de Coalición Canaria; el titular de RTVC solo se vio en el buscador y la web de CC lo sitúa en «Secretaría General» [no verificado]."
+    },
+    {
+      "id": "TV-071",
+      "termino": "Cristina Valido",
+      "variantes": [],
+      "tipo": "lider",
+      "candidaturas": [
+        "CC-1CAN"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Coalición Canaria (9-nov-2026): CC y Primero Canarias presentan diez causas y cien medidas",
+        "url": "https://coalicioncanaria.org/cc-y-primero-canarias-presentan-diez-grandes-causas-y-cien-medidas-para-defender-canarias-en-madrid/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Cabeza de lista por Santa Cruz de Tenerife. «Valido» suelto no se veta: sin tilde coincide con «válido»."
+    },
+    {
+      "id": "TV-072",
+      "termino": "Teodoro Sosa",
+      "variantes": [],
+      "tipo": "lider",
+      "candidaturas": [
+        "CC-1CAN"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "RTVC (14-oct-2026): Primero Canarias y Coalición Canaria cierran su acuerdo para el 29-N",
+        "url": "https://rtvc.es/primero-canarias-coalicion-canaria-cierran-acuerdo-candidatura-unidad-canaria-29-n-14-octubre-2026/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Cabeza de lista por Las Palmas (Primero Canarias). «Sosa» suelto no se veta (palabra corriente)."
+    },
+    {
+      "id": "TV-073",
+      "termino": "Jorge Pueyo",
+      "variantes": [
+        "Pueyo"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "CHA-FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Aragón Digital (13-nov-2026): CHA-Frente Amplio Aragón inicia la campaña",
+        "url": "https://www.aragondigital.es/articulo/politica/cha-frente-amplio-aragon-inicia-campana-electoral-objetivo-llevar-voz-aragon-madrid/202611130923241021600.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Presidente de Chunta Aragonesista; compareció tras el Consello Nacional del 30-nov-2026 (web de CHA)."
+    },
+    {
+      "id": "TV-074",
+      "termino": "Marina Rodríguez",
+      "variantes": [],
+      "tipo": "lider",
+      "candidaturas": [
+        "CHA-FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Aragón Digital (13-nov-2026): CHA-Frente Amplio Aragón inicia la campaña",
+        "url": "https://www.aragondigital.es/articulo/politica/cha-frente-amplio-aragon-inicia-campana-electoral-objetivo-llevar-voz-aragon-madrid/202611130923241021600.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Cabeza de lista por Zaragoza y cabeza de cartel; elegida (elDiario.es, 29-nov-2026). «Rodríguez» suelto no se veta (apellido muy frecuente)."
+    },
+    {
+      "id": "TV-075",
+      "termino": "Amparo Piquer",
+      "variantes": [
+        "Piquer"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "COMPROMÍS-FV"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "NacióDigital (18-oct-2026): la candidatura unitaria Compromís-Front Valencià",
+        "url": "https://naciodigital.cat/politica/compromis-front-valencia-a-pesar-de-tot-unitat.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Coordina Més Compromís; título exacto [no verificado]. Compromís no tiene un cargo orgánico único localizado."
+    },
+    {
+      "id": "TV-076",
+      "termino": "Àgueda Micó",
+      "variantes": [],
+      "tipo": "lider",
+      "candidaturas": [
+        "COMPROMÍS-FV"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "À Punt (14-nov-2026): Compromís-Front Valencià en Castelló",
+        "url": "https://www.apuntmedia.es/noticies/politica/video-compromis-front-valencia-aspira-recuperar-representacio-castello-congres-senat_1_1908986.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Cabeza de lista por València y cabeza de cartel. «Micó» suelto no se veta: sin tilde coincide con «mico»."
+    },
+    {
+      "id": "TV-077",
+      "termino": "Ada Colau",
+      "variantes": [
+        "Colau"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "COMUNS-FA",
+        "FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de Frente Amplio (frenteamplio.info)",
+        "url": "https://frenteamplio.info/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Candidata de Frente Amplio a la presidencia del Gobierno y cabeza de lista de Comuns-Front Ampli por Barcelona; lidera la coalición con Emilio Delgado (Demócrata, 9-nov-2026)."
+    },
+    {
+      "id": "TV-078",
+      "termino": "Miriam González Durántez",
+      "variantes": [
+        "Miriam González"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "D21"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Demócrata (14-nov-2026): programa de Democracia 21 para el 29-N",
+        "url": "https://www.democrata.es/actualidad/programa-democracia21-elecciones-29n/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Presidenta de Democracia 21 y cabeza de lista por Madrid. «González» suelto no se veta (apellido muy frecuente)."
+    },
+    {
+      "id": "TV-079",
+      "termino": "Arnaldo Otegi",
+      "variantes": [
+        "Otegi",
+        "Otegui"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "EH"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "EH Bildu (12-nov-2026): Arnaldo Otegi abre la campaña",
+        "url": "https://ehbildu.eus/index.php/es/noticias/otegi-abre-la-campana-asegurando-que-es-una-certeza-que-euskal-herria-va-a-derrotar-al-bloque-reaccionario-porque-hemos-creado-las-condiciones-para-ello",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Secretario general de EH Bildu. [no verificado]: sin noticias de cambio tras el 29-N."
+    },
+    {
+      "id": "TV-080",
+      "termino": "Oskar Matute",
+      "variantes": [
+        "Matute"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "EH"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "EH Bildu (12-nov-2026): Arnaldo Otegi abre la campaña",
+        "url": "https://ehbildu.eus/index.php/es/noticias/otegi-abre-la-campana-asegurando-que-es-una-certeza-que-euskal-herria-va-a-derrotar-al-bloque-reaccionario-porque-hemos-creado-las-condiciones-para-ello",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Cabeza de lista por Bizkaia (web de EH Bildu). Que fuera la cara principal de la campaña solo se vio en el buscador."
+    },
+    {
+      "id": "TV-081",
+      "termino": "Oriol Junqueras",
+      "variantes": [
+        "Junqueras"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "ERC"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Ara (8-nov-2026): Rufián y Junqueras comparten escenario al empezar la campaña",
+        "url": "https://en.ara.cat/politics/rufian-and-junqueras-get-the-same-stage-to-start-the-race-towards-29-n_1_5904103.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Presidente de ERC (Ara, 8-nov-2026). [no verificado]: sin noticias de cambio tras el 29-N."
+    },
+    {
+      "id": "TV-082",
+      "termino": "Gabriel Rufián",
+      "variantes": [
+        "Rufián"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "ERC"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "NacióDigital (5-nov-2026): «Defensa't», lema de campaña de ERC para el 29-N",
+        "url": "https://naciodigital.cat/politica/defensat-erc-presenta-el-lema-de-campanya-per-al-29-n.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Cabeza de cartel de ERC (lista de Barcelona). «Rufián» es también palabra del diccionario, de uso raro."
+    },
+    {
+      "id": "TV-083",
+      "termino": "Emilio Delgado",
+      "variantes": [],
+      "tipo": "lider",
+      "candidaturas": [
+        "FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Demócrata (9-nov-2026): «Un voto como una casa», lema de Frente Amplio",
+        "url": "https://www.democrata.es/elecciones-generales-espana/lema-frente-amplio-un-voto-como-casa-voto-util-clase-trabajadora/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Lidera Frente Amplio con Ada Colau (Demócrata, 9-nov-2026) y encabezó su lista por Madrid. «Delgado» suelto no se veta (palabra corriente)."
+    },
+    {
+      "id": "TV-084",
+      "termino": "Uxue Barkos",
+      "variantes": [
+        "Barkos"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "GBAI"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Onda Vasca (18-sep-2026): Uxue Barkos repetirá como candidata de Geroa Bai",
+        "url": "https://www.ondavasca.com/uxue-barkos-repetira-como-candidata-de-geroa-bai-en-las-elecciones-forales-de-2027/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Líder de Geroa Bai según Onda Vasca (18-sep-2026); no consta un cargo orgánico formal de la coalición [no verificado]."
+    },
+    {
+      "id": "TV-085",
+      "termino": "Pablo Azcona",
+      "variantes": [
+        "Azcona"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "GBAI"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Geroa Bai (18-nov-2026): nota de campaña",
+        "url": "https://geroabai.eus/es/actualidad/geroa-bai-aboga-por-la-politica-util-de-hechos-y-buena-gestion-como-la-mejor-formula-para-hacer-frente-a-la-ultraderecha",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Candidato de Geroa Bai al Congreso por Navarra."
+    },
+    {
+      "id": "TV-086",
+      "termino": "Carles Puigdemont",
+      "variantes": [
+        "Puigdemont"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "JUNTS"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Ara (12-nov-2026): Junts y su campaña del 29-N",
+        "url": "https://es.ara.cat/politica/junts-quiere-volver-decisivo-29-n-unicos-volvemos-casa-trabajo-hecho_1_5908837.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Presidente de Junts (Ara, 12-nov-2026). [no verificado]: sin noticias de cambio tras el 29-N."
+    },
+    {
+      "id": "TV-087",
+      "termino": "Míriam Nogueras",
+      "variantes": [
+        "Nogueras"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "JUNTS"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "NacióDigital (9-nov-2026): «Catalunya al centre», la fórmula de Junts para el 29-N",
+        "url": "https://naciodigital.cat/politica/catalunya-al-centre-la-formula-de-junts-per-aguantar-la-posicio-a-madrid.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Cabeza de lista de Junts por Barcelona y cabeza de cartel."
+    },
+    {
+      "id": "TV-088",
+      "termino": "Aitor Esteban",
+      "variantes": [],
+      "tipo": "lider",
+      "candidaturas": [
+        "PNV"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Demócrata (8-nov-2026): Aitor Esteban en la campaña del PNV",
+        "url": "https://www.democrata.es/politica/esteban-defiende-que-al-pnv-le-corresponde-mantener-la-antorcha-para-seguir-construyendo-nacion-vasca-sin-injerencias-externas/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Presidente del Euzkadi Buru Batzar del PNV. «Esteban» suelto no se veta (nombre de pila corriente). [no verificado]: sin noticias de cambio tras el 29-N."
+    },
+    {
+      "id": "TV-089",
+      "termino": "Idoia Sagastizabal",
+      "variantes": [
+        "Sagastizabal"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "PNV"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Onda Vasca (3-nov-2026): el PNV presenta su precampaña",
+        "url": "https://www.ondavasca.com/el-pnv-reivindica-que-va-contra-el-fascismo-pero-tambien-tiene-proyecto/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Cabeza de lista por Bizkaia (Onda Vasca, 3-nov-2026)."
+    },
+    {
+      "id": "TV-090",
+      "termino": "Ione Belarra",
+      "variantes": [
+        "Belarra"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "PODEMOS"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Constitucional (30-nov-2026): Ione Belarra valora el resultado de Podemos",
+        "url": "https://www.elconstitucional.es/es/nacional/politica/ione-belarra-reconoce-resultado-muy-malo-pide-bajar-balon-reorganizar-podemos-29n-sin-escanos-propios-con-salida-irene-montero_10975_102.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Secretaria general de Podemos; sigue en el cargo tras el 29-N (El Constitucional, 30-nov-2026)."
+    },
+    {
+      "id": "TV-091",
+      "termino": "Irene Montero",
+      "variantes": [
+        "Montero"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "PODEMOS"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de la candidatura de Irene Montero (pazcasaytrabajo.es)",
+        "url": "https://pazcasaytrabajo.es/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Candidata de Podemos a las generales (web de su candidatura). Según El Constitucional (30-nov-2026), deja la política institucional. «Montero» suelto alcanza también a otras personas con ese apellido."
+    },
+    {
+      "id": "TV-092",
+      "termino": "Alberto Núñez Feijóo",
+      "variantes": [
+        "Núñez Feijóo",
+        "Feijóo"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "PP",
+        "UPN-PP"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Artículo 14 (10-nov-2026): programa íntegro del Partido Popular",
+        "url": "https://www.articulo14.es/politica/consulte-el-programa-integro-del-partido-popular-20261110.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Presidente del PP y candidato a la presidencia del Gobierno; UPN-PP lo respaldó como su candidato (UPN, 13-oct-2026). [no verificado]: sin noticias de cambio tras el 29-N."
+    },
+    {
+      "id": "TV-093",
+      "termino": "Pedro Sánchez",
+      "variantes": [],
+      "tipo": "lider",
+      "candidaturas": [
+        "PSOE"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Independiente (30-nov-2026): Pedro Sánchez deja la secretaría general del PSOE",
+        "url": "https://www.elindependiente.com/espana/2026/11/30/pedro-sanchez-dimite-tras-el-fracaso-electoral-del-psoe/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Candidato del PSOE a la presidencia del Gobierno el 29-N. Dejó la secretaría general el 30-nov-2026; según titulares del 1-dic, el PSOE propone a Francina Armengol para dirigir una gestora [no verificado]. «Sánchez» suelto no se veta (apellido muy frecuente)."
+    },
+    {
+      "id": "TV-094",
+      "termino": "Alvise Pérez",
+      "variantes": [
+        "Alvise"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "SALF"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "The Objective (10-nov-2026): propuestas de Alvise Pérez para el 29-N",
+        "url": "https://theobjective.com/espana/politica/2026-11-10/alvise-megacarcel-diputado/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Presidente de SALF y cabeza de lista por Madrid. «Pérez» suelto no se veta (apellido muy frecuente)."
+    },
+    {
+      "id": "TV-095",
+      "termino": "Luis Campos",
+      "variantes": [],
+      "tipo": "lider",
+      "candidaturas": [
+        "UPC"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "UPC (26-oct-2026): UPC registra sus candidaturas al Congreso y al Senado",
+        "url": "https://www.unidadpueblocanario.org/noticias/upc-registra-sus-candidaturas-para-reforzar-la-voz-de-canarias-en-el-congreso-y",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Cabeza de lista de UPC por Las Palmas; secretario general de Nueva Canarias-Bloque Canarista según Diario de Avisos (25-abr-2026) [no verificado]. «Campos» suelto no se veta (palabra corriente)."
+    },
+    {
+      "id": "TV-096",
+      "termino": "Marisol Collado",
+      "variantes": [],
+      "tipo": "lider",
+      "candidaturas": [
+        "UPC"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "UPC (26-oct-2026): UPC registra sus candidaturas al Congreso y al Senado",
+        "url": "https://www.unidadpueblocanario.org/noticias/upc-registra-sus-candidaturas-para-reforzar-la-voz-de-canarias-en-el-congreso-y",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Cabeza de lista por Santa Cruz de Tenerife y coordinadora de Movimiento Sumar en Canarias. «Collado» suelto no se veta (palabra corriente)."
+    },
+    {
+      "id": "TV-097",
+      "termino": "Cristina Ibarrola",
+      "variantes": [
+        "Ibarrola"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "UPN-PP"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Demócrata (16-nov-2026): Feijóo en Pamplona con UPN",
+        "url": "https://www.democrata.es/elecciones-generales-espana/feijoo-upn-bildu-pamplona-29n/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Presidenta de UPN (Demócrata, 16-nov-2026)."
+    },
+    {
+      "id": "TV-098",
+      "termino": "Leticia San Martín",
+      "variantes": [],
+      "tipo": "lider",
+      "candidaturas": [
+        "UPN-PP"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de la candidatura UPN-PP",
+        "url": "https://upn-pp.es/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Número 1 al Congreso por Navarra. El apellido suelto no se veta (topónimo y advocación frecuentes)."
+    },
+    {
+      "id": "TV-099",
+      "termino": "Santiago Abascal",
+      "variantes": [
+        "Abascal"
+      ],
+      "tipo": "lider",
+      "candidaturas": [
+        "VOX"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Demócrata: «Es sentido común», lema de Vox para el 29-N",
+        "url": "https://www.democrata.es/elecciones-generales-espana/vox-lema-campana-electoral-29n-es-sentido-comun/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Presidente de Vox y cabeza de cartel (cabeza de lista por Madrid). [no verificado]: sin noticias de cambio tras el 29-N."
+    },
+    {
+      "id": "TV-100",
+      "termino": "Coraje y esperanza",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "AA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Adelante Andalucía (12-nov-2026): Ana Jiménez arranca la campaña en Málaga",
+        "url": "https://adelanteandalucia.org/ana-jimenez-arranca-la-campana-con-coraje-esperanza-y-la-conviccion-de-que-la-riqueza-de-malaga-vuelva-a-malaga/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Lema citado en el arranque de campaña de Adelante Andalucía en Málaga (web del partido, 12-nov-2026; una sola fuente)."
+    },
+    {
+      "id": "TV-101",
+      "termino": "Viure bé, viure aquí",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "ARAMÉS-FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Més per Mallorca (6-nov-2026): ARAMÉS–FRONT AMPLI presenta su lema de campaña",
+        "url": "https://mespermallorca.cat/noticies/aramesfront-ampli-presenta-viure-be-viure-aqui-com-a-lema-de-campanya-per-a-les-eleccions-del-29-de-novembre/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Lema de campaña de ARAMÉS–FRONT AMPLI (web de Més per Mallorca, 6-nov-2026). No se vio versión castellana."
+    },
+    {
+      "id": "TV-102",
+      "termino": "Galiza, dereitos, vida digna, agora con máis forza",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "BNG"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Demócrata (8-nov-2026): el BNG inicia la campaña",
+        "url": "https://www.democrata.es/politica/ampliacion-el-bng-inicia-la-campana-hacia-un-apoyo-masivo-en-las-urnas-cambiemos-el-guion-que-nos-tienen-escrito/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Lema del Encontro Nacional que abrió la precampaña del BNG (Demócrata, 8-nov-2026). Como lema de toda la campaña, [no verificado]."
+    },
+    {
+      "id": "TV-103",
+      "termino": "Defiende Canarias",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "CC-1CAN"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "RTVC (12-nov-2026): arranca la campaña del 29-N en Canarias",
+        "url": "https://rtvc.es/arranca-la-campana-del-29n-en-canarias-12-noviembre-2026/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Lema de campaña de Coalición Canaria-Primero Canarias (RTVC, 12-nov-2026) y nombre de su programa de diez causas y cien acciones (web de CC, 9-nov-2026)."
+    },
+    {
+      "id": "TV-104",
+      "termino": "Aragón no se vende",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "CHA-FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "elDiario.es (29-nov-2026): CHA-Frente Amplio obtiene un escaño por Zaragoza",
+        "url": "https://www.eldiario.es/aragon/politica/cha-frente-amplio-llevara-voz-aragonesista-congreso-obtener-diputado-zaragoza_1_13703269.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Consigna de CHA-Frente Amplio Aragón (elDiario.es, 29-nov-2026; una sola fuente)."
+    },
+    {
+      "id": "TV-105",
+      "termino": "El vot que no et fallarà",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "COMPROMÍS-FV"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de Compromís: Front Valencià (frontvalencia.org)",
+        "url": "https://frontvalencia.org/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "[no verificado] como lema: titular principal de la web de la candidatura, que ninguna pieza llama lema. Se toma por la regla de las candidaturas sin lema declarado."
+    },
+    {
+      "id": "TV-106",
+      "termino": "Tax the rich",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "COMUNS-FA",
+        "FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Comuns (7-nov-2026): el Front Ampli presenta los ejes de su campaña del 29-N",
+        "url": "https://comuns.cat/el-front-ampli-situa-lhabitatge-mes-impostos-als-rics-i-la-defensa-del-catala-al-centre-de-la-campanya-del-29n/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Consigna que la web de los Comuns atribuye a Emilio Delgado en un acto de la campaña."
+    },
+    {
+      "id": "TV-107",
+      "termino": "La España que merecemos",
+      "variantes": [
+        "La España que nos merecemos"
+      ],
+      "tipo": "lema",
+      "candidaturas": [
+        "D21"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Demócrata (14-nov-2026): programa de Democracia 21 para el 29-N",
+        "url": "https://www.democrata.es/actualidad/programa-democracia21-elecciones-29n/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Lema con el que D21 presentó su programa, titulado «La España que nos merecemos» (Demócrata, 14-nov-2026; una sola fuente)."
+    },
+    {
+      "id": "TV-108",
+      "termino": "Posible egin",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "EH"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de campaña de EH Bildu (posibleegin.ehbildu.eus)",
+        "url": "https://posibleegin.ehbildu.eus/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Lema de EH Bildu para el 29-N (cabecera de su web de campaña); forma completa: «Posible egin. Garantía y derechos». La prensa lo glosa como «hacerlo posible», que no se veta."
+    },
+    {
+      "id": "TV-109",
+      "termino": "Defensa't",
+      "variantes": [
+        "Defensat"
+      ],
+      "tipo": "lema",
+      "candidaturas": [
+        "ERC"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "NacióDigital (5-nov-2026): «Defensa't», lema de campaña de ERC para el 29-N",
+        "url": "https://naciodigital.cat/politica/defensat-erc-presenta-el-lema-de-campanya-per-al-29-n.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Lema de ERC para el 29-N, solo en catalán (NacióDigital, 5-nov-2026). La traducción castellana no consta como lema y no se veta."
+    },
+    {
+      "id": "TV-110",
+      "termino": "Un voto como una casa",
+      "variantes": [
+        "Un vot com una casa"
+      ],
+      "tipo": "lema",
+      "candidaturas": [
+        "FA",
+        "CHA-FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de Frente Amplio (frenteamplio.info)",
+        "url": "https://frenteamplio.info/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Lema de Frente Amplio (título de su web; Demócrata, 9-nov-2026); CHA-Frente Amplio Aragón lo usó como lema central (Aragón Digital, 13-nov-2026). La forma catalana solo sale en una URL de Demócrata, y que la usara Comuns-Front Ampli, [no verificado]."
+    },
+    {
+      "id": "TV-111",
+      "termino": "Catalunya al centre",
+      "variantes": [
+        "Cataluña en el centro"
+      ],
+      "tipo": "lema",
+      "candidaturas": [
+        "JUNTS"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "NacióDigital (9-nov-2026): «Catalunya al centre», la fórmula de Junts para el 29-N",
+        "url": "https://naciodigital.cat/politica/catalunya-al-centre-la-formula-de-junts-per-aguantar-la-posicio-a-madrid.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Lema de Junts para el 29-N (NacióDigital, 9-nov-2026; Ara, 12-nov-2026). La forma castellana es traducción de prensa y se añade por prudencia. El dominio de campaña «tualcentre.cat» no consta como lema."
+    },
+    {
+      "id": "TV-112",
+      "termino": "Euskadi zaindu",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "PNV"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Onda Vasca (3-nov-2026): el PNV presenta su precampaña",
+        "url": "https://www.ondavasca.com/el-pnv-reivindica-que-va-contra-el-fascismo-pero-tambien-tiene-proyecto/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Lema de precampaña del PNV (Onda Vasca, 3-nov-2026), glosado como «defendemos Euskadi». Como lema de la campaña oficial, [no verificado]."
+    },
+    {
+      "id": "TV-113",
+      "termino": "Paz, casa y trabajo",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "PODEMOS"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de la candidatura de Irene Montero (pazcasaytrabajo.es)",
+        "url": "https://pazcasaytrabajo.es/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Lema de la candidatura de Podemos (cabecera de la web de Irene Montero; también en El Independiente y en Demócrata, con la forma «Así de básico: paz, casa y trabajo»). En Ceuta fue el nombre de la candidatura en el BOE. «Casa» suelta no se veta."
+    },
+    {
+      "id": "TV-114",
+      "termino": "El cambio necesario",
+      "variantes": [
+        "#ElCambioNecesario"
+      ],
+      "tipo": "lema",
+      "candidaturas": [
+        "PP"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Demócrata (6-nov-2026): nuevo logotipo y lema del PP para el 29-N",
+        "url": "https://www.democrata.es/elecciones-generales-espana/pp-nuevo-logo-lema-campana-29n/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Lema del PP para el 29-N, con la etiqueta #ElCambioNecesario (Demócrata, 6-nov-2026); también en su cartel (El Independiente, 13-nov-2026). No se encontraron versiones en otras lenguas. Ni «cambio» suelto ni «un cambio necesario» se vetan: solo el lema entero."
+    },
+    {
+      "id": "TV-115",
+      "termino": "Por fin",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "PP",
+        "UPN-PP"
+      ],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "Demócrata (6-nov-2026): nuevo logotipo y lema del PP para el 29-N",
+        "url": "https://www.democrata.es/elecciones-generales-espana/pp-nuevo-logo-lema-campana-29n/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Consigna de la precampaña del PP (Demócrata, 6-nov-2026); también en la web de UPN-PP. Locución corriente: solo se veta en botones, títulos y lemas."
+    },
+    {
+      "id": "TV-116",
+      "termino": "La reconstrucción nacional",
+      "variantes": [
+        "reconstrucción nacional"
+      ],
+      "tipo": "lema",
+      "candidaturas": [
+        "PP"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Artículo 14 (10-nov-2026): programa íntegro del Partido Popular",
+        "url": "https://www.articulo14.es/politica/consulte-el-programa-integro-del-partido-popular-20261110.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Título del programa del PP (Artículo 14, 10-nov-2026); el cartel la une a «el cambio necesario» (El Independiente, 13-nov-2026)."
+    },
+    {
+      "id": "TV-117",
+      "termino": "La fuerza de la gente",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "PSOE"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Demócrata (10-oct-2026): mitin de Pedro Sánchez en Dos Hermanas y lema del PSOE para el 29-N",
+        "url": "https://www.democrata.es/elecciones-generales-espana/sanchez-mitin-dos-hermanas-movilizacion-29n/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Lema del PSOE para el 29-N (Demócrata, 10-oct-2026; también en Artículo 14 y El Independiente). Forma larga: «La fuerza de la gente. La fuerza de seguir avanzando»; en el cartel, «La fuerza de la gente. Vota con fuerza». No se encontraron versiones en otras lenguas."
+    },
+    {
+      "id": "TV-118",
+      "termino": "Vota con fuerza",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "PSOE"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Independiente (13-nov-2026): los carteles de la campaña de las generales del 29-N",
+        "url": "https://www.elindependiente.com/espana/2026/11/13/carteles-campana-electoral-elecciones-generales-29-n/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Remate del cartel del PSOE (El Independiente, 13-nov-2026)."
+    },
+    {
+      "id": "TV-119",
+      "termino": "La fuerza de seguir avanzando",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "PSOE"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Artículo 14 (17-nov-2026): programa electoral del PSOE para el 29-N",
+        "url": "https://www.articulo14.es/politica/programa-electoral-de-psoe-para-las-elecciones-del-29n-propuestas-sobre-vivienda-inmigracion-sanidad-y-pensiones-20261117.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Segunda parte del lema según Artículo 14 (17-nov-2026). Que sea además el título del programa solo se vio en el buscador [no verificado]."
+    },
+    {
+      "id": "TV-120",
+      "termino": "Todo al rojo",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "PSOE"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Español (27-nov-2026): cierre de campaña del PSOE en la Caja Mágica",
+        "url": "https://www.elespanol.com/espana/politica/20261127/sanchez-apuesta-rojo-begona-almodovar-videos-guerra-civil-gritos-puede-no-pasaran/1003744475762_0.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lema del cierre de campaña del PSOE el 27-nov-2026 (El Español). «Rojo» suelto no se veta."
+    },
+    {
+      "id": "TV-121",
+      "termino": "La ilusión de un país",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "SALF"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de Se Acabó La Fiesta, página del 29-N (vista solo en el buscador)",
+        "url": "https://www.seacabolafiesta.com/29n",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "[no verificado]: título de la página del 29-N de SALF y de su cartel tal como aparecen en el buscador; la web devolvió un error 403."
+    },
+    {
+      "id": "TV-122",
+      "termino": "Una voz propia. Un futuro común.",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "UPC"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de Unidad del Pueblo Canario",
+        "url": "https://www.unidadpueblocanario.org/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "[no verificado] como lema: cabecera y pie de la web de UPC, que ninguna pieza llama lema. Se toma por la regla de las candidaturas sin lema declarado."
+    },
+    {
+      "id": "TV-123",
+      "termino": "Por España, por Navarra, por fin",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "UPN-PP"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de la candidatura UPN-PP",
+        "url": "https://upn-pp.es/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "[no verificado] como lema: no se encontró un lema declarado de UPN-PP; es el encabezado de su web, que se toma por la regla de las candidaturas sin lema declarado."
+    },
+    {
+      "id": "TV-124",
+      "termino": "Es sentido común",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "VOX"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Demócrata: «Es sentido común», lema de Vox para el 29-N",
+        "url": "https://www.democrata.es/elecciones-generales-espana/vox-lema-campana-electoral-29n-es-sentido-comun/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Lema de Vox para el 29-N y título de su programa (Demócrata; Artículo 14, 16-nov-2026; El Independiente, 13-nov-2026). No se encontraron versiones en otras lenguas."
+    },
+    {
+      "id": "TV-125",
+      "termino": "Sentido común",
+      "variantes": [],
+      "tipo": "lema",
+      "candidaturas": [
+        "VOX"
+      ],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "Demócrata: «Es sentido común», lema de Vox para el 29-N",
+        "url": "https://www.democrata.es/elecciones-generales-espana/vox-lema-campana-electoral-29n-es-sentido-comun/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Palabra distintiva del lema de Vox. Locución corriente: solo se veta en botones, títulos y lemas. Según el buscador, SALF también la usó en 2025 [no verificado]."
+    },
+    {
+      "id": "TV-126",
+      "termino": "Desregulación",
+      "variantes": [
+        "desregular"
+      ],
+      "tipo": "lema",
+      "candidaturas": [
+        "VOX"
+      ],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "Artículo 14 (16-nov-2026): programa electoral de Vox para el 29-N",
+        "url": "https://www.articulo14.es/politica/programa-electoral-de-vox-para-las-elecciones-del-29n-propuestas-sobre-vivienda-inmigracion-sanidad-y-pensiones-20261116.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Una de las tres ideas del cartel de Vox para el 29-N, con «prioridad nacional» y «remigración» (Artículo 14, 16-nov-2026). Término económico corriente: solo se veta en botones, títulos y lemas."
+    },
+    {
+      "id": "TV-127",
+      "termino": "a por ellos",
+      "variantes": [
+        "#AporEllos"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Merca2 (28-sep-2017): «a por ellos» en la salida de refuerzos policiales hacia Cataluña (visto solo en el buscador)",
+        "url": "https://www.merca2.es/2017/09/28/aporellos-interior-cataluna-33577/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: unitarismo (eje territorial). Consigna con que se despidió a guardias civiles y policías enviados a Cataluña en septiembre de 2017. [no verificado]: Merca2 (28-sep-2017), visto solo en el buscador. Puede dar falsos positivos en escenas deportivas."
+    },
+    {
+      "id": "TV-128",
+      "termino": "adoctrinamiento",
+      "variantes": [
+        "adoctrinar",
+        "adoctrinamiento ideológico"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "El Independiente (20-ene-2020): las frases más polémicas sobre el pin parental",
+        "url": "https://www.elindependiente.com/politica/2020/01/20/de-los-juegos-eroticos-para-ninos-al-155-en-murcia-las-frases-mas-polemicas-sobre-el-pin-parental/amp/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Encuadre sobre la escuela: Abascal acusó a la escuela de adoctrinar a niños pequeños (El Independiente, 20-ene-2020). Palabra corriente: solo se veta en botones, títulos y lemas."
+    },
+    {
+      "id": "TV-129",
+      "termino": "bloque constitucionalista",
+      "variantes": [
+        "partidos constitucionalistas"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Debate (11-may-2024): columna de Edurne Uriarte sobre la «bandera estatal»",
+        "url": "https://www.eldebate.com/opinion/20240511/bandera-estatal_196088.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: unitarismo (eje territorial). Autoetiqueta de bloque; misma fuente que «constitucionalista»."
+    },
+    {
+      "id": "TV-130",
+      "termino": "bloque involucionista",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [
+        "PSOE"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Cronista: Pedro Sánchez y el «bloque involucionista» la noche del 23-J (vista solo en el buscador)",
+        "url": "https://www.cronista.com/espana/actualidad-es/elecciones-en-espana-pedro-sanchez-aseguro-que-el-bloque-involucionista-de-pp-con-vox-ha-salido-derrotado/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Etiqueta para PP y Vox juntos que usó Pedro Sánchez la noche electoral del 23-J de 2023. [no verificado]: solo en el buscador."
+    },
+    {
+      "id": "TV-131",
+      "termino": "bloque progresista",
+      "variantes": [
+        "espacio progresista",
+        "Gobierno progresista",
+        "mayoría progresista"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Cronista (22-nov-2025): Sumar y Podemos se disputan el liderazgo de la izquierda",
+        "url": "https://www.cronista.com/espana/politica-es/sumar-y-podemos-tensan-su-disputa-por-liderar-la-izquierda-mientras-crece-la-presion-sobre-sanchez-y-el-psoe",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Autoetiqueta de bloque. En El Cronista (22-nov-2025), Movimiento Sumar habla de «espacio progresista» y Ernest Urtasun de «mayoría progresista»; «bloque progresista» y «Gobierno progresista» solo se vieron en el buscador [no verificado]."
+    },
+    {
+      "id": "TV-132",
+      "termino": "botifler",
+      "variantes": [
+        "botiflers",
+        "butifler"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "elDiario.es (5-abr-2024): «Breve e intenso diccionario de insultos políticos contemporáneos», de Carlos Santos",
+        "url": "https://www.eldiario.es/cultura/breve-intenso-diccionario-insultos-politicos-contemporaneos_1_11265844.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: soberanismo (eje territorial). Insulto (de «traidor») del independentismo catalán hacia catalanes no independentistas; viene de la guerra de Sucesión (diccionario de Carlos Santos)."
+    },
+    {
+      "id": "TV-133",
+      "termino": "cayetano",
+      "variantes": [
+        "cayetanos",
+        "cayetana",
+        "cayetanas"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Debate (8-dic-2025): columna sobre «charo», «cayetano», «señoro», «cuñao» y «machirulo»",
+        "url": "https://www.eldebate.com/cultura/20251208/no-puede-decir-charo-pasa-cayetano-senoro-cunao-machirulo_363082.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Etiqueta para jóvenes acomodados de derechas. Única fuente abierta: una columna de El Debate (8-dic-2025), del lado aludido. Coincide con los nombres de pila Cayetano y Cayetana: no usarlos en los casos."
+    },
+    {
+      "id": "TV-134",
+      "termino": "charnego",
+      "variantes": [
+        "charnegos",
+        "charnega",
+        "charnegas",
+        "xarnego",
+        "xarnegos"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Ara: el término «charnego» y el discurso etnicista (visto solo en el buscador)",
+        "url": "https://es.ara.cat/sociedad/charnegos-obvio-hay-repunte-discurso-etnicista_130_5261315.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: soberanismo (eje territorial). Insulto etnolingüístico de sectores del nacionalismo catalán hacia inmigrantes castellanohablantes de otras regiones, hoy en parte reapropiado. [no verificado]: Ara, visto solo en el buscador. Par: «polaco»."
+    },
+    {
+      "id": "TV-135",
+      "termino": "charo",
+      "variantes": [
+        "charos",
+        "charocracia"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Debate (8-dic-2025): columna sobre «charo», «cayetano», «señoro», «cuñao» y «machirulo»",
+        "url": "https://www.eldebate.com/cultura/20251208/no-puede-decir-charo-pasa-cayetano-senoro-cunao-machirulo_363082.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Insulto en redes para mujeres feministas de izquierda. Fuente: columna de El Debate (8-dic-2025), del lado que lo usa, que reconoce su circulación en redes afines a la derecha. Coincide con «Charo», hipocorístico de Rosario: no usarlo en los casos. Par: «señoro»."
+    },
+    {
+      "id": "TV-136",
+      "termino": "chiringuitos feminazis",
+      "variantes": [
+        "chiringuitos feministas",
+        "chiringuitos de género",
+        "chiringuitos ideológicos",
+        "chiringuito ideológico"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Clepsydra, n.º 28 (18-jun-2025): «Chiringuitos feminazis. La reacción antifeminista española contra las políticas para la igualdad» (María Medina-Vicent)",
+        "url": "https://www.ull.es/revistas/index.php/clepsydra/article/view/6367",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Encuadre de las subvenciones a políticas de igualdad. Un artículo académico (Medina-Vicent, Clepsydra, 2025) analiza este argumentario y atribuye la reacción antifeminista sobre todo a la extrema derecha. Las variantes no salen en esa fuente: se añaden por prudencia. «Chiringuito» suelto (bar de playa) no se veta."
+    },
+    {
+      "id": "TV-137",
+      "termino": "comunismo o libertad",
+      "variantes": [
+        "socialismo o libertad"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [
+        "PP"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Ara (15-mar-2021): Ayuso y el lema «comunismo o libertad»",
+        "url": "https://es.ara.cat/politica/ayuso-candidatura-iglesias-comunismo-libertad_1_3901813.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Lema de Isabel Díaz Ayuso, del PP, en las autonómicas de Madrid de 2021; antes, «socialismo o libertad» (Ara, 15-mar-2021). «Libertad» sola no se veta. Par: «democracia o fascismo»."
+    },
+    {
+      "id": "TV-138",
+      "termino": "comunista",
+      "variantes": [
+        "comunistas"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "elDiario.es (5-abr-2024): «Breve e intenso diccionario de insultos políticos contemporáneos», de Carlos Santos",
+        "url": "https://www.eldiario.es/cultura/breve-intenso-diccionario-insultos-politicos-contemporaneos_1_11265844.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Insulto hacia la izquierda: según el diccionario de Carlos Santos, la nueva derecha española lo usa así. Término histórico y doctrinal: solo se veta en botones, títulos y lemas. Par: «fascista»."
+    },
+    {
+      "id": "TV-139",
+      "termino": "concordia",
+      "variantes": [
+        "ley de concordia",
+        "leyes de concordia"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [
+        "PP",
+        "VOX"
+      ],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "La Moncloa (3-may-2024): el Gobierno y el informe de relatores de la ONU sobre memoria democrática",
+        "url": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/politica-territorial-memoria-democratica/Paginas/2024/030524-torres-onu-aval-memoria-democratica.aspx",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Nombre de leyes y planes autonómicos de PP y Vox sobre la Guerra Civil y la dictadura, frente a «memoria democrática». Fuente del otro lado: La Moncloa lo pone entre comillas (3-may-2024). Palabra corriente: solo se veta en botones, títulos y lemas."
+    },
+    {
+      "id": "TV-140",
+      "termino": "constitucionalista",
+      "variantes": [
+        "constitucionalistas"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "El Debate (11-may-2024): columna de Edurne Uriarte sobre la «bandera estatal»",
+        "url": "https://www.eldebate.com/opinion/20240511/bandera-estatal_196088.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: unitarismo (eje territorial). Autoetiqueta de los partidos contrarios a la independencia (PP, Cs, Vox y a veces el PSC). Edurne Uriarte (El Debate, 11-may-2024) explica que la eligieron porque «españolistas» o «unionistas» sonaban mal. Designa también a quien es experto en derecho constitucional: solo se veta en botones, títulos y lemas."
+    },
+    {
+      "id": "TV-141",
+      "termino": "cupo catalán",
+      "variantes": [
+        "cupo separatista",
+        "cupo secesionista"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Maldita (20-jun-2024): el PP y la financiación singular de Cataluña (visto solo en el buscador)",
+        "url": "https://maldita.es/malditahemeroteca/20240620/pp-financiacion-singular-cataluna/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: unitarismo (eje territorial). Encuadre crítico del PP sobre el acuerdo de financiación de Cataluña. [no verificado]: Maldita (20-jun-2024), visto solo en el buscador. Par: «financiación singular»."
+    },
+    {
+      "id": "TV-142",
+      "termino": "democracia o fascismo",
+      "variantes": [
+        "fascismo o democracia"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [
+        "PODEMOS"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Español (26-abr-2021): la campaña de las autonómicas de Madrid de 2021",
+        "url": "https://www.elespanol.com/espana/politica/20210426/sanchez-ayuso-radicalizan-campana-combatiendo-fascismo-comunismo/576443078_0.amp.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Lema de Pablo Iglesias, de Unidas Podemos, en las autonómicas de Madrid de 2021 (El Español, 26-abr-2021). Par: «comunismo o libertad»."
+    },
+    {
+      "id": "TV-143",
+      "termino": "derechita cobarde",
+      "variantes": [
+        "derechita"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [
+        "VOX"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Le Grand Continent (23-jul-2026): entrevista a Steven Forti sobre la normalización de las palabras extremas",
+        "url": "https://legrandcontinent.eu/es/2026/07/23/primer-paso-de-la-extrema-derecha-es-normalizar-las-palabras-extremas-x/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Insulto de Vox hacia el PP, dentro del mismo bloque. Steven Forti lo describe como adaptación del «cuckservative» estadounidense que Vox usó al irrumpir en 2018 (Le Grand Continent, 23-jul-2026)."
+    },
+    {
+      "id": "TV-144",
+      "termino": "derecho a decidir",
+      "variantes": [
+        "dret a decidir"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "LSE EUROPP (28-dic-2013): el «derecho a decidir» en el debate catalán (José Javier Olivas y Sonia Sierra)",
+        "url": "https://blogs.lse.ac.uk/europpblog/2013/12/28/the-right-to-decide-in-the-catalan-independence-debate-is-far-more-complicated-than-commonly-portrayed/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: soberanismo (eje territorial). Encuadre: según Olivas y Sierra (LSE EUROPP, 28-dic-2013), el independentismo catalán lo impulsó en lugar de «autodeterminación» y funciona como eufemismo no neutral; el plan Ibarretxe ya lo usaba (visto solo en el buscador). También es consigna en el debate sobre el aborto."
+    },
+    {
+      "id": "TV-145",
+      "termino": "dumping fiscal",
+      "variantes": [
+        "dúmping fiscal"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Cronista (8-ago-2025): cruce de acusaciones fiscales entre la Comunidad de Madrid y la Generalitat",
+        "url": "https://www.cronista.com/espana/politica-es/el-gobierno-de-ayuso-tajante-contra-cataluna-madrid-intenta-bajar-impuestos-mientras-que-cataluna-es-un-autentico-infierno-fiscal",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Encuadre de la fiscalidad de la Comunidad de Madrid que usa el Govern de Catalunya, del PSC (El Cronista, 8-ago-2025). Alternativa: «competencia fiscal entre comunidades». Par: «infierno fiscal», en la misma pieza."
+    },
+    {
+      "id": "TV-146",
+      "termino": "efecto llamada",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Infobae (9-abr-2024): el Congreso tramita la ILP de regularización extraordinaria",
+        "url": "https://www.infobae.com/espana/2024/04/09/el-congreso-apoya-la-iniciativa-de-regularizacion-extraordinaria-de-extranjeros/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Encuadre. Vox votó contra la ILP de regularización invocando el efecto llamada y el PP expresó reservas por la misma razón (Infobae, 9-abr-2024). Dudosa: también es término técnico. Alternativa: «posible aumento de llegadas». Par: «regularización ya»."
+    },
+    {
+      "id": "TV-147",
+      "termino": "el machismo mata",
+      "variantes": [
+        "#ElMachismoMata"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [
+        "PODEMOS"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Infobae, con Europa Press (6-nov-2026): Irene Montero responde a Feijóo sobre el Ministerio de Igualdad",
+        "url": "https://www.infobae.com/america/agencias/2026/11/06/irene-montero-advierte-a-feijoo-de-que-el-machismo-mata-hace-falta-un-ministerio-de-igualdad/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Consigna feminista. Irene Montero se la dirigió a Feijóo el 6-nov-2026, tras su anuncio de suprimir el Ministerio de Igualdad (Europa Press, vía Infobae)."
+    },
+    {
+      "id": "TV-148",
+      "termino": "escudo social",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "La Moncloa (7-jul-2020): prórroga de las ayudas a hipotecas, alquiler y suministros (vista solo en el buscador)",
+        "url": "https://www.lamoncloa.gob.es/consejodeministros/resumenes/paginas/2020/070720-cministros.aspx",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Nombre que el Gobierno de coalición dio en 2020 a sus medidas sociales ante la pandemia; lo usó Pablo Iglesias. [no verificado]: notas de La Moncloa vistas solo en el buscador. Alternativa: nombrar la medida concreta."
+    },
+    {
+      "id": "TV-149",
+      "termino": "españolista",
+      "variantes": [
+        "españolistas",
+        "españolismo"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Debate (11-may-2024): columna de Edurne Uriarte sobre la «bandera estatal»",
+        "url": "https://www.eldebate.com/opinion/20240511/bandera-estatal_196088.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: soberanismo (eje territorial). Etiqueta del soberanismo y los nacionalismos periféricos para los defensores de la unidad de España; misma columna de El Debate. Par: «nazionalista»."
+    },
+    {
+      "id": "TV-150",
+      "termino": "Estado español",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "El Debate (11-may-2024): columna de Edurne Uriarte sobre la «bandera estatal»",
+        "url": "https://www.eldebate.com/opinion/20240511/bandera-estatal_196088.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: soberanismo (eje territorial). Expresión para no decir «España». Fuente: columna de El Debate (11-may-2024), del lado aludido; una columna de Público la atribuye también al independentismo (vista solo en el buscador). Expresión jurídica correcta: solo se veta en botones, títulos y lemas."
+    },
+    {
+      "id": "TV-151",
+      "termino": "exiliados",
+      "variantes": [
+        "exiliado",
+        "exiliada",
+        "exiliadas"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "Ara (11-sep-2023): por qué un diario llama «fugado» a Puigdemont (David Miró)",
+        "url": "https://es.ara.cat/media/pais-explica-le-dice-fugado-puigdemont_129_4798332.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: soberanismo (eje territorial). Etiqueta para los dirigentes que salieron de España en 2017: Ara (11-sep-2023) explica por qué usa «exiliado» y otro diario «fugado»; la Junta Electoral vetó «exili» en TV3 en 2019. Uso histórico (exilio de 1939): solo se veta en botones, títulos y lemas. Par: «prófugo»."
+    },
+    {
+      "id": "TV-152",
+      "termino": "facha",
+      "variantes": [
+        "fachas"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "elDiario.es (5-abr-2024): «Breve e intenso diccionario de insultos políticos contemporáneos», de Carlos Santos",
+        "url": "https://www.eldiario.es/cultura/breve-intenso-diccionario-insultos-politicos-contemporaneos_1_11265844.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Insulto hacia la derecha. El diccionario de Carlos Santos recoge la definición del DLE («fascista», coloquial y despectivo); la atribución a la izquierda la hace una columna de El Debate (8-dic-2025), medio del lado aludido. Ojo: «facha» también significa «aspecto»."
+    },
+    {
+      "id": "TV-153",
+      "termino": "fachosfera",
+      "variantes": [
+        "fachosferas"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [
+        "PSOE"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Última Hora, con Europa Press (5-feb-2024): Pedro Sánchez aclara qué entiende por «fachosfera»",
+        "url": "https://www.ultimahora.es/noticias/nacional/2024/02/05/2100011/pedro-sanchez-aclara-fachosfera.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Etiqueta para la ultraderecha y sus medios afines. La popularizó Pedro Sánchez a principios de 2024 y aclaró qué quería decir (Europa Press, 5-feb-2024); su origen francés solo se vio en el buscador."
+    },
+    {
+      "id": "TV-154",
+      "termino": "fascista",
+      "variantes": [
+        "fascistas"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "elDiario.es (5-abr-2024): «Breve e intenso diccionario de insultos políticos contemporáneos», de Carlos Santos",
+        "url": "https://www.eldiario.es/cultura/breve-intenso-diccionario-insultos-politicos-contemporaneos_1_11265844.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Insulto hacia la derecha, los jueces o el adversario: el diccionario de Carlos Santos cita a ERC contra jueces y critica su banalización. Término histórico necesario: solo se veta en botones, títulos y lemas. Par: «comunista»."
+    },
+    {
+      "id": "TV-155",
+      "termino": "feminazi",
+      "variantes": [
+        "feminazis"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "elDiario.es (5-abr-2024): «Breve e intenso diccionario de insultos políticos contemporáneos», de Carlos Santos",
+        "url": "https://www.eldiario.es/cultura/breve-intenso-diccionario-insultos-politicos-contemporaneos_1_11265844.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Insulto hacia feministas que el diccionario de Carlos Santos atribuye a la derecha y a sus medios afines. Par: «machirulo»."
+    },
+    {
+      "id": "TV-156",
+      "termino": "filoetarra",
+      "variantes": [
+        "filoetarras"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "The Conversation (7-jul-2024): ¿cuál es el límite del insulto en política? (Laura Teruel, Universidad de Málaga)",
+        "url": "https://theconversation.com/cual-es-el-limite-del-insulto-en-politica-233261",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: unitarismo (eje territorial). Insulto hacia la izquierda abertzale y quienes pactan con ella. Laura Teruel (Universidad de Málaga) lo incluye en una lista de insultos políticos y lo asocia al líder de Vox (The Conversation, 7-jul-2024); falta cotejar si lo dijo o lo recibió. Par: «txakurra»."
+    },
+    {
+      "id": "TV-157",
+      "termino": "financiación singular",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "Infobae (8-ene-2026): reacciones al acuerdo de financiación singular para Cataluña (visto solo en el buscador)",
+        "url": "https://www.infobae.com/espana/2026/01/08/el-acuerdo-de-financiacion-singular-para-cataluna-levanta-ampollas-el-pp-habla-de-corrupcion-politica-junts-duda-y-page-marca-una-linea-roja/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: soberanismo (eje territorial). Encuadre favorable del acuerdo de financiación de Cataluña, que usan el Gobierno, el PSC y ERC, frente a «cupo catalán». [no verificado]: Infobae (8-ene-2026), visto solo en el buscador. Dudosa: los medios la usan como nombre del acuerdo y el PP catalán la usó en 2012. Alternativa: «acuerdo de financiación de Cataluña»."
+    },
+    {
+      "id": "TV-158",
+      "termino": "fondos buitre",
+      "variantes": [
+        "fondo buitre"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Infobae, con agencias (19-may-2026): el PP defiende su ley contra la ocupación en el Congreso",
+        "url": "https://www.infobae.com/espana/agencias/2026/05/19/el-pp-defiende-su-ley-antiokupas-entre-acusaciones-de-la-izquierda-de-legislar-para-bancos-y-fondos-buitre/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Encuadre. En el debate de la ley del PP contra la ocupación, Podemos y el PSOE le acusan de legislar para bancos y fondos buitre (Infobae, 19-may-2026). Dudosa: también sale en titulares de medios de varias líneas. Alternativa: «fondos de inversión que compran vivienda». Par: «okupa»."
+    },
+    {
+      "id": "TV-159",
+      "termino": "globalismo",
+      "variantes": [
+        "globalista",
+        "globalistas",
+        "agenda globalista"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Independiente (9-oct-2021): Abascal frente al globalismo y al separatismo (visto solo en el buscador)",
+        "url": "https://www.elindependiente.com/espana/2021/10/09/abascal-reivindica-la-tradicion-que-sustenta-la-patria-frente-al-globalismo-y-al-separatismo/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Encuadre de Vox: Abascal presenta la tradición nacional como freno al globalismo y al separatismo. [no verificado]: El Independiente (9-oct-2021), visto solo en el buscador."
+    },
+    {
+      "id": "TV-160",
+      "termino": "Gobierno Frankenstein",
+      "variantes": [
+        "Frankenstein"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "La Patilla, con Infobae (30-jul-2023): qué es un «Gobierno Frankenstein»",
+        "url": "https://lapatilla.com/2023/07/30/que-es-un-gobierno-frankenstein/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Etiqueta para la coalición del PSOE con sus socios. Según la pieza (Infobae, vía La Patilla, 30-jul-2023), la usa el PP aunque no la inventó; su acuñación se atribuye a Alfredo Pérez Rubalcaba (PSOE) en 2016 [no verificado]."
+    },
+    {
+      "id": "TV-161",
+      "termino": "golpista",
+      "variantes": [
+        "golpistas",
+        "golpismo"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "elDiario.es (5-abr-2024): «Breve e intenso diccionario de insultos políticos contemporáneos», de Carlos Santos",
+        "url": "https://www.eldiario.es/cultura/breve-intenso-diccionario-insultos-politicos-contemporaneos_1_11265844.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: unitarismo (eje territorial). Insulto que, según el diccionario de Carlos Santos, el PP aplica a ERC y a otros partidos del procés, y a Pedro Sánchez por «pactar con golpistas». Uso histórico (1936, 23-F): solo se veta en botones, títulos y lemas. Par: «presos políticos»."
+    },
+    {
+      "id": "TV-162",
+      "termino": "hermana, yo sí te creo",
+      "variantes": [
+        "#YoSíTeCreo"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Español Navarra (6-jul-2021): el caso de La Manada y la ley del «solo sí es sí» (visto solo en el buscador)",
+        "url": "https://navarra.elespanol.com/articulo/tribunales/anos-caso-manada-san-fermin-germen-ley-solo-es/20210706140917371681.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Consigna feminista de las concentraciones de 2018. [no verificado]: solo en el buscador. «Yo sí te creo» suelta no se veta: puede salir en un diálogo."
+    },
+    {
+      "id": "TV-163",
+      "termino": "heteropatriarcado",
+      "variantes": [
+        "heteropatriarcal",
+        "heteropatriarcales"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Español (7-mar-2019): glosario de términos feministas (visto solo en el buscador)",
+        "url": "https://www.elespanol.com/cultura/20190307/diccionario-palabras-magicas-hacerte-pasar-buen-feminista/381212362_0.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Encuadre feminista; según la pieza, llegó a los medios cuando Irene Montero lo usó en el Congreso en 2017. [no verificado]: solo en el buscador; es la única fuente, de un medio de centroderecha y en tono irónico, y falta una académica."
+    },
+    {
+      "id": "TV-164",
+      "termino": "ideología de género",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Independiente (20-ene-2020): las frases más polémicas sobre el pin parental",
+        "url": "https://www.elindependiente.com/politica/2020/01/20/de-los-juegos-eroticos-para-ninos-al-155-en-murcia-las-frases-mas-polemicas-sobre-el-pin-parental/amp/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Encuadre. Vox justificó el pin parental por un supuesto adoctrinamiento en ideología de género (El Independiente, 20-ene-2020). Alternativa: nombrar el contenido («educación afectivo-sexual», «políticas de igualdad»). Par: «heteropatriarcado»."
+    },
+    {
+      "id": "TV-165",
+      "termino": "infierno fiscal",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Cronista (8-ago-2025): cruce de acusaciones fiscales entre la Comunidad de Madrid y la Generalitat",
+        "url": "https://www.cronista.com/espana/politica-es/el-gobierno-de-ayuso-tajante-contra-cataluna-madrid-intenta-bajar-impuestos-mientras-que-cataluna-es-un-autentico-infierno-fiscal",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Encuadre con que el Gobierno de la Comunidad de Madrid, del PP, describe la fiscalidad catalana (El Cronista, 8-ago-2025). Alternativa: «presión fiscal más alta». Par: «dumping fiscal»."
+    },
+    {
+      "id": "TV-166",
+      "termino": "inmigración ilegal",
+      "variantes": [
+        "inmigrante ilegal",
+        "inmigrantes ilegales",
+        "los ilegales"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Encrucijadas (18-nov-2025): artículo sobre el discurso de Vox acerca de los menores migrantes (términos vistos solo en el buscador)",
+        "url": "https://recyt.fecyt.es/index.php/encrucijadas/article/view/113423",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Encuadre. Según un artículo de Encrucijadas (2025), Vox llama «ilegales» a los menores migrantes [no verificado]: el término está en el PDF, visto solo en el buscador. «Ilegal» suelto no se veta. Alternativa: «inmigración irregular». Par: «ningún ser humano es ilegal»."
+    },
+    {
+      "id": "TV-167",
+      "termino": "invasión",
+      "variantes": [
+        "invasión migratoria",
+        "invasores"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "Círculo de Lingüística Aplicada a la Comunicación, vol. 102 (2025): Vox y la llegada a Ceuta",
+        "url": "https://revistas.ucm.es/index.php/CLAC/article/view/84852",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Encuadre migratorio. Un artículo académico (CLAC, 2025) analiza cómo Vox presentó la llegada a Ceuta de 2021 como una invasión. Palabra corriente: solo se veta en botones, títulos y lemas; «invasión migratoria» en un caso la revisa la auditoría."
+    },
+    {
+      "id": "TV-168",
+      "termino": "lawfare",
+      "variantes": [
+        "guerra judicial"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [
+        "PSOE",
+        "JUNTS"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "The Conversation (15-nov-2023): de «lawfare» y otros neologismos",
+        "url": "https://theconversation.com/de-lawfare-y-otros-neologismos-enriquecen-o-empobrecen-nuestro-idioma-217767",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: soberanismo (eje territorial). Encuadre sobre jueces y causas judiciales. Una lingüista de la Universidad de Alcalá sitúa su auge en el acuerdo PSOE–Junts de noviembre de 2023 (The Conversation, 15-nov-2023); también lo usan Podemos y Compromís. Cruza los dos ejes. Alternativa: «procesos judiciales que afectan a cargos políticos»."
+    },
+    {
+      "id": "TV-169",
+      "termino": "ley mordaza",
+      "variantes": [
+        "leyes mordaza"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Amnistía Internacional España (1-jul-2024): «Ley mordaza»",
+        "url": "https://www.es.amnesty.org/en-que-estamos/blog/historia/articulo/ley-mordaza/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Nombre crítico de la Ley Orgánica 4/2015 de Protección de la Seguridad Ciudadana y de la reforma penal de 2015. Según Amnistía Internacional (1-jul-2024), lo usan ella misma, la sociedad civil y partidos de la oposición de entonces como el PSOE. Alternativa: «Ley de Seguridad Ciudadana de 2015»."
+    },
+    {
+      "id": "TV-170",
+      "termino": "los españoles primero",
+      "variantes": [
+        "primero los españoles",
+        "#LosEspañolesPrimero"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [
+        "VOX"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Independiente (21-abr-2026): la moción de Vox «Los españoles primero» en el Congreso",
+        "url": "https://www.elindependiente.com/espana/2026/04/21/los-espanoles-primero-abascal-obliga-al-pp-de-feijoo-a-retratarse-en-el-congreso/amp/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Consigna con la que el portavoz de Vox resumió su moción de abril de 2026 (El Independiente, 21-abr-2026)."
+    },
+    {
+      "id": "TV-171",
+      "termino": "machirulo",
+      "variantes": [
+        "machirulos",
+        "machirula",
+        "machirulas"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Debate (8-dic-2025): columna sobre «charo», «cayetano», «señoro», «cuñao» y «machirulo»",
+        "url": "https://www.eldebate.com/cultura/20251208/no-puede-decir-charo-pasa-cayetano-senoro-cunao-machirulo_363082.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Insulto del feminismo y la izquierda hacia hombres de actitud machista. Dudosa como bandera de bloque: se asocia más al feminismo. Fuente: columna de El Debate (lado aludido); su entrada en el DLE, [no verificado]."
+    },
+    {
+      "id": "TV-172",
+      "termino": "máquina del fango",
+      "variantes": [
+        "máquina de fango"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [
+        "PSOE"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "The Objective (2-may-2024): Pedro Sánchez y la «máquina del fango»",
+        "url": "https://theobjective.com/espana/politica/2024-05-02/sanchez-fango-pp-vox-medios/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Expresión de Pedro Sánchez contra medios que, según él, difunden bulos en favor de PP y Vox (acto del PSC, 2-may-2024; The Objective). «Fango» suelto no se veta."
+    },
+    {
+      "id": "TV-173",
+      "termino": "me gusta la fruta",
+      "variantes": [
+        "#MeGustaLaFruta"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [
+        "PP"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Ara (19-dic-2023): la fruta en la cena de Navidad del PP",
+        "url": "https://es.ara.cat/politica/fruta-plato-estrella-cena-navidad-pp_1_4890009.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Consigna contra Pedro Sánchez, eufemismo de un insulto, nacida de una frase de Isabel Díaz Ayuso en noviembre de 2023 y llevada a pancartas en protestas contra la amnistía (Ara, 19-dic-2023)."
+    },
+    {
+      "id": "TV-174",
+      "termino": "memoria democrática",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "La Moncloa (3-may-2024): el Gobierno y el informe de relatores de la ONU sobre memoria democrática",
+        "url": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/politica-territorial-memoria-democratica/Paginas/2024/030524-torres-onu-aval-memoria-democratica.aspx",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Encuadre del Gobierno de PSOE y Sumar frente a «concordia» (fuente primaria del lado que la usa: La Moncloa, 3-may-2024). Es el nombre de una ley estatal: solo se veta en botones, títulos y lemas. En los casos: «políticas públicas sobre la Guerra Civil y la dictadura»."
+    },
+    {
+      "id": "TV-175",
+      "termino": "menas",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Faro de Ceuta (28-oct-2020): el Senado insta al Gobierno a cambiar el término «mena»",
+        "url": "https://elfarodeceuta.es/senado-insta-gobierno-cambiar-termino-mena/amp/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Encuadre despectivo de los menores extranjeros no acompañados. Una comisión del Senado pidió otro nombre y la senadora del PSOE que lo defendió atribuyó el uso despectivo a la ultraderecha (El Faro de Ceuta, 28-oct-2020): la asociación la hace el otro lado; el cartel de Vox de 2021 solo se vio en el buscador. «Mena» en singular no se veta (mineral; en catalán, «clase»). Alternativa: «menores migrantes no acompañados»."
+    },
+    {
+      "id": "TV-176",
+      "termino": "nazionalista",
+      "variantes": [
+        "nazionalistas",
+        "nazionalismo"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "elDiario.es (5-abr-2024): «Breve e intenso diccionario de insultos políticos contemporáneos», de Carlos Santos",
+        "url": "https://www.eldiario.es/cultura/breve-intenso-diccionario-insultos-politicos-contemporaneos_1_11265844.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: unitarismo (eje territorial). Insulto hacia el nacionalismo catalán; el diccionario de Carlos Santos lo recoge y critica que banaliza el nazismo. Par: «españolista»."
+    },
+    {
+      "id": "TV-177",
+      "termino": "ningún ser humano es ilegal",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Infobae (9-abr-2024): el Congreso tramita la ILP de regularización extraordinaria",
+        "url": "https://www.infobae.com/espana/2024/04/09/el-congreso-apoya-la-iniciativa-de-regularizacion-extraordinaria-de-extranjeros/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Consigna del movimiento de apoyo a migrantes: la corearon ante el Congreso unas 200 personas convocadas por el movimiento migrante y antirracista durante el debate de la ILP de regularización (Infobae, 9-abr-2024). Par: «inmigración ilegal»."
+    },
+    {
+      "id": "TV-178",
+      "termino": "no pasarán",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [
+        "PSOE"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Español (27-nov-2026): cierre de campaña del PSOE en la Caja Mágica",
+        "url": "https://www.elespanol.com/espana/politica/20261127/sanchez-apuesta-rojo-begona-almodovar-videos-guerra-civil-gritos-puede-no-pasaran/1003744475762_0.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Consigna con origen en la Guerra Civil: el público la coreó y Pedro Sánchez la repitió en el cierre de campaña del PSOE del 29-N (El Español, 27-nov-2026). Puede dar falsos positivos («los camiones no pasarán»)."
+    },
+    {
+      "id": "TV-179",
+      "termino": "ñordo",
+      "variantes": [
+        "ñordos",
+        "nyordo",
+        "nyordos",
+        "ñordosfera",
+        "nyordosfera"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Zenodo (4-sep-2025): preprint sobre la «nyordosfera» (Júlia Rosell Saldaña)",
+        "url": "https://zenodo.org/records/17052701",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: soberanismo (eje territorial). Insulto de sectores independentistas en redes hacia castellanohablantes no independentistas. Dudosa por las fuentes: el preprint abierto (Rosell Saldaña, 2025) trata «nyordosfera» sin definir «ñordo»; que sea insulto lo dicen columnas del lado aludido vistas solo en el buscador."
+    },
+    {
+      "id": "TV-180",
+      "termino": "okupa",
+      "variantes": [
+        "okupas",
+        "okupación",
+        "okupar",
+        "antiokupas",
+        "antiokupación",
+        "inquiokupa",
+        "inquiokupas",
+        "inquiocupa",
+        "inquiocupación",
+        "inquiocupadas"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [
+        "PP"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Infobae, con agencias (19-may-2026): el PP defiende su ley contra la ocupación en el Congreso",
+        "url": "https://www.infobae.com/espana/agencias/2026/05/19/el-pp-defiende-su-ley-antiokupas-entre-acusaciones-de-la-izquierda-de-legislar-para-bancos-y-fondos-buitre/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Encuadre. El PP defendió su ley contra la ocupación y su diputado Sergio Sayas habló de viviendas «inquiocupadas» (Infobae, 19-may-2026); Pablo Casado llamó «okupa» a Pedro Sánchez en 2019 (diccionario de Carlos Santos). Dudosa: «okupa» la usan medios de toda línea. Alternativas: «ocupación ilegal de vivienda», «inquilino que deja de pagar». Par: «fondos buitre»."
+    },
+    {
+      "id": "TV-181",
+      "termino": "paguitas",
+      "variantes": [
+        "paguita"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Español (14-nov-2026): reportaje sobre el tópico de las «paguitas» (visto solo en el buscador)",
+        "url": "https://www.elespanol.com/mujer/estilo-vida/20261114/eva-cuidadora-colombiana-espana-espanoles-creen-vivimos-paguitas-realidad-admiran/1003744456028_0.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Encuadre despectivo de las ayudas públicas. [no verificado]: la pieza, vista solo en el buscador, documenta el tópico, no a un partido. Alternativas: «ayudas públicas», «prestaciones»."
+    },
+    {
+      "id": "TV-182",
+      "termino": "Perro Sanxe",
+      "variantes": [
+        "#PerroSanxe"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Revista Latina de Comunicación Social, n.º 83 (2024): artículo sobre «Perro Sanxe»",
+        "url": "https://nuevaepoca.revistalatinacs.org/index.php/revista/article/view/2304",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: ambos. Nació como insulto de la derecha a Pedro Sánchez y el PSOE acabó apropiándoselo (Revista Latina de Comunicación Social, n.º 83, 2024). No cuenta en el equilibrio por lados."
+    },
+    {
+      "id": "TV-183",
+      "termino": "perroflauta",
+      "variantes": [
+        "perroflautas"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "RAE, Diccionario histórico de la lengua española: «perroflauta» (visto solo en el buscador)",
+        "url": "https://www.rae.es/dhle/perroflauta",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Etiqueta despectiva para jóvenes de izquierda o antisistema, asociada al 15-M; el Diccionario histórico de la RAE la documenta desde 2005. [no verificado]: rae.es no se pudo abrir; la fuente no dice qué bloque la usa."
+    },
+    {
+      "id": "TV-184",
+      "termino": "pin parental",
+      "variantes": [
+        "pin Abascal"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [
+        "VOX"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Independiente (20-ene-2020): las frases más polémicas sobre el pin parental",
+        "url": "https://www.elindependiente.com/politica/2020/01/20/de-los-juegos-eroticos-para-ninos-al-155-en-murcia-las-frases-mas-polemicas-sobre-el-pin-parental/amp/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Propuesta de Vox, que lo exigió para apoyar los presupuestos de Murcia de 2020 (El Independiente, 20-ene-2020); «pin Abascal» es el nombre burlón que le dio Podemos. Par: «veto parental»."
+    },
+    {
+      "id": "TV-185",
+      "termino": "polaco",
+      "variantes": [
+        "polacos"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "Ara (oct-2026): el insulto «polaco» en televisión (visto solo en el buscador)",
+        "url": "https://es.ara.cat/media/movistar-le-gracia-polaco_129_5884992.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: unitarismo (eje territorial). Insulto de sectores españoles, sobre todo aficiones de fútbol, hacia los catalanes. [no verificado]: Ara, visto solo en el buscador. Gentilicio de Polonia: solo se veta en botones, títulos y lemas. Par: «charnego»."
+    },
+    {
+      "id": "TV-186",
+      "termino": "presos políticos",
+      "variantes": [
+        "preso político",
+        "presa política",
+        "presas políticas",
+        "presos polítics"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "NacióDigital (28-mar-2019): la Junta Electoral prohíbe a TV3 y Catalunya Ràdio decir «presos polítics» y «exili»",
+        "url": "https://naciodigital.cat/politica/la-junta-electoral-prohibeix-a-tv3-i-catalunya-radio-referir-se-a-presos-politics-i-exili.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: soberanismo (eje territorial). Etiqueta para los dirigentes encarcelados por el procés: la Junta Electoral prohibió a TV3 y Catalunya Ràdio usar «presos polítics» y «exili» en campaña por identificarse con mensajes de ciertas candidaturas (NacióDigital, 28-mar-2019). Tiene uso histórico (franquismo): solo se veta en botones, títulos y lemas. Alternativa: «políticos presos». Par: «golpista»."
+    },
+    {
+      "id": "TV-187",
+      "termino": "prioridad nacional",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [
+        "VOX"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Euronews (22-abr-2026): Vox lleva su agenda de «prioridad nacional» al Congreso",
+        "url": "https://es.euronews.com/2026/04/22/vox-vuelve-al-gobierno-extremeno-y-lleva-su-agenda-de-prioridad-nacional-al-congreso",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Propuesta de Vox: llevó al Congreso el criterio de sus pactos autonómicos sobre ayudas (Euronews, 22-abr-2026); es una de las tres ideas de su cartel del 29-N. Alternativa: «requisitos de residencia o arraigo para recibir ayudas»."
+    },
+    {
+      "id": "TV-188",
+      "termino": "prófugo",
+      "variantes": [
+        "prófugos",
+        "prófuga",
+        "fugado",
+        "fugados",
+        "fugada"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "Ara (11-sep-2023): por qué un diario llama «fugado» a Puigdemont (David Miró)",
+        "url": "https://es.ara.cat/media/pais-explica-le-dice-fugado-puigdemont_129_4798332.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: unitarismo (eje territorial). Etiqueta para los dirigentes que salieron de España en 2017. Un diario de ámbito estatal defiende «fugado» como término descriptivo y un catedrático recuerda que no es jurídico (Ara, 11-sep-2023, medio próximo al lado aludido). Uso corriente: solo se veta en botones, títulos y lemas. Par: «exiliados»."
+    },
+    {
+      "id": "TV-189",
+      "termino": "progre",
+      "variantes": [
+        "progres",
+        "progresía",
+        "pijoprogre"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "The Conversation (2-may-2023): así se crean y se destruyen los bulos contra los «menas» (Elisa Brey, UCM)",
+        "url": "https://theconversation.com/asi-se-crean-y-se-destruyen-los-bulos-contra-los-mena-204332",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Etiqueta despectiva para la izquierda; Elisa Brey (UCM) analiza cómo el discurso de Vox enmarca a los menores migrantes en una «deriva progre» (The Conversation, 2-may-2023). «Pijoprogre» solo se vio en el buscador."
+    },
+    {
+      "id": "TV-190",
+      "termino": "progresista",
+      "variantes": [
+        "progresistas"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "El Cronista (22-nov-2025): Sumar y Podemos se disputan el liderazgo de la izquierda",
+        "url": "https://www.cronista.com/espana/politica-es/sumar-y-podemos-tensan-su-disputa-por-liderar-la-izquierda-mientras-crece-la-presion-sobre-sanchez-y-el-psoe",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Autoetiqueta. Movimiento Sumar se presenta como articulador del «espacio progresista» (El Cronista, 22-nov-2025); la especificación ya la prohíbe como etiqueta de polo. Palabra corriente: solo se veta en botones, títulos y lemas."
+    },
+    {
+      "id": "TV-191",
+      "termino": "pseudomedios",
+      "variantes": [
+        "pseudomedio",
+        "seudomedios",
+        "seudomedio"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [
+        "PSOE"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "The Objective (2-may-2024): Pedro Sánchez y la «máquina del fango»",
+        "url": "https://theobjective.com/espana/politica/2024-05-02/sanchez-fango-pp-vox-medios/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Expresión de Pedro Sánchez contra medios que acusa de difundir bulos; misma pieza que «máquina del fango»."
+    },
+    {
+      "id": "TV-192",
+      "termino": "que te vote Txapote",
+      "variantes": [
+        "que te vote Chapote",
+        "#QueTeVoteTxapote",
+        "Txapote"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [
+        "PP",
+        "VOX"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Infobae (9-jul-2023): cronología del «que te vote Txapote»",
+        "url": "https://www.infobae.com/espana/2023/07/10/cronologia-del-que-te-vote-txapote-la-frase-que-la-derecha-hizo-eslogan-contra-pedro-sanchez-sin-contar-con-las-victimas/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Consigna contra Pedro Sánchez. Según la cronología de Infobae (9-jul-2023), pasó de la calle a cargos del PP (Isabel Díaz Ayuso fue la primera en llevarla a una institución) y de Vox (Abascal la usó en un mitin), con reparos de asociaciones de víctimas. «Txapote» es el alias de un miembro de ETA."
+    },
+    {
+      "id": "TV-193",
+      "termino": "Régimen del 78",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [
+        "PODEMOS"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "elDiario.es (5-abr-2024): «Breve e intenso diccionario de insultos políticos contemporáneos», de Carlos Santos",
+        "url": "https://www.eldiario.es/cultura/breve-intenso-diccionario-insultos-politicos-contemporaneos_1_11265844.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Nombre crítico del orden constitucional de 1978, propio de los dirigentes de Podemos en sus primeros años (diccionario de Carlos Santos), que también usa el soberanismo."
+    },
+    {
+      "id": "TV-194",
+      "termino": "regularización ya",
+      "variantes": [
+        "#RegularizaciónYa"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Infobae (9-abr-2024): el Congreso tramita la ILP de regularización extraordinaria",
+        "url": "https://www.infobae.com/espana/2024/04/09/el-congreso-apoya-la-iniciativa-de-regularizacion-extraordinaria-de-extranjeros/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Consigna del movimiento que promovió la ILP. Dudosa como bandera: el PP votó a favor de tramitarla (misma pieza). «Regularización» sola es término jurídico y no se veta. Par: «efecto llamada»."
+    },
+    {
+      "id": "TV-195",
+      "termino": "remigración",
+      "variantes": [
+        "remigrar"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [
+        "VOX"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Independiente (21-abr-2026): la moción de Vox «Los españoles primero» en el Congreso",
+        "url": "https://www.elindependiente.com/espana/2026/04/21/los-espanoles-primero-abascal-obliga-al-pp-de-feijoo-a-retratarse-en-el-congreso/amp/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Propuesta de Vox: está en su moción en el Congreso de abril de 2026 (El Independiente, 21-abr-2026) y es una de las tres ideas de su cartel del 29-N (Demócrata y Artículo 14). Alternativa: «retorno o expulsión de personas extranjeras»."
+    },
+    {
+      "id": "TV-196",
+      "termino": "sanchismo",
+      "variantes": [
+        "sanchista",
+        "sanchistas"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [
+        "PP"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Español (24-jun-2023): el «sanchismo», según los diputados",
+        "url": "https://www.elespanol.com/porfolio/20230624/sanchismo-diputados-responden-culto-mismo-sin-valores-ideologia-partido/773672915_0.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Etiqueta para el PSOE de Pedro Sánchez. La usó Pablo Casado y la impulsó Feijóo desde 2022; Vox y Ciudadanos la repitieron y el PSOE la rechaza (El Español, 24-jun-2023)."
+    },
+    {
+      "id": "TV-197",
+      "termino": "señoro",
+      "variantes": [
+        "señoros"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Debate (8-dic-2025): columna sobre «charo», «cayetano», «señoro», «cuñao» y «machirulo»",
+        "url": "https://www.eldebate.com/cultura/20251208/no-puede-decir-charo-pasa-cayetano-senoro-cunao-machirulo_363082.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Etiqueta del feminismo y la izquierda para hombres maduros paternalistas. Dudosa por la misma razón que «machirulo»; la columna de El Debate la sitúa en el entorno de Podemos (opinión)."
+    },
+    {
+      "id": "TV-198",
+      "termino": "separatista",
+      "variantes": [
+        "separatistas",
+        "separatismo"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "The Objective (14-sep-2023): columna sobre la amnistía (vista solo en el buscador)",
+        "url": "https://theobjective.com/elsubjetivo/opinion/2023-09-14/presidente-sanchez-amnistia/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: unitarismo (eje territorial). Etiqueta para los independentistas. [no verificado]: columna de The Objective (14-sep-2023) vista solo en el buscador, que la describe como muy frecuente en medios de orientación españolista. Uso descriptivo: solo se veta en botones, títulos y lemas. Par: «unionista»."
+    },
+    {
+      "id": "TV-199",
+      "termino": "sí se puede",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [
+        "PODEMOS",
+        "PSOE"
+      ],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "El Español (27-nov-2026): cierre de campaña del PSOE en la Caja Mágica",
+        "url": "https://www.elespanol.com/espana/politica/20261127/sanchez-apuesta-rojo-begona-almodovar-videos-guerra-civil-gritos-puede-no-pasaran/1003744475762_0.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Consigna que, según El Español (27-nov-2026), popularizó Podemos y que recibió a Pedro Sánchez en el cierre de campaña del 29-N. Solo se veta en botones, títulos y lemas: en un diálogo es una frase corriente."
+    },
+    {
+      "id": "TV-200",
+      "termino": "socialcomunista",
+      "variantes": [
+        "socialcomunistas",
+        "social-comunista"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Congreso de los Diputados: Diario de Sesiones de la moción de censura de octubre de 2020 (visto solo en el buscador)",
+        "url": "https://www.congreso.es/public_oficiales/L14/CONG/DS/PL/DSCD-14-PL-56.PDF",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Etiqueta de PP y Vox para el Gobierno de coalición PSOE–Unidas Podemos desde 2020 y los siguientes; el líder de Vox la usó en la moción de censura de octubre de 2020. [no verificado]: Diario de Sesiones visto solo en el buscador (puede ser el n.º 55 o el 56 de la XIV legislatura)."
+    },
+    {
+      "id": "TV-201",
+      "termino": "solo sí es sí",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Español Navarra (6-jul-2021): el caso de La Manada y la ley del «solo sí es sí» (visto solo en el buscador)",
+        "url": "https://navarra.elespanol.com/articulo/tribunales/anos-caso-manada-san-fermin-germen-ley-solo-es/20210706140917371681.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Consigna feminista de las protestas por las sentencias de La Manada, luego nombre popular de la ley de libertad sexual. [no verificado]: la página no se pudo abrir. Dudosa: la derecha usa «ley del solo sí es sí» en tono crítico, así que marca el tema más que el lado."
+    },
+    {
+      "id": "TV-202",
+      "termino": "supremacista",
+      "variantes": [
+        "supremacistas",
+        "supremacismo"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "Declaración política por la igualdad de trato y contra el supremacismo (mayo de 2018; PDF visto solo en el buscador)",
+        "url": "https://www.elindependiente.com/wp-content/uploads/2018/05/Declaracion-Politica-por-la-Igualdad-de-Trato-y-contra-el-supremacismo-ultima-version.pdf",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: unitarismo (eje territorial). Etiqueta que una declaración socialista y Ciudadanos aplicaron en 2018 al entonces presidente de la Generalitat y al independentismo. [no verificado]: documento en PDF visto solo en el buscador. «Supremacismo blanco» es término corriente: solo se veta en botones, títulos y lemas."
+    },
+    {
+      "id": "TV-203",
+      "termino": "terrorismo machista",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Español (11-jun-2021): Unidas Podemos tras el crimen de Tenerife (visto solo en el buscador)",
+        "url": "https://www.elespanol.com/espana/politica/20210611/podemos-utiliza-crimen-tenerife-politica-partidos-miserables/582943210_0.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Encuadre que usaron dirigentes de Unidas Podemos tras un crimen de 2021. [no verificado]: solo en el buscador. Dudosa: también lo usan periodistas. Par: «violencia intrafamiliar»."
+    },
+    {
+      "id": "TV-204",
+      "termino": "trifachito",
+      "variantes": [
+        "trifachitos"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Heraldo (28-abr-2019): crónica de Thilo Schäfer sobre las generales españolas",
+        "url": "https://www.elheraldo.co/mundo/2019/04/28/la-ultraderecha-revoluciona-las-elecciones-en-espana-625002/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Mote para PP, Ciudadanos y Vox juntos tras la concentración de Colón de febrero de 2019; según El Heraldo (28-abr-2019), así los llamaba ya la izquierda."
+    },
+    {
+      "id": "TV-205",
+      "termino": "txakurra",
+      "variantes": [
+        "txakurrak",
+        "zipaio",
+        "zipaioak"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Español (24-mar-2026): pintadas contra la Ertzaintza (visto solo en el buscador)",
+        "url": "https://www.elespanol.com/reportajes/20260324/sipe-denuncia-aparicion-pintadas-ertzaintza-pide-refuerzonbspurgente-plantilla-medios-materiales/1003744181915_0.amp.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: soberanismo (eje territorial). Insulto («perro»; «zipaio», cipayo) de sectores de la izquierda abertzale hacia la Ertzaintza y otras policías. [no verificado]: El Español (24-mar-2026), visto solo en el buscador. Par: «filoetarra»."
+    },
+    {
+      "id": "TV-206",
+      "termino": "ultraderecha",
+      "variantes": [
+        "ultraderechista",
+        "ultraderechistas",
+        "extrema derecha"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "Última Hora, con Europa Press (5-feb-2024): Pedro Sánchez aclara qué entiende por «fachosfera»",
+        "url": "https://www.ultimahora.es/noticias/nacional/2024/02/05/2100011/pedro-sanchez-aclara-fachosfera.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Etiqueta discutida para Vox y su entorno: Sánchez la usa para definir «fachosfera». Es también descriptor corriente en prensa y academia: solo se veta en botones, títulos y lemas. Par: «ultraizquierda»."
+    },
+    {
+      "id": "TV-207",
+      "termino": "ultraizquierda",
+      "variantes": [
+        "ultraizquierdista",
+        "ultraizquierdistas",
+        "extrema izquierda"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "El Debate (11-may-2024): columna de Edurne Uriarte sobre la «bandera estatal»",
+        "url": "https://www.eldebate.com/opinion/20240511/bandera-estatal_196088.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Etiqueta discutida para Podemos, Sumar, Bildu y afines (columna de El Debate, 11-may-2024). Descriptor corriente: solo se veta en botones, títulos y lemas. Par: «ultraderecha»."
+    },
+    {
+      "id": "TV-208",
+      "termino": "ultrarricos",
+      "variantes": [
+        "ultrarrico",
+        "ultraricos"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [
+        "FA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Web de Frente Amplio (frenteamplio.info)",
+        "url": "https://frenteamplio.info/",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Lado: izquierda. Encuadre. La web de Frente Amplio usa «Abstenerse ultraricos»; Newtral (10-nov-2026) trata su impuesto a los ultrarricos [no verificado]: solo en el buscador. Alternativa: «patrimonios de más de X millones»."
+    },
+    {
+      "id": "TV-209",
+      "termino": "unionista",
+      "variantes": [
+        "unionistas",
+        "unionismo",
+        "bloque unionista"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Debate (11-may-2024): columna de Edurne Uriarte sobre la «bandera estatal»",
+        "url": "https://www.eldebate.com/opinion/20240511/bandera-estatal_196088.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: soberanismo (eje territorial). Etiqueta para partidos y votantes contrarios a la independencia. Fuente: columna de El Debate (11-may-2024), del lado aludido. Par: «separatista»."
+    },
+    {
+      "id": "TV-210",
+      "termino": "veto parental",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "El Independiente (20-ene-2020): las frases más polémicas sobre el pin parental",
+        "url": "https://www.elindependiente.com/politica/2020/01/20/de-los-juegos-eroticos-para-ninos-al-155-en-murcia-las-frases-mas-polemicas-sobre-el-pin-parental/amp/",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: izquierda. Nombre crítico del «pin parental». Dudosa: El Independiente (20-ene-2020) lo usa con su propia voz, como descripción. Par: «pin parental»."
+    },
+    {
+      "id": "TV-211",
+      "termino": "violencia intrafamiliar",
+      "variantes": [],
+      "tipo": "bandera",
+      "candidaturas": [
+        "VOX"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "El Español (10-mar-2022): el acuerdo PP-Vox de Castilla y León y la «violencia intrafamiliar»",
+        "url": "https://www.elespanol.com/castilla-y-leon/region/20220310/acuerdo-gobierno-pp-vox-desaparece-violencia-intrafamiliar-sin/656184691_0.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Encuadre frente a «violencia de género» o «violencia machista». El pacto PP–Vox de Castilla y León de 2022 cambió una expresión por la otra (El Español, 10-mar-2022); que Vox reclamara después una ley con ese nombre solo se vio en el buscador. Dudosa: también es término técnico de servicios sociales. Par: «terrorismo machista»."
+    },
+    {
+      "id": "TV-212",
+      "termino": "woke",
+      "variantes": [
+        "wokismo"
+      ],
+      "tipo": "bandera",
+      "candidaturas": [],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Ara (15-feb-2025): la derecha catalana adopta el término «woke»",
+        "url": "https://es.ara.cat/politica/derecha-catalana-adopta-termino-woke-arma-arrojadiza_1_5285903.html",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Etiqueta despectiva para políticas LGTBI y antirracistas. Según Ara (15-feb-2025), la usan PP, Vox, Aliança Catalana y, en un primer borrador, Junts; ERC, los comunes y la CUP rechazan la etiqueta."
+    }
+  ]
+}
