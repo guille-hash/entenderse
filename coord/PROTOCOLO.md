@@ -38,7 +38,7 @@ Reglas comunes de los dos agentes. Las propias de cada uno están en `CLAUDE.md`
   3. `gh pr create --base main --head pr-claude-<ID>`, con título `<IDs> · <qué hace>` y el cuerpo de `.github/pull_request_template.md`. Si el PR arrastra commits de otras tareas sin fusionar, se listan en el cuerpo.
 - **Correcciones:** se hacen en la rama de trabajo y se vuelve a empujar la instantánea (`git push origin <sha nuevo>:refs/heads/pr-claude-<ID>`, solo si avanza), pidiendo revisión de lo nuevo.
 - **Integración:** la hace Claude, nunca Codex.
-  - Se fusiona con `gh pr merge <n> --merge --match-head-commit <sha revisado>`, cuando la CI está en verde y hay un veredicto «se puede fusionar» de ese mismo sha.
+  - Se fusiona con `gh pr merge <n> --merge --match-head-commit <sha revisado> --author-email 278729780+guille-hash@users.noreply.github.com`, cuando la CI está en verde y hay un veredicto «se puede fusionar» de ese mismo sha. El `--author-email` evita que GitHub ponga el correo real de Guille en el commit de fusión de un repo público.
   - Después, `git push origin --delete pr-claude-<ID>` (no se usa `--delete-branch`) y cada agente sincroniza.
   - Con la protección en modo estricto, si el PR queda desfasado, `gh pr update-branch <n>` y vuelta a la CI.
 - **Sin revisión cruzada solo entran:** los PR que solo tocan `coord/ESTADO.md`, `coord/PREGUNTAS.md` o los tableros, y el arreglo urgente de una CI rota en `main`, que se revisa después. `coord/DECISIONES.md` siempre pasa revisión.

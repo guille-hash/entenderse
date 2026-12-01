@@ -15,6 +15,7 @@
 | 8 | Clave de API con sus dos topes (P-004) | 8-ene | Beta con plantillas |
 | 9 | Lista de testers (P-015) | 8-ene | Beta más pequeña |
 | 10 | Dominios (P-001) | Antes del lanzamiento | — |
+| 12 | Activar en GitHub «Keep my email addresses private» (P-028) | Esta semana | Los agentes fusionan con tu dirección anónima |
 | 11 | Pedir a More in Common permiso para usar su Atlas 2025 (P-027; borrador de Claude) | 18-dic | La empatía del lanzamiento usa solo datos del CIS y del INE |
 
 ## Claude
