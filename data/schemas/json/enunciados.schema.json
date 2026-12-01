@@ -1,6 +1,6 @@
 {
   "title": "Entenderse · enunciados",
-  "description": "Contrato de datos 0.1.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano.",
+  "description": "Contrato de datos 0.2.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
@@ -21,6 +21,7 @@
             "versiones",
             "legislatura",
             "terminos-vetados",
+            "medidas",
             "registro",
             "resultado"
           ]
@@ -184,6 +185,83 @@
               ],
               "additionalProperties": false
             }
+          },
+          "explicacion": {
+            "description": "Qué está en juego, en términos neutrales.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "argumentos": {
+            "description": "La mejor razón a favor y en contra, con el mismo molde.",
+            "type": "object",
+            "properties": {
+              "aFavor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              },
+              "enContra": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              }
+            },
+            "required": [
+              "aFavor",
+              "enContra"
+            ],
+            "additionalProperties": false
+          },
+          "contexto": {
+            "description": "Contexto para entender el enunciado (test del 29-N).",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "opcionesRazonadas": {
+            "description": "Respuestas razonadas del test del 29-N, de −2 (muy en contra) a +2 (muy a favor).",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "valor": {
+                  "type": "integer",
+                  "minimum": -2,
+                  "maximum": 2
+                },
+                "texto": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 600,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                }
+              },
+              "required": [
+                "valor",
+                "texto"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "test29n": {
+            "description": "Número en el test de 40 del 29-N.",
+            "type": "object",
+            "properties": {
+              "numero": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40
+              }
+            },
+            "required": [
+              "numero"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [

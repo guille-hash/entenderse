@@ -1,6 +1,16 @@
-# Contrato de datos de Entenderse · v0.1.0
+# Contrato de datos de Entenderse · v0.2.0
 
-Versión 0.1.0 · 1-dic-2026 · Tarea C-101 · Es contrato de Claude (`coord/PROTOCOLO.md` §1). Codex propone cambios en `coord/CAMBIOS-CONTRATO.md`.
+Versión 0.2.0 · 2-dic-2026 · Tareas C-101 y C-103 · Es contrato de Claude (`coord/PROTOCOLO.md` §1). Codex propone cambios en `coord/CAMBIOS-CONTRATO.md`.
+
+**Cambios de la 0.2.0** (compatibles: ningún archivo válido de la 0.1.0 deja de serlo, salvo por el número de versión del contrato):
+- tipo nuevo `medidas`, con las medidas de los programas: candidatura, tema, tipo, resumen, instrumento, calendario, coste, financiación, cita y procedencia;
+- en los enunciados, campos opcionales:
+  - `explicacion`, que dice qué está en juego en términos neutrales;
+  - `argumentos`, con la mejor razón a favor y en contra;
+  - `contexto` y `opcionesRazonadas` del test del 29-N;
+  - `test29n`, con su número en el test;
+- el `ambito` de una candidatura pasa a ser opcional: si no consta con fuente, se omite;
+- títulos de fuente de hasta 1.000 caracteres y etiquetas de polo de hasta 200, para acoger el codebook v1 hasta su revisión (C-201).
 
 Este documento resume el contrato para leerlo sin abrir el código. La fuente única es `data/schemas/contrato.ts` (esquemas Zod). De ahí salen:
 

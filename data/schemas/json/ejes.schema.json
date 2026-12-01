@@ -1,6 +1,6 @@
 {
   "title": "Entenderse · ejes",
-  "description": "Contrato de datos 0.1.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano.",
+  "description": "Contrato de datos 0.2.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
@@ -21,6 +21,7 @@
             "versiones",
             "legislatura",
             "terminos-vetados",
+            "medidas",
             "registro",
             "resultado"
           ]
@@ -102,7 +103,7 @@
                   "etiqueta": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 80,
+                    "maxLength": 200,
                     "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
                     "description": "Mismo molde en los dos polos y sin palabras de bloque."
                   },
@@ -125,7 +126,7 @@
                   "etiqueta": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 80,
+                    "maxLength": 200,
                     "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
                     "description": "Mismo molde en los dos polos y sin palabras de bloque."
                   },

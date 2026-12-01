@@ -1,6 +1,6 @@
 {
   "title": "Entenderse · candidaturas",
-  "description": "Contrato de datos 0.1.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano.",
+  "description": "Contrato de datos 0.2.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
@@ -21,6 +21,7 @@
             "versiones",
             "legislatura",
             "terminos-vetados",
+            "medidas",
             "registro",
             "resultado"
           ]
@@ -95,6 +96,7 @@
             "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
           },
           "ambito": {
+            "description": "Si no consta con fuente, se omite.",
             "type": "string",
             "enum": [
               "estatal",
@@ -149,7 +151,6 @@
           "id",
           "nombre",
           "siglas",
-          "ambito",
           "fuentes"
         ],
         "additionalProperties": false

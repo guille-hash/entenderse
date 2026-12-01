@@ -67,6 +67,7 @@ const CLAVE: Partial<Record<keyof typeof ESQUEMA_POR_TIPO, keyof Conjunto>> = {
   fuentes: 'fuentes',
   legislatura: 'legislatura',
   'terminos-vetados': 'terminosVetados',
+  medidas: 'medidas',
 };
 
 /** Junta los archivos validados en un conjunto; los casos y los textos de varios archivos se suman. */
@@ -194,12 +195,12 @@ describe('contrato de datos: reglas del producto', () => {
     for (const k of roto.casos!.casos) if (k.ejeId === 'D04') k.expres = false;
     (roto.legislatura as ArchivoLegislatura).escanosTotales = 1;
     const problemas = comprobarIntegridad(roto).join('\n');
-    expect(problemas).toMatch(/Caso CA-001: eje desconocido D09/);
+    expect(problemas).toMatch(/Caso CA-001: no existe el eje D09/);
     expect(problemas).toMatch(/no lo tiene como hermano/);
     expect(problemas).toMatch(/Versión exprés: el eje D04/);
     expect(problemas).toMatch(/escaños repartidos de 1/);
     const sinEjes = structuredClone(base);
     (sinEjes.ejes as ArchivoEjes).temas[0]!.bloqueId = 'B09';
-    expect(comprobarIntegridad(sinEjes).join('\n')).toMatch(/bloque desconocido B09/);
+    expect(comprobarIntegridad(sinEjes).join('\n')).toMatch(/no existe el bloque B09/);
   });
 });

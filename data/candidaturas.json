@@ -1,0 +1,285 @@
+{
+  "meta": {
+    "tipo": "candidaturas",
+    "version": "0.1.0",
+    "contrato": "0.2.0",
+    "fecha": "2026-12-01",
+    "generadoPor": "factory/migrar-29n.ts",
+    "datosDeEjemplo": false
+  },
+  "candidaturas": [
+    {
+      "id": "AA",
+      "nombre": "ADELANTE ANDALUCÍA",
+      "siglas": "ADELANTE ANDALUCÍA",
+      "fuentes": [
+        {
+          "fuenteId": "F-RES-29N"
+        },
+        {
+          "fuenteId": "F0690"
+        }
+      ]
+    },
+    {
+      "id": "ARAMÉS-FA",
+      "nombre": "ARAMÉS-FRONT AMPLI",
+      "siglas": "ARAMÉS-EU-MS",
+      "fuentes": [
+        {
+          "fuenteId": "F-BOE-A-2026-23103"
+        },
+        {
+          "fuenteId": "F0140"
+        }
+      ]
+    },
+    {
+      "id": "BNG",
+      "nombre": "BLOQUE NACIONALISTA GALEGO",
+      "siglas": "BNG",
+      "fuentes": [
+        {
+          "fuenteId": "F-RES-29N"
+        },
+        {
+          "fuenteId": "SIN-POS-EC1034960211"
+        }
+      ]
+    },
+    {
+      "id": "CC-1CAN",
+      "nombre": "Coalición Canaria-Municipalistas Primero Canarias",
+      "siglas": "CCa-1ºCAN",
+      "fuentes": [
+        {
+          "fuenteId": "F-RES-29N"
+        },
+        {
+          "fuenteId": "F0094"
+        }
+      ]
+    },
+    {
+      "id": "CHA-FA",
+      "nombre": "Chunta Aragonesista-Frente Amplio Aragón",
+      "siglas": "CHA-IU-MS-FRENTE AMPLIO",
+      "fuentes": [
+        {
+          "fuenteId": "F-BOE-A-2026-23103"
+        },
+        {
+          "fuenteId": "F0139"
+        }
+      ]
+    },
+    {
+      "id": "COMPROMÍS-FV",
+      "nombre": "COMPROMÍS: FRONT VALENCIÀ",
+      "siglas": "COMPROMIS-EUPV-PODEM-ERPV",
+      "fuentes": [
+        {
+          "fuenteId": "F-RES-29N"
+        },
+        {
+          "fuenteId": "VIA-B-0061"
+        }
+      ]
+    },
+    {
+      "id": "COMUNS-FA",
+      "nombre": "Comuns-Front Ampli",
+      "siglas": "COMUNS-FRONT AMPLI",
+      "fuentes": [
+        {
+          "fuenteId": "F-BOE-A-2026-23103"
+        },
+        {
+          "fuenteId": "F0066"
+        }
+      ]
+    },
+    {
+      "id": "D21",
+      "nombre": "DEMOCRACIA PARA EL SIGLO 21",
+      "siglas": "D21",
+      "fuentes": [
+        {
+          "fuenteId": "F-BOE-A-2026-23103"
+        },
+        {
+          "fuenteId": "F0696"
+        }
+      ]
+    },
+    {
+      "id": "EH",
+      "nombre": "EUSKAL HERRIA BILDU",
+      "siglas": "EH BILDU",
+      "fuentes": [
+        {
+          "fuenteId": "F-RES-29N"
+        },
+        {
+          "fuenteId": "F0073"
+        }
+      ]
+    },
+    {
+      "id": "ERC",
+      "nombre": "ESQUERRA REPUBLICANA DE CATALUNYA",
+      "siglas": "ERC",
+      "fuentes": [
+        {
+          "fuenteId": "F-RES-29N"
+        },
+        {
+          "fuenteId": "F0044"
+        }
+      ]
+    },
+    {
+      "id": "FA",
+      "nombre": "Frente Amplio",
+      "siglas": "FA",
+      "fuentes": [
+        {
+          "fuenteId": "F-RES-29N"
+        },
+        {
+          "fuenteId": "F0006"
+        }
+      ]
+    },
+    {
+      "id": "GBAI",
+      "nombre": "GEROA BAI",
+      "siglas": "GBAI",
+      "fuentes": [
+        {
+          "fuenteId": "F-BOE-A-2026-23103"
+        },
+        {
+          "fuenteId": "F0691"
+        }
+      ]
+    },
+    {
+      "id": "JUNTS",
+      "nombre": "JUNTS PER CATALUNYA",
+      "siglas": "JxCat",
+      "fuentes": [
+        {
+          "fuenteId": "F-RES-29N"
+        },
+        {
+          "fuenteId": "VIA-B-0011"
+        }
+      ]
+    },
+    {
+      "id": "PNV",
+      "nombre": "EUZKO ALDERDI JELTZALEA-PARTIDO NACIONALISTA VASCO",
+      "siglas": "EAJ-PNV",
+      "fuentes": [
+        {
+          "fuenteId": "F-RES-29N"
+        },
+        {
+          "fuenteId": "F0028"
+        }
+      ]
+    },
+    {
+      "id": "PODEMOS",
+      "nombre": "PODEMOS",
+      "siglas": "PODEMOS",
+      "fuentes": [
+        {
+          "fuenteId": "F-BOE-A-2026-23103"
+        },
+        {
+          "fuenteId": "F0079"
+        }
+      ]
+    },
+    {
+      "id": "PP",
+      "nombre": "PARTIDO POPULAR",
+      "siglas": "PP",
+      "fuentes": [
+        {
+          "fuenteId": "F-RES-29N"
+        },
+        {
+          "fuenteId": "F0059"
+        }
+      ]
+    },
+    {
+      "id": "PSOE",
+      "nombre": "PARTIDO SOCIALISTA OBRERO ESPAÑOL",
+      "siglas": "PSOE",
+      "fuentes": [
+        {
+          "fuenteId": "F-RES-29N"
+        },
+        {
+          "fuenteId": "F0080"
+        }
+      ]
+    },
+    {
+      "id": "SALF",
+      "nombre": "SE ACABÓ LA FIESTA",
+      "siglas": "SALF",
+      "fuentes": [
+        {
+          "fuenteId": "F-RES-29N"
+        },
+        {
+          "fuenteId": "PROG-12"
+        }
+      ]
+    },
+    {
+      "id": "UPC",
+      "nombre": "UNIDAD DEL PUEBLO CANARIO UPC",
+      "siglas": "UPC",
+      "fuentes": [
+        {
+          "fuenteId": "F-BOE-A-2026-23103"
+        },
+        {
+          "fuenteId": "F0136"
+        }
+      ]
+    },
+    {
+      "id": "UPN-PP",
+      "nombre": "UNIÓN DEL PUEBLO NAVARRO EN COALICIÓN CON EL PARTIDO POPULAR",
+      "siglas": "UPN-PP",
+      "fuentes": [
+        {
+          "fuenteId": "F-RES-29N"
+        },
+        {
+          "fuenteId": "H23-UPN"
+        }
+      ]
+    },
+    {
+      "id": "VOX",
+      "nombre": "VOX",
+      "siglas": "VOX",
+      "fuentes": [
+        {
+          "fuenteId": "F-RES-29N"
+        },
+        {
+          "fuenteId": "F0045"
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "meta": {
     "tipo": "enunciados",
     "version": "0.1.0",
-    "contrato": "0.1.0",
+    "contrato": "0.2.0",
     "fecha": "2026-12-01",
     "generadoPor": "a mano (datos de ejemplo de C-101)",
     "datosDeEjemplo": true,
@@ -19,6 +19,33 @@
       "fuentes": [
         {
           "fuenteId": "F-0004"
+        }
+      ],
+      "explicacion": "Enfrenta servir a quien madruga con el coste de abrir antes.",
+      "argumentos": {
+        "aFavor": "Quien estudia antes de trabajar tendría sitio.",
+        "enContra": "Abrir antes obliga a cerrar antes o a pagar más turnos."
+      },
+      "opcionesRazonadas": [
+        {
+          "valor": -2,
+          "texto": "Muy en contra."
+        },
+        {
+          "valor": -1,
+          "texto": "Algo en contra."
+        },
+        {
+          "valor": 0,
+          "texto": "En medio."
+        },
+        {
+          "valor": 1,
+          "texto": "Algo a favor."
+        },
+        {
+          "valor": 2,
+          "texto": "Muy a favor."
         }
       ]
     },

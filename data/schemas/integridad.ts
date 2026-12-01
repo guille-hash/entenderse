@@ -10,6 +10,7 @@ import type {
   ArchivoEnunciados,
   ArchivoFuentes,
   ArchivoLegislatura,
+  ArchivoMedidas,
   ArchivoPosiciones,
   ArchivoSituaciones,
   ArchivoTerminosVetados,
@@ -27,6 +28,7 @@ export interface Conjunto {
   fuentes?: ArchivoFuentes;
   legislatura?: ArchivoLegislatura;
   terminosVetados?: ArchivoTerminosVetados;
+  medidas?: ArchivoMedidas;
 }
 
 /** Mínimo de casos exprés por eje (spec/producto-v2.md §6.1). */
@@ -43,7 +45,7 @@ export function comprobarIntegridad(c: Conjunto): string[] {
     return vistos;
   };
   const existe = (conjunto: Set<string> | undefined, id: string, que: string, donde: string) => {
-    if (conjunto && !conjunto.has(id)) problemas.push(`${donde}: ${que} desconocido ${id}`);
+    if (conjunto && !conjunto.has(id)) problemas.push(`${donde}: no existe ${que} ${id}`);
   };
 
   const ejes = c.ejes ? unicos(c.ejes.ejes.map((e) => e.id), 'Eje') : undefined;
@@ -56,11 +58,11 @@ export function comprobarIntegridad(c: Conjunto): string[] {
   const casos = c.casos ? unicos(c.casos.casos.map((x) => x.id), 'Caso') : undefined;
   if (c.textos) unicos(c.textos.textos.map((t) => t.id), 'Texto');
   if (c.terminosVetados) unicos(c.terminosVetados.terminos.map((t) => t.id), 'Término vetado');
-  const citas = (lista: { fuenteId: string }[], donde: string) => lista.forEach((x) => existe(fuentes, x.fuenteId, 'fuente', donde));
+  const citas = (lista: { fuenteId: string }[], donde: string) => lista.forEach((x) => existe(fuentes, x.fuenteId, 'la fuente', donde));
 
   for (const t of c.ejes?.temas ?? []) {
-    existe(bloques, t.bloqueId, 'bloque', `Tema ${t.id}`);
-    t.ejes.forEach((e) => existe(ejes, e, 'eje', `Tema ${t.id}`));
+    existe(bloques, t.bloqueId, 'el bloque', `Tema ${t.id}`);
+    t.ejes.forEach((e) => existe(ejes, e, 'el eje', `Tema ${t.id}`));
   }
   if (c.ejes) {
     const usados = new Set(c.ejes.temas.map((t) => t.bloqueId));
@@ -70,10 +72,10 @@ export function comprobarIntegridad(c: Conjunto): string[] {
   for (const x of c.candidaturas?.candidaturas ?? []) citas(x.fuentes, `Candidatura ${x.id}`);
 
   for (const e of c.enunciados?.enunciados ?? []) {
-    existe(ejes, e.ejeId, 'eje', `Enunciado ${e.id}`);
-    existe(temas, e.temaId, 'tema', `Enunciado ${e.id}`);
+    existe(ejes, e.ejeId, 'el eje', `Enunciado ${e.id}`);
+    existe(temas, e.temaId, 'el tema', `Enunciado ${e.id}`);
     if (e.ejeSecundario) {
-      existe(ejes, e.ejeSecundario.ejeId, 'eje', `Enunciado ${e.id}`);
+      existe(ejes, e.ejeSecundario.ejeId, 'el eje', `Enunciado ${e.id}`);
       if (e.ejeSecundario.ejeId === e.ejeId) problemas.push(`Enunciado ${e.id}: el eje secundario repite el principal`);
     }
     citas(e.fuentes, `Enunciado ${e.id}`);
@@ -84,23 +86,23 @@ export function comprobarIntegridad(c: Conjunto): string[] {
     const donde = `Posición ${p.candidaturaId}/${p.enunciadoId}/${p.canal}`;
     if (posiciones.has(donde)) problemas.push(`${donde} repetida`);
     posiciones.add(donde);
-    existe(candidaturas, p.candidaturaId, 'candidatura', donde);
-    existe(enunciados, p.enunciadoId, 'enunciado', donde);
-    if (p.cita) existe(fuentes, p.cita.fuenteId, 'fuente', donde);
+    existe(candidaturas, p.candidaturaId, 'la candidatura', donde);
+    existe(enunciados, p.enunciadoId, 'el enunciado', donde);
+    if (p.cita) existe(fuentes, p.cita.fuenteId, 'la fuente', donde);
   }
 
   const expresPorEje = new Map<string, number>();
   for (const k of c.casos?.casos ?? []) {
     const donde = `Caso ${k.id}`;
-    existe(ejes, k.ejeId, 'eje', donde);
-    existe(temas, k.temaId, 'tema', donde);
-    k.anclas.forEach((a) => existe(enunciados, a, 'enunciado', donde));
+    existe(ejes, k.ejeId, 'el eje', donde);
+    existe(temas, k.temaId, 'el tema', donde);
+    k.anclas.forEach((a) => existe(enunciados, a, 'el enunciado', donde));
     k.opciones.forEach((o) => {
-      if (o.valor.secundario) existe(ejes, o.valor.secundario.ejeId, 'eje', `${donde}, opción ${o.id}`);
+      if (o.valor.secundario) existe(ejes, o.valor.secundario.ejeId, 'el eje', `${donde}, opción ${o.id}`);
     });
-    (k.variantes ?? []).forEach((v) => existe(situaciones, v.situacionId, 'situación', donde));
+    (k.variantes ?? []).forEach((v) => existe(situaciones, v.situacionId, 'la situación', donde));
     if (k.hermanoId !== undefined) {
-      existe(casos, k.hermanoId, 'caso hermano', donde);
+      existe(casos, k.hermanoId, 'el caso hermano', donde);
       const hermano = c.casos?.casos.find((h) => h.id === k.hermanoId);
       if (hermano && hermano.hermanoId !== k.id) problemas.push(`${donde}: su hermano ${k.hermanoId} no lo tiene como hermano`);
     }
@@ -116,14 +118,21 @@ export function comprobarIntegridad(c: Conjunto): string[] {
 
   if (c.legislatura) {
     const l = c.legislatura;
-    l.resultados.forEach((r) => existe(candidaturas, r.candidaturaId, 'candidatura', 'Legislatura'));
-    l.referencia.forEach((id) => existe(candidaturas, id, 'candidatura', 'Legislatura, referencia'));
+    l.resultados.forEach((r) => existe(candidaturas, r.candidaturaId, 'la candidatura', 'Legislatura'));
+    l.referencia.forEach((id) => existe(candidaturas, id, 'la candidatura', 'Legislatura, referencia'));
     citas(l.fuentes, 'Legislatura');
     const escanos = l.resultados.reduce((suma, r) => suma + r.escanos, 0);
     if (escanos > l.escanosTotales) problemas.push(`Legislatura: ${escanos} escaños repartidos de ${l.escanosTotales}`);
   }
 
-  for (const t of c.terminosVetados?.terminos ?? []) t.candidaturas.forEach((id) => existe(candidaturas, id, 'candidatura', `Término ${t.id}`));
+  if (c.medidas) unicos(c.medidas.medidas.map((m) => m.id), 'Medida');
+  for (const m of c.medidas?.medidas ?? []) {
+    existe(candidaturas, m.candidaturaId, 'la candidatura', `Medida ${m.id}`);
+    existe(temas, m.temaId, 'el tema', `Medida ${m.id}`);
+    existe(fuentes, m.cita.fuenteId, 'la fuente', `Medida ${m.id}`);
+  }
+
+  for (const t of c.terminosVetados?.terminos ?? []) t.candidaturas.forEach((id) => existe(candidaturas, id, 'la candidatura', `Término ${t.id}`));
 
   return problemas;
 }

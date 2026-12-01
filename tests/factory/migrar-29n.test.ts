@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest';
+import { ARCHIVOS_PERMITIDOS, leerCsv, migrar, validar, type Entrada } from '../../factory/migrar-29n.ts';
+
+// Migración del 29-N (C-103 y C-104) con un paquete inventado: la CI no tiene el repo
+// privado entenderse-fuentes, así que aquí se prueban las reglas, no los datos reales.
+// Los datos reales de data/*.json los valida tests/datos/contrato.test.ts.
+const paquete: Entrada['paquete'] = {
+  'ejes.csv': [
+    'eje_id,nombre,definicion,polo_menos2,polo_mas2,ancla_menos2,ancla_0,ancla_mas2',
+    'D01,Eje uno,Definición inventada.,polo menos,polo más,Ancla menos.,Ancla cero.,Ancla más.',
+    'D04,Eje cuatro,Otra definición.,un lado,otro lado,Ancla A.,Ancla B.,Ancla C.',
+  ].join('\n'),
+  'dimensiones_y_prioridades.csv': ['dimension,nombre,peso_estructural', 'T01,Tema uno,9', 'T05,"Tema cinco, con coma",4'].join('\r\n'),
+  'afirmaciones.csv': [
+    'afirmacion_id,texto,dimension_tematica,eje_id,eje_secundario,direccion,explicacion_neutral,argumento_a_favor,argumento_en_contra',
+    'AF001,Un enunciado inventado.,T01,D01,,1,Qué está en juego.,A favor.,En contra.',
+    'A-D04-01,"Otro enunciado, con «comillas» y ""dobles"".",T05,D04,D01,-1,,,',
+  ].join('\n'),
+  'test_40.csv': ['numero,afirmacion_id,eje,tema,texto,signo,uso,candidaturas_con_cita', '1,AF001,D01,T01,x,1,reflexión,2'].join('\n'),
+  'posiciones.csv': [
+    'candidatura,afirmacion_id,posicion_final,confianza,cita,pagina,url,modelos_sostienen_final',
+    'LISTA-A,AF001,2,alta,Cita uno.,p. 3,https://example.org/programa-a,solo A',
+    'LISTA-A,A-D04-01,,sin evidencia,,,https://example.org/programa-a,ninguno',
+    'EH BILDU,AF001,-1,media,Cita dos.,p. 7,https://example.org/programa-b,ambos',
+    'EH BILDU,A-D04-01,0,baja,Cita tres.,p. 8,https://example.org/programa-b,solo B',
+  ].join('\n'),
+  'medidas.csv': [
+    'medida_id,candidatura,resumen,pagina,tipo,instrumento,calendario,coste_declarado,financiacion_declarada,url,dimension_sintesis',
+    'M-A-001,LISTA-A,Una medida inventada.,4,medida concreta,ley_ordinaria,,,,https://example.org/programa-a,T01',
+    'M-B-001,EH BILDU,Un objetivo inventado.,9,objetivo,,2027,,,https://example.org/programa-b,T05',
+    'M-B-002,EH BILDU,Sin tema válido.,1,objetivo,,,,,https://example.org/programa-b,DT99',
+    'M-B-003,EH BILDU,Sin fuente localizable.,1,objetivo,,,,,https://example.org/otra,T05',
+  ].join('\n'),
+  'fuentes.csv': ['fuente_id,titulo,url,fecha_consulta,tipo', 'AFI-0001,Programa inventado A,https://example.org/programa-a,2026-11-20,documento de candidatura'].join('\n'),
+  'versiones_programas.csv': [
+    'candidatura,titulo,version,fecha_consulta,url,paginas,sha256,edicion,fecha_presentacion,fecha_metadatos_fichero,documento_id',
+    `EH BILDU,Programa inventado B,v1,2026-11-19,https://example.org/programa-b,10,${'a'.repeat(64)},,,,DOC-abc123`,
+  ].join('\n'),
+};
+const entrada: Entrada = {
+  paquete,
+  opciones: { '1': { contexto: 'Contexto inventado.', opciones: [-2, -1, 0, 1, 2].map((v) => ({ v, texto: `Opción ${v}.` })) } },
+  congreso: [
+    'candidatura_id,nombre_oficial,siglas_oficiales,votos,porcentaje_votos_validos,escanos,fuente_url,fecha_consulta,estado',
+    'LISTA-A,LISTA A,LA,1000,60.00,3,https://example.org/resultados,2026-12-01,provisional',
+    'EH,LISTA B,LB,500,30.00,2,https://example.org/resultados,2026-12-01,provisional',
+    'LISTA-C,LISTA C,LC,100,6.00,0,https://example.org/resultados,2026-12-01,provisional',
+  ].join('\n'),
+  generales: [
+    'clave,valor,siglas,fuente_id,fuente_titulo,fuente_url,fecha_consulta',
+    'escanos,5,,F-RES-29N,,https://example.org/resultados,2026-12-01',
+    'participacion,70.5,,F-RES-29N,,https://example.org/resultados,2026-12-01',
+    'constitucion,2026-12-23,,F-BOE-X,Decreto inventado,https://example.org/boe,2026-12-01',
+  ].join('\n'),
+};
+
+describe('migración del 29-N', () => {
+  const salida = migrar(entrada);
+  const a = salida.archivos as Record<string, any>;
+
+  it('solo lee archivos sin datos personales', () => {
+    for (const archivo of ARCHIVOS_PERMITIDOS) expect(archivo).not.toMatch(/candidat|curricul|equipo|persona|perfil|probabilidad|evidencia/i);
+  });
+
+  it('el resultado cumple el contrato y su integridad', () => {
+    expect(() => validar(salida.archivos)).not.toThrow();
+  });
+
+  it('lee CSV con comillas, comas, comillas dobles y CRLF', () => {
+    expect(leerCsv('a,b\r\n"x, y","dice ""hola"""\r\n')).toEqual([{ a: 'x, y', b: 'dice "hola"' }]);
+    expect(a['enunciados.json'].enunciados.find((e: any) => e.id === 'A-D04-01').texto).toBe('Otro enunciado, con «comillas» y "dobles".');
+  });
+
+  it('candidaturas: identificadores del contrato, nombres oficiales y las que solo están en los resultados', () => {
+    expect(a['candidaturas.json'].candidaturas.map((c: any) => c.id)).toEqual(['EH', 'LISTA-A', 'LISTA-C']);
+    expect(a['candidaturas.json'].candidaturas.find((c: any) => c.id === 'EH')).toMatchObject({ nombre: 'LISTA B', siglas: 'LB' });
+  });
+
+  it('posiciones: un vacío no se migra, el margen sale de la confianza y todo queda pendiente de validación', () => {
+    const p = a['posiciones.json'].posiciones;
+    expect(p).toHaveLength(3);
+    expect(p.find((x: any) => x.candidaturaId === 'LISTA-A')).toMatchObject({ canal: 'sintesis', valor: 2, margen: 0.5, confianza: 'alta', cita: { fuenteId: 'AFI-0001', localizador: 'p. 3', cita: 'Cita uno.' } });
+    expect(p.find((x: any) => x.candidaturaId === 'EH' && x.enunciadoId === 'A-D04-01')).toMatchObject({ valor: 0, margen: 1.5, confianza: 'baja' });
+    expect(p.every((x: any) => x.procedencia.codificacion === 'ia' && x.procedencia.validacion.estado === 'pendiente')).toBe(true);
+    expect(a['posiciones.json'].meta.aviso).toMatch(/pendiente de validación humana/);
+  });
+
+  it('enunciados: test de 40 con sus opciones razonadas; el eje secundario sin dirección queda fuera', () => {
+    const e = a['enunciados.json'].enunciados;
+    expect(e.find((x: any) => x.id === 'AF001')).toMatchObject({ test29n: { numero: 1 }, contexto: 'Contexto inventado.', explicacion: 'Qué está en juego.', argumentos: { aFavor: 'A favor.', enContra: 'En contra.' } });
+    expect(e.find((x: any) => x.id === 'AF001').opcionesRazonadas).toHaveLength(5);
+    expect(e.find((x: any) => x.id === 'A-D04-01').ejeSecundario).toBeUndefined();
+    expect(salida.informe).toMatch(/eje secundario en el manual, sin dirección ni peso: 1/);
+  });
+
+  it('medidas: sin tema válido o sin fuente localizable no se migran, y se avisa', () => {
+    expect(a['medidas.json'].medidas.map((m: any) => m.id)).toEqual(['M-A-001', 'M-B-001']);
+    expect(salida.informe).toMatch(/Medidas sin tema o sin fuente localizable: 1 y 1/);
+  });
+
+  it('legislatura: provisional, con referencia de las que tienen escaño (P-009)', () => {
+    expect(a['legislatura.json']).toMatchObject({ estado: 'provisional', escanosTotales: 5, participacion: 70.5, constitucionCortes: '2026-12-23', referencia: ['LISTA-A', 'EH'] });
+  });
+
+  it('fuentes: los programas quedan registrados y citados', () => {
+    expect(a['fuentes.json'].fuentes.map((f: any) => f.id)).toEqual(['AFI-0001', 'F-BOE-X', 'F-DOC-ABC123', 'F-MANUAL-29N', 'F-RES-29N']);
+  });
+
+  it('es reproducible: mismas fuentes, mismos archivos', () => {
+    expect(JSON.stringify(migrar(entrada))).toBe(JSON.stringify(salida));
+  });
+});

@@ -2,7 +2,7 @@
   "meta": {
     "tipo": "registro",
     "version": "0.1.0",
-    "contrato": "0.1.0",
+    "contrato": "0.2.0",
     "fecha": "2026-12-01",
     "generadoPor": "a mano (datos de ejemplo de C-101)",
     "datosDeEjemplo": true,

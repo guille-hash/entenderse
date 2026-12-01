@@ -22,7 +22,7 @@ import { aportes, posiciones } from './posicion.ts';
 
 export const VERSION_MOTOR = '0.1.0' as const;
 /** Versión del contrato de datos que espera el motor (data/schemas/contrato.ts). */
-export const VERSION_CONTRATO_MOTOR = '0.1.0' as const;
+export const VERSION_CONTRATO_MOTOR = '0.2.0' as const;
 /** Semilla fija del remuestreo: el día de las elecciones, 29-11-2026. */
 export const SEMILLA = 29112026;
 export const REMUESTREOS = 2000;

@@ -15,7 +15,7 @@
  */
 import { z } from 'zod';
 
-export const VERSION_CONTRATO = '0.1.0';
+export const VERSION_CONTRATO = '0.2.0';
 
 // ── Piezas comunes ────────────────────────────────────────────────────────────
 
@@ -113,6 +113,7 @@ export const TipoArchivo = z.enum([
   'versiones',
   'legislatura',
   'terminos-vetados',
+  'medidas',
   'registro',
   'resultado',
 ]);
@@ -130,7 +131,7 @@ export const Meta = z.strictObject({
 // ── Ejes, bloques y temas ─────────────────────────────────────────────────────
 
 export const Polo = z.strictObject({
-  etiqueta: texto(80).meta({ description: 'Mismo molde en los dos polos y sin palabras de bloque.' }),
+  etiqueta: texto(200).meta({ description: 'Mismo molde en los dos polos y sin palabras de bloque.' }),
   ancla: texto(600),
 });
 
@@ -170,7 +171,7 @@ export const Candidatura = z.strictObject({
   id: IdCandidatura,
   nombre: texto(200),
   siglas: texto(60),
-  ambito: z.enum(['estatal', 'territorial']),
+  ambito: z.enum(['estatal', 'territorial']).optional().meta({ description: 'Si no consta con fuente, se omite.' }),
   provincias: z.array(texto(80)).optional().meta({ description: 'Dónde se presentó, si se conoce.' }),
   fuentes: z.array(Cita).min(1),
 });
@@ -186,6 +187,17 @@ export const Enunciado = z.strictObject({
   ejeSecundario: z.strictObject({ ejeId: IdEje, direccion: Direccion, peso: z.number().gt(0).lte(1) }).optional(),
   origen: z.enum(['manual29n', 'votacion', 'nuevo']),
   fuentes: z.array(Cita),
+  explicacion: texto(2000).optional().meta({ description: 'Qué está en juego, en términos neutrales.' }),
+  argumentos: z
+    .strictObject({ aFavor: texto(2000), enContra: texto(2000) })
+    .optional()
+    .meta({ description: 'La mejor razón a favor y en contra, con el mismo molde.' }),
+  contexto: texto(1000).optional().meta({ description: 'Contexto para entender el enunciado (test del 29-N).' }),
+  opcionesRazonadas: z
+    .array(z.strictObject({ valor: z.number().int().min(-2).max(2), texto: texto(600) }))
+    .optional()
+    .meta({ description: 'Respuestas razonadas del test del 29-N, de −2 (muy en contra) a +2 (muy a favor).' }),
+  test29n: z.strictObject({ numero: z.number().int().min(1).max(40) }).optional().meta({ description: 'Número en el test de 40 del 29-N.' }),
 });
 
 export const ArchivoEnunciados = z.strictObject({ meta: Meta, enunciados: z.array(Enunciado).min(1) });
@@ -416,7 +428,7 @@ export const ArchivoTextos = z.strictObject({ meta: Meta, textos: z.array(Texto)
 
 export const Fuente = z.strictObject({
   id: IdFuente,
-  titulo: texto(300),
+  titulo: texto(1000),
   tipo: z.enum(['oficial', 'programa', 'votacion', 'estudio', 'prensa', 'otra']),
   editor: texto(200).optional(),
   url: z.url().optional(),
@@ -461,6 +473,22 @@ export const ArchivoLegislatura = z.strictObject({
   fuentes: z.array(Cita).min(1),
 });
 
+export const Medida = z.strictObject({
+  id: idMayusculas('Medida del manual del 29-N.'),
+  candidaturaId: IdCandidatura,
+  temaId: IdTema,
+  tipo: z.enum(['medida', 'declaracion', 'objetivo']),
+  resumen: texto(2000),
+  instrumento: texto(200).optional(),
+  calendario: texto(500).optional(),
+  coste: texto(500).optional(),
+  financiacion: texto(1000).optional(),
+  cita: Cita,
+  procedencia: Procedencia,
+});
+
+export const ArchivoMedidas = z.strictObject({ meta: Meta, medidas: z.array(Medida) });
+
 export const TerminoVetado = z.strictObject({
   id: z.string().regex(/^TV-\d{3}$/),
   termino: texto(200),
@@ -495,6 +523,7 @@ export const ESQUEMA_POR_TIPO = {
   versiones: ArchivoVersiones,
   legislatura: ArchivoLegislatura,
   'terminos-vetados': ArchivoTerminosVetados,
+  medidas: ArchivoMedidas,
   registro: Registro,
   resultado: Resultado,
 } as const satisfies Record<z.infer<typeof TipoArchivo>, z.ZodType>;
@@ -534,5 +563,7 @@ export type ArchivoFuentes = z.infer<typeof ArchivoFuentes>;
 export type ArchivoVersiones = z.infer<typeof ArchivoVersiones>;
 export type ResultadoElectoral = z.infer<typeof ResultadoElectoral>;
 export type ArchivoLegislatura = z.infer<typeof ArchivoLegislatura>;
+export type Medida = z.infer<typeof Medida>;
+export type ArchivoMedidas = z.infer<typeof ArchivoMedidas>;
 export type TerminoVetado = z.infer<typeof TerminoVetado>;
 export type ArchivoTerminosVetados = z.infer<typeof ArchivoTerminosVetados>;

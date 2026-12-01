@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "tipo": "medidas",
+    "version": "0.1.0",
+    "contrato": "0.2.0",
+    "fecha": "2026-12-01",
+    "generadoPor": "a mano (datos de ejemplo de C-101)",
+    "datosDeEjemplo": true,
+    "aviso": "Datos de ejemplo inventados: no se parecen a ninguna candidatura real."
+  },
+  "medidas": [
+    {
+      "id": "M-ALFA-001",
+      "candidaturaId": "ALFA",
+      "temaId": "T01",
+      "tipo": "medida",
+      "resumen": "Abrir la biblioteca a las siete de la mañana.",
+      "cita": {
+        "fuenteId": "F-0001",
+        "localizador": "p. 4"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "id": "M-GAMMA-001",
+      "candidaturaId": "GAMMA",
+      "temaId": "T01",
+      "tipo": "medida",
+      "resumen": "Abrir la biblioteca hasta medianoche.",
+      "calendario": "Primer año.",
+      "cita": {
+        "fuenteId": "F-0003",
+        "localizador": "p. 4"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "id": "M-BETA-001",
+      "candidaturaId": "BETA",
+      "temaId": "T03",
+      "tipo": "objetivo",
+      "resumen": "Que cada parque tenga una franja de prado.",
+      "cita": {
+        "fuenteId": "F-0002",
+        "localizador": "p. 9"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    }
+  ]
+}
