@@ -167,9 +167,9 @@ Los dos se actualizan al cerrar cada sesión.
 - **Repo público (D-025):** nada de datos personales, secretos ni fuentes en bruto. Las fuentes con datos personales o de terceros viven en el repo privado `entenderse-fuentes` (`C:\Users\Guille\Projects\entenderse-fuentes`); la fábrica las lee de allí y al repo público solo pasa lo transformado y sin datos personales. `npm run check` falla si vuelven a entrar.
 - **Nunca en el repo:** secretos (claves, tokens, `.env`) ni datos personales reales de usuarios. Los datos de prueba son sintéticos.
 - **Las claves y secretos de los servicios los pone Guille,** sin que los vea un agente.
-- **Nada del repo privado se sube a servicios de terceros** sin autorización, salvo GitHub y la CI.
+- **Nada de `entenderse-fuentes` sale a servicios de terceros** sin autorización, salvo a GitHub: ni a la CI del repo público, ni a una API de IA, ni a un despliegue.
 - **Dependencias:** las mínimas, con licencia libre y sin nada de terceros cargado en tiempo de ejecución en el navegador. En las ejecuciones programadas no se añaden dependencias; se piden.
-- **La CI:** las pruebas e2e corren solo en Ubuntu (los minutos de Windows cuentan más en un repo privado), y las capturas para Guille van a `tests/e2e/capturas/<ID>/`, enlazadas desde el PR.
+- **La CI:** las pruebas e2e corren solo en Ubuntu, que basta para el navegador y es más rápido, y las capturas para Guille van a `tests/e2e/capturas/<ID>/`, enlazadas desde el PR.
 
 ## 12. Neutralidad en cada PR que toque textos o datos
 
