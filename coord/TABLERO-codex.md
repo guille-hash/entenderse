@@ -23,7 +23,7 @@ Primera versión preparada por Claude el 1-dic; a partir de aquí lo mantiene Co
 
 | ID | P | Tarea | Depende de | Criterio de hecho | Estado |
 | --- | --- | --- | --- | --- | --- |
-| X-201 | P0 | **Sistema de diseño** con la dirección elegida: tokens en tema claro y oscuro, componentes base y página de muestra | Puerta 2 | Página de muestra con capturas | en curso, [muestra y cuatro capturas listas](../design/sistema/README.md), puerta 2 resuelta en BZ-003 |
+| X-201 | P0 | **Sistema de diseño** con la dirección elegida: tokens en tema claro y oscuro, componentes base y página de muestra | Puerta 2 | Página de muestra con capturas | en revisión ([PR #5](https://github.com/guille-hash/entenderse/pull/5)), [muestra y cuatro capturas](../design/sistema/README.md), puerta 2 resuelta en BZ-003 |
 | X-202 | P0 | **Tarjeta de caso:** opciones barajadas, «Lo diría de otra forma», «No lo tengo claro», saltar, progreso y guardado local en IndexedDB | X-201, C-101, C-108 | e2e en verde | pendiente |
 | X-203 | P0 | **Tu mapa:** tiras por eje con margen y fiabilidad, perfil y resumen 2D con aviso de que comprime; colocación de los polos según `design/brief.md` | X-201, C-102 | e2e y capturas | pendiente |
 | X-204 | P0 | **Comparación a ciegas** con revelado (una a una o todas), cobertura, empates y coincidencias con las propuestas más lejanas (puentes) | X-201, C-102, C-206 | e2e y capturas | pendiente |
