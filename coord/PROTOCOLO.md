@@ -6,7 +6,7 @@ Reglas comunes de los dos agentes. Las propias de cada uno están en `CLAUDE.md`
 
 | Ruta | Dueño | El otro agente… |
 | --- | --- | --- |
-| `spec/`, `fuentes/`, `data/` (con `data/schemas/`), `core/`, `content/`, `stats/`, `ia/` (también el servidor de IA y su despliegue), `factory/`, `tests/` salvo `tests/e2e/` | Claude | Lee, revisa y propone; los cambios de contrato, en `coord/CAMBIOS-CONTRATO.md` |
+| `spec/`, `fuentes/`, `data/` (con `data/schemas/`), `core/`, `content/`, `stats/`, `ia/` (también el servidor de IA y su despliegue), `factory/`, `legal/` (borradores para el abogado y la asociación), `tests/` salvo `tests/e2e/` | Claude | Lee, revisa y propone; los cambios de contrato, en `coord/CAMBIOS-CONTRATO.md` |
 | `app/` (y el despliegue de la web en Cloudflare Pages con Access), `design/` salvo `design/brief.md`, `tests/e2e/` | Codex | Lee y revisa |
 | `design/brief.md`, `CLAUDE.md`, `AGENTS.md`, `README.md` | Claude | Codex propone cambios en `coord/BUZON-codex.md` o en una revisión |
 | `coord/DECISIONES.md`, `coord/PREGUNTAS.md`, `coord/ESTADO.md` (fuente única, en la rama `claude`) | Claude | Codex los lee y no los edita (§7) |

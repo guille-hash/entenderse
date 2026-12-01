@@ -186,6 +186,8 @@ Propuesta por defecto, a decidir por Guille (P-019): si el 8-ene no hay dictamen
 
 ## 5. Preguntas para el abogado
 
+Preguntas nuevas del paquete de la beta (C-111): **PB1 a PB10**, en `legal/beta/README.md`. Entre ellas, cómo demostrar el consentimiento (art. 7.1 RGPD) sin guardar nada en el servidor.
+
 **Base jurídica y finalidad**
 
 - **A1.** ¿Es «identificar la ideología» la finalidad principal del informe con IA (art. 9.1 LOPDGDD)? Lo pide la persona, solo para ella, sin cuenta y sin que lo guardemos; la IA no ve partidos. ¿Cambia si recibe solo respuestas a casos y no la posición por eje?
