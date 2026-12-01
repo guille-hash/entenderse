@@ -1,13 +1,13 @@
 # Tablero de Claude
 
-Formato y reglas en `coord/PROTOCOLO.md` §8. Orden: P0 antes que P1 y respetando las dependencias. Estados: pendiente · en curso · en revisión (PR #n) · hecho · bloqueada (motivo).
+Formato y reglas en `coord/PROTOCOLO.md` §8. Orden: P0 antes que P1 y respetando las dependencias. Estados: pendiente · en curso · en revisión (PR #n) · hecho · bloqueada (motivo). Los PR citados en C-002 a C-006 son del repo anterior, hoy el archivo privado `entenderse-archivo`; los demás, del repo público `guille-hash/entenderse` (D-025).
 
 ## F0 · Arranque (1–2 dic) · sale cuando Codex está trabajando
 
 | ID | P | Tarea | Depende de | Criterio de hecho | Estado |
 | --- | --- | --- | --- | --- | --- |
 | C-001 | P0 | Entrevista con Guille y registro de decisiones | — | D-001 a D-022 en `coord/DECISIONES.md`, con fecha, decisión, porqué y origen | hecho |
-| C-002 | P0 | Repo, CI, cerrojo, repo privado en GitHub, ramas `claude` y `codex` y worktree de Codex | C-001 | PR de arranque fusionado con la CI en verde; `codex` sincronizada con `main`; la protección de `main`, aplicada o pendiente de GitHub Pro (P-003) | hecho (1-dic): PR #1 y #2 en `main`; `codex` al día; protección de `main` pendiente de GitHub Pro (P-003) |
+| C-002 | P0 | Repo, CI, cerrojo, repo privado en GitHub, ramas `claude` y `codex` y worktree de Codex | C-001 | PR de arranque fusionado con la CI en verde; `codex` sincronizada con `main`; la protección de `main`, aplicada o pendiente de GitHub Pro (P-003) | hecho (1-dic): PR #1 y #2 en `main`; `codex` al día; protección de `main` activa desde el 1-dic sin GitHub Pro (C-116, D-025) |
 | C-003 | P0 | `CLAUDE.md`, `AGENTS.md`, protocolo, tableros, preguntas, estado y buzón de Codex | C-001 | Revisión independiente con veredicto «se puede fusionar» | hecho (1-dic): PR #1 y #2, con veredicto de la revisión independiente |
 | C-004 | P0 | `spec/producto-v2.md`, `spec/datos-publicos.md`, `spec/legal.md`, `spec/ia.md` y `design/brief.md` | C-001 | Ídem | hecho (1-dic): PR #1 |
 | C-005 | P0 | Paquete de datos del 29-N con SHA-256 y procedencia; desde el 1-dic, en el repo privado `entenderse-fuentes` (D-025) | — | 310 archivos cuadran con `SHA256SUMS.txt`; `PROCEDENCIA.md` escrito | hecho |
