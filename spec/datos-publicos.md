@@ -46,11 +46,10 @@ Al final, con el resultado ya visto, una vez por versión del banco. Tras «No, 
 > 12.340 personas han aportado sus respuestas · Ver el panel
 
 **Obligaciones (iguales en todas las variantes):**
-- **Botones (D-022):** mismo tamaño, estilo, color y contraste; ninguno preseleccionado; orden fijo. Lo comprueba una prueba e2e (DP-16). Debilitar el rechazo sube la aceptación unos 22 pp y es un patrón engañoso (Nouwens y otros, 2020; CEPD 03/2022).
-- **Consentimiento explícito y separado** (art. 9.2.a RGPD; CEPD 05/2020): sin casillas premarcadas (Planet49), sin cuenta y sin mezclarlo con condiciones de uso ni con la IA.
+- **Botones (D-022):** mismo tamaño, estilo, color y contraste; ninguno preseleccionado; orden fijo; prueba e2e (DP-16). Quitar el rechazo de la primera pantalla sube la aceptación 22–23 pp y es un patrón engañoso (Nouwens y otros, 2020; CEPD 03/2022).
+- **Consentimiento explícito y separado** (art. 9.2.a RGPD; CEPD 05/2020): sin casillas premarcadas (Planet49), sin cuenta y sin mezclarlo con las condiciones de uso ni con la IA.
 - **Edad y contexto:** el tramo de edad es obligatorio y empieza en 18. El resto viene de «Tu situación», editable, con «Prefiero no decirlo».
-- **Vista previa:** el registro ya aleatorizado, en lenguaje claro, con lo que cambió el azar marcado.
-- **Contador:** envíos aceptados, redondeado a la decena, diario y congelado en veda (§9).
+- **Vista previa y contador:** la vista previa muestra el registro ya aleatorizado y marca lo que cambió el azar. El contador da los envíos aceptados, redondeado a la decena, una vez al día, y se congela en veda (§9).
 - Sin cuenta atrás, culpa, premios ni desbloqueos.
 
 **Retirada.** El envío espera de 0 a 10 minutos (si se cierra la página, sale en la siguiente visita, como mucho a los 30 días) y hasta entonces se cancela en la pantalla o en «Tus datos». Ya enviado no se puede retirar ni consultar: nada lo vincula a la persona (art. 11 RGPD), y lo publicado sigue publicado.
@@ -69,7 +68,7 @@ Al final, con el resultado ya visto, una vez por versión del banco. Tras «No, 
 - **Categorías:** las 4 o 5 opciones, «no lo tengo claro» y «sin respuesta cerrada» (saltada, o texto propio sin opción confirmada). El texto nunca sale. La importancia por bloque, si existe, viaja igual.
 - **No va la posición en los ejes:** se recalcula en el servidor; enviarla anularía el ruido.
 
-**Qué preguntas vio.** Si el recorrido no depende de las respuestas, va un mapa de bits en claro (modo A). Si depende, como la exprés adaptativa del plan de octubre, el conjunto de preguntas revela respuestas sin ruido: viajan todas las del banco y «sin respuesta cerrada» entra en la aleatorización (modo B). Error típico de una opción del 20 % con 2.000 donantes y k = 7 (cálculo propio):
+**Qué preguntas vio.** Si el recorrido depende de las respuestas, como la exprés adaptativa del plan de octubre, saber qué preguntas vio la persona revela respuestas sin ruido. Modo A (recorrido no adaptativo): un mapa de bits en claro. Modo B: viajan todas las del banco y «sin respuesta cerrada» entra en el sorteo. Error típico de una opción del 20 % con 2.000 donantes y k = 7 (cálculo propio):
 
 | Pregunta vista por | Modo A | Modo B |
 |---|---|---|
@@ -104,7 +103,7 @@ JSON de esquema cerrado, rellenado hasta 2 KiB exactos (el tamaño no delata nad
   "pow": 1839201, "relleno": "<hasta 2 KiB>" }
 ```
 
-- **Códigos:** 0 = «prefiero no decirlo» o «sin respuesta cerrada»; 1 = «no lo tengo claro»; 2 en adelante, opciones por id. Los campos de respuestas y `extra.valor` ya llevan el ruido. `esquema` fija ε, k y tramos (cambiarlos obliga a revisar la EIPD).
+- **Códigos:** 0 = «prefiero no decirlo» o «sin respuesta cerrada»; 1 = «no lo tengo claro»; 2 en adelante, opciones por id. Respuestas y `extra.valor` ya llevan ruido. `esquema` fija ε, k y tramos; cambiarlos obliga a revisar la EIPD.
 - **Sin** hora, identificadores, idioma, agente de usuario ni variante del mensaje. El servidor rechaza campos desconocidos, valores fuera de rango, otro tamaño y pruebas de trabajo inválidas.
 
 ## 5. Anonimización en origen
@@ -122,8 +121,8 @@ Respuesta aleatorizada generalizada (k-RR), por pregunta y con `crypto.getRandom
 | Extra con 3 o 4 tramos | 3 | 3 / 4 | 0,909 / 0,870 | 0,045 / 0,043 |
 | Comunidad (desde 20.000) | 3 | 19 | 0,527 | 0,026 |
 
-- OUE y OLH solo superan a k-RR si k > 3e^ε + 2 (unos 24 con ε = 2; Wang y otros, 2017).
-- Un límite por persona como los de Apple (ε ≤ 8; Tang y otros, 2017) obligaría a enviar unas 2 preguntas por donante: 3,4 pp de error nacional con 10.000 donantes y ningún grupo publicable. Con ε = 2 por respuesta, la varianza se multiplica por 3,5 (k = 6) o 3,9 (k = 7).
+- OUE y OLH solo superan a k-RR si k > 3e^ε + 2, unos 24 con ε = 2 (Wang y otros, 2017).
+- Un límite por persona (Apple usa ε ≤ 8; Tang y otros, 2017) dejaría unas 2 preguntas por donante y ningún grupo publicable con 10.000 donantes. Con ε = 2 por respuesta, la varianza se multiplica por 3,5 (k = 6) o 3,9 (k = 7).
 
 ### 5.2 Estimador y varianza
 
@@ -150,24 +149,24 @@ Dispositivo → **relé** (otra entidad: ve la IP, no el contenido) → **pasare
 
 | Pieza | Regla |
 |---|---|
-| Cifrado | OHTTP (RFC 9458). La configuración de clave va en el código publicado de la web, igual para todos, para no rastrear con claves distintas (§7 de la RFC) |
-| Relé | De otra entidad: no puede operarlo quien opera la pasarela (§6 de la RFC). Quita cabeceras. Contrato sin registros con IP o con retención mínima declarada |
+| Cifrado | OHTTP (RFC 9458). Configuración de clave en el código publicado, igual para todos, para no rastrear con claves distintas (§7 de la RFC) |
+| Relé | De otra entidad: no puede operarlo quien opera la pasarela (§6 de la RFC). Quita cabeceras; contrato sin registros con IP o con retención mínima declarada |
 | Espera | De 0 a 10 minutos al azar, en el dispositivo |
 | Pasarela | Descifra y valida; no registra contenido ni IP del relé |
-| Cola | Tabla `WITHOUT ROWID` con clave aleatoria, celda del núcleo y semana de llegada; nada más |
-| Agregación | Diaria. Una celda se suma cuando acumula 11 envíos: se barajan, se suman en una transacción y se borran. La extra, aparte, en lotes de 11 por variable y valor. A los 90 días, lo pendiente pasa a la celda sin zona; a los 120, a edad × sexo; lo que no llegue a 11 se descarta y se cuenta |
-| Contadores | n por celda; recuentos por banco, celda, pregunta y categoría, y por banco, extra, valor, pregunta y categoría. Bastan para el raking y los estimadores |
-| Conservación | Cola, 120 días más el historial del almacén (D1 Time Travel: 30 días en el plan de pago, 7 en el gratuito). Contadores, lo que dure la versión del banco |
+| Cola | Tabla `WITHOUT ROWID`: clave aleatoria, celda del núcleo y semana de llegada |
+| Agregación | Diaria. Una celda se suma al acumular 11 envíos: se barajan, se suman en una transacción y se borran. La extra, aparte, en lotes de 11 por variable y valor. A los 90 días, lo pendiente pasa a la celda sin zona; a los 120, a edad × sexo; si no llega a 11, se descarta y se cuenta |
+| Contadores | n por celda; recuentos por celda, pregunta y categoría, y por extra, valor, pregunta y categoría. Bastan para el raking y los estimadores |
+| Conservación | Cola: 120 días más el historial del almacén (D1 Time Travel: 30 días en el plan de pago, 7 en el gratuito). Contadores: lo que dure la versión del banco |
 
-**¿Por qué no sumar cada envío al llegar?** Un contador que sube con un solo envío se aísla restando dos copias, y D1 guarda 30 días de copias. Con lotes de 11, cualquier resta mezcla al menos a 11 personas. Si el abogado exige que nadie vea filas, la alternativa es agregar entre dos entidades (Prio/DAP, como ENPA o Firefox con Divvi Up) [no verificado: acceso y precio].
+**¿Por qué no sumar cada envío al llegar?** Un contador que sube con un solo envío se aísla restando dos copias, y D1 guarda 30 días de copias; con lotes de 11, toda resta mezcla al menos a 11 personas. Si el abogado exige que nadie vea filas, cabe agregar entre dos entidades (Prio/DAP, como ENPA o Firefox con Divvi Up) [no verificado: acceso y precio].
 
 ### 6.2 Encaje con Cloudflare (D-019) y la otra entidad
 
 - **Dónde:** la web en Pages; pasarela, cola y contadores en un Worker con D1, en un subdominio propio.
-- **Sin registros:** Cloudflare activa por defecto los registros de los Workers nuevos, al 100 %. Hay que fijar `observability.enabled = false`, sin Logpush ni Tail, con prueba en CI.
-- **Pasarela:** propia, con `@hpke/ohttp`, o el OHTTP Gateway de Cloudflare (beta cerrada y de pago, anunciado el 2-10-2026; comprarlo es puerta de Guille).
-- **El relé no puede ser Cloudflare:** su Gateway no descifra lo que llega desde la propia Cloudflare, y su OHTTP Relay (solo Enterprise) guarda IP y metadatos unos 124 días.
-- **Residual:** Cloudflare aloja web y pasarela y podría correlacionar por tiempo una visita y un envío. Lo reducen la espera y el contrato de encargo. Falta saber qué metadatos guarda sin registros activados [no verificado].
+- **Sin registros:** los Workers nuevos traen los registros activados al 100 %. Hay que fijar `observability.enabled = false`, sin Logpush ni Tail, con prueba en CI.
+- **Pasarela:** propia, con `@hpke/ohttp`, o el OHTTP Gateway de Cloudflare (beta cerrada y de pago desde el 2-10-2026; comprarlo es puerta de Guille).
+- **El relé no puede ser Cloudflare:** su Gateway no descifra lo que llega desde la propia Cloudflare, y su OHTTP Relay (Enterprise) guarda IP y metadatos unos 124 días.
+- **Residual:** Cloudflare aloja web y pasarela y podría correlacionar por tiempo visita y envío; lo reducen la espera y el contrato de encargo. Falta saber qué metadatos guarda sin registros activados [no verificado].
 
 | Otra entidad | A favor | En contra |
 |---|---|---|
@@ -181,13 +180,13 @@ Nunca la asociación, Guille ni Cloudflare.
 
 - **Prueba de trabajo no interactiva:** `SHA-256(registro ‖ nonce)` con unos 20 bits a cero (1–2 s). Sin reto del servidor, que vincularía IP y envío.
 - **Marca local** «ya aporté (banco 1)».
-- **Cuarentena por lote:** duplicados exactos (que dos donantes honestos coincidan en 40 respuestas tiene una probabilidad del orden de 10⁻¹⁷), picos de más de 3 veces la mediana de 7 días y desplazamientos coordinados. El lote sospechoso se retiene y se decide por escrito.
+- **Cuarentena por lote:** duplicados exactos (dos donantes honestos coinciden en 40 respuestas con probabilidad del orden de 10⁻¹⁷), picos de más de 3 veces la mediana de 7 días y desplazamientos coordinados. El lote sospechoso se retiene y se decide por escrito.
 - **Sin CAPTCHA ni Turnstile** (Cloudflare vería IP y token) **ni límite por IP en el relé** (exigiría guardar la IP).
-- El ruido amplifica el envenenamiento: un envío falso pesa `(1 − q)/(p − q)` ≈ 1,9, así que un 1 % de falsos mueve una opción 1,7 pp, frente a 0,8 sin ruido (Cao y otros, 2021; Cheu y otros, 2021).
+- El ruido amplifica el envenenamiento: un envío falso pesa `(1 − q)/(p − q)` ≈ 1,9, y un 1 % de falsos mueve una opción 1,7 pp, frente a 0,8 sin ruido (Cao y otros, 2021; Cheu y otros, 2021).
 
 ## 7. Análisis de reidentificación
 
-**Método:** la prueba del intruso motivado (ICO, 2025) y los riesgos del GT29 (WP216): singularización, vinculación e inferencia. El intruso puede saber que la persona aportó: una expareja, un empleador, un periodista, el operador o quien obtenga una filtración.
+**Método:** intruso motivado (ICO, 2025) y riesgos del GT29 (WP216): singularización, vinculación e inferencia. El intruso puede saber que la persona aportó: una expareja, un empleador, un periodista, el operador o quien obtenga una filtración.
 
 **Cuasi-identificadores:** todo el contexto, el vector de respuestas, la IP, la hora, el orden, el tamaño del envío y cualquier resultado compartido.
 
@@ -216,15 +215,14 @@ Nunca la asociación, Guille ni Cloudflare.
 | 7. Riesgo residual | Controles y nivel justificado (la anonimización es gradual: AEPD y SEPD, 2021) |
 | 8. Decisión | Responsable, fecha, próxima revisión |
 
-**Cuándo:** primero con sintéticos de 2.000, 10.000 y 50.000 donantes, márgenes del INE y una autoselección conocida (60 % de universitarios, 30 % de 18 a 29 años; DP-13). Después, con reales, al mes de abrir, a los tres meses, cada seis meses y con cada cambio de esquema. El resumen se publica.
+**Cuándo:** primero con sintéticos de 2.000, 10.000 y 50.000 donantes y autoselección conocida (60 % de universitarios, 30 % de 18 a 29 años; DP-13); después, con reales, al mes de abrir, a los tres meses, cada seis y con cada cambio de esquema. El resumen se publica.
 
 ## 8. Publicación
 
 ### 8.1 Umbral
 
-- **Se publica** el dato de un grupo si `n_g ≥ 100` y `n_eff ≥ 100`; se marca **«orientativo»** si `n_eff < 300`.
-- `n_eff = n_g·a/(D_LDP·D_w,g)`: a es la parte del grupo que vio la pregunta, D_LDP = 3,9 y `D_w,g` el efecto de diseño de Kish. En la extra, n_eff sale del bootstrap.
-- n_eff = 100 da ±9,8 pp para un 50 %; 300 da ±5,7 pp. En donantes (k = 7, D_w = 1,5; cálculo propio): unos 620 y 1.850 por grupo si todos ven la pregunta, y el doble si la ve la mitad.
+- **Se publica** el dato de un grupo si `n_g ≥ 100` y `n_eff ≥ 100`; se marca **«orientativo»** si `n_eff < 300`. Con `n_eff = n_g·a/(D_LDP·D_w,g)`: a, la parte del grupo que vio la pregunta; D_LDP = 3,9; `D_w,g`, el efecto de diseño de Kish. En la extra, n_eff sale del bootstrap.
+- n_eff = 100 da ±9,8 pp para un 50 %, y 300 da ±5,7 pp. En donantes (k = 7, D_w = 1,5; cálculo propio): unos 620 y 1.850 por grupo si todos ven la pregunta, el doble si la ve la mitad.
 - **Justificación:** el INE no publica con menos de 100 observaciones y marca hasta 500 (Estructura Salarial); el CIS pide 100 entrevistas por comunidad (±9 a 11,5 pp); EU-SILC no publica con menos de 20; la ONS exige un CV del 20 %, y Eurostat, 10 unidades por celda. Aquí se pide más por el ruido y la autoselección.
 - **Qué se verá:** con 2.000 donantes, el total y el sexo; con 10.000, también edad, estudios y las zonas grandes; con 50.000, casi todo, incluida edad × sexo.
 
@@ -236,19 +234,19 @@ Un grupo suprimido se deduce restando del total. Por eso: (1) se fusiona con el 
 
 - **Particiones fijas,** de una variable: total, edad, sexo, zona, estudios, municipio, situación laboral y vivienda. Edad × sexo, solo cuando sus 8 celdas pasen el umbral. Sin filtros, fechas a elegir ni API.
 - **Cadencia:** una instantánea el primer lunes de cada mes; un grupo solo cambia con 100 altas o más; en veda se aplaza (§9). La primera con datos reales necesita el OK de Guille (D-021).
-- **Aviso en cada gráfico:** «Describe a quienes han usado Entenderse y han querido aportar sus respuestas, no a una muestra al azar de España. La ponderación corrige edad, sexo, zona y estudios, no el interés por la política». Quienes aceptaron en WhoGetsMyVote eran mayores y más interesados en la política (46 % frente a 31 %; Germann y otros, 2026).
+- **Aviso en cada gráfico:** «Describe a quienes han usado Entenderse y han querido aportar sus respuestas, no a una muestra al azar de España. La ponderación corrige edad, sexo, zona y estudios, no el interés por la política». En WhoGetsMyVote aceptaron más los interesados en la política (46 % frente a 31 %; Germann y otros, 2026).
 
 ### 8.4 Ponderación con el INE (opcional)
 
-1. **Raking** sobre la población de 18 años o más con tres márgenes: edad × sexo y zona, de la Estadística Continua de Población (tabla 59238), y estudios × edad en dos tramos, del Censo anual (67573) o la EPA (65289). «Prefiero no decirlo» queda como celda propia sin ajuste; se fusionan las categorías con menos del 2 % de la muestra (Battaglia y otros, 2009).
+1. **Raking** sobre la población de 18 años o más: edad × sexo y zona, de la Estadística Continua de Población (tabla 59238); estudios × edad en dos tramos, del Censo anual (67573) o la EPA (65289). «Prefiero no decirlo» queda como celda propia sin ajuste; se fusionan las categorías con menos del 2 % de la muestra (Battaglia y otros, 2009).
 2. **Recorte** de pesos a entre 0,2 y 5 veces la media, repitiendo hasta converger. Se publican `D_w = n·Σw²/(Σw)²` y n_eff.
-3. **Sin ponderar:** municipio, situación laboral y vivienda, que viajan con ruido y sin la celda del núcleo. Sirven para comparar la muestra con el INE (tablas 73029, 65292 y 9997).
+3. **Sin ponderar:** municipio, situación laboral y vivienda, que viajan con ruido y sin la celda del núcleo; sirven para comparar la muestra con el INE (tablas 73029, 65292 y 9997).
 4. **Vista por defecto:** ponderada, con interruptor «Sin ponderar» (decide Guille).
 5. **Más adelante:** calibrar por interés por la política con el CIS, que corrige más que la demografía (Pew, 2018), o MRP; solo tras repetir el §7.
 
 ### 8.5 Incertidumbre y método
 
-- **Intervalo de credibilidad del 95 %** por bootstrap paramétrico (500 réplicas que remuestrean recuentos por celda y rehacen raking y desaleatorización), o Dirichlet-multinomial con P conocida: `Var(π̂_w) ≈ D_w·D_LDP·π(1 − π)/(n·a)`. Las medias de eje usan una cota conservadora, porque los contadores no guardan covarianzas.
+- **Intervalo de credibilidad del 95 %** por bootstrap paramétrico (500 réplicas que remuestrean recuentos por celda y rehacen raking y desaleatorización) o Dirichlet-multinomial con P conocida: `Var(π̂_w) ≈ D_w·D_LDP·π(1 − π)/(n·a)`. Las medias de eje usan una cota conservadora, porque los contadores no guardan covarianzas.
 - **Texto:** «Intervalo de credibilidad del 95 %. Supone que la ponderación corrige la autoselección. No es un margen de error» (AAPOR, 2022).
 - **Método publicado:** ε, k, p y q, tramos, umbrales, tablas del INE con fecha, código de `stats/`, donantes, descartes y supresiones por instantánea, resumen del §7 y registro de cambios.
 
@@ -267,7 +265,7 @@ Un grupo suprimido se deduce restando del total. Por eso: (1) se fusiona con el 
 | Veda legal | Del 18 al 22 de mayo |
 | Congelación | De las 0:00 del 18 a las 0:00 del 24 de mayo |
 
-**Procedimiento:** `data/calendario-electoral.json` con fecha, ámbito y boletín; revisión semanal de convocatorias (las ordinarias se publican 54 días antes; las anticipadas, parciales y referendos entran al convocarse); el trabajo de publicación se niega a publicar dentro de la ventana (DP-15).
+**Procedimiento:** `data/calendario-electoral.json` con fecha, ámbito y boletín; revisión semanal de convocatorias (las ordinarias salen 54 días antes; las anticipadas, parciales y referendos entran al convocarse); el trabajo de publicación se niega a publicar dentro de la ventana (DP-15).
 
 **Para el abogado:** ¿es el panel un sondeo (art. 69)? ¿Basta con no actualizar o hay que retirarlo? ¿Congelar desde la convocatoria? ¿Una elección parcial o autonómica congela todo? ¿Consultar a la JEC?
 
@@ -290,7 +288,7 @@ Un grupo suprimido se deduce restando del total. Por eso: (1) se fusiona con el 
 
 **Obligatoria:** gran escala de categorías especiales (art. 35.3.b) y criterios 4, 7 y 10 de la lista de la AEPD (quizá el 11: tras el envío no se pueden ejercer derechos). **Se completa y firma antes de abrir la donación;** se revisa si cambian esquema, ε, relé o proveedor. Método: guía de la AEPD de gestión del riesgo y EIPD (junio de 2021).
 
-**Descripción.** Finalidad: estadística pública agregada de opiniones sobre casos cotidianos y del contexto de quien las da (art. 89 RGPD). Responsable: la asociación (D-004); encargados: Cloudflare y la entidad del relé. Interesados: mayores de 18 que aceptan (escenarios de 2.000, 10.000 y 50.000 al año). Datos: respuestas cerradas aleatorizadas (opiniones políticas, art. 9), núcleo exacto, una extra aleatorizada y versión del banco. Ciclo: dispositivo → relé → pasarela → cola (≤ 120 días) → contadores → instantáneas. Transferencias: Cloudflare (EE. UU., Marco de Privacidad UE-EE. UU.); el relé, según contrato.
+**Descripción.** Finalidad: estadística pública agregada de opiniones sobre casos cotidianos y del contexto de quien las da (art. 89 RGPD). Responsable: la asociación (D-004); encargados: Cloudflare y la entidad del relé. Interesados: mayores de 18 que aceptan (escenarios de 2.000, 10.000 y 50.000 al año). Datos: respuestas cerradas aleatorizadas (opiniones políticas, art. 9), núcleo exacto, una extra aleatorizada y versión del banco. Ciclo: dispositivo → relé → pasarela → cola (≤ 120 días) → contadores → instantáneas. Transferencias: Cloudflare (EE. UU., Marco de Privacidad UE-EE. UU.) y el relé, según contrato.
 
 **Necesidad y proporcionalidad.**
 - **Idoneidad:** sin respuestas no hay panel, y el CIS no pregunta estos casos.
@@ -324,7 +322,7 @@ Un grupo suprimido se deduce restando del total. Por eso: (1) se fusiona con el 
 4. Cómo se cumple el art. 7.3 sin registros individuales.
 5. La edad mínima de 18 años y la cola de 120 días.
 6. Los contratos con Cloudflare y el relé.
-7. Si el panel es un sondeo y cómo congelarlo; si conviene consultar a la JEC o a la AEPD.
+7. Las preguntas electorales del §9 y si conviene consultar a la AEPD.
 
 ## 12. Tareas de implementación
 

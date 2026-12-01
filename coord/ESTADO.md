@@ -7,7 +7,7 @@
 1. Lanzar Codex: en la app de Codex, el proyecto `C:\Users\Guille\Projects\criterio-web-codex` (rama `codex`), y pegar `base/semilla/PROMPT-codex.md`.
 2. Contratar GitHub Pro si tu cuenta no lo tiene (P-003).
 3. Crear la cuenta de Cloudflare y el token (P-002).
-4. Comprar entender.se y entenderse.es (P-001, cuando te deje el registrador).
+4. Comprar entender.se y entenderse.es en DonDominio, unos 34 € el primer año (P-001; pasos en `coord/dominios.md`).
 5. Pedir esta semana presupuesto a dos o tres abogados con el encargo de `spec/legal.md` §6 y elegir antes del 11-dic (P-005).
 6. Decidir los tres fundadores de la asociación para firmar el acta en diciembre (P-007).
 7. Buscar politólogo y panel plural (P-006).
