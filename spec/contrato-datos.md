@@ -1,0 +1,150 @@
+# Contrato de datos de Entenderse · v0.1.0
+
+Versión 0.1.0 · 1-dic-2026 · Tarea C-101 · Es contrato de Claude (`coord/PROTOCOLO.md` §1). Codex propone cambios en `coord/CAMBIOS-CONTRATO.md`.
+
+Este documento resume el contrato para leerlo sin abrir el código. La fuente única es `data/schemas/contrato.ts` (esquemas Zod). De ahí salen:
+
+- los tipos que usa el motor (`core/` los importa solo como tipos, sin cargar Zod);
+- los JSON Schema de `data/schemas/json/`, uno por tipo de archivo, con `npm run esquemas`.
+
+`npm run check` valida todos los archivos de datos y falla si los JSON Schema no están al día.
+
+## 1. Dónde vive cada cosa
+
+| Qué | Dónde | Quién lo escribe |
+| --- | --- | --- |
+| Esquemas y comprobaciones entre archivos | `data/schemas/contrato.ts` e `integridad.ts` | Claude |
+| JSON Schema exportados | `data/schemas/json/*.schema.json` | `npm run esquemas` (no se editan a mano) |
+| Datos de ejemplo inventados | `data/ejemplo/` | A mano; sin parecido con ninguna candidatura real |
+| Datos reales | `data/*.json` | Scripts de `factory/`; nunca a mano |
+| Banco de casos | `content/casos/*.json` | Claude (C-202); revisan Codex y el panel |
+| Textos de la interfaz | `content/textos/*.json` | Claude (C-208); los implementa Codex |
+| Términos vetados | `content/terminos-vetados.json` | Claude (C-108) |
+| Registro de cada persona | Solo en su dispositivo (IndexedDB y copia en archivo) | La web |
+
+## 2. Cabecera común
+
+Cada archivo es un objeto JSON con `meta`:
+
+- `tipo`: ejes, candidaturas, enunciados, posiciones, casos, situaciones, textos, fuentes, versiones, legislatura, terminos-vetados, registro o resultado. Elige el esquema con el que se valida.
+- `version` del archivo y `contrato` con el que valida (hoy, 0.1.0).
+- `fecha`, `generadoPor` (el script de `factory/` o «a mano») y `datosDeEjemplo` (`true` solo en `data/ejemplo/`).
+- `aviso`, opcional: lo que la web debe enseñar con esos datos. Por ejemplo, «Codificación con IA, pendiente de validación humana».
+
+## 3. Las piezas
+
+### Ejes, bloques y temas (`tipo: ejes`)
+
+- **Eje:**
+  - `id` D01…D11, `nombre`, `definicion` y `ancla0`;
+  - los dos `polos` (`menos2` y `mas2`), cada uno con `etiqueta` y `ancla`;
+  - `uso`: `comparable` (entra en la comparación con candidaturas), `personal` (solo para conocerte) o `pruebas` (eje nuevo, como D11, fuera de la comparación);
+  - `orientacion`: `directa`, `invertida` o `sorteo` por persona (spec/producto-v2.md §6.2).
+
+  El signo de los valores es una convención y nunca se muestra.
+- **Bloque:** grupo de temas entre los que la persona reparte la importancia.
+- **Tema:** `id` T01…T15, su bloque y sus ejes.
+
+### Candidaturas (`tipo: candidaturas`)
+
+Usan los identificadores del paquete del 29-N (PP, PSOE, COMPROMÍS-FV…), con nombre, siglas, ámbito, provincias si se conocen y al menos una cita de fuente.
+
+### Enunciados y posiciones (`tipo: enunciados` y `tipo: posiciones`)
+
+- **Enunciado:** afirmación documentada que ancla los casos.
+  - Identificador: AF### y A-Dxx-yy del manual, EN### nuevos y VT#### de votaciones.
+  - Lleva su eje y su tema.
+  - `direccion`: +1 si estar de acuerdo empuja hacia +2, y −1 si empuja hacia −2.
+  - Puede tener un eje secundario con su peso, su origen y sus fuentes.
+- **Posición:** de una candidatura en un enunciado, por `canal` (programa, votos, declaraciones o síntesis).
+  - **Un vacío no es un 0.** Sin posición documentada, `valor` es `null`, sin margen y con confianza `sin-evidencia`. Una abstención también es una postura desconocida.
+  - Con valor (de −2 a +2) lleva `margen`, `confianza` (alta, media o baja) y `cita`.
+  - **El voto vale como mucho ±1** (canal `votos`).
+  - `procedencia`: si la codificó una persona o una IA, y su validación humana. Estados: pendiente, validada, corregida o rechazada. Una validación hecha lleva el rol y la fecha, nunca un nombre. Lo codificado por IA y pendiente se marca en pantalla (D-017 y P-022).
+
+### Casos, opciones, variantes y situaciones (`tipo: casos` y `tipo: situaciones`)
+
+- **Caso** (`CA-001`…):
+  - versión, tema y eje;
+  - escena y pregunta;
+  - de 4 a 5 **opciones**;
+  - caso hermano (la relación es recíproca);
+  - anclas a enunciados;
+  - `expres`, que dice si forma parte del conjunto fijo de la versión exprés;
+  - ola, «por qué mide», «riesgo de sesgo» y procedencia.
+- **Opción** (`CA-001-a`…): texto, su mejor razón, su precio («…, aunque…») y su valor. El valor tiene una parte principal en el eje del caso y, si procede, una secundaria en otro eje con su peso.
+- **Variante:** la misma pregunta vista desde una **situación** de «Tu situación».
+  - Comparte el ID del caso y de sus opciones: solo cambian los textos.
+  - Nunca mueve la posición y nunca sale del dispositivo.
+- **Situación:** cada respuesta posible de «Tu situación» (por ejemplo, «Vivo de alquiler»), agrupada por pregunta.
+
+### Registro de la persona (`tipo: registro`)
+
+Lo que la web guarda en el dispositivo:
+- idioma y versión del banco;
+- respuestas;
+- importancias por bloque;
+- situaciones;
+- letras de la comparación a ciegas, sorteadas una vez y fijas.
+
+Cada respuesta es de uno de estos tipos:
+- **opción**;
+- **libre**: «Lo diría de otra forma», con la opción o las dos opciones a las que se parece, y si lo propuso la IA;
+- **no-claro**, que cuenta como dato;
+- **saltar**.
+
+Hay una respuesta por caso. El texto libre y el contexto personal solo salen del dispositivo para el informe con IA, con consentimiento (§5 de la especificación de producto).
+
+### Resultado del motor (`tipo: resultado`)
+
+- **Versiones** del motor, el contrato, el banco y los datos, y la **semilla**.
+- **Por eje:** si es informable (dos respuestas o más), valor, intervalo, respuestas y «no lo tengo claro».
+- **Comparación,** o `null` con el motivo: nada claro, cobertura insuficiente o sin respuestas. Para cada candidatura:
+  - si es apta y, si lo es, la coincidencia en porcentaje con su intervalo;
+  - casos comunes y ejes comparables;
+  - detalle por tema y su puesto con cada uno de los tres métodos.
+
+  Además, si hay empate y entre quiénes.
+- **Lecturas del motor:** criterio propio, coincidencias con las propuestas lejanas y puentes.
+
+C-102 fija el método en `spec/metodo.md` y puede ajustar este bloque.
+
+### Textos, fuentes, versiones, legislatura y términos vetados
+
+- **Texto:** clave (`llegada.titulo`), tipo (botón, título, lema, texto, aviso o glosario), castellano y, cuando las haya, las traducciones al catalán, al euskera y al gallego (D-009). Los botones, títulos y lemas pasan además la regla de D-022.
+- **Fuente:** identificador, título, tipo, editor, URL, **fecha de consulta** y SHA-256 si se guarda el original.
+- **Versiones:** las versiones actuales del contrato, el motor, el banco, los datos y los textos, y el registro público de cambios.
+- **Legislatura:**
+  - elección del 29-N y si el resultado es provisional u oficial;
+  - escaños totales, participación y constitución de las Cortes;
+  - resultados por candidatura y fuentes;
+  - **candidaturas de referencia** de la comparación (P-009).
+- **Términos vetados:** término, variantes, tipo (nombre, sigla, lema, líder o bandera), candidaturas asociadas, fuente con fecha y **alcance**. Con alcance `todo`, está vetado en cualquier texto. Con alcance `principal`, solo como palabra principal de un botón, un título o un lema: es una palabra común.
+
+## 4. Qué comprueba `npm run check`
+
+1. Cada archivo de `data/ejemplo/`, `data/`, `content/casos/`, `content/textos/` y `content/terminos-vetados.json` valida contra el esquema de su `meta.tipo`. Los de ejemplo llevan `datosDeEjemplo: true` y los reales, `false`.
+2. **Integridad entre archivos** (`data/schemas/integridad.ts`), por separado para el ejemplo y para los datos reales:
+   - identificadores únicos;
+   - referencias que existen: ejes, temas, bloques, enunciados, candidaturas, fuentes y situaciones;
+   - hermanos recíprocos;
+   - al menos dos casos exprés por eje;
+   - escaños que no superan el total.
+3. `data/schemas/json/` coincide con lo que genera el contrato.
+4. Las reglas del producto, con pruebas negativas: el vacío no es un 0, el voto vale como mucho ±1, una validación hecha lleva rol y fecha, las opciones son del caso, las variantes no inventan opciones y hay una respuesta por caso.
+
+## 5. Versiones y cambios
+
+- El contrato sigue versión semántica.
+  - **Parche:** aclaraciones que no cambian qué valida.
+  - **Menor:** campos opcionales nuevos.
+  - **Mayor:** cualquier cambio que haga inválido un archivo que antes valía.
+- Cada cambio sube `VERSION_CONTRATO`, regenera los JSON Schema y entra en el registro de `versiones`.
+- Codex no edita `data/schemas/`: propone en `coord/CAMBIOS-CONTRATO.md`.
+
+## 6. Pendiente para las tareas siguientes
+
+- **C-102:** el método del motor (`spec/metodo.md`) puede ajustar el resultado: cómo cuenta «no lo tengo claro», y qué son exactamente los puentes y las coincidencias lejanas.
+- **C-103:** la migración del 29-N decide cómo se pasan los identificadores del manual (AF###, A-Dxx-yy y AFI-####) y deja todo lo codificado por IA como pendiente de validación.
+- **C-201:** el codebook v2 fija los polos, las anclas y la orientación de D01–D11.
+- **C-204:** las posiciones por caso, a partir de los enunciados.

@@ -1,0 +1,109 @@
+{
+  "title": "Entenderse · situaciones",
+  "description": "Contrato de datos 0.1.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "meta": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "ejes",
+            "candidaturas",
+            "enunciados",
+            "posiciones",
+            "casos",
+            "situaciones",
+            "textos",
+            "fuentes",
+            "versiones",
+            "legislatura",
+            "terminos-vetados",
+            "registro",
+            "resultado"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión de este archivo."
+        },
+        "contrato": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión del contrato con la que valida."
+        },
+        "fecha": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "description": "Fecha AAAA-MM-DD."
+        },
+        "generadoPor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+          "description": "Script de factory/ que lo genera, o «a mano» en content/."
+        },
+        "datosDeEjemplo": {
+          "type": "boolean",
+          "description": "true solo en data/ejemplo/: datos inventados."
+        },
+        "aviso": {
+          "description": "Aviso que la web enseña con estos datos.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        }
+      },
+      "required": [
+        "tipo",
+        "version",
+        "contrato",
+        "fecha",
+        "generadoPor",
+        "datosDeEjemplo"
+      ],
+      "additionalProperties": false
+    },
+    "situaciones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Situación de «Tu situación», en minúsculas con guiones."
+          },
+          "grupo": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Pregunta de «Tu situación» a la que pertenece (p. ej., vivienda)."
+          },
+          "texto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          }
+        },
+        "required": [
+          "id",
+          "grupo",
+          "texto"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "meta",
+    "situaciones"
+  ],
+  "additionalProperties": false
+}

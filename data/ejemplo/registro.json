@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "tipo": "registro",
+    "version": "0.1.0",
+    "contrato": "0.1.0",
+    "fecha": "2026-12-01",
+    "generadoPor": "a mano (datos de ejemplo de C-101)",
+    "datosDeEjemplo": true,
+    "aviso": "Datos de ejemplo inventados: no se parecen a ninguna candidatura real."
+  },
+  "idioma": "es",
+  "bancoVersion": "0.1.0",
+  "respuestas": [
+    {
+      "tipo": "opcion",
+      "casoId": "CA-001",
+      "casoVersion": 1,
+      "opcionId": "CA-001-b"
+    },
+    {
+      "tipo": "libre",
+      "casoId": "CA-002",
+      "casoVersion": 1,
+      "texto": "Turnos que roten cada mes.",
+      "parecidaA": [
+        "CA-002-b",
+        "CA-002-c"
+      ],
+      "propuestaIA": false
+    },
+    {
+      "tipo": "no-claro",
+      "casoId": "CA-003",
+      "casoVersion": 1
+    },
+    {
+      "tipo": "opcion",
+      "casoId": "CA-004",
+      "casoVersion": 1,
+      "opcionId": "CA-004-c"
+    },
+    {
+      "tipo": "opcion",
+      "casoId": "CA-005",
+      "casoVersion": 1,
+      "opcionId": "CA-005-b"
+    },
+    {
+      "tipo": "opcion",
+      "casoId": "CA-007",
+      "casoVersion": 1,
+      "opcionId": "CA-007-c"
+    },
+    {
+      "tipo": "opcion",
+      "casoId": "CA-008",
+      "casoVersion": 1,
+      "opcionId": "CA-008-c"
+    },
+    {
+      "tipo": "saltar",
+      "casoId": "CA-010",
+      "casoVersion": 1
+    }
+  ],
+  "importancias": {
+    "B01": 2,
+    "B02": 1,
+    "B03": 1
+  },
+  "situaciones": [
+    "turnos-dia"
+  ],
+  "ciegas": {
+    "letras": {
+      "ALFA": "B",
+      "BETA": "C",
+      "GAMMA": "A"
+    }
+  }
+}

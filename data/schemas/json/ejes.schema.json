@@ -1,0 +1,263 @@
+{
+  "title": "Entenderse · ejes",
+  "description": "Contrato de datos 0.1.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "meta": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "ejes",
+            "candidaturas",
+            "enunciados",
+            "posiciones",
+            "casos",
+            "situaciones",
+            "textos",
+            "fuentes",
+            "versiones",
+            "legislatura",
+            "terminos-vetados",
+            "registro",
+            "resultado"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión de este archivo."
+        },
+        "contrato": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión del contrato con la que valida."
+        },
+        "fecha": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "description": "Fecha AAAA-MM-DD."
+        },
+        "generadoPor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+          "description": "Script de factory/ que lo genera, o «a mano» en content/."
+        },
+        "datosDeEjemplo": {
+          "type": "boolean",
+          "description": "true solo en data/ejemplo/: datos inventados."
+        },
+        "aviso": {
+          "description": "Aviso que la web enseña con estos datos.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        }
+      },
+      "required": [
+        "tipo",
+        "version",
+        "contrato",
+        "fecha",
+        "generadoPor",
+        "datosDeEjemplo"
+      ],
+      "additionalProperties": false
+    },
+    "ejes": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^D\\d{2}$",
+            "description": "Eje del codebook: D01…D11."
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "definicion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "polos": {
+            "type": "object",
+            "properties": {
+              "menos2": {
+                "type": "object",
+                "properties": {
+                  "etiqueta": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                    "description": "Mismo molde en los dos polos y sin palabras de bloque."
+                  },
+                  "ancla": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600,
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                  }
+                },
+                "required": [
+                  "etiqueta",
+                  "ancla"
+                ],
+                "additionalProperties": false
+              },
+              "mas2": {
+                "type": "object",
+                "properties": {
+                  "etiqueta": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                    "description": "Mismo molde en los dos polos y sin palabras de bloque."
+                  },
+                  "ancla": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600,
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                  }
+                },
+                "required": [
+                  "etiqueta",
+                  "ancla"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "menos2",
+              "mas2"
+            ],
+            "additionalProperties": false
+          },
+          "ancla0": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "uso": {
+            "type": "string",
+            "enum": [
+              "comparable",
+              "personal",
+              "pruebas"
+            ],
+            "description": "comparable: entra en la comparación; personal: solo para conocerte; pruebas: eje nuevo, fuera de la comparación."
+          },
+          "orientacion": {
+            "type": "string",
+            "enum": [
+              "directa",
+              "invertida",
+              "sorteo"
+            ],
+            "description": "Cómo se dibuja: directa, con −2 a la izquierda; invertida; o sorteada por persona."
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "definicion",
+          "polos",
+          "ancla0",
+          "uso",
+          "orientacion"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "bloques": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^B\\d{2}$",
+            "description": "Bloque de temas para repartir la importancia."
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          }
+        },
+        "required": [
+          "id",
+          "nombre"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "temas": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^T\\d{2}$",
+            "description": "Tema: T01…T15."
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "bloqueId": {
+            "type": "string",
+            "pattern": "^B\\d{2}$",
+            "description": "Bloque de temas para repartir la importancia."
+          },
+          "ejes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^D\\d{2}$",
+              "description": "Eje del codebook: D01…D11."
+            }
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "bloqueId",
+          "ejes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "meta",
+    "ejes",
+    "bloques",
+    "temas"
+  ],
+  "additionalProperties": false
+}

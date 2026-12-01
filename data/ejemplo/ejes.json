@@ -1,0 +1,133 @@
+{
+  "meta": {
+    "tipo": "ejes",
+    "version": "0.1.0",
+    "contrato": "0.1.0",
+    "fecha": "2026-12-01",
+    "generadoPor": "a mano (datos de ejemplo de C-101)",
+    "datosDeEjemplo": true,
+    "aviso": "Datos de ejemplo inventados: no se parecen a ninguna candidatura real."
+  },
+  "ejes": [
+    {
+      "id": "D01",
+      "nombre": "Horarios",
+      "definicion": "Cuándo abren los servicios del pueblo.",
+      "polos": {
+        "menos2": {
+          "etiqueta": "Abrir temprano",
+          "ancla": "La biblioteca abre a las siete y cierra a las tres."
+        },
+        "mas2": {
+          "etiqueta": "Abrir tarde",
+          "ancla": "La biblioteca abre a las cuatro y cierra a medianoche."
+        }
+      },
+      "ancla0": "La biblioteca abre de diez a ocho.",
+      "uso": "comparable",
+      "orientacion": "directa"
+    },
+    {
+      "id": "D02",
+      "nombre": "Sonido",
+      "definicion": "Cuánto sonido se permite en los espacios comunes.",
+      "polos": {
+        "menos2": {
+          "etiqueta": "Plazas tranquilas",
+          "ancla": "En las plazas no hay música amplificada."
+        },
+        "mas2": {
+          "etiqueta": "Plazas con música",
+          "ancla": "Cada plaza tiene música en directo todas las semanas."
+        }
+      },
+      "ancla0": "Hay música en las plazas los días de fiesta.",
+      "uso": "comparable",
+      "orientacion": "invertida"
+    },
+    {
+      "id": "D03",
+      "nombre": "Jardines",
+      "definicion": "Cómo se cuidan los parques.",
+      "polos": {
+        "menos2": {
+          "etiqueta": "Jardín cuidado",
+          "ancla": "El césped se siega cada semana y se riega a diario."
+        },
+        "mas2": {
+          "etiqueta": "Prado silvestre",
+          "ancla": "Los parques crecen sin segar, con flores silvestres."
+        }
+      },
+      "ancla0": "Se siega el césped y se dejan franjas silvestres.",
+      "uso": "comparable",
+      "orientacion": "sorteo"
+    },
+    {
+      "id": "D04",
+      "nombre": "Fiestas",
+      "definicion": "Cómo se reparten las fiestas del año.",
+      "polos": {
+        "menos2": {
+          "etiqueta": "Pocas fiestas grandes",
+          "ancla": "Dos fiestas al año con todo el presupuesto."
+        },
+        "mas2": {
+          "etiqueta": "Muchas fiestas pequeñas",
+          "ancla": "Una fiesta pequeña en cada calle cada mes."
+        }
+      },
+      "ancla0": "Una fiesta grande y varias pequeñas.",
+      "uso": "personal",
+      "orientacion": "directa"
+    }
+  ],
+  "bloques": [
+    {
+      "id": "B01",
+      "nombre": "Servicios"
+    },
+    {
+      "id": "B02",
+      "nombre": "Espacios comunes"
+    },
+    {
+      "id": "B03",
+      "nombre": "Celebraciones"
+    }
+  ],
+  "temas": [
+    {
+      "id": "T01",
+      "nombre": "Biblioteca",
+      "bloqueId": "B01",
+      "ejes": [
+        "D01"
+      ]
+    },
+    {
+      "id": "T02",
+      "nombre": "Plazas",
+      "bloqueId": "B02",
+      "ejes": [
+        "D02"
+      ]
+    },
+    {
+      "id": "T03",
+      "nombre": "Parques",
+      "bloqueId": "B02",
+      "ejes": [
+        "D03"
+      ]
+    },
+    {
+      "id": "T04",
+      "nombre": "Fiestas",
+      "bloqueId": "B03",
+      "ejes": [
+        "D04"
+      ]
+    }
+  ]
+}

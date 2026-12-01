@@ -1,0 +1,304 @@
+{
+  "title": "Entenderse · registro",
+  "description": "Contrato de datos 0.1.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "meta": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "ejes",
+            "candidaturas",
+            "enunciados",
+            "posiciones",
+            "casos",
+            "situaciones",
+            "textos",
+            "fuentes",
+            "versiones",
+            "legislatura",
+            "terminos-vetados",
+            "registro",
+            "resultado"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión de este archivo."
+        },
+        "contrato": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión del contrato con la que valida."
+        },
+        "fecha": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "description": "Fecha AAAA-MM-DD."
+        },
+        "generadoPor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+          "description": "Script de factory/ que lo genera, o «a mano» en content/."
+        },
+        "datosDeEjemplo": {
+          "type": "boolean",
+          "description": "true solo en data/ejemplo/: datos inventados."
+        },
+        "aviso": {
+          "description": "Aviso que la web enseña con estos datos.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        }
+      },
+      "required": [
+        "tipo",
+        "version",
+        "contrato",
+        "fecha",
+        "generadoPor",
+        "datosDeEjemplo"
+      ],
+      "additionalProperties": false
+    },
+    "idioma": {
+      "type": "string",
+      "enum": [
+        "es",
+        "ca",
+        "eu",
+        "gl"
+      ],
+      "description": "Lenguas de la web (D-009)."
+    },
+    "bancoVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "respuestas": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "tipo": {
+                "type": "string",
+                "const": "opcion"
+              },
+              "casoId": {
+                "type": "string",
+                "pattern": "^CA-\\d{3}$",
+                "description": "Caso del banco: CA-001…"
+              },
+              "casoVersion": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "momento": {
+                "description": "Lo pone la web al guardar; el motor no lo usa.",
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "opcionId": {
+                "type": "string",
+                "pattern": "^CA-\\d{3}-[a-e]$",
+                "description": "Opción de un caso: CA-001-a…CA-001-e."
+              }
+            },
+            "required": [
+              "tipo",
+              "casoId",
+              "casoVersion",
+              "opcionId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "tipo": {
+                "type": "string",
+                "const": "libre"
+              },
+              "casoId": {
+                "type": "string",
+                "pattern": "^CA-\\d{3}$",
+                "description": "Caso del banco: CA-001…"
+              },
+              "casoVersion": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "momento": {
+                "description": "Lo pone la web al guardar; el motor no lo usa.",
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "texto": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                "description": "«Lo diría de otra forma»: nunca sale del dispositivo salvo para el informe con IA, con consentimiento."
+              },
+              "parecidaA": {
+                "minItems": 1,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^CA-\\d{3}-[a-e]$",
+                  "description": "Opción de un caso: CA-001-a…CA-001-e."
+                },
+                "description": "La opción a la que se parece, o las dos entre las que queda (punto intermedio)."
+              },
+              "propuestaIA": {
+                "type": "boolean",
+                "description": "true si la IA lo propuso y la persona lo confirmó."
+              }
+            },
+            "required": [
+              "tipo",
+              "casoId",
+              "casoVersion",
+              "texto",
+              "parecidaA",
+              "propuestaIA"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "tipo": {
+                "type": "string",
+                "const": "no-claro"
+              },
+              "casoId": {
+                "type": "string",
+                "pattern": "^CA-\\d{3}$",
+                "description": "Caso del banco: CA-001…"
+              },
+              "casoVersion": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "momento": {
+                "description": "Lo pone la web al guardar; el motor no lo usa.",
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              }
+            },
+            "required": [
+              "tipo",
+              "casoId",
+              "casoVersion"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "tipo": {
+                "type": "string",
+                "const": "saltar"
+              },
+              "casoId": {
+                "type": "string",
+                "pattern": "^CA-\\d{3}$",
+                "description": "Caso del banco: CA-001…"
+              },
+              "casoVersion": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "momento": {
+                "description": "Lo pone la web al guardar; el motor no lo usa.",
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              }
+            },
+            "required": [
+              "tipo",
+              "casoId",
+              "casoVersion"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "importancias": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^B\\d{2}$",
+        "description": "Bloque de temas para repartir la importancia."
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+      },
+      "description": "Reparto del peso entre bloques; el motor lo normaliza."
+    },
+    "situaciones": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "description": "Situación de «Tu situación», en minúsculas con guiones."
+      },
+      "description": "Contexto personal: nunca mueve la posición y nunca sale del dispositivo."
+    },
+    "ciegas": {
+      "description": "Letras de la comparación a ciegas, sorteadas una vez y fijas para la persona.",
+      "type": "object",
+      "properties": {
+        "letras": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
+            "description": "Candidatura, con los identificadores del paquete del 29-N (PP, PSOE, COMPROMÍS-FV…)."
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[A-Z]$"
+          }
+        }
+      },
+      "required": [
+        "letras"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "meta",
+    "idioma",
+    "bancoVersion",
+    "respuestas",
+    "importancias",
+    "situaciones"
+  ],
+  "additionalProperties": false
+}

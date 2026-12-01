@@ -1,0 +1,130 @@
+{
+  "meta": {
+    "tipo": "enunciados",
+    "version": "0.1.0",
+    "contrato": "0.1.0",
+    "fecha": "2026-12-01",
+    "generadoPor": "a mano (datos de ejemplo de C-101)",
+    "datosDeEjemplo": true,
+    "aviso": "Datos de ejemplo inventados: no se parecen a ninguna candidatura real."
+  },
+  "enunciados": [
+    {
+      "id": "EN001",
+      "texto": "La biblioteca debería abrir antes de las ocho.",
+      "temaId": "T01",
+      "ejeId": "D01",
+      "direccion": -1,
+      "origen": "nuevo",
+      "fuentes": [
+        {
+          "fuenteId": "F-0004"
+        }
+      ]
+    },
+    {
+      "id": "EN002",
+      "texto": "La biblioteca debería abrir por la noche.",
+      "temaId": "T01",
+      "ejeId": "D01",
+      "direccion": 1,
+      "origen": "nuevo",
+      "fuentes": [
+        {
+          "fuenteId": "F-0004"
+        }
+      ]
+    },
+    {
+      "id": "EN003",
+      "texto": "Los trámites del ayuntamiento deberían poder hacerse en domingo.",
+      "temaId": "T01",
+      "ejeId": "D01",
+      "direccion": 1,
+      "origen": "nuevo",
+      "fuentes": [
+        {
+          "fuenteId": "F-0004"
+        }
+      ]
+    },
+    {
+      "id": "EN004",
+      "texto": "Las plazas deberían tener horas de silencio.",
+      "temaId": "T02",
+      "ejeId": "D02",
+      "direccion": -1,
+      "origen": "nuevo",
+      "fuentes": [
+        {
+          "fuenteId": "F-0004"
+        }
+      ]
+    },
+    {
+      "id": "EN005",
+      "texto": "Debería haber conciertos en las plazas cada semana.",
+      "temaId": "T02",
+      "ejeId": "D02",
+      "direccion": 1,
+      "origen": "nuevo",
+      "fuentes": [
+        {
+          "fuenteId": "F-0004"
+        }
+      ]
+    },
+    {
+      "id": "EN006",
+      "texto": "Las terrazas deberían poder poner música.",
+      "temaId": "T02",
+      "ejeId": "D02",
+      "direccion": 1,
+      "origen": "nuevo",
+      "fuentes": [
+        {
+          "fuenteId": "F-0004"
+        }
+      ]
+    },
+    {
+      "id": "EN007",
+      "texto": "El césped de los parques debería segarse cada semana.",
+      "temaId": "T03",
+      "ejeId": "D03",
+      "direccion": -1,
+      "origen": "nuevo",
+      "fuentes": [
+        {
+          "fuenteId": "F-0004"
+        }
+      ]
+    },
+    {
+      "id": "EN008",
+      "texto": "Parte de cada parque debería crecer sin segar.",
+      "temaId": "T03",
+      "ejeId": "D03",
+      "direccion": 1,
+      "origen": "nuevo",
+      "fuentes": [
+        {
+          "fuenteId": "F-0004"
+        }
+      ]
+    },
+    {
+      "id": "EN009",
+      "texto": "Los parques deberían tener prados de flores para los insectos.",
+      "temaId": "T03",
+      "ejeId": "D03",
+      "direccion": 1,
+      "origen": "nuevo",
+      "fuentes": [
+        {
+          "fuenteId": "F-0004"
+        }
+      ]
+    }
+  ]
+}

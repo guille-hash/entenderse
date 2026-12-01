@@ -1,0 +1,667 @@
+{
+  "meta": {
+    "tipo": "casos",
+    "version": "0.1.0",
+    "contrato": "0.1.0",
+    "fecha": "2026-12-01",
+    "generadoPor": "a mano (datos de ejemplo de C-101)",
+    "datosDeEjemplo": true,
+    "aviso": "Datos de ejemplo inventados: no se parecen a ninguna candidatura real."
+  },
+  "casos": [
+    {
+      "id": "CA-001",
+      "version": 1,
+      "temaId": "T01",
+      "ejeId": "D01",
+      "escena": "La biblioteca del barrio tiene que fijar su horario para todo el año.",
+      "pregunta": "¿Qué horario propondrías?",
+      "opciones": [
+        {
+          "id": "CA-001-a",
+          "texto": "Abrir a las siete y cerrar a las tres.",
+          "razon": "Sirve a quien madruga para estudiar.",
+          "precio": "Aunque quien sale tarde del trabajo no llega.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-001-b",
+          "texto": "Abrir a las nueve y cerrar a las cinco.",
+          "razon": "Encaja con el horario de los colegios.",
+          "precio": "Aunque deja las tardes sin servicio.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-001-c",
+          "texto": "Abrir a las doce y cerrar a las ocho.",
+          "razon": "Llega a quien estudia por la tarde.",
+          "precio": "Aunque las mañanas quedan cerradas.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-001-d",
+          "texto": "Abrir a las cuatro y cerrar a medianoche.",
+          "razon": "Ofrece un sitio tranquilo por la noche.",
+          "precio": "Aunque cuesta más en luz y en personal.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "EN001",
+        "EN002"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "humana",
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-002",
+      "porQueMide": "Enfrenta servir a quien madruga con servir a quien trasnocha."
+    },
+    {
+      "id": "CA-002",
+      "version": 1,
+      "temaId": "T01",
+      "ejeId": "D01",
+      "escena": "Trabajas en la biblioteca y te piden opinión sobre tu propio turno.",
+      "pregunta": "¿Qué turno pedirías para el equipo?",
+      "opciones": [
+        {
+          "id": "CA-002-a",
+          "texto": "Turno de mañana para todo el equipo.",
+          "razon": "Permite conciliar con la familia.",
+          "precio": "Aunque el público de tarde se queda fuera.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-002-b",
+          "texto": "Turno de mañana con una tarde a la semana.",
+          "razon": "Da algo de servicio por la tarde.",
+          "precio": "Aunque esa tarde se cubre con menos gente.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-002-c",
+          "texto": "Turnos de tarde con un sábado al mes.",
+          "razon": "Cubre a quien solo puede ir tarde.",
+          "precio": "Aunque cambia la vida de quien ya trabaja allí.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-002-d",
+          "texto": "Turnos de noche con descanso entre semana.",
+          "razon": "Abre cuando más se pide un sitio tranquilo.",
+          "precio": "Aunque el trabajo de noche cansa más.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "EN002"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "humana",
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-001",
+      "variantes": [
+        {
+          "situacionId": "turnos-noche",
+          "escena": "Trabajas de noche en otro sitio y la biblioteca te pide opinión sobre su turno.",
+          "opciones": [
+            {
+              "id": "CA-002-d",
+              "texto": "Turnos de noche, como el mío, con descanso entre semana."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CA-003",
+      "version": 1,
+      "temaId": "T01",
+      "ejeId": "D01",
+      "escena": "El ayuntamiento estudia abrir la oficina de trámites en domingo.",
+      "pregunta": "¿Qué harías?",
+      "opciones": [
+        {
+          "id": "CA-003-a",
+          "texto": "Mantenerla cerrada el fin de semana.",
+          "razon": "Protege el descanso de la plantilla.",
+          "precio": "Aunque quien trabaja entre semana no puede ir.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-003-b",
+          "texto": "Abrir un sábado al mes.",
+          "razon": "Ofrece una salida sin cambiar mucho.",
+          "precio": "Aunque se forman colas ese día.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-003-c",
+          "texto": "Abrir los domingos por la mañana.",
+          "razon": "Llega a quien no puede ir entre semana.",
+          "precio": "Aunque hay que contratar a más gente.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-003-d",
+          "texto": "Abrir todos los días hasta tarde.",
+          "razon": "Nadie se queda sin hacer su trámite.",
+          "precio": "Aunque es lo más caro.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "EN003"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "humana",
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "id": "CA-004",
+      "version": 1,
+      "temaId": "T02",
+      "ejeId": "D02",
+      "escena": "Un grupo de vecinos quiere tocar música los viernes en la plaza.",
+      "pregunta": "¿Qué responderías?",
+      "opciones": [
+        {
+          "id": "CA-004-a",
+          "texto": "No permitir música amplificada en la plaza.",
+          "razon": "Garantiza el descanso de quien vive allí.",
+          "precio": "Aunque la plaza pierde vida.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-004-b",
+          "texto": "Permitirla hasta las nueve de la noche.",
+          "razon": "Deja tocar sin quitar el sueño.",
+          "precio": "Aunque a esa hora hay menos público.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-004-c",
+          "texto": "Permitirla hasta medianoche los viernes.",
+          "razon": "Da vida a la plaza el fin de semana.",
+          "precio": "Aunque molesta a quien madruga el sábado.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-004-d",
+          "texto": "Permitir música cualquier noche.",
+          "razon": "Convierte la plaza en un punto de encuentro.",
+          "precio": "Aunque el ruido se vuelve constante.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "EN004",
+        "EN005"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "humana",
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "id": "CA-005",
+      "version": 1,
+      "temaId": "T02",
+      "ejeId": "D02",
+      "escena": "Los bares de la plaza piden poner música en sus terrazas.",
+      "pregunta": "¿Qué decidirías?",
+      "opciones": [
+        {
+          "id": "CA-005-a",
+          "texto": "Prohibir la música en las terrazas.",
+          "razon": "Mantiene la plaza en calma.",
+          "precio": "Aunque los bares pierden clientes.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-005-b",
+          "texto": "Permitir solo música baja de día.",
+          "razon": "Equilibra negocio y descanso.",
+          "precio": "Aunque hay que vigilar el volumen.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-005-c",
+          "texto": "Permitirla hasta las once.",
+          "razon": "Anima la plaza por la tarde.",
+          "precio": "Aunque se oye desde las casas.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-005-d",
+          "texto": "Dejar que cada bar decida.",
+          "razon": "Cada negocio elige su ambiente.",
+          "precio": "Aunque los vecinos tienen menos voz.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "EN006"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "humana",
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "id": "CA-006",
+      "version": 1,
+      "temaId": "T02",
+      "ejeId": "D02",
+      "escena": "La plaza puede acoger un festival de música todo un fin de semana.",
+      "pregunta": "¿Qué propondrías?",
+      "opciones": [
+        {
+          "id": "CA-006-a",
+          "texto": "No hacer el festival en la plaza.",
+          "razon": "Evita un fin de semana de ruido.",
+          "precio": "Aunque el pueblo pierde visitantes.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-006-b",
+          "texto": "Hacerlo en el polideportivo, lejos de casas.",
+          "razon": "Mantiene la música sin molestar.",
+          "precio": "Aunque el sitio es menos bonito.",
+          "valor": {
+            "principal": -1,
+            "secundario": {
+              "ejeId": "D03",
+              "valor": -1,
+              "peso": 0.5
+            }
+          }
+        },
+        {
+          "id": "CA-006-c",
+          "texto": "Hacerlo en la plaza con fin a medianoche.",
+          "razon": "Combina fiesta y descanso.",
+          "precio": "Aunque deja algo de ruido.",
+          "valor": {
+            "principal": 0
+          }
+        },
+        {
+          "id": "CA-006-d",
+          "texto": "Hacerlo en la plaza sin hora de fin.",
+          "razon": "Da al festival toda su fuerza.",
+          "precio": "Aunque quien vive al lado no duerme.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-006-e",
+          "texto": "Hacer un festival cada mes.",
+          "razon": "Hace de la plaza un sitio de conciertos.",
+          "precio": "Aunque el ruido es habitual.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "humana",
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "id": "CA-007",
+      "version": 1,
+      "temaId": "T03",
+      "ejeId": "D03",
+      "escena": "El parque grande necesita un plan de cuidados para los próximos años.",
+      "pregunta": "¿Qué plan elegirías?",
+      "opciones": [
+        {
+          "id": "CA-007-a",
+          "texto": "Segar y regar todo el césped cada semana.",
+          "razon": "Deja el parque listo para jugar.",
+          "precio": "Aunque gasta mucha agua.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-007-b",
+          "texto": "Segar cada quince días y regar menos.",
+          "razon": "Ahorra algo sin cambiar el aspecto.",
+          "precio": "Aunque el césped amarillea en verano.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-007-c",
+          "texto": "Dejar sin segar la mitad del parque.",
+          "razon": "Da sitio a flores e insectos.",
+          "precio": "Aunque hay menos espacio para jugar.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-007-d",
+          "texto": "Dejar crecer todo el parque.",
+          "razon": "Es lo que menos agua y trabajo pide.",
+          "precio": "Aunque cuesta usarlo para jugar.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "EN007",
+        "EN008"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "humana",
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "id": "CA-008",
+      "version": 1,
+      "temaId": "T03",
+      "ejeId": "D03",
+      "escena": "Unas familias piden más zona de juegos en un parque con prado silvestre.",
+      "pregunta": "¿Qué harías?",
+      "opciones": [
+        {
+          "id": "CA-008-a",
+          "texto": "Convertir el prado en césped de juegos.",
+          "razon": "Da sitio a los niños.",
+          "precio": "Aunque se pierden las flores.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-008-b",
+          "texto": "Segar un camino y una zona pequeña.",
+          "razon": "Abre espacio sin quitar el prado.",
+          "precio": "Aunque la zona de juegos es pequeña.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-008-c",
+          "texto": "Mantener el prado y poner juegos al borde.",
+          "razon": "Conserva el prado casi entero.",
+          "precio": "Aunque los juegos quedan apretados.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-008-d",
+          "texto": "Dejar el prado como está.",
+          "razon": "Protege a los insectos del barrio.",
+          "precio": "Aunque las familias se quedan sin zona.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "EN008",
+        "EN009"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "humana",
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "id": "CA-009",
+      "version": 1,
+      "temaId": "T03",
+      "ejeId": "D03",
+      "escena": "El pueblo puede plantar árboles nuevos en el parque viejo.",
+      "pregunta": "¿Qué plantarías?",
+      "opciones": [
+        {
+          "id": "CA-009-a",
+          "texto": "Setos recortados y parterres de flores.",
+          "razon": "Mantiene el aspecto ordenado.",
+          "precio": "Aunque pide mucho trabajo.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-009-b",
+          "texto": "Árboles de sombra en filas.",
+          "razon": "Da sombra sin perder el orden.",
+          "precio": "Aunque crecen despacio.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-009-c",
+          "texto": "Árboles del lugar, sin filas.",
+          "razon": "Se adaptan solos al clima.",
+          "precio": "Aunque el parque se ve menos ordenado.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-009-d",
+          "texto": "Dejar que el bosque crezca solo.",
+          "razon": "Es lo más natural.",
+          "precio": "Aunque tarda años en dar sombra.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "EN009"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "humana",
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "id": "CA-010",
+      "version": 1,
+      "temaId": "T04",
+      "ejeId": "D04",
+      "escena": "Hay dinero para fiestas este año y hay que repartirlo.",
+      "pregunta": "¿Cómo lo repartirías?",
+      "opciones": [
+        {
+          "id": "CA-010-a",
+          "texto": "Una sola fiesta grande en verano.",
+          "razon": "Atrae a mucha gente de fuera.",
+          "precio": "Aunque el resto del año no hay nada.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-010-b",
+          "texto": "Dos fiestas grandes al año.",
+          "razon": "Reparte la alegría en dos momentos.",
+          "precio": "Aunque cada una es más pequeña.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-010-c",
+          "texto": "Una fiesta por barrio.",
+          "razon": "Cada barrio tiene la suya.",
+          "precio": "Aunque ninguna es muy grande.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-010-d",
+          "texto": "Una fiesta pequeña en cada calle cada mes.",
+          "razon": "Hay fiesta todo el año.",
+          "precio": "Aunque ninguna atrae a gente de fuera.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "humana",
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "id": "CA-011",
+      "version": 1,
+      "temaId": "T04",
+      "ejeId": "D04",
+      "escena": "Una calle quiere organizar su propia fiesta.",
+      "pregunta": "¿Qué le dirías?",
+      "opciones": [
+        {
+          "id": "CA-011-a",
+          "texto": "Que se una a la fiesta grande del pueblo.",
+          "razon": "Suma fuerzas en una sola fiesta.",
+          "precio": "Aunque la calle pierde su toque propio.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-011-b",
+          "texto": "Que la haga, pero sin dinero público.",
+          "razon": "Respeta la iniciativa sin gastar.",
+          "precio": "Aunque solo pueden las calles con medios.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-011-c",
+          "texto": "Que la haga con una ayuda pequeña.",
+          "razon": "Anima a otras calles a hacer lo mismo.",
+          "precio": "Aunque el dinero se reparte mucho.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-011-d",
+          "texto": "Que cada calle tenga su fiesta con ayuda.",
+          "razon": "Todas las calles tienen las mismas opciones.",
+          "precio": "Aunque la fiesta grande se queda sin dinero.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "humana",
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    }
+  ]
+}

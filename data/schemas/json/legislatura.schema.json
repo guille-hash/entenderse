@@ -1,0 +1,235 @@
+{
+  "title": "Entenderse · legislatura",
+  "description": "Contrato de datos 0.1.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "meta": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "ejes",
+            "candidaturas",
+            "enunciados",
+            "posiciones",
+            "casos",
+            "situaciones",
+            "textos",
+            "fuentes",
+            "versiones",
+            "legislatura",
+            "terminos-vetados",
+            "registro",
+            "resultado"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión de este archivo."
+        },
+        "contrato": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión del contrato con la que valida."
+        },
+        "fecha": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "description": "Fecha AAAA-MM-DD."
+        },
+        "generadoPor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+          "description": "Script de factory/ que lo genera, o «a mano» en content/."
+        },
+        "datosDeEjemplo": {
+          "type": "boolean",
+          "description": "true solo en data/ejemplo/: datos inventados."
+        },
+        "aviso": {
+          "description": "Aviso que la web enseña con estos datos.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        }
+      },
+      "required": [
+        "tipo",
+        "version",
+        "contrato",
+        "fecha",
+        "generadoPor",
+        "datosDeEjemplo"
+      ],
+      "additionalProperties": false
+    },
+    "legislatura": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    },
+    "eleccion": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "const": "generales"
+        },
+        "camara": {
+          "type": "string",
+          "const": "congreso"
+        },
+        "fecha": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "description": "Fecha AAAA-MM-DD."
+        }
+      },
+      "required": [
+        "tipo",
+        "camara",
+        "fecha"
+      ],
+      "additionalProperties": false
+    },
+    "estado": {
+      "type": "string",
+      "enum": [
+        "provisional",
+        "oficial"
+      ],
+      "description": "provisional: escrutinio del Ministerio del Interior; oficial: escrutinio general o proclamación de la JEC."
+    },
+    "escanosTotales": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "participacion": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "constitucionCortes": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+      "description": "Fecha AAAA-MM-DD."
+    },
+    "resultados": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "candidaturaId": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
+            "description": "Candidatura, con los identificadores del paquete del 29-N (PP, PSOE, COMPROMÍS-FV…)."
+          },
+          "nombreOficial": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "siglasOficiales": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "votos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "porcentaje": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Sobre votos válidos."
+          },
+          "escanos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "candidaturaId",
+          "nombreOficial",
+          "siglasOficiales",
+          "votos",
+          "porcentaje",
+          "escanos"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "referencia": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
+        "description": "Candidatura, con los identificadores del paquete del 29-N (PP, PSOE, COMPROMÍS-FV…)."
+      },
+      "description": "Candidaturas de referencia de la comparación (P-009)."
+    },
+    "fuentes": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fuenteId": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
+            "description": "Fuente: AFI-#### del manual y F-#### nuevas."
+          },
+          "localizador": {
+            "description": "Página, artículo, votación…",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "cita": {
+            "description": "Fragmento literal breve.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          }
+        },
+        "required": [
+          "fuenteId"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "meta",
+    "legislatura",
+    "eleccion",
+    "estado",
+    "escanosTotales",
+    "resultados",
+    "referencia",
+    "fuentes"
+  ],
+  "additionalProperties": false
+}
