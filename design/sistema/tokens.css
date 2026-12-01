@@ -1,0 +1,76 @@
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../direcciones/fuentes/source-sans-3-latin.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../direcciones/fuentes/ibm-plex-mono-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --papel: light-dark(#fafaf6, #181917);
+  --tinta: light-dark(#222621, #f2f2eb);
+  --tinta-secundaria: light-dark(#586052, #bdc3b5);
+  --superficie: light-dark(#e9eadf, #30342c);
+  --divisor: light-dark(#bec3b4, #575e51);
+  --trazo: light-dark(#69715e, #a5ad9b);
+  --acento: light-dark(#606060, #e8e8e8);
+  --foco: var(--acento);
+
+  --sans: "Source Sans 3", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --tipo-nota: .9375rem;
+  --tipo-dato: .8125rem;
+  --tipo-cuerpo: 1.125rem;
+  --tipo-entrada: clamp(1.2rem, 1.6vw, 1.45rem);
+  --tipo-subtitulo: clamp(1.55rem, 2.4vw, 2.15rem);
+  --tipo-titulo: clamp(2.8rem, 5.5vw, 4.8rem);
+  --tipo-portada: clamp(3.35rem, 7vw, 6.65rem);
+  --peso-titulo: 660;
+  --peso-accion: 620;
+  --interlinea: 1.45;
+  --interlinea-titulo: .98;
+  --espacio-1: .25rem;
+  --espacio-2: .5rem;
+  --espacio-3: .75rem;
+  --espacio-4: 1rem;
+  --espacio-5: 1.5rem;
+  --espacio-6: 2rem;
+  --espacio-7: 3rem;
+  --espacio-seccion: clamp(2.75rem, 6vw, 5.5rem);
+  --ancho-pagina: 73rem;
+  --ancho-caso: 41rem;
+  --margen-pagina: clamp(1.125rem, 5vw, 4.75rem);
+  --radio-opcion: .75rem;
+  --radio-billete: 1.15rem;
+  --radio-pildora: 999px;
+  --radio-plano: 0;
+  --borde: 1px;
+  --borde-foco: 3px;
+  --area-tactil: 2.75rem;
+  --duracion-eje: 240ms;
+  --duracion-plano: 160ms;
+  --curva-lectura: ease-out;
+}
+
+:root[data-tema="claro"] { color-scheme: light; }
+:root[data-tema="oscuro"] { color-scheme: dark; }
+
+.atlas {
+  --papel: light-dark(#f5f5f2, #181a1b);
+  --tinta: light-dark(#242728, #f0f2ef);
+  --tinta-secundaria: light-dark(#555b5d, #bac1c1);
+  --superficie: light-dark(#e5e8e5, #282c2d);
+  --divisor: light-dark(#bcc2c0, #50585a);
+  --trazo: light-dark(#667072, #aab6b6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duracion-eje: 0s; --duracion-plano: 0s; }
+}
