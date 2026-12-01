@@ -3,7 +3,7 @@
 Scripts que sostienen las cifras marcadas como «cálculo propio» en `spec/datos-publicos.md` y en su investigación (`fuentes/investigacion/`).
 
 - **Origen:** los escribieron el 1-dic-2026 los subagentes que hicieron la investigación y la especificación.
-- **Copia:** se trajeron al repo ese mismo día, con el OK de Guille (D-024), sin cambios. Git guarda los finales de línea como LF; los SHA-256 son los de los originales, con CRLF.
+- **Copia:** se trajeron al repo ese mismo día, con el OK de Guille (D-024), sin cambios. Los originales tenían finales de línea LF y Git los guarda igual, así que cada SHA-256 vale para el original, para el blob de Git y para la copia de trabajo, que `.gitattributes` también deja en LF.
 
 | Script | Qué calcula | SHA-256 del original |
 | --- | --- | --- |

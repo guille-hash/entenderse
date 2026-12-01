@@ -9,6 +9,10 @@
  * Uso: node factory/importar-manual29n.mjs [--origen <ruta>] [--destino <repo privado>] [--simular]
  *      (también se puede indicar el repo privado con la variable ENTENDERSE_FUENTES)
  *
+ * El destino tiene que ser la raíz de un clon de guille-hash/entenderse-fuentes,
+ * comprobada por su ruta física, su raíz Git y sus remotos (factory/destino-privado.mjs),
+ * también al simular. Ninguna carpeta del destino puede salir de él por un enlace o una unión.
+ *
  * Qué entra: el paquete oficial de la síntesis y las tablas de método (CSV, MD,
  * PY y JSON). Qué no entra, y por qué, está en manual29n/PROCEDENCIA.md del repo privado.
  */
@@ -17,6 +21,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { asegurarDentro, comprobarDestinoPrivado } from './destino-privado.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -26,12 +31,19 @@ const valor = (nombre) => {
 };
 const origen = path.resolve(valor('--origen') ?? path.join(os.homedir(), 'Documents', 'manual29n'));
 const fuentesPrivadas = path.resolve(valor('--destino') ?? process.env.ENTENDERSE_FUENTES ?? path.join(RAIZ, '..', 'entenderse-fuentes'));
-const destino = path.join(fuentesPrivadas, 'manual29n');
 const simular = args.includes('--simular');
 
-if (!path.relative(RAIZ, destino).startsWith('..')) {
-  console.error(`Me niego a escribir el paquete del manual dentro del repo público (${destino}): va al repo privado de fuentes (D-025).`);
+const negarse = (motivo) => {
+  console.error(`Me niego a escribir el paquete del manual: ${motivo}. Solo va al repo privado de fuentes (D-025).`);
   process.exit(1);
+};
+
+let raizPrivada;
+let destino;
+try {
+  ({ raiz: raizPrivada, destino } = comprobarDestinoPrivado(RAIZ, fuentesPrivadas, 'manual29n'));
+} catch (error) {
+  negarse(error.message);
 }
 
 const REGLAS = [
@@ -93,6 +105,15 @@ if (!fs.existsSync(sumas)) {
 for (const linea of fs.readFileSync(sumas, 'utf8').split(/\r?\n/)) {
   const m = linea.match(/^([0-9a-fA-F]{64})\s+\*?(.+?)\s*$/);
   if (m) publicadas.set(m[2].replace(/\\/g, '/').replace(/^\.\//, ''), m[1].toLowerCase());
+}
+
+// Antes de copiar nada: ninguna carpeta de destino puede salir del repo privado.
+for (const ruta of seleccion) {
+  try {
+    asegurarDentro(path.dirname(path.join(destino, relativa(ruta))), raizPrivada);
+  } catch (error) {
+    negarse(error.message);
+  }
 }
 
 let bytes = 0;

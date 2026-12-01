@@ -9,7 +9,7 @@
 | 1 | Poner la tarea programada «Entenderse · Claude trabaja su tablero» en modo Auto (Programadas → editar). Claude la reactivó el 1-dic. Después pulsa «Ejecutar ahora»: si hay otra sesión de Claude activa, debe terminar sin tocar nada; si no, empieza a trabajar F1 | Hoy | Sin modo Auto, cada ejecución se para a pedir permiso |
 | 2 | Lanzar Codex (su rama ya está al día con `main`): en la app de Codex, proyecto `C:\Users\Guille\Projects\criterio-web-codex` (rama `codex`), pegando `base/semilla/PROMPT-codex.md`. Crear después su ejecución cada hora con el texto «Trabaja tu tablero según AGENTS.md y coord/PROTOCOLO.md.» | 2-dic | Sin Codex no hay diseño ni revisiones; un PR que espere 48 h se te pregunta (protocolo §2) |
 | 3 | Activar en GitHub «Keep my email addresses private» (P-028) | Esta semana | Los agentes fusionan con tu dirección anónima |
-| 4 | Cuenta de Cloudflare y autorización A-003 (P-002) | 11-dic | Sin vista previa privada; si no está el 8-ene, la beta se retrasa |
+| 4 | Cuenta de Cloudflare y una autorización escrita nueva para Pages y Access (P-002) | 11-dic | Sin vista previa privada; si no está el 8-ene, la beta se retrasa |
 | 5 | Pedir presupuesto a abogados esta semana y elegir uno (P-005) | 11-dic | Sin dictamen el 8-ene, la beta va con plantillas (P-019) |
 | 6 | Politólogo (P-006) | 22-dic | Las posiciones de la beta van marcadas como pendientes de validación (P-022) |
 | 7 | Fundadores y acta de la asociación (P-007) | 31-dic | Decides si el 1-mar se lanza a tu nombre o se retrasa |
