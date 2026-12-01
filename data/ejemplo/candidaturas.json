@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "tipo": "candidaturas",
+    "version": "0.1.0",
+    "contrato": "0.2.0",
+    "fecha": "2026-12-01",
+    "generadoPor": "a mano (datos de ejemplo de C-101)",
+    "datosDeEjemplo": true,
+    "aviso": "Datos de ejemplo inventados: no se parecen a ninguna candidatura real."
+  },
+  "candidaturas": [
+    {
+      "id": "ALFA",
+      "nombre": "Lista Alfa",
+      "siglas": "ALFA",
+      "ambito": "estatal",
+      "fuentes": [
+        {
+          "fuenteId": "F-0001"
+        }
+      ]
+    },
+    {
+      "id": "BETA",
+      "nombre": "Lista Beta",
+      "siglas": "BETA",
+      "ambito": "estatal",
+      "fuentes": [
+        {
+          "fuenteId": "F-0002"
+        }
+      ]
+    },
+    {
+      "id": "GAMMA",
+      "nombre": "Lista Gamma",
+      "siglas": "GAMMA",
+      "ambito": "estatal",
+      "fuentes": [
+        {
+          "fuenteId": "F-0003"
+        }
+      ]
+    },
+    {
+      "id": "DELTA",
+      "nombre": "Lista Delta",
+      "siglas": "DELTA",
+      "ambito": "estatal",
+      "fuentes": [
+        {
+          "fuenteId": "F-0006"
+        }
+      ]
+    }
+  ]
+}

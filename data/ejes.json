@@ -1,0 +1,500 @@
+{
+  "meta": {
+    "tipo": "ejes",
+    "version": "0.1.0",
+    "contrato": "0.2.0",
+    "fecha": "2026-11-24",
+    "generadoPor": "factory/migrar-29n.ts",
+    "datosDeEjemplo": false,
+    "aviso": "Ejes del codebook v1 del manual; C-201 los revisa (codebook v2)."
+  },
+  "ejes": [
+    {
+      "id": "D01",
+      "nombre": "Economía y mercado",
+      "definicion": "Grado en que el sector público determina precios, asignación de recursos y reglas de acceso.",
+      "polos": {
+        "menos2": {
+          "etiqueta": "el mercado como regla general",
+          "ancla": "Renta inicial pactada libremente entre arrendador y arrendatario en la LAU de 1994, art. 17.1."
+        },
+        "mas2": {
+          "etiqueta": "intervención pública activa",
+          "ancla": "Límites a la renta inicial para determinados nuevos contratos en zonas tensionadas, introducidos por la Ley 12/2023."
+        }
+      },
+      "ancla0": "Libre pacto inicial con prórrogas obligatorias de duración mínima para el inquilino, como en el RDL 7/2019.",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "uso": "personal",
+      "orientacion": "sorteo"
+    },
+    {
+      "id": "D02",
+      "nombre": "Impuestos y redistribución",
+      "definicion": "Intensidad de la recaudación y de su finalidad redistributiva.",
+      "polos": {
+        "menos2": {
+          "etiqueta": "menos impuestos y menos gasto",
+          "ancla": "Bonificación general del 100 % de la cuota del impuesto sobre el patrimonio en Madrid, en la redacción anterior al cambio de 2023."
+        },
+        "mas2": {
+          "etiqueta": "más impuestos para redistribuir",
+          "ancla": "Impuesto estatal de solidaridad a las grandes fortunas de la Ley 38/2022, con un mínimo exento y deducción de la cuota de patrimonio."
+        }
+      },
+      "ancla0": "IRPF progresivo con mínimo personal y familiar y deducciones acotadas de la Ley 35/2006.",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "uso": "personal",
+      "orientacion": "sorteo"
+    },
+    {
+      "id": "D03",
+      "nombre": "Estado del bienestar",
+      "definicion": "Quién garantiza, financia y presta los servicios esenciales.",
+      "polos": {
+        "menos2": {
+          "etiqueta": "provisión mixta y elección",
+          "ancla": "El mutualista de MUFACE puede elegir servicio público o entidad concertada para su asistencia sanitaria."
+        },
+        "mas2": {
+          "etiqueta": "provisión pública universal",
+          "ancla": "Transferencia de hospitales al ministro para establecer un servicio sanitario integral, en la ley británica del NHS de 1946, secciones 1 y 6."
+        }
+      },
+      "ancla0": "Red del Sistema Nacional de Salud con responsabilidad pública y posibilidad de concertar medios ajenos, art. 90 de la Ley General de Sanidad.",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "uso": "personal",
+      "orientacion": "sorteo"
+    },
+    {
+      "id": "D04",
+      "nombre": "Inmigración",
+      "definicion": "Con qué condiciones se permite entrar, residir y regularizar la situación administrativa.",
+      "polos": {
+        "menos2": {
+          "etiqueta": "más control",
+          "ancla": "Exigir documentación, justificación de estancia y, cuando proceda, visado para la entrada ordinaria de nacionales de terceros países, art. 25 LO 4/2000."
+        },
+        "mas2": {
+          "etiqueta": "más apertura",
+          "ancla": "Apertura de un proceso extraordinario de normalización con vínculo laboral y residencia previa en 2005, DT 3.ª del RD 2393/2004."
+        }
+      },
+      "ancla0": "Reagrupación de familiares bajo condiciones de vínculo, recursos y alojamiento, arts. 16–18 LO 4/2000.",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "uso": "comparable",
+      "orientacion": "sorteo"
+    },
+    {
+      "id": "D05",
+      "nombre": "Valores sociales",
+      "definicion": "Posición ante cuestiones morales y de estilo de vida: aborto, eutanasia, familia, derechos LGTBI y papel de la religión en la esfera pública.",
+      "polos": {
+        "menos2": {
+          "etiqueta": "Tradicional: protección legal de normas morales y familiares tradicionales.",
+          "ancla": "Polonia, sentencia del Tribunal Constitucional K 1/20 (22-oct-2020): declara inconstitucional el aborto por malformación grave del feto y deja el aborto legal limitado al riesgo para la madre o al embarazo por delito [EJE-0013]."
+        },
+        "mas2": {
+          "etiqueta": "Liberal-progresista: máxima autonomía individual y ampliación de derechos civiles.",
+          "ancla": "España, LO 2/2010 reformada por la LO 1/2023: aborto a petición hasta la semana 14, desde los 16 años sin consentimiento paterno y sin periodo de reflexión obligatorio [EJE-0015]."
+        }
+      },
+      "ancla0": "España, Ley Orgánica 9/1985: despenalización del aborto en tres supuestos (riesgo para la madre, violación y malformación fetal) [EJE-0014].",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "uso": "personal",
+      "orientacion": "sorteo"
+    },
+    {
+      "id": "D06",
+      "nombre": "Seguridad y libertades",
+      "definicion": "Alcance de las facultades de investigación y de las garantías frente a la intervención estatal.",
+      "polos": {
+        "menos2": {
+          "etiqueta": "prioridad al orden",
+          "ancla": "Prever órdenes de interceptación masiva para fines tasados de inteligencia, con autorización y controles, como en la Parte 6 de la ley británica de 2016."
+        },
+        "mas2": {
+          "etiqueta": "prioridad a las garantías",
+          "ancla": "Exigir autorización judicial individualizada y proporcionalidad para interceptar comunicaciones en una investigación penal, arts. 588 bis y ter de la LECrim."
+        }
+      },
+      "ancla0": "Permitir una identificación policial por indicios con límites de finalidad, tiempo y constancia escrita, art. 16 LO 4/2015.",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "uso": "comparable",
+      "orientacion": "sorteo"
+    },
+    {
+      "id": "D07",
+      "nombre": "Modelo territorial",
+      "definicion": "Dónde recae la decisión política territorial y qué margen existe para decidir el vínculo con el Estado.",
+      "polos": {
+        "menos2": {
+          "etiqueta": "recentralización y nación única",
+          "ancla": "Habilitar la asunción temporal por el Gobierno central de funciones autonómicas, como en la aplicación del art. 155 en Cataluña en 2017."
+        },
+        "mas2": {
+          "etiqueta": "más autogobierno, plurinacionalidad o autodeterminación",
+          "ancla": "Atribuir al Parlamento escocés competencia temporal para convocar un referéndum de independencia pactado, orden británica de 2013."
+        }
+      },
+      "ancla0": "Distribuir materias entre Estado y comunidades con estatutos y control constitucional, arts. 147–149 de la Constitución de 1978.",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "uso": "comparable",
+      "orientacion": "sorteo"
+    },
+    {
+      "id": "D08",
+      "nombre": "Europa y mundo",
+      "definicion": "Transferencia de capacidad de decisión a la Unión y apoyo a la integración europea. Defensa, tratados comerciales y cooperación exterior se describen por separado cuando el enunciado carece de sentido unívoco en esa escala.",
+      "polos": {
+        "menos2": {
+          "etiqueta": "más soberanía nacional",
+          "ancla": "Retirarse de la Unión mediante el acuerdo aplicado al Reino Unido en 2020."
+        },
+        "mas2": {
+          "etiqueta": "más integración europea y multilateralismo",
+          "ancla": "Atribuir a la Unión competencia exclusiva en política monetaria para los Estados del euro, art. 3 TFUE."
+        }
+      },
+      "ancla0": "Habilitar una cooperación reforzada entre Estados miembros que deseen avanzar juntos, art. 20 TUE.",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "uso": "personal",
+      "orientacion": "sorteo"
+    },
+    {
+      "id": "D09",
+      "nombre": "Medio ambiente y energía",
+      "definicion": "Ritmo y prioridades de la transición energética y climática: gradualidad y coste frente a rapidez y prioridad climática.",
+      "polos": {
+        "menos2": {
+          "etiqueta": "Transición gradual con prioridad al coste: objetivos laxos o voluntarios y protección de los sectores afectados.",
+          "ancla": "Estados Unidos, orden ejecutiva de 20-ene-2025 «Putting America First in International Environmental Agreements»: retirada del Acuerdo de París [EJE-0025]."
+        },
+        "mas2": {
+          "etiqueta": "Transición rápida con prioridad al clima: objetivos más exigentes y anticipados y salida acelerada de los combustibles fósiles.",
+          "ancla": "Dinamarca, Ley del Clima 965 de 2020, art. 1. Meta de reducción del 70 % en 2030 respecto de 1990. [SIN-CLIM-DK]"
+        }
+      },
+      "ancla0": "UE, Ley Europea del Clima (Reglamento (UE) 2021/1119): neutralidad climática en 2050 y reducción neta del 55 % en 2030 respecto a 1990 [EJE-0026].",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "uso": "personal",
+      "orientacion": "sorteo"
+    },
+    {
+      "id": "D10",
+      "nombre": "Instituciones y contrapesos",
+      "definicion": "Capacidad de la mayoría gobernante y de órganos independientes para imponer o revisar decisiones.",
+      "polos": {
+        "menos2": {
+          "etiqueta": "primacía de la mayoría electoral",
+          "ancla": "Permitir la aprobación de determinados proyectos presupuestarios sin votación expresa salvo que prospere una moción de censura, art. 49.3 de la Constitución francesa."
+        },
+        "mas2": {
+          "etiqueta": "contrapesos independientes reforzados",
+          "ancla": "Permitir que un tribunal constitucional independiente declare nulas leyes contrarias a la Ley Fundamental, §78 de la ley alemana del Tribunal Constitucional Federal."
+        }
+      },
+      "ancla0": "Veto del Senado superable por el Congreso con mayoría y plazo regulados, art. 90.2 de la Constitución española.",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "codebook v1 del manual del 29-N: Claude y Codex"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "uso": "personal",
+      "orientacion": "sorteo"
+    }
+  ],
+  "bloques": [
+    {
+      "id": "B01",
+      "nombre": "Vivienda"
+    },
+    {
+      "id": "B02",
+      "nombre": "Empleo, salarios y productividad"
+    },
+    {
+      "id": "B03",
+      "nombre": "Fiscalidad y sostenibilidad presupuestaria"
+    },
+    {
+      "id": "B04",
+      "nombre": "Pensiones y demografía"
+    },
+    {
+      "id": "B05",
+      "nombre": "Inmigración, fronteras e integración"
+    },
+    {
+      "id": "B06",
+      "nombre": "Sanidad"
+    },
+    {
+      "id": "B07",
+      "nombre": "Educación y capital humano"
+    },
+    {
+      "id": "B08",
+      "nombre": "Instituciones, corrupción y contrapesos"
+    },
+    {
+      "id": "B09",
+      "nombre": "Modelo territorial, financiación, mundo rural y agricultura"
+    },
+    {
+      "id": "B10",
+      "nombre": "Energía, clima y agua"
+    },
+    {
+      "id": "B11",
+      "nombre": "Defensa y política exterior"
+    },
+    {
+      "id": "B12",
+      "nombre": "Seguridad ciudadana, justicia y derechos civiles"
+    },
+    {
+      "id": "B13",
+      "nombre": "Políticas sociales, desigualdad y familia"
+    },
+    {
+      "id": "B14",
+      "nombre": "Digitalización, IA e innovación"
+    },
+    {
+      "id": "B15",
+      "nombre": "Infraestructuras, servicios críticos y resiliencia"
+    }
+  ],
+  "temas": [
+    {
+      "id": "T01",
+      "nombre": "Vivienda",
+      "bloqueId": "B01",
+      "ejes": [
+        "D01",
+        "D02",
+        "D03",
+        "D06"
+      ]
+    },
+    {
+      "id": "T02",
+      "nombre": "Empleo, salarios y productividad",
+      "bloqueId": "B02",
+      "ejes": [
+        "D01",
+        "D03"
+      ]
+    },
+    {
+      "id": "T03",
+      "nombre": "Fiscalidad y sostenibilidad presupuestaria",
+      "bloqueId": "B03",
+      "ejes": [
+        "D02",
+        "D08"
+      ]
+    },
+    {
+      "id": "T04",
+      "nombre": "Pensiones y demografía",
+      "bloqueId": "B04",
+      "ejes": [
+        "D02",
+        "D03",
+        "D04"
+      ]
+    },
+    {
+      "id": "T05",
+      "nombre": "Inmigración, fronteras e integración",
+      "bloqueId": "B05",
+      "ejes": [
+        "D04",
+        "D07",
+        "D08"
+      ]
+    },
+    {
+      "id": "T06",
+      "nombre": "Sanidad",
+      "bloqueId": "B06",
+      "ejes": [
+        "D03",
+        "D04",
+        "D05",
+        "D07"
+      ]
+    },
+    {
+      "id": "T07",
+      "nombre": "Educación y capital humano",
+      "bloqueId": "B07",
+      "ejes": [
+        "D03",
+        "D05",
+        "D07"
+      ]
+    },
+    {
+      "id": "T08",
+      "nombre": "Instituciones, corrupción y contrapesos",
+      "bloqueId": "B08",
+      "ejes": [
+        "D01",
+        "D05",
+        "D06",
+        "D10"
+      ]
+    },
+    {
+      "id": "T09",
+      "nombre": "Modelo territorial, financiación, mundo rural y agricultura",
+      "bloqueId": "B09",
+      "ejes": [
+        "D02",
+        "D07",
+        "D08",
+        "D09"
+      ]
+    },
+    {
+      "id": "T10",
+      "nombre": "Energía, clima y agua",
+      "bloqueId": "B10",
+      "ejes": [
+        "D01",
+        "D09"
+      ]
+    },
+    {
+      "id": "T11",
+      "nombre": "Defensa y política exterior",
+      "bloqueId": "B11",
+      "ejes": [
+        "D04",
+        "D08"
+      ]
+    },
+    {
+      "id": "T12",
+      "nombre": "Seguridad ciudadana, justicia y derechos civiles",
+      "bloqueId": "B12",
+      "ejes": [
+        "D05",
+        "D06",
+        "D07",
+        "D10"
+      ]
+    },
+    {
+      "id": "T13",
+      "nombre": "Políticas sociales, desigualdad y familia",
+      "bloqueId": "B13",
+      "ejes": [
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D07"
+      ]
+    },
+    {
+      "id": "T14",
+      "nombre": "Digitalización, IA e innovación",
+      "bloqueId": "B14",
+      "ejes": [
+        "D01",
+        "D06",
+        "D10"
+      ]
+    },
+    {
+      "id": "T15",
+      "nombre": "Infraestructuras, servicios críticos y resiliencia",
+      "bloqueId": "B15",
+      "ejes": [
+        "D01",
+        "D07",
+        "D09"
+      ]
+    }
+  ]
+}

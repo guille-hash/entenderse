@@ -1,0 +1,158 @@
+{
+  "meta": {
+    "tipo": "legislatura",
+    "version": "0.1.0",
+    "contrato": "0.2.0",
+    "fecha": "2026-12-01",
+    "generadoPor": "factory/migrar-29n.ts",
+    "datosDeEjemplo": false,
+    "aviso": "Resultados provisionales del Ministerio del Interior; los oficiales los publicará la Junta Electoral Central en el BOE."
+  },
+  "legislatura": "XVI",
+  "eleccion": {
+    "tipo": "generales",
+    "camara": "congreso",
+    "fecha": "2026-11-29"
+  },
+  "estado": "provisional",
+  "escanosTotales": 350,
+  "participacion": 79.52,
+  "constitucionCortes": "2026-12-23",
+  "resultados": [
+    {
+      "candidaturaId": "PP",
+      "nombreOficial": "PARTIDO POPULAR",
+      "siglasOficiales": "PP",
+      "votos": 9203551,
+      "porcentaje": 32.53,
+      "escanos": 132
+    },
+    {
+      "candidaturaId": "PSOE",
+      "nombreOficial": "PARTIDO SOCIALISTA OBRERO ESPAÑOL",
+      "siglasOficiales": "PSOE",
+      "votos": 8168941,
+      "porcentaje": 28.87,
+      "escanos": 116
+    },
+    {
+      "candidaturaId": "VOX",
+      "nombreOficial": "VOX",
+      "siglasOficiales": "VOX",
+      "votos": 4555225,
+      "porcentaje": 16.1,
+      "escanos": 52
+    },
+    {
+      "candidaturaId": "ERC",
+      "nombreOficial": "ESQUERRA REPUBLICANA DE CATALUNYA",
+      "siglasOficiales": "ERC",
+      "votos": 849520,
+      "porcentaje": 3,
+      "escanos": 11
+    },
+    {
+      "candidaturaId": "FA",
+      "nombreOficial": "Frente Amplio",
+      "siglasOficiales": "FA",
+      "votos": 1434767,
+      "porcentaje": 5.07,
+      "escanos": 10
+    },
+    {
+      "candidaturaId": "EH",
+      "nombreOficial": "EUSKAL HERRIA BILDU",
+      "siglasOficiales": "EH BILDU",
+      "votos": 514281,
+      "porcentaje": 1.81,
+      "escanos": 7
+    },
+    {
+      "candidaturaId": "JUNTS",
+      "nombreOficial": "JUNTS PER CATALUNYA",
+      "siglasOficiales": "JxCat",
+      "votos": 428895,
+      "porcentaje": 1.51,
+      "escanos": 5
+    },
+    {
+      "candidaturaId": "AA",
+      "nombreOficial": "ADELANTE ANDALUCÍA",
+      "siglasOficiales": "ADELANTE ANDALUCÍA",
+      "votos": 541427,
+      "porcentaje": 1.91,
+      "escanos": 4
+    },
+    {
+      "candidaturaId": "COMPROMÍS-FV",
+      "nombreOficial": "COMPROMÍS: FRONT VALENCIÀ",
+      "siglasOficiales": "COMPROMIS-EUPV-PODEM-ERPV",
+      "votos": 395727,
+      "porcentaje": 1.39,
+      "escanos": 3
+    },
+    {
+      "candidaturaId": "BNG",
+      "nombreOficial": "BLOQUE NACIONALISTA GALEGO",
+      "siglasOficiales": "BNG",
+      "votos": 287072,
+      "porcentaje": 1.01,
+      "escanos": 3
+    },
+    {
+      "candidaturaId": "PNV",
+      "nombreOficial": "EUZKO ALDERDI JELTZALEA-PARTIDO NACIONALISTA VASCO",
+      "siglasOficiales": "EAJ-PNV",
+      "votos": 257067,
+      "porcentaje": 0.9,
+      "escanos": 3
+    },
+    {
+      "candidaturaId": "CC-1CAN",
+      "nombreOficial": "Coalición Canaria-Municipalistas Primero Canarias",
+      "siglasOficiales": "CCa-1ºCAN",
+      "votos": 129066,
+      "porcentaje": 0.45,
+      "escanos": 2
+    },
+    {
+      "candidaturaId": "UPN-PP",
+      "nombreOficial": "UNIÓN DEL PUEBLO NAVARRO EN COALICIÓN CON EL PARTIDO POPULAR",
+      "siglasOficiales": "UPN-PP",
+      "votos": 118540,
+      "porcentaje": 0.41,
+      "escanos": 2
+    },
+    {
+      "candidaturaId": "SALF",
+      "nombreOficial": "SE ACABÓ LA FIESTA",
+      "siglasOficiales": "SALF",
+      "votos": 462618,
+      "porcentaje": 1.63,
+      "escanos": 0
+    }
+  ],
+  "referencia": [
+    "PP",
+    "PSOE",
+    "VOX",
+    "ERC",
+    "FA",
+    "EH",
+    "JUNTS",
+    "AA",
+    "COMPROMÍS-FV",
+    "BNG",
+    "PNV",
+    "CC-1CAN",
+    "UPN-PP"
+  ],
+  "fuentes": [
+    {
+      "fuenteId": "F-RES-29N"
+    },
+    {
+      "fuenteId": "F-BOE-A-2026-20742"
+    }
+  ]
+}

@@ -41,6 +41,13 @@ describe('límites del motor', () => {
     expect(r.codigo, r.salida).toBe(0);
   });
 
+  it('acepta tipos de fuera de core/, pero no valores (arrastrarían Zod al motor)', () => {
+    expect(comprobar("import type { Caso } from '../../data/schemas/contrato.ts';\nexport type { Eje } from '../../data/schemas/contrato.ts';").codigo).toBe(0);
+    const r = comprobar("import { Caso } from '../../data/schemas/contrato.ts';");
+    expect(r.codigo).toBe(1);
+    expect(r.salida).toMatch(/solo importa tipos de fuera de core/);
+  });
+
   it.each([
     ['importación de varias líneas de un paquete', "import {\n  z,\n} from 'zod';"],
     ['reexportación de un paquete', "export { z } from 'zod';"],

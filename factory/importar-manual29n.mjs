@@ -1,19 +1,37 @@
 #!/usr/bin/env node
 /**
- * Copia al repo el paquete de datos del «Manual del votante 29-N, síntesis 1.2»
- * desde la carpeta de trabajo de Guille, sin tocar el original, y deja un
- * manifiesto con el tamaño y el SHA-256 de cada archivo.
+ * Copia el paquete de datos del «Manual del votante 29-N, síntesis 1.2» desde la
+ * carpeta de trabajo de Guille, sin tocar el original, al repo PRIVADO de
+ * fuentes (por defecto ../entenderse-fuentes/manual29n; D-025), y deja un
+ * manifiesto con el tamaño y el SHA-256 de cada archivo. Nunca escribe en el
+ * repo público: el paquete contiene datos personales de personas candidatas.
  *
- * Uso: node factory/importar-manual29n.mjs [--origen <ruta>] [--simular]
+ * Uso: node factory/importar-manual29n.mjs [--origen <ruta>] [--destino <repo privado>] [--simular]
+ *      (también se puede indicar el repo privado con la variable ENTENDERSE_FUENTES)
+ *
+ * El destino tiene que ser la raíz de un clon de guille-hash/entenderse-fuentes,
+ * comprobada por su ruta física, su raíz Git y sus remotos (factory/destino-privado.mjs),
+ * también al simular. Ninguna carpeta del destino puede salir de él por un enlace o una unión.
  *
  * Qué entra: el paquete oficial de la síntesis y las tablas de método (CSV, MD,
- * PY y JSON). Qué no entra, y por qué, está en fuentes/manual29n/PROCEDENCIA.md.
+ * PY y JSON). Qué no entra, y por qué, está en manual29n/PROCEDENCIA.md del repo privado.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { asegurarArchivo, asegurarDentro, comprobarDestinoPrivado } from './destino-privado.mjs';
+
+/** Escribe un archivo solo si su destino físico sigue dentro del repo privado (sin enlaces ni nombres duros). */
+function escribirSeguro(ruta, escribir) {
+  try {
+    asegurarArchivo(ruta, raizPrivada);
+  } catch (error) {
+    negarse(error.message);
+  }
+  escribir();
+}
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -22,8 +40,21 @@ const valor = (nombre) => {
   return i === -1 ? undefined : args[i + 1];
 };
 const origen = path.resolve(valor('--origen') ?? path.join(os.homedir(), 'Documents', 'manual29n'));
-const destino = path.join(RAIZ, 'fuentes', 'manual29n');
+const fuentesPrivadas = path.resolve(valor('--destino') ?? process.env.ENTENDERSE_FUENTES ?? path.join(RAIZ, '..', 'entenderse-fuentes'));
 const simular = args.includes('--simular');
+
+const negarse = (motivo) => {
+  console.error(`Me niego a escribir el paquete del manual: ${motivo}. Solo va al repo privado de fuentes (D-025).`);
+  process.exit(1);
+};
+
+let raizPrivada;
+let destino;
+try {
+  ({ raiz: raizPrivada, destino } = comprobarDestinoPrivado(RAIZ, fuentesPrivadas, 'manual29n'));
+} catch (error) {
+  negarse(error.message);
+}
 
 const REGLAS = [
   { dir: 'sintesis/paquete_datos' },
@@ -86,6 +117,15 @@ for (const linea of fs.readFileSync(sumas, 'utf8').split(/\r?\n/)) {
   if (m) publicadas.set(m[2].replace(/\\/g, '/').replace(/^\.\//, ''), m[1].toLowerCase());
 }
 
+// Antes de copiar nada: ninguna carpeta de destino puede salir del repo privado.
+for (const ruta of seleccion) {
+  try {
+    asegurarDentro(path.dirname(path.join(destino, relativa(ruta))), raizPrivada);
+  } catch (error) {
+    negarse(error.message);
+  }
+}
+
 let bytes = 0;
 let verificadas = 0;
 const discrepancias = [];
@@ -106,15 +146,20 @@ for (const ruta of seleccion) {
   if (!simular) {
     const dest = path.join(destino, rel);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(ruta, dest);
+    escribirSeguro(dest, () => fs.copyFileSync(ruta, dest));
   }
 }
 
-if (!simular) fs.writeFileSync(path.join(destino, 'MANIFIESTO.csv'), filas.join('\n') + '\n');
+if (!simular) {
+  const manifiesto = path.join(destino, 'MANIFIESTO.csv');
+  escribirSeguro(manifiesto, () => fs.writeFileSync(manifiesto, filas.join('\n') + '\n'));
+}
 
 // Avisa de lo que sobra en el destino (ya no está en el origen); no lo borra.
 if (fs.existsSync(destino)) {
-  const esperados = new Set(seleccion.map((r) => relativa(r)).concat(['MANIFIESTO.csv', 'PROCEDENCIA.md']));
+  const esperados = new Set(
+    seleccion.map((r) => relativa(r)).concat(['MANIFIESTO.csv', 'PROCEDENCIA.md', 'Manual_del_votante_29N_sintesis_1.2.pdf']),
+  );
   const sobrantes = [];
   const recorrerDestino = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

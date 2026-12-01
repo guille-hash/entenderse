@@ -1,0 +1,65 @@
+{
+  "meta": {
+    "tipo": "legislatura",
+    "version": "0.1.0",
+    "contrato": "0.2.0",
+    "fecha": "2026-12-01",
+    "generadoPor": "a mano (datos de ejemplo de C-101)",
+    "datosDeEjemplo": true,
+    "aviso": "Datos de ejemplo inventados: no se parecen a ninguna candidatura real."
+  },
+  "legislatura": "Ejemplo",
+  "eleccion": {
+    "tipo": "generales",
+    "camara": "congreso",
+    "fecha": "2026-11-29"
+  },
+  "estado": "provisional",
+  "escanosTotales": 21,
+  "participacion": 64.2,
+  "resultados": [
+    {
+      "candidaturaId": "ALFA",
+      "nombreOficial": "Lista Alfa",
+      "siglasOficiales": "ALFA",
+      "votos": 4100,
+      "porcentaje": 41,
+      "escanos": 9
+    },
+    {
+      "candidaturaId": "BETA",
+      "nombreOficial": "Lista Beta",
+      "siglasOficiales": "BETA",
+      "votos": 3000,
+      "porcentaje": 30,
+      "escanos": 6
+    },
+    {
+      "candidaturaId": "GAMMA",
+      "nombreOficial": "Lista Gamma",
+      "siglasOficiales": "GAMMA",
+      "votos": 2500,
+      "porcentaje": 25,
+      "escanos": 5
+    },
+    {
+      "candidaturaId": "DELTA",
+      "nombreOficial": "Lista Delta",
+      "siglasOficiales": "DELTA",
+      "votos": 400,
+      "porcentaje": 4,
+      "escanos": 1
+    }
+  ],
+  "referencia": [
+    "ALFA",
+    "BETA",
+    "GAMMA",
+    "DELTA"
+  ],
+  "fuentes": [
+    {
+      "fuenteId": "F-0005"
+    }
+  ]
+}

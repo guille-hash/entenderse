@@ -1,6 +1,6 @@
 # Entenderse
 
-Web pública y gratuita que ayuda a las personas en España a entender su propio pensamiento político y el de quienes piensan distinto: de casos cotidianos a un mapa de ejes, un informe, una comparación a ciegas con las candidaturas y ejercicios de empatía con datos reales. Dirección: entender.se (pendiente de compra). Repo privado mientras no se decida otra cosa.
+Web pública y gratuita que ayuda a las personas en España a entender su propio pensamiento político y el de quienes piensan distinto: de casos cotidianos a un mapa de ejes, un informe, una comparación a ciegas con las candidaturas y ejercicios de empatía con datos reales. Dirección: entender.se (pendiente de compra). Repo público (D-025); las fuentes con datos personales o de terceros viven en el repo privado `entenderse-fuentes`.
 
 ## Por dónde empezar
 
@@ -15,9 +15,9 @@ Web pública y gratuita que ayuda a las personas en España a entender su propio
 
 | Carpeta | Qué hay | Dueño |
 | --- | --- | --- |
-| `base/` | Punto de partida: plan de octubre, arquitectura, prompts F1–F27, prototipo del 29-N, manual en PDF y prompts de lanzamiento (`base/semilla/`) | Solo lectura |
+| `base/` | Punto de partida: plan de octubre, arquitectura, prompts F1–F27, prototipo del 29-N y prompts de lanzamiento (`base/semilla/`); el PDF del manual está en el repo privado | Solo lectura |
 | `spec/` | Especificaciones: producto, datos públicos, legal, método y contrato de datos | Claude |
-| `fuentes/` | Fuentes originales, byte a byte, con su procedencia y SHA-256 | Claude |
+| `fuentes/` | Fuentes sin datos personales, byte a byte, con su procedencia y SHA-256; el paquete del manual, en el repo privado `entenderse-fuentes` | Claude |
 | `data/` | JSON versionado y sus esquemas (`data/schemas/`, contrato) | Claude |
 | `core/` | Motor: TypeScript puro, determinista y sin red | Claude |
 | `content/` | Casos, textos y ejercicios | Claude |

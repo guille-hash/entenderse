@@ -3,7 +3,61 @@
  *
  * La API pública que se exporta desde este archivo es contrato de Claude
  * (ver coord/PROTOCOLO.md). Codex propone cambios en coord/CAMBIOS-CONTRATO.md.
- * La especificación del motor está en spec/producto-v2.md y llegará a
- * spec/metodo.md con las tareas C-102 y C-201.
+ * El método está en spec/metodo.md (C-102) y el contrato de datos, en
+ * spec/contrato-datos.md (C-101).
+ *
+ * Los tipos de los datos vienen del contrato (data/schemas/contrato.ts). Se
+ * importan solo como tipos: el motor no carga Zod ni valida en tiempo de
+ * ejecución; los datos llegan validados por `npm run check` y por la fábrica.
  */
-export const VERSION_MOTOR = '0.0.0' as const;
+export {
+  calcular,
+  respuestasVigentes,
+  CANALES_DECLARADO,
+  CANALES_VOTADO,
+  NIVEL,
+  REMUESTREOS,
+  SEMILLA,
+  VERSION_CONTRATO_MOTOR,
+  VERSION_MOTOR,
+  type DatosCandidaturas,
+  type EntradaMotor,
+  type OpcionesMotor,
+} from './motor.ts';
+export {
+  ESCALA,
+  MINIMO_CASOS_POR_EJE,
+  MINIMO_EJES_COMPARABLES,
+  UMBRAL_ACUERDO,
+  UMBRAL_SEPARACION,
+  type Canal,
+} from './comparacion.ts';
+export { MINIMO_RESPUESTAS_EJE } from './posicion.ts';
+
+export type {
+  ArchivoCandidaturas,
+  ArchivoCasos,
+  ArchivoEjes,
+  ArchivoEnunciados,
+  ArchivoLegislatura,
+  ArchivoPosiciones,
+  Bloque,
+  Candidatura,
+  Caso,
+  Cita,
+  ComparacionCandidatura,
+  Eje,
+  Enunciado,
+  Meta,
+  Opcion,
+  Posicion,
+  PosicionPersona,
+  Procedencia,
+  Registro,
+  Respuesta,
+  Resultado,
+  Tema,
+  Texto,
+  ValorOpcion,
+  Variante,
+} from '../../data/schemas/contrato.ts';

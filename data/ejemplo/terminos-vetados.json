@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "tipo": "terminos-vetados",
+    "version": "0.1.0",
+    "contrato": "0.2.0",
+    "fecha": "2026-12-01",
+    "generadoPor": "a mano (datos de ejemplo de C-101)",
+    "datosDeEjemplo": true,
+    "aviso": "Datos de ejemplo inventados: no se parecen a ninguna candidatura real."
+  },
+  "criterio": "Se veta el nombre o el lema completo, o su palabra distintiva cuando es la palabra principal de un botón, un título o un lema.",
+  "terminos": [
+    {
+      "id": "TV-001",
+      "termino": "Lista Alfa",
+      "variantes": [
+        "ALFA"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "ALFA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Programa de ejemplo de la Lista Alfa",
+        "url": "https://example.org/alfa",
+        "fechaConsulta": "2026-12-01"
+      }
+    },
+    {
+      "id": "TV-002",
+      "termino": "Lista Beta",
+      "variantes": [
+        "BETA"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "BETA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Programa de ejemplo de la Lista Beta",
+        "url": "https://example.org/beta",
+        "fechaConsulta": "2026-12-01"
+      }
+    },
+    {
+      "id": "TV-003",
+      "termino": "Lista Gamma",
+      "variantes": [
+        "GAMMA"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "GAMMA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Programa de ejemplo de la Lista Gamma",
+        "url": "https://example.org/gamma",
+        "fechaConsulta": "2026-12-01"
+      }
+    },
+    {
+      "id": "TV-005",
+      "termino": "Lista Delta",
+      "variantes": [
+        "DELTA"
+      ],
+      "tipo": "nombre",
+      "candidaturas": [
+        "DELTA"
+      ],
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Programa de ejemplo de la Lista Delta",
+        "url": "https://example.org/delta",
+        "fechaConsulta": "2026-12-01"
+      }
+    },
+    {
+      "id": "TV-004",
+      "termino": "Faro",
+      "variantes": [
+        "faros"
+      ],
+      "tipo": "lema",
+      "candidaturas": [
+        "ALFA"
+      ],
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "Programa de ejemplo de la Lista Alfa",
+        "url": "https://example.org/alfa",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Palabra común: solo se veta como palabra principal de un botón, un título o un lema."
+    }
+  ]
+}

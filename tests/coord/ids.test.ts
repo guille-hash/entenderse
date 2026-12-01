@@ -38,7 +38,7 @@ describe('IDs de tareas', () => {
       ...archivos('coord', ['.md']),
       ...archivos('spec', ['.md']),
       ...archivos('design/brief.md', ['.md']),
-      ...archivos('fuentes/manual29n/PROCEDENCIA.md', ['.md']),
+      ...archivos('fuentes/manual29n/README.md', ['.md']),
       ...archivos('core', ['.ts']),
     ];
     const huerfanas: string[] = [];

@@ -6,7 +6,7 @@ Reglas comunes de los dos agentes. Las propias de cada uno están en `CLAUDE.md`
 
 | Ruta | Dueño | El otro agente… |
 | --- | --- | --- |
-| `spec/`, `fuentes/`, `data/` (con `data/schemas/`), `core/`, `content/`, `stats/`, `ia/` (también el servidor de IA y su despliegue), `factory/`, `tests/` salvo `tests/e2e/` | Claude | Lee, revisa y propone; los cambios de contrato, en `coord/CAMBIOS-CONTRATO.md` |
+| `spec/`, `fuentes/`, `data/` (con `data/schemas/`), `core/`, `content/`, `stats/`, `ia/` (también el servidor de IA y su despliegue), `factory/`, `legal/` (borradores para el abogado y la asociación), `tests/` salvo `tests/e2e/` | Claude | Lee, revisa y propone; los cambios de contrato, en `coord/CAMBIOS-CONTRATO.md` |
 | `app/` (y el despliegue de la web en Cloudflare Pages con Access), `design/` salvo `design/brief.md`, `tests/e2e/` | Codex | Lee y revisa |
 | `design/brief.md`, `CLAUDE.md`, `AGENTS.md`, `README.md` | Claude | Codex propone cambios en `coord/BUZON-codex.md` o en una revisión |
 | `coord/DECISIONES.md`, `coord/PREGUNTAS.md`, `coord/ESTADO.md` (fuente única, en la rama `claude`) | Claude | Codex los lee y no los edita (§7) |
@@ -20,7 +20,7 @@ Reglas comunes de los dos agentes. Las propias de cada uno están en `CLAUDE.md`
 
 ## 2. Ramas, worktrees y PR
 
-- **`main`:** solo entra por PR, con la CI en verde (`comprobar (ubuntu-latest)` y `comprobar (windows-latest)`) y con la revisión cruzada del commit exacto que se fusiona. Nadie hace push directo a `main` ni fuerza el push en ramas compartidas. Mientras Guille no contrate GitHub Pro, lo garantiza este protocolo; después, también la protección de la rama (`.github/proteccion-main.json`).
+- **`main`:** solo entra por PR, con la CI en verde (`comprobar (ubuntu-latest)` y `comprobar (windows-latest)`) y con la revisión cruzada del commit exacto que se fusiona. Nadie hace push directo a `main` ni fuerza el push en ramas compartidas. Lo garantizan este protocolo y la protección de la rama en GitHub (`.github/proteccion-main.json`), activa desde que el repo es público (D-025).
 - **Ramas de trabajo, de larga vida:**
   - `claude`, en `C:\Users\Guille\Projects\criterio-web`;
   - `codex`, en `C:\Users\Guille\Projects\criterio-web-codex` (worktree del mismo repo).
@@ -38,8 +38,8 @@ Reglas comunes de los dos agentes. Las propias de cada uno están en `CLAUDE.md`
   3. `gh pr create --base main --head pr-claude-<ID>`, con título `<IDs> · <qué hace>` y el cuerpo de `.github/pull_request_template.md`. Si el PR arrastra commits de otras tareas sin fusionar, se listan en el cuerpo.
 - **Correcciones:** se hacen en la rama de trabajo y se vuelve a empujar la instantánea (`git push origin <sha nuevo>:refs/heads/pr-claude-<ID>`, solo si avanza), pidiendo revisión de lo nuevo.
 - **Integración:** la hace Claude, nunca Codex.
-  - Se fusiona con `gh pr merge <n> --merge --match-head-commit <sha revisado>`, cuando la CI está en verde y hay un veredicto «se puede fusionar» de ese mismo sha.
-  - Después, `git push origin --delete pr-claude-<ID>` (no se usa `--delete-branch`) y cada agente sincroniza.
+  - Se fusiona con `gh pr merge <n> --merge --match-head-commit <sha revisado> --author-email 278729780+guille-hash@users.noreply.github.com`, cuando la CI está en verde y hay un veredicto «se puede fusionar» de ese mismo sha. El `--author-email` evita que GitHub ponga el correo real de Guille en el commit de fusión de un repo público. GitHub solo acepta esa dirección si Guille tiene activado «Keep my email addresses private» (P-028); si la rechaza, no se fusiona de ninguna otra forma.
+  - Después, y solo si `gh pr view <n> --json state` dice `MERGED`, `git push origin --delete pr-claude-<ID>` (no se usa `--delete-branch`) y cada agente sincroniza. Borrar la rama de un PR abierto lo cierra.
   - Con la protección en modo estricto, si el PR queda desfasado, `gh pr update-branch <n>` y vuelta a la CI.
 - **Sin revisión cruzada solo entran:** los PR que solo tocan `coord/ESTADO.md`, `coord/PREGUNTAS.md` o los tableros, y el arreglo urgente de una CI rota en `main`, que se revisa después. `coord/DECISIONES.md` siempre pasa revisión.
 - **El PR de arranque (F0)** lo revisa un subagente independiente, porque Codex aún no trabaja.
@@ -164,11 +164,12 @@ Los dos se actualizan al cerrar cada sesión.
 
 ## 11. Seguridad, privacidad y dependencias
 
+- **Repo público (D-025):** nada de datos personales, secretos ni fuentes en bruto. Las fuentes con datos personales o de terceros viven en el repo privado `entenderse-fuentes` (`C:\Users\Guille\Projects\entenderse-fuentes`); la fábrica las lee de allí y al repo público solo pasa lo transformado y sin datos personales. `npm run check` falla si vuelven a entrar.
 - **Nunca en el repo:** secretos (claves, tokens, `.env`) ni datos personales reales de usuarios. Los datos de prueba son sintéticos.
 - **Las claves y secretos de los servicios los pone Guille,** sin que los vea un agente.
-- **Nada del repo privado se sube a servicios de terceros** sin autorización, salvo GitHub y la CI.
+- **Nada de `entenderse-fuentes` sale a servicios de terceros** sin autorización, salvo a GitHub: ni a la CI del repo público, ni a una API de IA, ni a un despliegue.
 - **Dependencias:** las mínimas, con licencia libre y sin nada de terceros cargado en tiempo de ejecución en el navegador. En las ejecuciones programadas no se añaden dependencias; se piden.
-- **La CI:** las pruebas e2e corren solo en Ubuntu (los minutos de Windows cuentan más en un repo privado), y las capturas para Guille van a `tests/e2e/capturas/<ID>/`, enlazadas desde el PR.
+- **La CI:** las pruebas e2e corren solo en Ubuntu, que basta para el navegador y es más rápido, y las capturas para Guille van a `tests/e2e/capturas/<ID>/`, enlazadas desde el PR.
 
 ## 12. Neutralidad en cada PR que toque textos o datos
 

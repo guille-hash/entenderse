@@ -1,0 +1,146 @@
+# Método del motor de Entenderse · v0.1.0
+
+Versión del motor 0.1.0 · 1-dic-2026 · Tarea C-102 · Código en `core/src/` (API en `core/src/index.ts`) · Contrato de datos en `spec/contrato-datos.md`.
+
+El motor es determinista: con la misma entrada y la misma semilla da siempre el mismo resultado. No usa red, ni la hora del sistema, ni azar sin semilla (`npm run limites`). La IA no interviene en nada de lo que sigue: redacta o explica, pero nunca decide afinidades.
+
+Este documento fija el método y los umbrales **antes** de medir con el banco real. Las cifras del §6 son de los datos de ejemplo. C-205 rehace esas pruebas con el banco real y fija allí los umbrales numéricos de neutralidad.
+
+## 1. Entrada y salida
+
+- **Entrada:**
+  - ejes, bloques y temas;
+  - el banco de casos;
+  - el registro de la persona (respuestas, importancias y contexto);
+  - si se compara, las candidaturas, los enunciados y sus posiciones, con la lista de referencia (P-009).
+- **Salida:** un `Resultado` del contrato con lo siguiente:
+  - la posición por eje;
+  - la comparación, o el motivo por el que no la hay;
+  - el criterio propio, las coincidencias con las propuestas lejanas y los puentes;
+  - las versiones y la semilla.
+- **Respuestas que valen:** las de un caso que existe y en su versión actual. Si un caso cambia de versión, su respuesta anterior deja de contar.
+
+## 2. Posición de la persona en cada eje
+
+- **Qué aporta cada respuesta:**
+  - una opción aporta su valor en el eje del caso, con peso 1, y su valor en el eje secundario, si lo tiene, con su peso;
+  - «Lo diría de otra forma» aporta la opción a la que se parece o el punto medio de las dos entre las que queda;
+  - «No lo tengo claro» **no** es un 0: no mueve la posición, se cuenta aparte en `noClaro` y alimenta «tus temas abiertos»;
+  - «Saltar» no cuenta.
+- **El contexto personal** («Tu situación») no entra en el cálculo: nunca mueve la posición. Una prueba lo comprueba.
+- **Posición:** media ponderada de los aportes del eje.
+- **Intervalo del 90 %:** remuestreo de casos con reemplazo, 2.000 veces, con cuantiles del 5 % y del 95 % por interpolación lineal. Esa interpolación es simétrica: invertir las respuestas invierte el intervalo exactamente.
+- **Semilla:**
+  - la semilla fija es 29112026, el día de las elecciones;
+  - cada eje usa una semilla propia, derivada de esa y de su identificador, para que una respuesta en otro eje no mueva su intervalo.
+- **Con menos de dos casos en un eje, no se informa** (`MINIMO_RESPUESTAS_EJE = 2`).
+
+## 3. Comparación con las candidaturas
+
+### 3.1 Valor de una candidatura en un caso
+
+- **Cálculo:** es la media de sus posiciones en los enunciados que anclan el caso. Cada posición se multiplica por la dirección del enunciado en el eje del caso: +1 si estar de acuerdo empuja hacia +2 y −1 si empuja hacia −2. Si el eje del caso es el secundario del enunciado, se usa la dirección secundaria.
+- **Un vacío no es un 0:** sin posición documentada en ninguna ancla, la candidatura no tiene valor en ese caso, y ese caso no cuenta para ella.
+- **Canales:**
+  - por defecto cuenta lo **declarado**, por este orden de preferencia: síntesis del manual, programa y declaraciones;
+  - con el interruptor de **lo votado**, solo cuentan las votaciones, que valen como mucho ±1 por contrato.
+- **Validación:**
+  - en la beta cuentan también las posiciones pendientes de validación, marcadas en pantalla (P-022);
+  - en el lanzamiento, solo las validadas o corregidas por el politólogo (D-017, opción `soloValidadas`);
+  - las rechazadas no cuentan nunca.
+
+C-204 calculará las posiciones por caso con votaciones y márgenes. Esta regla es la de la v0.
+
+### 3.2 Base común y cobertura mínima
+
+- **Base común:** los casos de ejes **comparables** (`uso: comparable`) con respuesta de la persona y valor de la candidatura. Los ejes personales y los ejes en pruebas, como D11, no entran.
+- **Cobertura mínima:** tres casos en cada uno de tres ejes comparables, como en el manual del 29-N (`MINIMO_CASOS_POR_EJE = 3` y `MINIMO_EJES_COMPARABLES = 3`). Una candidatura que no llega **no recibe porcentaje** (`apta: false`), y la web dice por qué. Su detalle por tema se conserva.
+
+### 3.3 Método principal
+
+1. En cada tema, la distancia media |persona − candidatura| entre sus casos de la base común, de 0 a 4.
+2. **Ponderación:** cada tema pesa la importancia que la persona dio a su bloque, repartida a partes iguales entre los temas de ese bloque presentes en la base común. Hay dos reglas más:
+   - un bloque sin importancia indicada pesa 1;
+   - si todo pesa 0, todo pesa igual.
+3. La distancia total es la media ponderada de las distancias por tema.
+4. **Coincidencia** = 100 · (1 − distancia / 4), en porcentaje.
+5. **Intervalo del 90 %:** remuestreo de los casos de la base común, con la semilla de cada candidatura.
+
+### 3.4 Contraste con dos métodos más
+
+- **Distancia euclídea por ejes:** raíz de la media, entre los ejes con casos comunes, del cuadrado de la diferencia entre la media de la persona y la de la candidatura en cada eje.
+- **Porcentaje simple de acuerdos:** casos «del mismo lado», es decir, con una diferencia de un punto o menos (`UMBRAL_ACUERDO = 1`), como en el buscador de puentes del plan de octubre.
+
+Cada método ordena las candidaturas aptas. Un empate comparte puesto (1, 2, 2, 4).
+
+### 3.5 Empates: «no hay un partido tuyo»
+
+Hay empate si se da cualquiera de estas dos cosas:
+- el primer puesto cambia entre los tres métodos;
+- el intervalo de la primera candidatura del método principal se solapa con el de otra.
+
+Las empatadas son las primeras de cualquier método y las que solapan su intervalo con la primera. Nunca hay un «ganador»: el orden siempre va con su intervalo.
+
+### 3.6 Sin comparación
+
+| Motivo | Cuándo |
+| --- | --- |
+| `nada-claro` | Ninguna respuesta con opción y al menos un «no lo tengo claro» |
+| `sin-respuestas` | Ninguna respuesta, o solo «saltar» |
+| `cobertura-insuficiente` | Ninguna candidatura llega a la cobertura mínima con lo que respondió la persona |
+
+## 4. Lecturas para el informe
+
+- **Criterio propio:** los casos en que te separas de la propuesta más cercana, con una diferencia de dos puntos o más (`UMBRAL_SEPARACION = 2`). La más cercana es la primera del método principal. Si varias empatan en el máximo, cuentan todas, así que el resultado no depende de sus identificadores. Las plantillas los presentan como pensamiento propio, nunca como incoherencias. El remuestreo ordena los casos por su identificador, para que el orden en que se respondió no cambie nada.
+- **Coincidencias con las propuestas lejanas:** los casos en que estás del mismo lado (un punto o menos) que la propuesta o propuestas más lejanas del método principal.
+- **Puentes:** esas mismas coincidencias agrupadas por tema y sin candidatura. Por eso pueden ir en la tarjeta para compartir, que enseña el perfil y los puentes pero nunca la comparación con partidos.
+
+## 5. Constantes
+
+| Constante | Valor | Dónde |
+| --- | --- | --- |
+| Semilla | 29112026 | `SEMILLA` |
+| Remuestreos | 2.000 | `REMUESTREOS` |
+| Nivel del intervalo | 90 % | `NIVEL` |
+| Mínimo de casos para informar un eje | 2 | `MINIMO_RESPUESTAS_EJE` |
+| Cobertura mínima | 3 casos en 3 ejes comparables | `MINIMO_CASOS_POR_EJE` y `MINIMO_EJES_COMPARABLES` |
+| Mismo lado | Diferencia ≤ 1 | `UMBRAL_ACUERDO` |
+| Te separas | Diferencia ≥ 2 | `UMBRAL_SEPARACION` |
+
+Todo cambio de método o de constante sube la versión del motor y entra en el registro público de cambios.
+
+## 6. Pruebas de control (F7)
+
+Están en `tests/core/motor.test.ts` y se ejecutan en `npm run check`. Las cifras de esta sección salen de `npm run informe-motor` (1-dic-2026, motor 0.1.0) con los **datos de ejemplo**: un pueblo inventado con cuatro listas, tres ejes comparables y nueve casos comparables. No dicen nada del banco real.
+
+| Prueba | Qué se exige | Resultado con el ejemplo |
+| --- | --- | --- |
+| Cálculos a mano | Posición por eje, valor por caso, coincidencia ponderada, cobertura, contraste, empate, criterio propio, coincidencias y puentes iguales a las cuentas a mano, que van en los comentarios de la prueba | En verde |
+| Persona sin opinión | Si nada está claro, no hay comparación | Sin comparación (`nada-claro`) |
+| Autoafinidad | Cada candidatura con cobertura sale primera con sus propias respuestas | Alfa, Beta y Gamma, primeras sin empate (97,9 %, 97,9 % y 99,0 %); Delta, sin cobertura, no recibe porcentaje |
+| Simetría | Invertir las respuestas invierte posiciones e intervalos | Exacta en 20 perfiles al azar |
+| Votante aleatorio | Publicar y explicar el reparto del primer puesto | Ver abajo |
+
+**Votante aleatorio** (100.000 perfiles con respuestas al azar e importancias iguales; método principal sin intervalos):
+
+| Lista del ejemplo | Primer puesto |
+| --- | --- |
+| Beta | 45,0 % |
+| Alfa | 32,0 % |
+| Gamma | 18,7 % |
+| Empate en el primer puesto | 4,3 % |
+| Delta | 0 % (sin cobertura) |
+
+- **Por qué no se reparte a partes iguales:** las respuestas al azar se reparten por toda la escala y su media queda cerca del centro. Una distancia media favorece a las listas que, caso a caso, quedan más cerca del centro de la escala: en el ejemplo, Beta, que va mezclada. Es un sesgo conocido de los métodos de distancia, no una preferencia del motor.
+- **Qué hace el proyecto con él:**
+  - lo publica;
+  - lo mide con el banco real en C-205, con umbrales fijados antes de medir;
+  - si es grande, lo corrige con el diseño del banco (opciones equilibradas) y lo explica en «Cómo leer este informe».
+- **Con intervalos:** con 2.000 perfiles al azar y 500 remuestreos, se declara empate en el 98,3 % de los casos. Con nueve casos comunes, los intervalos son anchos y el motor casi nunca da un primer puesto claro a una persona que responde al azar. Así debe ser. Con el banco real, de 40 a 60 casos, los intervalos se estrechan, y C-205 medirá cuánto.
+
+## 7. Lo que queda para otras tareas
+
+- **C-201:** la regla de aptitud de los ejes para comparar, que hoy es el campo `uso` de los datos, y la elección de los dos ejes del resumen 2D.
+- **C-204:** las posiciones por caso con votaciones, márgenes y cobertura por candidatura.
+- **C-205:** los umbrales numéricos de neutralidad (votante aleatorio, perfiles espejo) fijados antes de medir con el banco real, y el panel de neutralidad.
+- **Pesos por calidad de cada caso:** el plan de octubre los preveía tras el piloto, y esperan a datos de la beta o donados (F14).
