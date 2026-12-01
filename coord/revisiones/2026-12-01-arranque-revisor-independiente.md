@@ -194,3 +194,54 @@ El veredicto del final de esta sección sustituye al anterior y vale solo para e
 5. Corregir N1 antes de reactivar la tarea programada, y N2 antes de crear la ejecución horaria de Codex.
 
 VEREDICTO: se puede fusionar
+
+## Verificación sobre da8c669
+
+Revisión del subagente independiente · F0 (C-002 a C-006) · commit da8c669a075753583cfab223994101edff533f99
+
+El veredicto del final de esta sección sustituye a los anteriores y vale solo para ese commit.
+
+### Qué he ejecutado
+
+1. **Diferencias revisadas:** `git diff 30162a0..da8c669` (17 archivos). En `spec/legal.md` y `spec/datos-publicos.md` solo cambian los prefijos de las fuentes, uno a uno (he comparado la secuencia de números antes y después), y la sección que cita RG4.
+2. **Pruebas y CI:** `npm run check` en Windows pasa (26 pruebas). El PR #1 ya apunta a `da8c669`, con la CI en verde en Ubuntu y Windows, y su cuerpo lista los commits que arrastra (C-105 y C-107).
+3. **Cerrojo de `da8c669`,** en un repo temporal:
+   - carrera de 6 procesos en 40 rondas: ninguna con dos ganadores ni sin ganador;
+   - el hook, con la salida real de un `tomar` fallido: ver V1;
+   - la guarda de copia sucia, con seis casos y la causa de su fallo aislada: ver V2.
+4. **Sincronización:** `npm run sincronizar` desde Windows PowerShell 5.1, en un clon temporal, sale con 0.
+5. **Tarea programada:** sigue en `enabled: false`.
+
+### Estado de N1 a N12
+
+| Hallazgo | Estado | Cómo lo he comprobado |
+| --- | --- | --- |
+| N1 | A medias | (a) La carrera está resuelta: `tomar` va en exclusión mutua con un `mkdir` atómico, 0 de 40 rondas tuvieron dos ganadores y hay prueba nueva en el repo. (b) La vinculación indebida no lo está (V1). |
+| N2 | A medias | La guarda existe y la regla «caducado hace menos de 3 h» funciona, pero la de «cambios de menos de 60 min» falla con la modificación sin preparar más habitual (V2). AGENTS.md:17 ya pide a Codex renovar más a menudo. |
+| N3 | Resuelto | `scripts/sincronizar.mjs` y `npm run sincronizar` (CLAUDE.md:23, AGENTS.md:20, PROTOCOLO:29), probado en PowerShell 5.1. |
+| N4 | Resuelto | CLAUDE.md:19, AGENTS.md:17 y PROTOCOLO:54. |
+| N5 | A medias | ESTADO.md:9 ya presenta «Ejecutar ahora» solo como prueba, pero dice que Claude «la reactivó al fusionar F0», y ni F0 está fusionado ni la tarea debe reactivarse antes de corregir V1 y V2 (V3). |
+| N6 | Resuelto | X-306 queda para el lanzamiento, y el nuevo X-307 (aviso a testers) depende de C-111 y C-501. |
+| N7 | Resuelto | C-114 pasa a P0, y P-026 entra en ESTADO como punto 1b. |
+| N8 | Resuelto | P-004: unos 150 $ para unas 3.000 generaciones. |
+| N9 | Resuelto | producto-v2:61 y §13 (del 18 al 23-may). |
+| N10 | Resuelto | RG4 cita §5 y §7; fuentes [FL1] a [FL62] y [FD1] a [FD44]. |
+| N11 | Resuelto | La plantilla del PR recoge los commits arrastrados, la cabecera del veredicto y `--match-head-commit`. C-006 tiene ya la condición del `/goal`, con tope de 60 turnos, y spec/ia.md cuenta 45 testers. |
+| N12 | Resuelto | CLAUDE.md:20 pide renovar a mano antes de lanzar un subagente largo. |
+
+### Lo que queda
+
+| Gravedad | Archivo y línea | Problema | Cómo reproducirlo o comprobarlo | Corrección propuesta |
+| --- | --- | --- | --- | --- |
+| Importante (V1) | scripts/cerrojo.mjs:336-345; tests/scripts/cerrojo.test.ts | El hook sigue vinculándose tras un `tomar` fallido. Un `tomar` que sale 3 imprime «claude: OCUPADO por la sesión <S1> …», que contiene la sesión de S1, así que `includes(actual.sesion)` da verdadero. La prueba del repo no lo detecta porque, en vez de la salida real, usa «OCUPADO por la sesión …» con puntos suspensivos. | Repo temporal: S1 toma el cerrojo sin hook; S2 ejecuta `tomar`, que sale 3, y su hook recibe esa salida. Resultado: `sesion_claude = S2`, y el SessionEnd de S2 borra el cerrojo de S1. | Vincular solo si una línea de la salida es exactamente la sesión (o que `tomar` imprima «TOMADO <sesión>» y buscar eso). La prueba, con la salida real de un `tomar` fallido. |
+| Importante (V2) | scripts/cerrojo.mjs:46-52 y :178-185; tests/scripts/cerrojo.test.ts; coord/PROTOCOLO.md §5 | La guarda de copia sucia no ve la modificación sin preparar, que es la más típica. `git()` hace `trim()` y se come el espacio inicial de « M ruta», así que la primera entrada pierde un carácter, `statSync` falla y ese cambio no cuenta: con un solo archivo modificado sin `git add`, `tomar` toma el cerrojo aunque el cambio sea de hace un minuto. Además, sin `-uall`, una carpeta nueva cuenta por su fecha, no por la de sus archivos. La prueba del repo usa un archivo sin seguimiento («?? …»), que no empieza por espacio. Y el §5 del protocolo da por hecho que la guarda funciona («no queda ninguna sesión viva»). | Repo temporal: `git status --porcelain -z` devuelve `" M notas.md\0"`, y tras `trim()` queda `"M notas.md\0"`. Con ese cambio de hace 0 min y sin cerrojo, `tomar` sale 0; con el mismo cambio preparado, sale 3. Con una carpeta sin seguimiento de hace 2 h y un archivo editado ahora dentro, sale 0. | No recortar la salida de `git status` (como mucho, `trimEnd`) y usar `--porcelain=v1 -z -uall`. Pruebas con un archivo versionado modificado sin preparar y con una carpeta nueva. |
+| Menor (V3) | coord/ESTADO.md:9 y :11 | El punto 1 dice que Claude «reactivó» la tarea al fusionar F0. El punto 2 manda crear la ejecución horaria de Codex justo después de lanzarlo, y esa ejecución depende de la guarda de V2. | Herramienta de tareas programadas (`enabled: false`) y lectura de ESTADO. | «Claude la reactivará cuando estén corregidos V1 y V2», y crear la ejecución horaria de Codex solo con V2 corregido. |
+| Menor (V4) | scripts/cerrojo.mjs:145-176 | La exclusión mutua es por carpeta de checkout: dos `tomar` del mismo agente desde worktrees distintos no se excluyen. No debería pasar mientras cada agente trabaje en su propio worktree. | Lectura del código. | Poner la marca en el directorio común de git (`git rev-parse --git-common-dir`), o documentar el límite. |
+
+### Condiciones
+
+1. Fusionar exactamente este commit: `gh pr merge 1 --merge --match-head-commit da8c669a075753583cfab223994101edff533f99`. La CI ya está en verde en los dos sistemas y el cuerpo del PR lista C-105 y C-107.
+2. No reactivar la tarea programada de Claude hasta corregir V1 y V2, ni crear la ejecución horaria de Codex hasta corregir V2. Los arreglos van en un PR posterior con su revisión (un subagente independiente, mientras Codex no trabaje) y con pruebas que usen la salida real de un `tomar` fallido y una modificación sin preparar.
+3. Corregir ESTADO (V3) en ese mismo PR, y dejar V4 como tarea.
+
+VEREDICTO: se puede fusionar
