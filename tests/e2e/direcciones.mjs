@@ -4,17 +4,21 @@ import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
+import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
+import { comprobarSistema, comprobarSistemaEstrecho } from './sistema.mjs';
 
-const maquetas = resolve(fileURLToPath(new URL('../../design/direcciones/', import.meta.url)));
+const diseno = resolve(fileURLToPath(new URL('../../design/', import.meta.url)));
+const maquetas = join(diseno, 'direcciones');
 const carpetaCapturas = join(maquetas, 'capturas');
 const capturar = process.argv.includes('--capturas');
+const capturarSistema = process.argv.includes('--capturas-sistema');
 const tamanos = {movil:{width:360,height:800}, escritorio:{width:1366,height:900}};
 const tipos = new Map(Object.entries({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.webp':'image/webp','.jpg':'image/jpeg'}));
 
 function servirMaquetas(peticion, respuesta) {
   const ruta = new URL(peticion.url, 'http://localhost').pathname;
-  const archivo = resolve(maquetas, '.' + decodeURIComponent(ruta === '/' ? '/index.html' : ruta));
-  if (!archivo.startsWith(maquetas + sep)) {
+  const archivo = resolve(diseno, '.' + decodeURIComponent(ruta === '/' ? '/direcciones/index.html' : ruta));
+  if (!archivo.startsWith(diseno + sep)) {
     respuesta.writeHead(404).end();
     return;
   }
@@ -23,30 +27,13 @@ function servirMaquetas(peticion, respuesta) {
   }).catch(() => respuesta.writeHead(404).end());
 }
 
-async function comprobarReflujo(pagina) {
-  const ancho = await pagina.evaluate(() => ({
-    contenido: document.documentElement.scrollWidth,
-    ventana: document.documentElement.clientWidth,
-  }));
-  assert.ok(ancho.contenido <= ancho.ventana + 1, `Desbordamiento en ${pagina.url()} a ${ancho.ventana} px`);
-}
-
 async function comprobarContrasteReticula(pagina) {
   const [linea, fondo] = await pagina.locator('.campo').evaluate(campo => {
     const gradiente = getComputedStyle(campo).backgroundImage;
     const tinta = gradiente.match(/rgb\(\d+,\s*\d+,\s*\d+\)/)?.[0];
     return [tinta, getComputedStyle(campo.closest('.resumen')).backgroundColor];
   });
-  const luminancia = color => {
-    assert.ok(color, 'La retícula debe tener un color visible');
-    const [r, g, b] = color.match(/\d+/g).map(componente => {
-      const n = Number(componente) / 255;
-      return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  const niveles = [luminancia(linea), luminancia(fondo)].sort((a,b) => a - b);
-  assert.ok((niveles[1] + 0.05) / (niveles[0] + 0.05) >= 3, 'La retícula debe distinguir las cinco zonas');
+  assert.ok(relacionContraste(linea, fondo) >= 3, 'La retícula debe distinguir las cinco zonas');
 }
 
 async function recorrido(contexto, origen, direccion, tamano, tema) {
@@ -83,7 +70,7 @@ async function recorrido(contexto, origen, direccion, tamano, tema) {
     }
   }
   try {
-    await pagina.goto(`${origen}/${direccion}.html`);
+    await pagina.goto(`${origen}/direcciones/${direccion}.html`);
     await comprobarPantalla('portada');
     const selector = pagina.getByRole('combobox', {name:'Tema'});
     const fondoInicial = await pagina.locator('body').evaluate(nodo => getComputedStyle(nodo).backgroundColor);
@@ -131,14 +118,15 @@ async function probar() {
         const esMovil = tamano === 'movil';
         const contexto = await navegador.newContext({viewport,colorScheme,isMobile:esMovil,hasTouch:esMovil,locale:'es-ES',reducedMotion:'reduce'});
         for (const direccion of ['cuaderno','pregunta','atlas']) await recorrido(contexto,origen,direccion,tamano,tema);
+        await comprobarSistema(contexto, origen, tamano, tema, capturarSistema);
         await contexto.close();
-        console.log(`${tamano}, tema ${tema}: nueve pantallas comprobadas.`);
+        console.log(`${tamano}, tema ${tema}: nueve pantallas y la muestra X-201 comprobadas.`);
       }
     }
     const estrecho = await navegador.newContext({viewport:{width:320,height:740},javaScriptEnabled:false});
     const pagina = await estrecho.newPage();
     for (const direccion of ['cuaderno','pregunta','atlas']) {
-      await pagina.goto(`${origen}/${direccion}.html`);
+      await pagina.goto(`${origen}/direcciones/${direccion}.html`);
       await comprobarReflujo(pagina);
       await pagina.getByRole('link',{name:'Probar un caso',exact:true}).click();
       await comprobarReflujo(pagina);
@@ -146,6 +134,7 @@ async function probar() {
       await comprobarReflujo(pagina);
     }
     await estrecho.close();
+    await comprobarSistemaEstrecho(navegador, origen);
     console.log('Reflujo a 320 px y navegación sin JavaScript correctos.');
   } finally {
     if (navegador) await navegador.close();

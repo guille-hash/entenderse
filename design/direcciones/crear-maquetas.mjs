@@ -1,6 +1,7 @@
 // Genera tres HTML autónomos que comparten el mismo caso, textos y datos de muestra.
 import { writeFile } from 'node:fs/promises';
 import { direcciones, ejes, texto } from './contenido-es.mjs';
+import { billete } from '../sistema/componentes.mjs';
 
 function cabecera(id) {
   const marca = texto.marca;
@@ -21,9 +22,7 @@ function indiceAtlas() {
 function figuraPortada(id) {
   const t = texto.portada;
   if (id === 'cuaderno') return `<figure class="foto"><img src="imagen/parada.webp" width="1200" height="800" alt="${t.foto}"><figcaption><span>${t.temaEscena}</span><b>${t.tituloEscena}</b></figcaption></figure>`;
-  if (id === 'pregunta') return `<figure class="billete"><div class="talon"><span>${t.temaEscena}</span><span>${t.billete}</span></div>
-    <div class="viaje"><b>${t.tituloEscena}</b><div class="linea-viaje" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="paradas"><span>${t.paradas[0]}</span><span>${t.paradas[1]}</span></div></div>
-    <figcaption class="salida"><span>${t.salida}</span><strong>${t.hora}</strong></figcaption></figure>`;
+  if (id === 'pregunta') return billete(t);
   return `<figure class="lamina"><figcaption>${t.figura}</figcaption>
     <div class="papel-mapa"><span class="banda-grande"></span><span class="posicion-grande"></span><span class="anotacion punto-grande">${t.punto}</span><span class="anotacion margen-grande">${t.margen}</span></div>
     <p>${texto.mapa.muestra}</p></figure>`;
