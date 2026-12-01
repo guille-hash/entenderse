@@ -1,0 +1,28 @@
+{
+  "name": "entenderse",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Entenderse: entender tu propio pensamiento político y el de quien piensa distinto.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "npm run typecheck && npm run limites && npm test",
+    "typecheck": "tsc -p core/tsconfig.json && tsc -p tsconfig.json",
+    "limites": "node scripts/comprobar-limites.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "cerrojo": "node scripts/cerrojo.mjs",
+    "importar:manual29n": "node factory/importar-manual29n.mjs",
+    "sincronizar": "node scripts/sincronizar.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

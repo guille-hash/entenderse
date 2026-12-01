@@ -19,5 +19,10 @@ fuentes/** -text
 *.ico binary
 *.woff binary
 *.woff2 binary
+*.ttf binary
+*.otf binary
+*.avif binary
+*.webm binary
+*.mp4 binary
 *.zip binary
 *.xlsx binary

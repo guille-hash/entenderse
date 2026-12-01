@@ -1,0 +1,642 @@
+{
+ "Partido Popular": [
+  {
+   "n": 1,
+   "medida": "Movilizar más de 300.000 M€ de inversión pública y privada en infraestructura en quince años.",
+   "fuente": "PDF p. 45",
+   "pagina_manual": 27
+  },
+  {
+   "n": 2,
+   "medida": "Hacer efectiva la aportación estatal del 50 % del coste público de dependencia.",
+   "fuente": "PDF p. 44",
+   "pagina_manual": 27
+  },
+  {
+   "n": 3,
+   "medida": "Reducir del 10 % al 4 % el IVA de la primera vivienda nueva de menores de 40.",
+   "fuente": "PDF p. 54",
+   "pagina_manual": 27
+  },
+  {
+   "n": 4,
+   "medida": "Deflactar la tarifa y actualizar los principales parámetros del IRPF.",
+   "fuente": "PDF p. 60",
+   "pagina_manual": 27
+  },
+  {
+   "n": 5,
+   "medida": "Suprimir el impuesto del 7 % a la producción eléctrica.",
+   "fuente": "PDF p. 71",
+   "pagina_manual": 27
+  }
+ ],
+ "PSOE": [
+  {
+   "n": 1,
+   "medida": "Blindar los convenios de conservación y fiabilidad ferroviaria con 19.000 M€ entre 2026 y 2030.",
+   "fuente": "PDF p. 19",
+   "pagina_manual": 29
+  },
+  {
+   "n": 2,
+   "medida": "Movilizar anualmente el equivalente al 1 % del PIB para acceso a la vivienda.",
+   "fuente": "PDF p. 27",
+   "pagina_manual": 29
+  },
+  {
+   "n": 3,
+   "medida": "Constituir un parque estatal de 100.000 viviendas mediante construcción y adquisición.",
+   "fuente": "PDF p. 28",
+   "pagina_manual": 29
+  },
+  {
+   "n": 4,
+   "medida": "Habilitar a través del ICO más de 25.000 M€ para préstamos, avales y financiación de vivienda asequible.",
+   "fuente": "PDF p. 30",
+   "pagina_manual": 29
+  },
+  {
+   "n": 5,
+   "medida": "Aprobar el nuevo modelo autonómico que aporta aproximadamente 21.000 M€ más.",
+   "fuente": "PDF p. 60",
+   "pagina_manual": 29
+  }
+ ],
+ "Vox": [
+  {
+   "n": 1,
+   "medida": "Reducir y simplificar el IRPF con rebajas según el número de hijos.",
+   "fuente": "PDF p. 9",
+   "pagina_manual": 31
+  },
+  {
+   "n": 2,
+   "medida": "Rebajar los tipos general y reducido de IVA priorizando productos esenciales.",
+   "fuente": "PDF p. 9",
+   "pagina_manual": 31
+  },
+  {
+   "n": 3,
+   "medida": "Acelerar hasta 24 horas el desalojo por ocupación y ofrecer asistencia jurídica al propietario.",
+   "fuente": "PDF p. 24",
+   "pagina_manual": 31
+  },
+  {
+   "n": 4,
+   "medida": "Financiar desde el Estado la cotización de españoles dedicados a cuidar hijos.",
+   "fuente": "PDF p. 51",
+   "pagina_manual": 31
+  },
+  {
+   "n": 5,
+   "medida": "Hacer gratuita la educación infantil de cero a tres años.",
+   "fuente": "PDF p. 51",
+   "pagina_manual": 31
+  }
+ ],
+ "Frente Amplio": [
+  {
+   "n": 1,
+   "medida": "Consagrar el 1 % anual del PIB a un parque público de vivienda asequible.",
+   "fuente": "PDF p. 10",
+   "pagina_manual": 33
+  },
+  {
+   "n": 2,
+   "medida": "Limitar el alquiler residencial tomando el menor entre el índice oficial y el 25 % de la renta zonal.",
+   "fuente": "PDF p. 13",
+   "pagina_manual": 33
+  },
+  {
+   "n": 3,
+   "medida": "Acortar la jornada máxima a 37,5 horas primero y a 32 después, sin rebaja salarial.",
+   "fuente": "PDF p. 7",
+   "pagina_manual": 33
+  },
+  {
+   "n": 4,
+   "medida": "Fijar legalmente un suelo de gasto sanitario público del 8 % del PIB.",
+   "fuente": "PDF p. 7",
+   "pagina_manual": 33
+  },
+  {
+   "n": 5,
+   "medida": "Aplicar un mínimo efectivo del 20 % en sociedades.",
+   "fuente": "PDF p. 8",
+   "pagina_manual": 33
+  }
+ ],
+ "Podemos": [
+  {
+   "n": 1,
+   "medida": "Subir el salario mínimo a 1.800 € mensuales durante la legislatura.",
+   "fuente": "PDF p. 41",
+   "pagina_manual": 35
+  },
+  {
+   "n": 2,
+   "medida": "Reducir la jornada semanal a 30 horas sin pérdida salarial, pasando inicialmente por 35.",
+   "fuente": "PDF p. 41",
+   "pagina_manual": 35
+  },
+  {
+   "n": 3,
+   "medida": "Adelantar a 63 años la edad ordinaria de jubilación.",
+   "fuente": "PDF p. 41",
+   "pagina_manual": 35
+  },
+  {
+   "n": 4,
+   "medida": "Asignar prestación de crianza hasta los 21 años igual al 15 % del SMI.",
+   "fuente": "PDF p. 60",
+   "pagina_manual": 35
+  },
+  {
+   "n": 5,
+   "medida": "Ampliar los permisos por nacimiento, adopción y acogida a nueve meses por progenitor.",
+   "fuente": "PDF p. 60",
+   "pagina_manual": 35
+  }
+ ],
+ "Democracia 21": [
+  {
+   "n": 1,
+   "medida": "Reasignar recursos europeos no ejecutados a un fondo público para vivienda asequible, que el texto valora en 10.000 M€.",
+   "fuente": "PDF p. 18",
+   "pagina_manual": 37
+  },
+  {
+   "n": 2,
+   "medida": "Eliminar IVA, ITP y AJD para compradores de vivienda habitual menores de 35 y reducirlos hasta el tope de precio citado.",
+   "fuente": "PDF p. 18",
+   "pagina_manual": 37
+  },
+  {
+   "n": 3,
+   "medida": "Aplicar temporalmente SERPAVI en las zonas tensionadas hasta que crezca la oferta y se estabilicen precios.",
+   "fuente": "PDF p. 19",
+   "pagina_manual": 37
+  },
+  {
+   "n": 4,
+   "medida": "Fijar un suelo de financiación pública de ciencia del 1,25 % del PIB en 2030.",
+   "fuente": "PDF p. 60",
+   "pagina_manual": 37
+  },
+  {
+   "n": 5,
+   "medida": "Implantar evaluación de coste-beneficio antes de grandes obras y seguimiento posterior por AIReF.",
+   "fuente": "PDF p. 63",
+   "pagina_manual": 37
+  }
+ ],
+ "Esquerra Republicana": [
+  {
+   "n": 1,
+   "medida": "Destinar a educación el 6 % del PIB español.",
+   "fuente": "PDF p. 11",
+   "pagina_manual": 39
+  },
+  {
+   "n": 2,
+   "medida": "Condonar a Cataluña más de 17.100 M€ de deuda del FLA.",
+   "fuente": "PDF p. 12",
+   "pagina_manual": 39
+  },
+  {
+   "n": 3,
+   "medida": "Cumplir el 0,7 % de ayuda oficial al desarrollo.",
+   "fuente": "PDF p. 16",
+   "pagina_manual": 39
+  },
+  {
+   "n": 4,
+   "medida": "Elevar del 30 % al 35 % el tipo máximo sobre ganancias de capital en IRPF.",
+   "fuente": "PDF p. 21",
+   "pagina_manual": 39
+  },
+  {
+   "n": 5,
+   "medida": "Ejecutar Rodalies 2026–2030 incluidos 1.400 M€ adicionales acordados.",
+   "fuente": "PDF p. 40",
+   "pagina_manual": 39
+  }
+ ],
+ "Junts per Catalunya": [
+  {
+   "n": 1,
+   "medida": "Restablecer en IRPF la deducción del 15 % del alquiler de vivienda habitual.",
+   "fuente": "PDF p. 17",
+   "pagina_manual": 41
+  },
+  {
+   "n": 2,
+   "medida": "Reducir del 10 % al 5 % el IVA de vivienda nueva y autopromoción para residencia habitual.",
+   "fuente": "PDF p. 17",
+   "pagina_manual": 41
+  },
+  {
+   "n": 3,
+   "medida": "Asegurar acceso a instrumentos estatales de hasta 2.000 M€ para alquiler social y 280 M€ para construcción industrializada.",
+   "fuente": "PDF p. 18",
+   "pagina_manual": 41
+  },
+  {
+   "n": 4,
+   "medida": "Exigir el 0,7 % de la RNB de España para ayuda al desarrollo en 2030.",
+   "fuente": "PDF p. 28",
+   "pagina_manual": 41
+  },
+  {
+   "n": 5,
+   "medida": "Financiar sanidad en Cataluña con objetivo de 8 % del PIB y 25 % del presupuesto sanitario para primaria.",
+   "fuente": "PDF p. 51",
+   "pagina_manual": 41
+  }
+ ],
+ "EH Bildu": [
+  {
+   "n": 1,
+   "medida": "Fijar de forma permanente en el 2 % el máximo de actualización anual de los alquileres.",
+   "fuente": "PDF p. 5",
+   "pagina_manual": 43
+  },
+  {
+   "n": 2,
+   "medida": "Fijar IVA del 21 % a alojamientos turísticos de corta duración.",
+   "fuente": "PDF p. 6",
+   "pagina_manual": 43
+  },
+  {
+   "n": 3,
+   "medida": "Elevar la pensión mínima a al menos 1.220 € y actualizarla conforme al SMI.",
+   "fuente": "PDF p. 8",
+   "pagina_manual": 43
+  },
+  {
+   "n": 4,
+   "medida": "Elevar progresivamente la financiación educativa en dirección al 6 %.",
+   "fuente": "PDF p. 12",
+   "pagina_manual": 43
+  },
+  {
+   "n": 5,
+   "medida": "Facilitar comunidades energéticas y autoconsumo con apoyo fiscal y económico directo.",
+   "fuente": "PDF p. 16",
+   "pagina_manual": 43
+  }
+ ],
+ "EAJ-PNV": [
+  {
+   "n": 1,
+   "medida": "Agilizar los trámites urbanísticos para facilitar la construcción.",
+   "fuente": "PDF p. 7",
+   "pagina_manual": 45
+  },
+  {
+   "n": 2,
+   "medida": "Regular alquileres de temporada y turísticos para preservar oferta habitual.",
+   "fuente": "PDF p. 8",
+   "pagina_manual": 45
+  },
+  {
+   "n": 3,
+   "medida": "Acelerar en Euskadi inversiones en red para atender nuevas industrias.",
+   "fuente": "PDF p. 15",
+   "pagina_manual": 45
+  },
+  {
+   "n": 4,
+   "medida": "Reducir permanentemente el impuesto especial sobre electricidad al 0,5 %.",
+   "fuente": "PDF p. 16",
+   "pagina_manual": 45
+  },
+  {
+   "n": 5,
+   "medida": "Elevar al máximo europeo la compensación por costes indirectos de CO₂ a industria.",
+   "fuente": "PDF p. 16",
+   "pagina_manual": 45
+  }
+ ],
+ "Compromís–Front Valencià": [
+  {
+   "n": 1,
+   "medida": "Reservar el 1 % del PIB al año a compra o promoción pública de vivienda.",
+   "fuente": "PDF p. 5",
+   "pagina_manual": 47
+  },
+  {
+   "n": 2,
+   "medida": "Recuperar los 65 años de edad ordinaria de jubilación.",
+   "fuente": "PDF p. 8",
+   "pagina_manual": 47
+  },
+  {
+   "n": 3,
+   "medida": "Aumentar el gasto público educativo hasta el 7 % del PIB estatal.",
+   "fuente": "PDF p. 10",
+   "pagina_manual": 47
+  },
+  {
+   "n": 4,
+   "medida": "Aportar 50 M€ estatales como referencia a la autoridad metropolitana de transporte.",
+   "fuente": "PDF p. 12",
+   "pagina_manual": 47
+  },
+  {
+   "n": 5,
+   "medida": "Pagar 200 € mensuales por hijo como prestación universal de crianza.",
+   "fuente": "PDF p. 41",
+   "pagina_manual": 47
+  }
+ ],
+ "Bloque Nacionalista Galego": [
+  {
+   "n": 1,
+   "medida": "Implantar 35 horas sin rebaja de salario y avanzar hacia 32 en cuatro días.",
+   "fuente": "PDF p. 15",
+   "pagina_manual": 49
+  },
+  {
+   "n": 2,
+   "medida": "Elevar las pensiones mínimas al menos al salario mínimo y actualizarlas con el IPC.",
+   "fuente": "PDF p. 18",
+   "pagina_manual": 49
+  },
+  {
+   "n": 3,
+   "medida": "Regularizar la situación administrativa para reducir explotación laboral.",
+   "fuente": "PDF p. 22",
+   "pagina_manual": 49
+  },
+  {
+   "n": 4,
+   "medida": "Exigir que el Estado cubra el 50 % del SAAD y pague a Galicia la deuda histórica que el BNG cifra en más de 3.000 M€.",
+   "fuente": "PDF p. 40",
+   "pagina_manual": 49
+  },
+  {
+   "n": 5,
+   "medida": "Llevar la inversión estatal en I+D+i al 3 % del PIB en 2030.",
+   "fuente": "PDF p. 52",
+   "pagina_manual": 49
+  }
+ ],
+ "UPN–PP": [
+  {
+   "n": 1,
+   "medida": "Asegurar calendario y financiación de la segunda fase del Canal de Navarra.",
+   "fuente": "Compromisos, apartado 8 · Las inversiones que Navarra necesi",
+   "pagina_manual": 51
+  },
+  {
+   "n": 2,
+   "medida": "Acordar calendario y financiación para la alta velocidad navarra.",
+   "fuente": "Compromisos, apartado 8 · Las inversiones que Navarra necesi",
+   "pagina_manual": 51
+  },
+  {
+   "n": 3,
+   "medida": "Garantizar calendario y recursos para la autovía A-15.",
+   "fuente": "Compromisos, apartado 8 · Las inversiones que Navarra necesi",
+   "pagina_manual": 51
+  },
+  {
+   "n": 4,
+   "medida": "Reducir trámites para desbloquear 20.000 viviendas protegidas en Navarra.",
+   "fuente": "Compromisos, apartado 9 · Una vivienda que puedas pagar. F00",
+   "pagina_manual": 51
+  },
+  {
+   "n": 5,
+   "medida": "Eximir de IVA a autónomos hasta 85.000 € de facturación.",
+   "fuente": "Compromisos, apartado 10 · Más oportunidades y mejores emple",
+   "pagina_manual": 51
+  }
+ ],
+ "CC–Primero Canarias": [
+  {
+   "n": 1,
+   "medida": "Financiar el despliegue hasta 1.400 plazas de Policía Canaria.",
+   "fuente": "PDF p. 10",
+   "pagina_manual": 53
+  },
+  {
+   "n": 2,
+   "medida": "Acordar financiación plurianual de vivienda y habilitar activos públicos para el parque asequible.",
+   "fuente": "PDF p. 10",
+   "pagina_manual": 53
+  },
+  {
+   "n": 3,
+   "medida": "Mantener en La Palma la deducción del 60 % del IRPF y extenderla a La Gomera y El Hierro.",
+   "fuente": "PDF p. 13",
+   "pagina_manual": 53
+  },
+  {
+   "n": 4,
+   "medida": "Bonificar la mitad de las cuotas empresariales de los contratos previstos en las tres islas verdes.",
+   "fuente": "PDF p. 13",
+   "pagina_manual": 53
+  },
+  {
+   "n": 5,
+   "medida": "Obtener aportación del Estado al plan cuatrienal de empleo para menores de 35 años.",
+   "fuente": "PDF p. 14",
+   "pagina_manual": 53
+  }
+ ],
+ "Unidad del Pueblo Canario": [
+  {
+   "n": 1,
+   "medida": "Llevar el parque público al menos al 9 % del parque residencial canario.",
+   "fuente": "PDF p. 3",
+   "pagina_manual": 55
+  },
+  {
+   "n": 2,
+   "medida": "Ofrecer hasta 100.000 € de hipoteca al 0 % para primera vivienda sin límite de edad.",
+   "fuente": "PDF p. 4",
+   "pagina_manual": 55
+  },
+  {
+   "n": 3,
+   "medida": "Llevar el SMI a 1.800 € en doce mensualidades.",
+   "fuente": "PDF p. 7",
+   "pagina_manual": 55
+  },
+  {
+   "n": 4,
+   "medida": "Bonificar el total del coste subvencionable de fletes agrícolas e industriales.",
+   "fuente": "PDF p. 9",
+   "pagina_manual": 55
+  },
+  {
+   "n": 5,
+   "medida": "Establecer cuota plana mensual de 88 € a autónomos de menores rendimientos.",
+   "fuente": "PDF p. 13",
+   "pagina_manual": 55
+  }
+ ],
+ "Geroa Bai": [
+  {
+   "n": 1,
+   "medida": "Conectar la red de altas prestaciones navarra con la Y vasca por Ezkio.",
+   "fuente": "PDF p. 7",
+   "pagina_manual": 57
+  },
+  {
+   "n": 2,
+   "medida": "Exigir que se cumplan las obligaciones estatales de regadío en Navarra.",
+   "fuente": "PDF p. 7",
+   "pagina_manual": 57
+  },
+  {
+   "n": 3,
+   "medida": "Completar las transferencias pendientes reconocidas por la LORAFNA.",
+   "fuente": "PDF p. 7",
+   "pagina_manual": 57
+  },
+  {
+   "n": 4,
+   "medida": "Obtener presencia de Navarra con voz y voto en foros europeos que deciden sobre sus competencias.",
+   "fuente": "PDF p. 7",
+   "pagina_manual": 57
+  },
+  {
+   "n": 5,
+   "medida": "Reformar la Ley de Secretos Oficiales para esclarecer casos pendientes.",
+   "fuente": "PDF p. 7",
+   "pagina_manual": 57
+  }
+ ],
+ "Comuns–Front Ampli": [
+  {
+   "n": 1,
+   "medida": "Destinar durante diez años al menos el 1 % anual del PIB a vivienda protegida y asequible.",
+   "fuente": "PDF p. 5",
+   "pagina_manual": 59
+  },
+  {
+   "n": 2,
+   "medida": "Otorgar ayudas al alquiler y suministros con 0,10 % del PIB para hasta 500.000 familias.",
+   "fuente": "PDF p. 5",
+   "pagina_manual": 59
+  },
+  {
+   "n": 3,
+   "medida": "Invertir 0,35 % del PIB al año en tanteo y retracto durante doce años.",
+   "fuente": "PDF p. 8",
+   "pagina_manual": 59
+  },
+  {
+   "n": 4,
+   "medida": "Subir a 1,25 % del PIB la parte pública de la inversión en I+D.",
+   "fuente": "PDF p. 20",
+   "pagina_manual": 59
+  },
+  {
+   "n": 5,
+   "medida": "Asignar a la transición ecológica recursos equivalentes al 3,5 % del PIB.",
+   "fuente": "PDF p. 41",
+   "pagina_manual": 59
+  }
+ ],
+ "CHA–Frente Amplio Aragón": [
+  {
+   "n": 1,
+   "medida": "Prohibir por ley el fraude en el alquiler.",
+   "fuente": "Párrafo 3 del cuerpo de la noticia. F0139 [E] Base. E-BDE EV",
+   "pagina_manual": 61
+  },
+  {
+   "n": 2,
+   "medida": "Exigir que la planificación energética evalúe su repercusión territorial y sobre hogares e industria.",
+   "fuente": "Párrafo 12 del cuerpo de la noticia. F0139 [E] Base. E-REE E",
+   "pagina_manual": 61
+  },
+  {
+   "n": 3,
+   "medida": "Priorizar en la PAC explotaciones familiares de personas que residen y trabajan en zonas rurales.",
+   "fuente": "Párrafo 19 del cuerpo de la noticia. F0139 [E] Base. EV-PAC ",
+   "pagina_manual": 61
+  },
+  {
+   "n": 4,
+   "medida": "Reclamar un sistema de financiación ajustado al territorio aragonés.",
+   "fuente": "Párrafo 7 del cuerpo de la noticia. F0139 [E] Base. E-TER CS",
+   "pagina_manual": 61
+  },
+  {
+   "n": 5,
+   "medida": "Construir y adquirir un parque público de alquiler del 8–10 % del parque total con inversión anual del 1 % del PIB español.",
+   "fuente": "HTML, párrafo 4 de cha_vivienda",
+   "pagina_manual": 61
+  }
+ ],
+ "Ara Més–Front Ampli": [
+  {
+   "n": 1,
+   "medida": "Limitar los precios del alquiler en Baleares.",
+   "fuente": "PDF p. 4",
+   "pagina_manual": 63
+  },
+  {
+   "n": 2,
+   "medida": "Limitar la compra de vivienda por personas no residentes.",
+   "fuente": "Párrafo 8 del cuerpo de la noticia. F0141 [E] Base. E-BDE EV",
+   "pagina_manual": 63
+  },
+  {
+   "n": 3,
+   "medida": "Movilizar las 105.000 viviendas baleares que la candidatura identifica como vacías.",
+   "fuente": "Párrafo 8 del cuerpo de la noticia. F0141 [E] Base. CS-VIV E",
+   "pagina_manual": 63
+  },
+  {
+   "n": 4,
+   "medida": "Paralizar la ampliación del aeropuerto de Ibiza para contener la presión turística.",
+   "fuente": "PDF p. 5",
+   "pagina_manual": 63
+  },
+  {
+   "n": 5,
+   "medida": "Defender la ley de cogestión aeroportuaria que incorpora a las instituciones insulares a las decisiones de capacidad.",
+   "fuente": "PDF p. 5",
+   "pagina_manual": 63
+  }
+ ],
+ "Adelante Andalucía": [
+  {
+   "n": 1,
+   "medida": "Destinar el 1,5 % del PIB al parque público de alquiler, hasta un 9 % del parque y un 20 % en áreas de mayor demanda.",
+   "fuente": "PDF p. 49",
+   "pagina_manual": 65
+  },
+  {
+   "n": 2,
+   "medida": "Fijar por zona alquileres de referencia que no excedan el 20 % de la renta media.",
+   "fuente": "PDF p. 49",
+   "pagina_manual": 65
+  },
+  {
+   "n": 3,
+   "medida": "Reducir la semana laboral a 32 horas sin rebaja salarial.",
+   "fuente": "PDF p. 7",
+   "pagina_manual": 65
+  },
+  {
+   "n": 4,
+   "medida": "Fijar jubilación ordinaria a 64 años y completa con 40 años de cotizaciones.",
+   "fuente": "PDF p. 13",
+   "pagina_manual": 65
+  },
+  {
+   "n": 5,
+   "medida": "Establecer por ley al menos el 8 % del PIB de gasto sanitario.",
+   "fuente": "PDF p. 36",
+   "pagina_manual": 65
+  }
+ ]
+}

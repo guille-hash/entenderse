@@ -1,0 +1,502 @@
+{
+  "21": {
+    "contexto": "Es la ley de 2015 que fija multas por conductas en la calle, por ejemplo en protestas, y regula cuándo la policía puede identificar o registrar a alguien.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: la mantendría, porque da a la policía herramientas claras y rápidas para proteger el orden público y la convivencia."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: no la derogaría entera; corregiría artículos concretos, pero conservando las sanciones que sirven para mantener el orden."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: para mí depende de qué ley la sustituya; derogarla sin alternativa clara dejaría dudas sobre qué está permitido y qué no."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: la derogaría si a la vez se aprueba otra ley que deje a la policía medios suficientes para mantener el orden."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: la derogaría, porque algunas de sus multas pueden disuadir de manifestarse o de informar sobre cómo actúa la policía."
+      }
+    ]
+  },
+  "22": {
+    "contexto": "El hurto es quitar algo sin violencia ni intimidación. Cuando lo quitado vale poco, hoy es un delito leve que suele castigarse con multa.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: creo que la cárcel debe reservarse para delitos graves; por hurtos pequeños es desproporcionada y dificulta que la persona se reinserte."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: endurecería las penas sin llegar a la cárcel, con trabajos comunitarios o la prohibición de volver a la zona."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: lo vería caso por caso; no es lo mismo quien roba por necesidad que quien vive de robar de forma organizada."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: aceptaría la cárcel para quien reincide muchas veces, pero solo después de probar alternativas como tratamiento o trabajos comunitarios."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: sumados, esos hurtos hacen mucho daño; creo que sin cárcel quien reincide no tiene freno, y lo pagan comercios y vecinos."
+      }
+    ]
+  },
+  "23": {
+    "contexto": "La sedición castigaba alzarse en masa para impedir que se aplicaran las leyes o las órdenes de la autoridad. Se suprimió en 2022, cuando también se reformaron los desórdenes públicos.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: no la recuperaría; los desórdenes graves ya están castigados y podría convertir en delito grave conflictos que deben resolverse políticamente."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: no recuperaría la sedición tal como era, aunque revisaría si la ley actual cubre bien los ataques graves al orden constitucional."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: para mí lo decisivo es si hoy queda algún hueco legal; si los delitos actuales cubren esas conductas, el nombre importa menos."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: la recuperaría, pero con una definición más precisa y penas proporcionadas, para que nunca alcance a protestas pacíficas."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: la recuperaría, porque sin ella el Estado queda menos protegido ante quien se alza para impedir que se cumplan las leyes."
+      }
+    ]
+  },
+  "24": {
+    "contexto": "El Código Penal castiga de forma específica las injurias (ofensas a la dignidad) contra el Rey y su familia, además de la protección general que tiene cualquier persona.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: lo mantendría como delito, porque el Rey representa al Estado y ofenderle gravemente daña una institución que es de todos."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: seguiría siendo delito, pero solo para las ofensas graves y castigado con multa, nunca con cárcel."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: busco un equilibrio: crítica política libre y alguna consecuencia para el insulto grave, ya sea por la vía penal o la civil."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: suprimiría el delito específico, pero el Rey seguiría protegido frente a injurias graves como cualquier otra persona."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: creo que en democracia ninguna institución merece protección penal especial; criticar al jefe del Estado, aun con dureza, no debería castigarse."
+      }
+    ]
+  },
+  "25": {
+    "contexto": "Los cercanías son los trenes que unen las grandes ciudades con su área metropolitana. Hoy la mayoría dependen del Estado.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: los mantendría en el Estado, porque la red funciona como un todo y dividirla complicaría la coordinación y la inversión."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: antes que transferir, prefiero que el Estado invierta más y dé a las comunidades voz en horarios y prioridades."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: lo que me importa es que el tren funcione; quién lo gestione me importa menos si hay inversión suficiente y responsables claros."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: lo apoyaría si la transferencia llega con dinero suficiente y el Estado conserva el control de las vías y la seguridad."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: son transporte del día a día; creo que los gestionará mejor quien conoce el territorio y responde ante sus vecinos."
+      }
+    ]
+  },
+  "26": {
+    "contexto": "Hoy las comunidades autónomas gestionan la sanidad y la educación. El Estado fija las normas básicas comunes y ellas organizan hospitales, centros de salud y colegios.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: quien gestiona de cerca conoce mejor cada territorio; creo que centralizar no garantiza mejores servicios y debilita el autogobierno."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: mantendría la gestión autonómica, pero con mínimos comunes más exigentes y con el Estado vigilando que se cumplan."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: lo decidiría servicio a servicio, devolviendo al Estado solo lo que funcione peor por estar dividido y dejando el resto como está."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: devolvería al Estado la planificación y los derechos básicos, aunque las comunidades siguieran gestionando hospitales y colegios."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: quiero que todos reciban la misma sanidad y educación vivan donde vivan; con sistemas autonómicos distintos, esa igualdad no está garantizada."
+      }
+    ]
+  },
+  "27": {
+    "contexto": "Con el concierto (País Vasco) o el convenio (Navarra), esos territorios recaudan casi todos sus impuestos y pagan al Estado por los servicios comunes. Las demás comunidades usan otro sistema.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: si sirve para dos territorios, lo abriría a otras comunidades que lo pidan; gestionar sus impuestos las haría más responsables."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: no lo cerraría del todo; otras comunidades podrían tener algo parecido si se pacta una aportación justa a lo común."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: me importa que cada territorio aporte lo justo a la solidaridad común; si eso se garantiza, el modelo concreto me importa menos."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: lo limitaría a esos dos territorios, aunque estoy abierto a dar más autonomía fiscal a otras comunidades dentro del sistema común."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: es una excepción con raíces históricas; creo que extenderla a más comunidades debilitaría la caja común y la solidaridad entre territorios."
+      }
+    ]
+  },
+  "28": {
+    "contexto": "El ingreso mínimo vital es una ayuda estatal para hogares con ingresos muy bajos. Hoy la gestiona, sobre todo, la Seguridad Social.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: la mantendría en el Estado, para que nadie reciba un trato distinto según la comunidad donde viva."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: la dejaría en el Estado, pero colaborando con comunidades y ayuntamientos para llegar a quien la necesita y no la pide."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: me importa que llegue rápido a quien la necesita; apoyaría el cambio solo donde se demuestre que la comunidad la tramita mejor."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: apoyaría que la gestionen las comunidades que lo pidan, siempre que el Estado siga fijando requisitos y cuantía para todos."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: las comunidades ya gestionan otras ayudas sociales; creo que juntarlas en una ventanilla cercana evitaría duplicidades y trámites."
+      }
+    ]
+  },
+  "29": {
+    "contexto": "Hoy cada país de la UE decide su defensa y compra su propio armamento, aunque la UE ya coordina algunos programas y fondos comunes.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: la defensa debe decidirla cada país; una defensa común empujaría a gastar más en armas y a desatender otras prioridades."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: cooperaría en proyectos concretos, pero las compras de armamento y la defensa deberían seguir decidiéndose en cada país."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: la apoyaría si complementa las alianzas que ya tenemos sin duplicarlas; si solo añade gasto y burocracia, no."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: apoyaría las compras conjuntas, pero sin un ejército europeo y con la decisión de enviar tropas siempre en cada país."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: juntos, los europeos nos defendemos y gastamos mejor; comprar por separado duplica esfuerzos y nos hace depender de otros."
+      }
+    ]
+  },
+  "30": {
+    "contexto": "Las reglas fiscales de la UE ponen límites al déficit (gastar más de lo que se ingresa) y a la deuda pública de cada país.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: el presupuesto debe atender lo que necesita la gente; recortar o subir impuestos por una regla puede frenar la economía."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: las respetaría mientras no obliguen a recortar servicios básicos; si lo hacen, antes pediría más plazo que cumplirlas."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: las cumpliría a medio plazo, con margen en años de crisis; ni ajuste a toda costa ni ignorarlas."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: las cumpliría, pero ajustando poco a poco y protegiendo pensiones, sanidad y educación de los recortes."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: las reglas comunes dan confianza y evitan dejar deuda a nuestros hijos; cumplirlas protege a España frente a futuras crisis."
+      }
+    ]
+  },
+  "31": {
+    "contexto": "Como miembro de la UE, España debe aplicar las normas europeas y los acuerdos comerciales que firma la Unión; en general, no puede suspenderlos por su cuenta.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: los compromisos se cumplen; si cada país suspende lo que no le conviene, el mercado europeo se rompe y todos perdemos."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: defendería a esos sectores negociando dentro de la UE; actuar por libre debilitaría a España ante sus socios."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: más que suspender por nuestra cuenta, pediría que los acuerdos incluyan frenos de emergencia para sectores en apuros."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: lo aceptaría solo de forma temporal, en casos graves y justificados, y negociándolo después con nuestros socios europeos."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: si una norma o un acuerdo perjudica gravemente a nuestro campo o nuestra industria, creo que España debe poder protegerlos."
+      }
+    ]
+  },
+  "32": {
+    "contexto": "Hoy muchas normas del campo, como las ayudas de la Política Agrícola Común o las reglas ambientales y sanitarias, se fijan en la UE y España las aplica.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: nuestro campo vende en Europa y recibe ayudas europeas; las reglas comunes evitan la competencia desleal entre países."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: mantendría las reglas en la UE, pero con más voz para los agricultores y más margen para adaptarlas a cada país."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: buscaría un reparto: lo común, como ayudas y comercio, en Europa; lo práctico, como calendarios y cultivos, en España."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: traería a España la mayoría de esas decisiones, aunque dejaría en la UE las ayudas comunes y las reglas de competencia."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: creo que las normas del campo debe decidirlas quien conoce el terreno; desde lejos salen reglas que no encajan aquí."
+      }
+    ]
+  },
+  "33": {
+    "contexto": "Se refiere a reducir más rápido las emisiones que calientan el planeta. España ya tiene objetivos climáticos fijados en leyes propias y europeas.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: no subiría más los costes; perjudicarían a familias, campo e industria, y el efecto sobre el clima mundial sería pequeño."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: no endurecería los objetivos por ahora, salvo que los grandes países que más contaminan se comprometan a un esfuerzo parecido."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: aceleraría lo que además ahorra dinero, como gastar menos energía, pero no las medidas que encarezcan mucho la vida diaria."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: subiría la ambición, siempre que haya ayudas para que los hogares y trabajadores con menos recursos no carguen con los costes."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: cuanto antes actuemos, menos costará adaptarse; el cambio climático ya afecta a nuestras cosechas, al agua y a la salud."
+      }
+    ]
+  },
+  "34": {
+    "contexto": "Las centrales de ciclo combinado queman gas para producir electricidad y suelen entrar en funcionamiento cuando el sol, el viento o el agua no bastan.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: esas centrales dan respaldo cuando faltan sol y viento; creo que cerrarlas por ley arriesga apagones y precios más altos."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: no fijaría una fecha por ley; las cerraría a medida que avancen el almacenamiento y las renovables, sin plazos rígidos."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: pondría una fecha orientativa en un plan, no en una ley; así se marca el rumbo sin atarse si cambian las circunstancias."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: fijaría una fecha, pero con revisiones periódicas que permitan retrasarla si peligra la seguridad del suministro eléctrico."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: creo que una fecha fija obliga a preparar a tiempo las alternativas limpias y da certeza a quien invierte en ellas."
+      }
+    ]
+  },
+  "35": {
+    "contexto": "Los grandes aeropuertos españoles los gestiona Aena, una empresa de mayoría pública. Ampliar su capacidad supone más pistas, terminales o vuelos por hora.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: no ampliaría; más vuelos significan más emisiones, más ruido y más presión turística sobre ciudades que ya están al límite."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: no ampliaría salvo casos muy justificados; prefiero sustituir vuelos cortos por tren y repartir el tráfico entre aeropuertos."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: lo decidiría aeropuerto por aeropuerto, comparando lo que aporta en empleo y conexiones con lo que cuesta a vecinos y entorno."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: ampliaría donde la demanda esté demostrada, siempre que se compense el impacto ambiental y se mejore el acceso en tren."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: creo que los aeropuertos saturados frenan turismo, negocios y empleo; ampliarlos atrae inversión y mantiene a España bien conectada."
+      }
+    ]
+  },
+  "36": {
+    "contexto": "Las zonas de bajas emisiones limitan la entrada de los coches más contaminantes según su etiqueta ambiental. La ley obliga a tenerlas a las ciudades de más de 50.000 habitantes.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: sin restricciones la zona apenas reduce la contaminación; respirar aire limpio es salud, sobre todo para niños y mayores."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: mantendría las restricciones, pero poco a poco, con plazos amplios y excepciones para rentas bajas y profesionales."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: dejaría que cada ciudad decida cuánto restringir según su contaminación real; no es lo mismo una gran capital que una ciudad mediana."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: no restringiría los coches antiguos de forma general, aunque aceptaría limitarlos en episodios puntuales de alta contaminación."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: muchas familias no pueden cambiar de coche; restringir los antiguos perjudica a quien menos tiene, y prefiero ayudas a prohibiciones."
+      }
+    ]
+  },
+  "37": {
+    "contexto": "Algunas administraciones usan programas informáticos para decidir, o ayudar a decidir, quién recibe una ayuda. Una auditoría externa revisaría si aciertan y si discriminan.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: las decisiones ya pueden recurrirse y los tribunales las revisan; añadir auditorías externas crea burocracia y frena la modernización."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: me bastarían controles internos y transparencia sobre su uso; una auditoría externa obligatoria retrasaría y encarecería la gestión."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: para mí lo esencial es poder reclamar ante una persona; con eso garantizado, la auditoría externa sería útil pero no imprescindible."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: la exigiría para los programas que deciden solos, no para los que ayudan a un funcionario que decide al final."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: si un programa decide quién recibe una ayuda, quiero que alguien independiente compruebe que no se equivoca ni discrimina."
+      }
+    ]
+  },
+  "38": {
+    "contexto": "El CGPJ gobierna a los jueces: nombramientos y disciplina. Hoy sus doce vocales jueces los elige el Parlamento por tres quintos, entre candidatos propuestos por jueces.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: quien gobierna a los jueces necesita legitimidad democrática; si solo eligen los jueces, el órgano no responde ante los ciudadanos."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: el Parlamento debe tener la última palabra, aunque daría más peso a los candidatos más apoyados por los jueces."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: buscaría una fórmula mixta, en la que los jueces elijan directamente una parte de esos doce y el Parlamento el resto."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: apoyaría que los elijan los jueces, con listas abiertas y reglas que impidan que las asociaciones judiciales lo controlen todo."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: si los jueces eligen a quienes los gobiernan, el poder político pierde influencia sobre la justicia y gana la independencia judicial."
+      }
+    ]
+  },
+  "39": {
+    "contexto": "Hoy los vocales jueces del CGPJ necesitan tres quintos en el Parlamento. Aquí, si esa mayoría falla, bastaría la mayoría absoluta (mitad más uno) del Congreso solo.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: así la mayoría que apoya al Gobierno podría elegir sola a los vocales; la mayoría reforzada existe para obligar a pactar."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: hay que evitar bloqueos, pero sin rebajar la mayoría; prefiero fórmulas que den más peso a lo que voten los jueces."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: veo bien que haya una salida al bloqueo, pero que la decidan Congreso y Senado juntos, no el Congreso solo."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: lo aceptaría como último recurso, tras un plazo largo de negociación y solo entre candidatos con amplio apoyo de los jueces."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: creo que un órgano clave no puede quedar bloqueado por falta de acuerdo; esta salida asegura que se renueve a tiempo."
+      }
+    ]
+  },
+  "40": {
+    "contexto": "Hoy todos los vocales del CGPJ los eligen Congreso y Senado por tres quintos. Aquí, si no se logra, bastaría la mayoría absoluta (mitad más uno) en ambas cámaras.",
+    "opciones": [
+      {
+        "v": -2,
+        "texto": "Muy en contra: los tres quintos obligan a pactar; con mayoría absoluta, la mayoría que sostiene al Gobierno podría elegir sola todo el Consejo."
+      },
+      {
+        "v": -1,
+        "texto": "Algo en contra: evitaría bloqueos con otras fórmulas, como plazos estrictos y límites a seguir en funciones, sin rebajar los tres quintos."
+      },
+      {
+        "v": 0,
+        "texto": "En medio: lo aceptaría para los vocales que no son jueces, pero preferiría que a los vocales jueces los eligieran sus compañeros."
+      },
+      {
+        "v": 1,
+        "texto": "Algo a favor: lo aceptaría como último recurso, tras un plazo largo de negociación, y garantizando que las minorías propongan parte de los candidatos."
+      },
+      {
+        "v": 2,
+        "texto": "Muy a favor: una mayoría absoluta en las dos cámaras es una base democrática suficiente y evita que el Consejo quede paralizado sin renovar."
+      }
+    ]
+  }
+}
