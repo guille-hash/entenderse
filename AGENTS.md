@@ -13,10 +13,11 @@ Antes de nada, lee:
 - **Ejecución recurrente:** Guille te programa en la app de Codex una ejecución cada hora en este proyecto, con el texto «Trabaja tu tablero según AGENTS.md y coord/PROTOCOLO.md.». Cada ejecución sigue esta sección.
 - **Cerrojo:** `node scripts/cerrojo.mjs estado codex`.
   - Si sale 3 y Guille no te está hablando, termina sin tocar nada.
-  - Si sale 0, tómalo con `node scripts/cerrojo.mjs tomar codex --tarea inicio` y guarda la sesión. Si `tomar` sale con 3, termina.
-  - Renuévalo con `renovar codex <sesión>` al cerrar cada tarea y al menos cada 30 minutos; suéltalo al terminar.
+  - Si sale 0, tómalo con `node scripts/cerrojo.mjs tomar codex --tarea inicio` y guarda la sesión. Si `tomar` sale con 3 (otra sesión, o cambios recientes de una sesión que puede seguir viva), termina.
+  - Con cualquier otra salida distinta de 0, termina sin tocar nada.
+  - No tienes renovación automática: renueva con `renovar codex <sesión>` al cerrar cada tarea, antes y después de cada commit, antes de cualquier trabajo largo y al menos cada 30 minutos. Suéltalo al terminar.
 - **Recuperación:** si la copia no está limpia y en `codex`, aplica `coord/PROTOCOLO.md` §5.
-- **Sincronizar:** `git fetch origin && git pull --no-rebase origin codex && git merge origin/main`.
+- **Sincronizar:** `npm run sincronizar`, que funciona también en Windows PowerShell 5.1.
 - **Fuente única:** lee `coord/DECISIONES.md`, `coord/PREGUNTAS.md` y `coord/ESTADO.md` de la rama de Claude con `git show origin/claude:coord/PREGUNTAS.md` tras el `fetch` (o con `git show claude:` sin red). No edites esos tres archivos: los lleva Claude.
 - **Lo tuyo va en tus archivos:**
   - `coord/ESTADO-codex.md`: tu estado, que actualizas al cerrar cada sesión.

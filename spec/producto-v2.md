@@ -58,7 +58,7 @@ Se mantienen del plan de octubre: autonomía y no moderación, incertidumbre vis
 - **Edad:** el recorrido local no pide edad. El informe con IA y la donación exigen declarar 18 años o más; la edad mínima la confirma el abogado (`spec/legal.md`).
 - **Momentos de uso:**
   - La legislatura que empieza tras el 29-N, con casos, mapa, empatía y posiciones que se actualizan con las votaciones.
-  - Las municipales y autonómicas del 23-may-2027: sirven los temas y la empatía. La comparación sigue siendo con las candidaturas estatales, con aviso claro, y no se publica ningún dato agregado del 18 al 22-may (D-008).
+  - Las municipales y autonómicas del 23-may-2027: sirven los temas y la empatía. La comparación sigue siendo con las candidaturas estatales, con aviso claro, y no se publica ningún dato agregado durante la congelación electoral (`spec/datos-publicos.md` §9; en 2027, del 18 al 23-may) (D-008).
   - Las próximas generales, con banco, motor y posiciones congelados desde la convocatoria (§9).
 
 ## 5. El recorrido completo
@@ -282,7 +282,7 @@ Panel público de medias y distribuciones de las opiniones y del contexto de qui
 | F4 Lo que piensa España | 8–28 feb (P1, después de la beta) | Donación, agregación y panel con datos sintéticos, solo en el entorno privado (sin datos reales, D-015) | Pruebas de umbrales y de reidentificación en verde |
 | F5 Beta privada | 15 ene–7 feb | 20–50 personas diversas con acceso privado (Access: 50 usuarios en el plan gratuito), correcciones y ola 2 del banco. La IA para testers, solo con el dictamen de la beta (antes del 8-ene); si no llega, beta con plantillas (P-019) | Correcciones bloqueantes cerradas |
 | F6 Legal y lanzamiento | Desde diciembre hasta el 1 mar | Acta de la asociación en diciembre (su inscripción puede tardar tres meses); dictamen del lanzamiento antes del 12-feb; textos legales (puerta 4) y despliegue público (puerta 5) | Visto bueno escrito del abogado y de Guille |
-| Después | Desde el 1 mar | Apertura de la donación con dictamen, Mesa compartida, Tu bolsillo, testimonios, traducciones y mantenimiento mensual; veda del 18 al 22-may | — |
+| Después | Desde el 1 mar | Apertura de la donación con dictamen, Mesa compartida, Tu bolsillo, testimonios, traducciones y mantenimiento mensual; congelación del 18 al 23-may | — |
 
 Es un calendario apretado y con Navidad en medio. La ruta crítica es el banco ola 1, el dictamen legal y la asociación. Si la puerta 3 se retrasa más allá del 23-dic, se recorta el alcance (solo la ola 1 en la beta) antes de mover la fecha de la beta. Cualquier cambio de fecha lo decide Guille.
 

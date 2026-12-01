@@ -1,4 +1,4 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -88,15 +88,53 @@ describe('cerrojo de sesiones', () => {
     expect(cerrojo(repo, ['estado', 'claude'], { env: { CERROJO_TTL_MIN: '0' } }).codigo).toBe(0);
   });
 
+  it('con varias sesiones a la vez, solo una toma un cerrojo caducado', async () => {
+    fs.mkdirSync(path.join(repo, '.cerrojos'));
+    for (let ronda = 0; ronda < 3; ronda++) {
+      const viejo = new Date(Date.now() - 3 * 3600_000).toISOString();
+      fs.writeFileSync(
+        path.join(repo, '.cerrojos', 'claude.json'),
+        JSON.stringify({ agente: 'claude', sesion: `vieja-${ronda}`, inicio: viejo, latido: viejo }),
+      );
+      const codigos = await Promise.all(
+        Array.from(
+          { length: 6 },
+          () =>
+            new Promise<number | null>((listo) => {
+              const p = spawn(process.execPath, [path.join(repo, 'scripts', 'cerrojo.mjs'), 'tomar', 'claude'], {
+                cwd: base,
+                stdio: 'ignore',
+              });
+              p.on('close', listo);
+            }),
+        ),
+      );
+      expect(codigos.filter((c) => c === 0)).toHaveLength(1);
+      expect(codigos.filter((c) => c === 3)).toHaveLength(5);
+    }
+  });
+
+  it('no toma un cerrojo libre o caducado si la copia tiene cambios recientes', () => {
+    fs.writeFileSync(path.join(repo, 'a-medias.txt'), 'trabajo de una sesión viva');
+    expect(cerrojo(repo, ['tomar', 'claude']).codigo).toBe(3);
+    expect(cerrojo(repo, ['tomar', 'claude'], { env: { CERROJO_CAMBIOS_MIN: '0', CERROJO_CADUCADO_H: '0' } }).codigo).toBe(0);
+  });
+
   it('el hook vincula el cerrojo a la sesión de Claude Code que lo toma, lo renueva y lo suelta al cerrar', () => {
-    expect(cerrojo(repo, ['tomar', 'claude', '--tarea', 'inicio']).codigo).toBe(0);
-    const tomar = JSON.stringify({
-      session_id: 'S1',
-      hook_event_name: 'PostToolUse',
-      tool_name: 'Bash',
-      tool_input: { command: 'node scripts/cerrojo.mjs tomar claude --tarea inicio' },
-    });
-    expect(cerrojo(repo, ['hook', 'claude'], { entrada: tomar }).codigo).toBe(0);
+    const tomado = cerrojo(repo, ['tomar', 'claude', '--tarea', 'inicio']);
+    expect(tomado.codigo).toBe(0);
+    const evento = (id: string, salida: string) =>
+      JSON.stringify({
+        session_id: id,
+        hook_event_name: 'PostToolUse',
+        tool_name: 'Bash',
+        tool_input: { command: 'node scripts/cerrojo.mjs tomar claude --tarea inicio' },
+        tool_response: { stdout: salida, stderr: '' },
+      });
+    // Otra sesión cuyo «tomar» falló no se vincula.
+    expect(cerrojo(repo, ['hook', 'claude'], { entrada: evento('S0', 'claude: OCUPADO por la sesión …') }).codigo).toBe(0);
+    expect(leerCerrojo(repo).sesion_claude).toBeNull();
+    expect(cerrojo(repo, ['hook', 'claude'], { entrada: evento('S1', tomado.salida) }).codigo).toBe(0);
     expect(leerCerrojo(repo).sesion_claude).toBe('S1');
 
     const fin = (id: string) => JSON.stringify({ session_id: id, hook_event_name: 'SessionEnd' });

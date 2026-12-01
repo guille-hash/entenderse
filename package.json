@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "cerrojo": "node scripts/cerrojo.mjs",
-    "importar:manual29n": "node factory/importar-manual29n.mjs"
+    "importar:manual29n": "node factory/importar-manual29n.mjs",
+    "sincronizar": "node scripts/sincronizar.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

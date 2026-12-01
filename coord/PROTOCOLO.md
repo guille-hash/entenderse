@@ -26,7 +26,7 @@ Reglas comunes de los dos agentes. Las propias de cada uno están en `CLAUDE.md`
   - `codex`, en `C:\Users\Guille\Projects\criterio-web-codex` (worktree del mismo repo).
   
   **La copia principal de cada agente nunca cambia de rama.** Los worktrees comparten refs: cada agente lee la rama del otro sin red con `git show codex:<ruta>` o `git show claude:<ruta>`.
-- **Sincronizar** (al empezar cada sesión y antes de abrir un PR), con una sola orden: `git fetch origin && git pull --no-rebase origin <tu rama> && git merge origin/main`.
+- **Sincronizar** (al empezar cada sesión y antes de abrir un PR), con una sola orden: `npm run sincronizar`. Hace `git fetch origin`, `git pull --no-rebase origin <tu rama>` y `git merge --no-edit origin/main`, se para en el primer error y funciona también en Windows PowerShell 5.1, que no acepta `&&`.
 - **Commits:**
   - en castellano;
   - empiezan por el ID de la tarea (`C-101 · …` o `X-202 · …`);
@@ -50,7 +50,9 @@ Reglas comunes de los dos agentes. Las propias de cada uno están en `CLAUDE.md`
 
 - **`node scripts/cerrojo.mjs estado [agente]`:** informa sin escribir nada. Sale con 0 si está libre o caducado, 3 si está ocupado y 2 si hay un error. Sin agente, muestra los dos.
 - **`tomar <agente> --tarea inicio`:** imprime la sesión, que hay que guardar. Hay un solo cerrojo por agente en todo el repo: mira los de todos los worktrees.
-- **Si `tomar` sale con 3 aunque `estado` dijera libre,** otra sesión ha ganado la carrera: termina sin tocar nada.
+- **Si `tomar` sale con 3 aunque `estado` dijera libre,** otra sesión ha ganado la carrera, o la copia tiene cambios recientes: termina sin tocar nada. `tomar` trabaja en exclusión mutua, así que solo puede ganar uno.
+- **Cualquier salida distinta de 0** (2 por un error, 4 por un cerrojo ajeno) significa no tocar nada.
+- **Guarda contra sesiones vivas que no renuevan:** con la copia sucia, `tomar` no toma un cerrojo caducado (ni ausente) si hay cambios de hace menos de 60 minutos o si caducó hace menos de 3 horas. La recuperación (§5) llega en una ejecución posterior.
 - **Renovación automática de Claude:** los hooks de `.claude/settings.json` vinculan el cerrojo a la sesión de Claude Code que lo toma, lo renuevan cada vez que usa una herramienta y lo sueltan al cerrarse. Si los hooks no funcionan (por ejemplo, en una sesión donde no se carguen), se renueva a mano con `renovar <agente> <sesión>` al cerrar cada tarea y al menos cada 30 minutos.
 - **Caducidad:** a los 90 minutos sin latido. El siguiente que lo toma archiva el viejo (los archivados se borran a los 7 días).
 - **Cerrojo ocupado:**
@@ -80,7 +82,7 @@ Claude empuja `claude` al cerrar cada sesión: así Guille lee `coord/ESTADO.md`
 
 ## 5. Recuperación tras un corte
 
-Si al tomar el cerrojo (porque el anterior había caducado) la copia no está limpia, se recupera así, en este orden, y se anota en el estado:
+Si al tomar el cerrojo (porque el anterior había caducado) la copia no está limpia, se recupera así, en este orden, y se anota en el estado. `tomar` ya ha comprobado que no hay cambios de la última hora ni un cerrojo caducado hace menos de 3 horas, así que no queda ninguna sesión viva trabajando en la copia.
 
 1. **Hay `.git/index.lock`** (o el de `.git/worktrees/<nombre>/`): como el cerrojo había caducado, no queda ninguna sesión viva; bórralo.
 2. **Hay un merge a medias** (`git rev-parse -q --verify MERGE_HEAD` responde): `git merge --abort`.

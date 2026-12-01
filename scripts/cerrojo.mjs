@@ -20,7 +20,10 @@
  * Un cerrojo caduca si su último latido tiene más de CERROJO_TTL_MIN minutos
  * (90 por defecto). Con los hooks de .claude/settings.json, la sesión de Claude
  * Code que lo toma queda vinculada a él: lo renueva sola cada vez que usa una
- * herramienta y lo suelta al cerrarse. «estado» no escribe nada.
+ * herramienta y lo suelta al cerrarse. «tomar» trabaja en exclusión mutua y no
+ * toma un cerrojo caducado si la copia tiene cambios recientes (puede haber una
+ * sesión viva que no renueva). «estado» no escribe nada. Cualquier salida
+ * distinta de 0 significa: no toques nada.
  */
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -31,6 +34,11 @@ import { fileURLToPath } from 'node:url';
 
 const AGENTES = ['claude', 'codex'];
 const TTL_MIN = Number(process.env.CERROJO_TTL_MIN ?? 90);
+// Guarda contra sesiones vivas que no renuevan (N2): con la copia sucia, no se toma
+// un cerrojo caducado si hay cambios de hace menos de CAMBIOS_MIN minutos o si
+// caducó hace menos de CADUCADO_H horas.
+const CAMBIOS_MIN = Number(process.env.CERROJO_CAMBIOS_MIN ?? 60);
+const CADUCADO_H = Number(process.env.CERROJO_CADUCADO_H ?? 3);
 const LIMPIAR_ARCHIVADOS_DIAS = 7;
 const SALIDA = { ok: 0, error: 2, ocupado: 3, ajeno: 4 };
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -134,6 +142,60 @@ function limpiarArchivados(dir, agente) {
   }
 }
 
+/** Ejecuta fn en exclusión mutua dentro de dir (un mkdir atómico); null si no lo consigue. */
+function enExclusion(dir, agente, fn) {
+  const marca = path.join(dir, `${agente}.tomando`);
+  const pausa = new Int32Array(new SharedArrayBuffer(4));
+  for (let intento = 0; ; intento++) {
+    try {
+      fs.mkdirSync(marca);
+      break;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      try {
+        if (Date.now() - fs.statSync(marca).mtimeMs > 60000) {
+          fs.rmdirSync(marca); // marca huérfana de un proceso que murió
+          continue;
+        }
+      } catch {
+        continue;
+      }
+      if (intento >= 100) return null;
+      Atomics.wait(pausa, 0, 0, 50);
+    }
+  }
+  try {
+    return fn();
+  } finally {
+    try {
+      fs.rmdirSync(marca);
+    } catch {
+      // Si no se puede borrar, caduca a los 60 s.
+    }
+  }
+}
+
+/** Cambios sin commitear en este checkout (rutas relativas). */
+function cambiosEnCopia() {
+  const salida = git(['status', '--porcelain', '-z']) ?? '';
+  return salida
+    .split('\0')
+    .filter((e) => e.length > 3)
+    .map((e) => e.slice(3));
+}
+
+function cambioMasReciente(rutas) {
+  let reciente = 0;
+  for (const rel of rutas) {
+    try {
+      reciente = Math.max(reciente, fs.statSync(path.join(RAIZ, rel)).mtimeMs);
+    } catch {
+      // Borrado o renombrado: no cuenta.
+    }
+  }
+  return reciente;
+}
+
 function exigirAgente(a) {
   if (!AGENTES.includes(a)) {
     console.error(`Agente desconocido: ${a ?? '(ninguno)'}. Usa ${AGENTES.join(' o ')}.`);
@@ -175,48 +237,44 @@ switch (orden) {
     const dir = dirPropio({ crear: true });
     limpiarArchivados(dir, agente);
     const ruta = rutaDe(dir, agente);
-    const actual = leer(ruta);
-    if (actual) {
-      // Caducado: se archiva. Si al archivar resulta que otro proceso acababa de
-      // escribir uno nuevo, se devuelve a su sitio y esta sesión no lo toma.
-      const archivo = path.join(dir, `${agente}.caducado-${Date.now()}-${process.pid}.json`);
-      try {
-        fs.renameSync(ruta, archivo);
-        const archivado = leer(archivo);
-        if (archivado && !archivado.corrupto && archivado.sesion !== actual.sesion) {
-          try {
-            fs.renameSync(archivo, ruta);
-          } catch {
-            // Si no se puede devolver, el otro proceso lo detectará al renovar.
-          }
-          console.log(describir(agente, archivado, dir));
-          process.exit(SALIDA.ocupado);
+    const resultado = enExclusion(dir, agente, () => {
+      // Dentro de la exclusión nadie más escribe en esta carpeta: se vuelve a mirar todo.
+      const otro = buscar(agente);
+      if (vigente(otro?.c)) return { ocupado: describir(agente, otro.c, otro.dir) };
+      const cambios = cambiosEnCopia();
+      if (cambios.length) {
+        const haceMin = (Date.now() - cambioMasReciente(cambios)) / 60000;
+        const caducoHaceMin = otro?.c ? minutosDesde(otro.c.latido) - TTL_MIN : Infinity;
+        if (haceMin < CAMBIOS_MIN || caducoHaceMin < CADUCADO_H * 60) {
+          return {
+            ocupado:
+              `${agente}: la copia tiene cambios sin commitear (el último, hace ${Math.round(haceMin)} min)` +
+              (Number.isFinite(caducoHaceMin) ? ` y el cerrojo caducó hace ${Math.round(caducoHaceMin)} min` : '') +
+              '; puede haber una sesión viva que no renueva. No se toma (coord/PROTOCOLO.md §5).',
+          };
         }
-      } catch (e) {
-        if (e.code !== 'ENOENT') throw e;
       }
-    }
-    const ahora = new Date().toISOString();
-    const sesion = `${agente}-${ahora.slice(0, 16).replace(/[-:T]/g, '')}-${randomBytes(3).toString('hex')}`;
-    const datos = {
-      agente,
-      sesion,
-      inicio: ahora,
-      latido: ahora,
-      tarea: opcion(resto, '--tarea') ?? null,
-      equipo: os.hostname(),
-      sesion_claude: null,
-    };
-    try {
+      const actual = leer(ruta);
+      if (actual) fs.renameSync(ruta, path.join(dir, `${agente}.caducado-${Date.now()}-${process.pid}.json`));
+      const ahora = new Date().toISOString();
+      const sesion = `${agente}-${ahora.slice(0, 16).replace(/[-:T]/g, '')}-${randomBytes(3).toString('hex')}`;
+      const datos = {
+        agente,
+        sesion,
+        inicio: ahora,
+        latido: ahora,
+        tarea: opcion(resto, '--tarea') ?? null,
+        equipo: os.hostname(),
+        sesion_claude: null,
+      };
       fs.writeFileSync(ruta, JSON.stringify(datos, null, 2) + '\n', { flag: 'wx' });
-    } catch (e) {
-      if (e.code === 'EEXIST') {
-        console.log(describir(agente, leer(ruta), dir));
-        process.exit(SALIDA.ocupado);
-      }
-      throw e;
+      return { sesion };
+    });
+    if (!resultado || resultado.ocupado) {
+      console.log(resultado?.ocupado ?? `${agente}: otra sesión está tomando el cerrojo en este momento.`);
+      process.exit(SALIDA.ocupado);
     }
-    console.log(sesion);
+    console.log(resultado.sesion);
     process.exit(SALIDA.ok);
     break;
   }
@@ -276,10 +334,13 @@ switch (orden) {
         process.exit(SALIDA.ok);
       }
       if (!actual.sesion_claude) {
-        // Vincula el cerrojo a la sesión de Claude Code que acaba de tomarlo.
+        // Vincula el cerrojo a la sesión de Claude Code que acaba de tomarlo: su
+        // orden era «tomar» y su salida contiene la sesión creada (un «tomar»
+        // fallido no la imprime).
         const orden = String(entrada.tool_input?.command ?? '');
         const acabaDeTomarlo = new RegExp(`cerrojo(\\.mjs)?["']?\\s+(--\\s+)?tomar\\s+${agente}\\b`).test(orden);
-        if (acabaDeTomarlo && minutosDesde(actual.inicio) < 5) {
+        const suSalida = JSON.stringify(entrada.tool_response ?? '').includes(actual.sesion);
+        if (acabaDeTomarlo && suSalida && minutosDesde(actual.inicio) < 5) {
           escribirAtomico(ruta, { ...actual, sesion_claude: idSesion, latido: new Date().toISOString() });
         }
       } else if (actual.sesion_claude === idSesion && minutosDesde(actual.latido) >= 1) {

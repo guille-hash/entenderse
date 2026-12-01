@@ -96,3 +96,101 @@
 - El paquete del 29-N está íntegro y es verificable; la CI corre en dos sistemas, y los límites del motor son razonables para el primer día.
 
 VEREDICTO: no se puede fusionar
+
+## Verificación sobre 30162a0
+
+Revisión del subagente independiente · F0 (C-002 a C-006) · commit 30162a0d6ce78e2b44b37ac403ea2be452007e76
+
+El veredicto del final de esta sección sustituye al anterior y vale solo para ese commit.
+
+### Qué he ejecutado
+
+1. **`npm run check`** sobre 30162a0 en Windows: verde (4 archivos y 24 pruebas). En GitHub la CI aún no ha corrido para este commit: el PR #1 sigue apuntando a `af533e5`.
+2. **Cerrojo,** con el script de 30162a0 en un repo temporal con dos worktrees:
+   - `estado` no escribe nada y responde bien con la carpeta de trabajo fuera del repo;
+   - `tomar` desde el otro worktree sale 3;
+   - el hook, alimentado con la entrada JSON de Claude Code (también con la herramienta PowerShell), vincula el cerrojo, lo renueva solo para su sesión, no resucita uno caducado y lo suelta al cerrar;
+   - en 40 rondas de 6 `tomar` simultáneos hubo 2 con dos ganadores (N1).
+3. **Diseño del hook:** según la documentación oficial de hooks de Claude Code (consultada hoy), `command` con `args` se ejecuta sin shell y `${CLAUDE_PROJECT_DIR}` se sustituye en cada argumento. En Windows esa forma exige un ejecutable real, y `node` resuelve a `C:\Program Files\nodejs\node.exe`. El formato es válido; la prueba en una sesión real sigue pendiente.
+4. **Límites del motor:** repetidas mis pruebas de evasión; todas se marcan ahora (M1).
+5. **Tarea programada:** `entenderse-tablero-claude` está en `enabled: false` y no consta ninguna ejecución.
+6. **Lectura** de todos los cambios entre `f4ca8ba` y `30162a0` (26 archivos), con `spec/legal.md` v0.2 y `spec/datos-publicos.md` v0.2 completos.
+
+### Estado de cada hallazgo
+
+| Hallazgo | Estado | Cómo lo he comprobado |
+| --- | --- | --- |
+| B1 | Resuelto | La tarea está en `enabled: false` y sin ejecuciones. C-006 está «en curso», con el criterio «reactivada tras fusionar F0». Queda una ambigüedad en ESTADO.md:9 (N5). |
+| B2 | A medias; ya no bloquea | Resueltos los cuatro puntos: (a) hook que vincula, renueva y suelta; (b) CLAUDE.md:15 prohíbe escribir con el cerrojo de otra sesión; (c) un solo cerrojo por agente en todos los worktrees; (d) el script localiza su propio repo y sale 2 fuera de uno. Lo he probado en el repo temporal y el formato del hook es válido. Quedan dos fallos en el script (N1), y Codex sigue renovando a mano (N2). |
+| B3 | Resuelto | CLAUDE.md:24, :33 y :54; AGENTS.md:20-24; PROTOCOLO §1, §4, §6 y §7. Existen `coord/ESTADO-codex.md` y `coord/BUZON-codex.md`, y Codex usa IDs BZ-###, que no chocan. |
+| B4 | Resuelto (falta que Guille lo ponga en marcha) | AGENTS.md:13 (ejecución cada hora, con su texto); ESTADO.md:10 (lanzar Codex tras fusionar F0 y crear su ejecución); el criterio de C-002 exige `codex` sincronizada con `main`; PROTOCOLO:46 (PR de más de 48 h). `codex` sigue en `af533e5`: hay que actualizarla tras fusionar. |
+| I1 | Resuelto; el arrastre de tareas queda declarado | La copia principal no cambia de rama (PROTOCOLO:28, CLAUDE.md:51); se fusiona con `--match-head-commit` y sin `--delete-branch`; no hay WIP en la punta; los commits arrastrados se listan (PROTOCOLO:35-43). Al mover el PR #1 a 30162a0 arrastra C-105 y C-107. |
+| I2 | Resuelto | PROTOCOLO §5 (receta en cinco pasos); una sola orden de sincronización (PROTOCOLO:29, CLAUDE.md:22, AGENTS.md:19); excepción del WIP (CLAUDE.md:49). Ver N3: esa orden falla en Windows PowerShell 5.1. |
+| I3 | Resuelto | D-023 sale de DECISIONES y pasa a P-021 (nota en DECISIONES.md:31). PROTOCOLO:129: solo decisiones de Guille, con su origen. PROTOCOLO:44: DECISIONES siempre pasa revisión. «Autorizaciones», con texto literal y referencia; he cotejado las citas de A-001 y A-002 con el prompt. |
+| I4 | Resuelto (falta la prueba de X-001) | Línea `Agente:` en CLAUDE.md:50, AGENTS.md:34 y PROTOCOLO:33, y en los dos commits nuevos. Cabecera del veredicto con su sha (PROTOCOLO:113, AGENTS.md:36). «No fusionas PR nunca» (AGENTS.md:35). X-001 y AGENTS.md:107 piden probar commit y push desde el sandbox. |
+| I5 | Resuelto | P-008 y P-017, en «No, hasta que decidas»; producto-v2 §11 y §14. En datos-publicos: el §3 («No, gracias» no envía nada), el §10 (sin balizas por defecto y, si se aprueban, por el relé) y un contador estático que carga todo el mundo. Además, legal.md LS5 y AGENTS.md:83. |
+| I6 | Resuelto | La pantalla del §3 nombra la importancia (que ahora viaja con ruido: p = 0,649 con k = 5, recalculado), el riesgo para el perfil, la conservación de 120 + 30 días, la reconfirmación a las 24 h y la cancelación al borrar. La fila de la donación del mapa de legal.md ya habla de registros individuales en la cola. También X-301 y DP-11. |
+| I7 | Resuelto, con riesgo residual declarado | datos-publicos §0, §1 y §8.3 (por grupo, solo repartos; ninguna media de eje por grupo), DP-05, P-012 y A19. El §8.3 reconoce que con los valores de las opciones aún se podría rehacer una media, y lo lleva a R4 y al abogado. |
+| I8 | Resuelto | P-014, los §2 y §10 de datos-publicos, producto-v2 §6.6 y X-401 («solo en el entorno privado»). |
+| I9 | Resuelto como análisis; el permiso, pendiente de Guille | legal.md §3.9 (PI1 a PI4), regla 8 del §1 y preguntas A31 y A32. C-112, con C-303 dependiendo de ella. P-027 y ESTADO.md:19, con plan B (solo CIS e INE). |
+| I10 | Resuelto en diseño | datos-publicos §6.3 (fichas anónimas tipo Privacy Pass y la prueba de trabajo descrita con honestidad), R8 «medio», DP-09 y A29. |
+| I11 | A medias (aceptado como tarea) | `git ls-files fuentes/investigacion stats/simulaciones` no devuelve nada. Los textos ya citan esas rutas y dan las cifras por provisionales; P-026 y C-114 esperan a Guille. Ver N7. |
+| I12 | Resuelto | producto-v2:115 reconoce el sesgo del signo y fija reglas; brief §4, «Polos en pantalla»; C-201, con orientación equilibrada y su prueba; X-203. |
+| I13 | Resuelto | AGENTS.md:84, con ejemplos de varios lados (incluido Vox) y un criterio. C-108 en P0, con criterio simétrico y como dependencia de C-202, C-208 y X-202. |
+| I14 | Resuelto | En legal.md: dictámenes L1 a L3, preguntas A1 a A33 y fuentes [L1] a [L62], con una nota para no confundirlos; en datos-publicos, fuentes [D1] a [D44]. P-018 remite a A9. Queda un detalle cosmético (N10). |
+| I15 | Resuelto | Las cinco referencias están corregidas, y `tests/coord/ids.test.ts` comprueba que cada C-### y X-### citado existe (no que sea el correcto). |
+| I16 | Resuelto | X-207, X-305, X-306, C-208, C-209, P-022 y X-105 continuo; los textos de la interfaz son de Claude (AGENTS.md:48). Ver N6. |
+| I17 | Resuelto | C-110, C-111, C-601, C-202, C-203, C-205 y C-304 corregidas; X-103 depende de C-101 y P-025; X-202 a X-204 van tras X-201, y X-401 tras C-403. |
+| I18 | Resuelto | F4 pasa a P1, del 8 al 28-feb (tableros y producto-v2 §13). P-004 tiene partida de evaluación, y ESTADO, fecha límite y plan B para cada dependencia humana. Ver N8. |
+| M1 | Resuelto | Ahora marca las importaciones de varias líneas, las reexportaciones, `import 'zod'`, `Date()`, `globalThis[…]` y una regla escondida tras una URL; lo cubre `tests/scripts/limites.test.ts`. Quedan casos rebuscados (`new Date` sin paréntesis, `Reflect.get(globalThis, …)`) que no paran ni el comprobador ni los tipos. |
+| M2 | A medias | Hechas: la limpieza de archivados, el comentario de .gitignore, las pruebas de worktrees y de JSON corrupto, y `--tarea inicio`. La carrera sigue (N1). |
+| M3 | Casi resuelto | Regla única en datos-publicos §9, a la que remiten legal.md y producto-v2 §9; queda producto-v2:61 (N9). |
+| M4 | Resuelto | legal.md §7 (disp. adic. 7.ª LOREG, voto el día 47) y A28; producto-v2 §9. |
+| M5 | Resuelto | Cautelas en P-018, A8, A9, RG4 y RG6; EL4, reformulada; AC1, en WCAG 2.2. Queda una referencia de sección equivocada (N10). |
+| M6 | Resuelto | C-305, la regla 3 del §1 de legal.md y RG3: el Worker de IA va fuera de Access. |
+| M7 | Resuelto | producto-v2:71, datos-publicos §4.1 y C-101. |
+| M8 | Resuelto | datos-publicos §4.2 («tamaño del municipio») y §8.3 (D07 nunca por zona). |
+| M9 | Resuelto (decide Guille) | P-023. |
+| M10 | Resuelto | legal.md, análisis de LO1: el plan B (c) lleva salvaguardas. |
+| M11 | Resuelto | legal.md: fila «Repo privado» del mapa, regla 9 del §1 y pregunta A33; PROCEDENCIA, con las exclusiones y los datos personales. |
+| M12 | Resuelto | El importador calcula la ruta desde el script, falla sin sumas y avisa de lo sobrante. |
+| M13 | No | spec/ia.md §3 sigue con 50 testers; C-105 lo rehará al decidir P-018. |
+| M14 | Resuelto | ESTADO.md:3 en ámbar; la tabla incluye P-004 y el lanzamiento de Codex. Ver N5. |
+| M15 | Resuelto | X-104; AGENTS.md:55 y :98; P-002 con A-003; CLAUDE.md:66 y PROTOCOLO §11. |
+| M16 | Resuelto | PROTOCOLO:43 (`gh pr update-branch`) y §11 (e2e solo en Ubuntu). |
+| M17 | Resuelto | AGENTS.md:53 y PROTOCOLO §11. |
+| M18 | Resuelto | PROTOCOLO §1, P-013, C-305 y AGENTS.md:58 y :61. |
+| M19 | Resuelto | producto-v2:156, PROCEDENCIA y CLAUDE.md:62. |
+| M20 | Resuelto | brief §3 y §4. |
+| M21 | No | C-006 solo dice «`/goal` entregada a Guille»; falta la condición. |
+| M22 | Resuelto | .gitattributes. |
+| M23 | Resuelto | P-024, legal.md FJ4 y A30. |
+
+### Lo que queda
+
+| Gravedad | Archivo y línea | Problema | Cómo reproducirlo o comprobarlo | Corrección propuesta |
+| --- | --- | --- | --- | --- |
+| Importante (N1) | scripts/cerrojo.mjs:177-198 y :278-284 | Dos fallos del cerrojo corregido. (a) **Carrera:** si otro proceso escribe un cerrojo nuevo entre el `buscar` y el `leer(ruta)`, esta sesión lo lee, no comprueba que esté vigente, lo archiva y escribe el suyo: quedan dos ganadores. (b) **Vinculación indebida:** el hook vincula el cerrojo a cualquier sesión cuyo comando contenga «tomar claude», aunque ese `tomar` haya fallado. Si el cerrojo vigente no estaba vinculado (sesión sin hooks, o tomado a mano) y tiene menos de 5 min, la sesión perdedora lo renueva y, al cerrarse, lo borra con la ganadora todavía trabajando. | Repo temporal. (a) 40 rondas de 6 `tomar` simultáneos sobre un cerrojo caducado: en 2, dos ganadores. (b) Cerrojo tomado sin hook; `tomar` de S2, que sale 3; su hook PostToolUse deja `sesion_claude = S2`, y su SessionEnd borra el cerrojo. | (a) Tras `const actual = leer(ruta)`, si `vigente(actual)`, salir con 3. (b) Vincular solo si `tool_response` contiene `actual.sesion`, la sesión que imprime un `tomar` correcto. Pruebas de las dos cosas. Antes de reactivar la tarea programada. |
+| Importante (N2) | AGENTS.md:17-18; coord/PROTOCOLO.md:54 y §5 | Codex no tiene renovación automática y ahora tendrá una ejecución cada hora (B4). Si una sesión larga de Codex (el `/goal` de diseño) pasa 90 min sin renovar, la ejecución horaria toma el cerrojo, y la recuperación del §5 commitea como WIP el trabajo vivo de la otra sesión. Es el riesgo de B2, ahora del lado de Codex. | Leer AGENTS.md:17 junto con los pasos 1 a 4 del §5 del protocolo. | Antes de crear la ejecución horaria de Codex: no recuperar una copia sucia si algún archivo del worktree cambió hace menos de 60 min o si el cerrojo caducó hace menos de 3 h; en ese caso, terminar sin tocar nada y anotarlo en el buzón. Y en ESTADO: no crear la ejecución horaria mientras haya un `/goal` de Codex abierto. |
+| Menor (N3) | CLAUDE.md:22; AGENTS.md:19; coord/PROTOCOLO.md:29 | La sincronización «en una sola orden» encadena con `&&`, y Windows PowerShell 5.1, la única instalada (no hay `pwsh`), lo rechaza: «El token '&&' no es un separador de instrucciones válido en esta versión». | `Invoke-Expression 'git --version && git --version'` en PowerShell 5.1. | Tres órdenes separadas, o un script de npm con Node (`npm run sincronizar`). |
+| Menor (N4) | CLAUDE.md:12-17; AGENTS.md:14-16 | Solo se dice qué hacer con las salidas 0 y 3 del cerrojo; nada para la 2 (error) ni para la 1 (por ejemplo, `node` lanzado desde otra carpeta). | Leer las líneas citadas. | «Con cualquier otra salida, termina sin tocar nada.» |
+| Menor (N5) | coord/ESTADO.md:9; coord/TABLERO-claude.md:14 | ESTADO pide a Guille pulsar hoy «Ejecutar ahora», mientras C-006 dice que la tarea se reactiva tras fusionar F0. Si la ejecuta con el cerrojo libre, trabajará el tablero antes de la fusión y sin N1 corregido. | Leer las dos líneas. | Modo Auto hoy; «Ejecutar ahora», solo como prueba mientras la sesión actual tenga el cerrojo; activarla tras fusionar F0 y corregir N1. |
+| Menor (N6) | coord/TABLERO-codex.md:43 (X-306) | X-306 junta el aviso a testers, que hace falta el 15-ene, con las páginas legales, y depende de C-603 (textos del lanzamiento, después del 12-feb). | Leer la fila. | Separar el aviso a testers y hacerlo depender de C-111 y C-501. |
+| Menor (N7) | spec/datos-publicos.md:376 (DP-21, P0); coord/TABLERO-claude.md:33 (C-114, P1); coord/PREGUNTAS.md:38 (P-026) | La misma tarea tiene prioridades distintas, y las investigaciones están en una carpeta temporal que puede borrarse: si se pierden, las cifras provisionales se quedan sin respaldo. | `git ls-files fuentes/investigacion stats/simulaciones` no devuelve nada. | C-114 a P0 y P-026 en «Lo que tiene que hacer Guille», para hoy o mañana. |
+| Menor (N8) | coord/PREGUNTAS.md:12 (P-004); coord/TABLERO-claude.md:53-56 | La partida de evaluación (unos 100 $) cuenta 2.000 generaciones, pero C-301 (1.000), C-302 («ídem», otras 1.000) y C-304 (500 pares, 1.000) suman unas 3.000: unos 150 $ con la API por lotes. | Sumar los criterios de las tres tareas. | Ajustar la partida o el número de generaciones. |
+| Menor (N9) | spec/producto-v2.md:61 | Sigue diciendo que no se publica ningún dato agregado «del 18 al 22-may», cuando la regla única (datos-publicos §9) congela hasta las 0:00 del 24. | Leer la línea. | Remitir al §9. |
+| Menor (N10) | spec/legal.md:62 (RG4); spec/datos-publicos.md:179 y :399 | RG4 cita «producto-v2 §4», pero la conservación está en la tabla del §5 y en el §7. «D1» es a la vez la base de datos de Cloudflare y la fuente [D1], y «L1», un dictamen y la fuente [L1]. | Leer las líneas. | Corregir la sección y usar prefijos de fuente distintos (por ejemplo, [FL1] y [FD1]). |
+| Menor (N11) | .github/pull_request_template.md; coord/TABLERO-claude.md:14 (C-006); spec/ia.md §3 | La plantilla del PR no tiene sitio para los commits arrastrados (PROTOCOLO:38) ni para la cabecera del veredicto con su sha. Siguen abiertos M21 (condición del `/goal`) y M13 (50 testers en ia.md). | Leer la plantilla. | Añadirlo a la plantilla y resolver lo demás como tareas. |
+| Menor (N12) | .claude/settings.json; CLAUDE.md:19 | No consta si las herramientas que usa un subagente llegan al hook con el `session_id` de la sesión principal. Si no, un subagente que trabaje más de 90 min deja caducar el cerrojo de la sesión que lo espera. | La documentación de hooks dice que los eventos de subagentes llevan `agent_id`, pero no qué `session_id`. | En la primera sesión real, comprobar con `estado` que el latido avanza durante un subagente largo; si no, renovar a mano antes de lanzarlo. |
+
+### Condiciones para fusionar
+
+1. Mover `pr-claude-F0` a 30162a0d6ce78e2b44b37ac403ea2be452007e76 y esperar a que la CI pase en Ubuntu y en Windows.
+2. Listar en el cuerpo del PR los commits de otras tareas que arrastra (C-105 y C-107), como pide PROTOCOLO:38.
+3. Fusionar exactamente ese commit: `gh pr merge 1 --merge --match-head-commit 30162a0d6ce78e2b44b37ac403ea2be452007e76`.
+4. Lo pendiente va en PR posteriores:
+   - las tareas, en los tableros y en PREGUNTAS, sin revisión cruzada;
+   - los arreglos del cerrojo y de las reglas (N1, N2, N3 y N4), con revisión.
+5. Corregir N1 antes de reactivar la tarea programada, y N2 antes de crear la ejecución horaria de Codex.
+
+VEREDICTO: se puede fusionar

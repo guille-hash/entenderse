@@ -11,7 +11,7 @@ Formato y reglas en `coord/PROTOCOLO.md` §8. Orden: P0 antes que P1 y respetand
 | C-003 | P0 | `CLAUDE.md`, `AGENTS.md`, protocolo, tableros, preguntas, estado y buzón de Codex | C-001 | Revisión independiente con veredicto «se puede fusionar» | en revisión (PR #1) |
 | C-004 | P0 | `spec/producto-v2.md`, `spec/datos-publicos.md`, `spec/legal.md`, `spec/ia.md` y `design/brief.md` | C-001 | Ídem | en revisión (PR #1) |
 | C-005 | P0 | Paquete de datos del 29-N en `fuentes/manual29n/`, con SHA-256 y procedencia | — | 310 archivos cuadran con `SHA256SUMS.txt`; `PROCEDENCIA.md` escrito | hecho |
-| C-006 | P0 | Tarea programada de cada hora, hooks del cerrojo y línea `/goal` de F1 | C-003 | Tarea reactivada tras fusionar F0; con el cerrojo ocupado termina sin tocar nada; `/goal` entregada a Guille | en curso |
+| C-006 | P0 | Tarea programada de cada hora, hooks del cerrojo y línea `/goal` de F1 | C-003 | Tarea reactivada tras fusionar F0; con el cerrojo ocupado termina sin tocar nada; `/goal` entregada a Guille, con esta condición: C-101 a C-104 en PR con la CI en verde (o en «hecho»), las demás P0 de F1 hechas o bloqueadas por una puerta, `npm run check` en verde y un tope de 60 turnos | en curso |
 
 ## F1 · Cimientos (2–11 dic) · sale cuando Guille elige la dirección de diseño (puerta 2)
 
@@ -30,7 +30,7 @@ Formato y reglas en `coord/PROTOCOLO.md` §8. Orden: P0 antes que P1 y respetand
 | C-111 | P0 | **Paquete de la beta para el abogado** (dictamen L1): condiciones de la beta, aviso a testers por capas, consentimiento de la IA, flujo de datos con Cloudflare y el proveedor de IA, registro de actividades y EIPD breve del informe con IA | — | Entregado antes del 18-dic, para el dictamen del 8-ene | pendiente |
 | C-112 | P0 | **Licencias y reutilización:** condiciones de uso de los datos y textos del CIS, More in Common, el INE y los programas (con `spec/legal.md`), y qué permisos hay que pedir, que pide Guille | — | Tabla con fuente y fecha; permisos pedidos o no necesarios antes del 8-ene | en curso: análisis en `spec/legal.md` §3.9; falta el borrador para More in Common (P-027) |
 | C-113 | P0 | **Prueba de los IDs de tareas:** cada C-### o X-### citado en los documentos existe en un tablero | — | `npm run check` la ejecuta | hecho (1-dic) |
-| C-114 | P1 | **Investigaciones al repo:** copiar byte a byte las investigaciones legal y de datos públicos a `fuentes/investigacion/` y los scripts que sostienen sus cifras a `stats/simulaciones/` (DP-21) | P-026 | Cada «cálculo propio» y cada cita de las investigaciones apunta a un archivo del repo | bloqueada (OK de Guille) |
+| C-114 | P0 | **Investigaciones al repo:** copiar byte a byte las investigaciones legal y de datos públicos a `fuentes/investigacion/` y los scripts que sostienen sus cifras a `stats/simulaciones/` (DP-21) | P-026 | Cada «cálculo propio» y cada cita de las investigaciones apunta a un archivo del repo | bloqueada (OK de Guille) |
 
 ## F2 · De los casos al mapa (9–22 dic) · sale cuando Guille revisa el banco (puerta 3)
 

@@ -35,6 +35,6 @@ Fuente: página de precios de Anthropic, https://platform.claude.com/docs/en/abo
 
 ## 3. Tope de gasto
 
-- **Beta (D-016):** con 50 testers y dos recorridos completos cada uno, salen unos 27 $. Propuesta de tope para toda la beta: **50 $**, con alerta al 80 %. Pregunta P-004.
+- **Beta (D-016):** con 45 testers y dos recorridos completos cada uno, salen unos 25 $. Propuesta de tope para toda la beta: **50 $**, con alerta al 80 %. Pregunta P-004.
 - **Lanzamiento:** el tope mensual se fija antes de abrir, con el uso de la beta medido. El servidor aplica un tope diario y otro mensual. Al llegar al tope, la web pasa a plantillas y lo dice; nunca deja a nadie sin informe.
 - **Control:** el servidor cuenta los tokens que devuelve la API en cada respuesta (`usage`), sin guardar contenido, y corta al llegar al tope. El límite de gasto de la consola de Anthropic es una segunda barrera.

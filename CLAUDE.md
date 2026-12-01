@@ -14,12 +14,13 @@ Vale también para la tarea programada de cada hora, cuyo texto es «Trabaja tu 
         - Si Guille no te está hablando en esta sesión (por ejemplo, porque es la tarea programada), responde solo «Hay otra sesión de Claude activa: termino sin tocar nada.» y termina. No leas más, no ejecutes nada más y no edites.
         - Si Guille te habla en una sesión interactiva, contéstale, pero no escribas en la copia ni hagas commits mientras otra sesión tenga el cerrojo. Proponle esperar o, si la otra sesión está muerta, que lo suelte él con `soltar claude --forzar`.
    2. Si `estado` sale 0, ejecuta `node scripts/cerrojo.mjs tomar claude --tarea inicio`.
-      - Si sale 3, otra sesión ha ganado la carrera: termina sin tocar nada.
+      - Si sale 3, otra sesión ha ganado la carrera, o la copia tiene cambios recientes de una sesión que puede seguir viva: termina sin tocar nada.
       - Si sale 0, guarda la sesión que imprime. Los hooks de `.claude/settings.json` lo vinculan a esta sesión de Claude Code, lo renuevan cada vez que usas una herramienta y lo sueltan al cerrarse.
-   3. Comprueba con `estado` al cerrar tu primera tarea que el latido avanza. Si no avanza (hooks inactivos), renuévalo a mano con `renovar claude <sesión> --tarea "<ID>"` al cerrar cada tarea y al menos cada 30 minutos.
+   3. **Cualquier salida distinta de 0** en `estado` o `tomar` que no sea la 3 (por ejemplo, 2 por un error) también significa no tocar nada: termina y, en la siguiente sesión que funcione, anótalo en `coord/ESTADO.md`.
+   4. **Comprueba con `estado` que el latido avanza** al cerrar tu primera tarea. Si no avanza (hooks inactivos), renuévalo a mano con `renovar claude <sesión> --tarea "<ID>"` al cerrar cada tarea y al menos cada 30 minutos. Renueva también a mano antes de lanzar un subagente largo, porque no está comprobado que sus herramientas lleguen al hook con tu sesión.
 2. **Recuperación:** si la copia no está limpia y en `claude`, aplica la receta de `coord/PROTOCOLO.md` §5 antes de nada.
 3. **Ponte al día:**
-   - `git fetch origin && git pull --no-rebase origin claude && git merge origin/main`.
+   - `npm run sincronizar`: hace `fetch`, `pull` de `claude` y `merge` de `origin/main`, y funciona en cualquier consola.
    - Lee `coord/ESTADO.md`, `coord/DECISIONES.md`, las respuestas nuevas de `coord/PREGUNTAS.md` y las revisiones nuevas.
    - Lee lo de Codex con `git show codex:coord/ESTADO-codex.md`, `git show codex:coord/BUZON-codex.md` y `git show codex:coord/TABLERO-codex.md`; los worktrees comparten refs.
    - Mira los PR abiertos y su CI con `gh pr list` y `gh pr checks <n>`.
