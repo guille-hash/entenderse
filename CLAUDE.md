@@ -33,7 +33,7 @@ Vale también para la tarea programada de cada hora, cuyo texto es «Trabaja tu 
    - PR de Codex pendientes de tu revisión (formato del protocolo §6);
    - entradas nuevas del buzón de Codex: sus preguntas pasan a `coord/PREGUNTAS.md` con un P-### tuyo, y lo que Guille le decidiera, a `coord/DECISIONES.md`;
    - PR que lleven más de 48 horas sin veredicto (protocolo §2).
-2. **Integrar:** fusiona en `main` los PR con la CI en verde y un veredicto «se puede fusionar» de su mismo commit, con `gh pr merge <n> --merge --match-head-commit <sha> --author-email 278729780+guille-hash@users.noreply.github.com` (sin el correo real de Guille, porque el repo es público), y borra después la rama remota (protocolo §2).
+2. **Integrar:** fusiona en `main` los PR con la CI en verde y un veredicto «se puede fusionar» de su mismo commit, con `gh pr merge <n> --merge --match-head-commit <sha> --author-email 278729780+guille-hash@users.noreply.github.com` (sin el correo real de Guille, porque el repo es público; si GitHub rechaza esa dirección, no fusiones de ninguna otra forma). Borra la rama remota solo con el PR ya en `MERGED` (protocolo §2).
 3. **Avanzar tu tablero** (`coord/TABLERO-claude.md`) en orden: P0 antes que P1 y respetando las dependencias. Abre un PR en cuanto termines una tarea.
 4. **Cerrar:**
    - `npm run check` en verde;
