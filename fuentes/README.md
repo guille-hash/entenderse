@@ -9,4 +9,5 @@ Originales que alimentan los datos de Entenderse. Reglas:
 
 | Carpeta | Qué es |
 | --- | --- |
-| `manual29n/` | Paquete de datos del «Manual del votante 29-N, síntesis 1.2» (corte 23-nov-2026) |
+| `manual29n/` | Solo un aviso: el paquete del manual del 29-N vive en el repo privado `entenderse-fuentes` (D-025) |
+| `investigacion/` | Investigaciones legal y de datos públicos del 1-dic-2026 |

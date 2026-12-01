@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 /**
- * Copia al repo el paquete de datos del «Manual del votante 29-N, síntesis 1.2»
- * desde la carpeta de trabajo de Guille, sin tocar el original, y deja un
- * manifiesto con el tamaño y el SHA-256 de cada archivo.
+ * Copia el paquete de datos del «Manual del votante 29-N, síntesis 1.2» desde la
+ * carpeta de trabajo de Guille, sin tocar el original, al repo PRIVADO de
+ * fuentes (por defecto ../entenderse-fuentes/manual29n; D-025), y deja un
+ * manifiesto con el tamaño y el SHA-256 de cada archivo. Nunca escribe en el
+ * repo público: el paquete contiene datos personales de personas candidatas.
  *
- * Uso: node factory/importar-manual29n.mjs [--origen <ruta>] [--simular]
+ * Uso: node factory/importar-manual29n.mjs [--origen <ruta>] [--destino <repo privado>] [--simular]
+ *      (también se puede indicar el repo privado con la variable ENTENDERSE_FUENTES)
  *
  * Qué entra: el paquete oficial de la síntesis y las tablas de método (CSV, MD,
- * PY y JSON). Qué no entra, y por qué, está en fuentes/manual29n/PROCEDENCIA.md.
+ * PY y JSON). Qué no entra, y por qué, está en manual29n/PROCEDENCIA.md del repo privado.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -22,8 +25,14 @@ const valor = (nombre) => {
   return i === -1 ? undefined : args[i + 1];
 };
 const origen = path.resolve(valor('--origen') ?? path.join(os.homedir(), 'Documents', 'manual29n'));
-const destino = path.join(RAIZ, 'fuentes', 'manual29n');
+const fuentesPrivadas = path.resolve(valor('--destino') ?? process.env.ENTENDERSE_FUENTES ?? path.join(RAIZ, '..', 'entenderse-fuentes'));
+const destino = path.join(fuentesPrivadas, 'manual29n');
 const simular = args.includes('--simular');
+
+if (!path.relative(RAIZ, destino).startsWith('..')) {
+  console.error(`Me niego a escribir el paquete del manual dentro del repo público (${destino}): va al repo privado de fuentes (D-025).`);
+  process.exit(1);
+}
 
 const REGLAS = [
   { dir: 'sintesis/paquete_datos' },
@@ -114,7 +123,9 @@ if (!simular) fs.writeFileSync(path.join(destino, 'MANIFIESTO.csv'), filas.join(
 
 // Avisa de lo que sobra en el destino (ya no está en el origen); no lo borra.
 if (fs.existsSync(destino)) {
-  const esperados = new Set(seleccion.map((r) => relativa(r)).concat(['MANIFIESTO.csv', 'PROCEDENCIA.md']));
+  const esperados = new Set(
+    seleccion.map((r) => relativa(r)).concat(['MANIFIESTO.csv', 'PROCEDENCIA.md', 'Manual_del_votante_29N_sintesis_1.2.pdf']),
+  );
   const sobrantes = [];
   const recorrerDestino = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

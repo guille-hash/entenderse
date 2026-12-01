@@ -108,3 +108,4 @@ Las reglas operativas de color y de colocación de los polos están en `design/b
 - Pide al principio, mientras Guille esté delante, los permisos o el acceso a internet que vayas a necesitar, porque las ejecuciones programadas pueden no tener red. Comprueba también que puedes hacer commit y push desde tu sandbox (X-001): el directorio de git del worktree está en `C:\Users\Guille\Projects\criterio-web\.git`.
 - **Sin cuota:** commit «WIP <ID>: …» en `codex` (nunca en `main`), nota en `coord/ESTADO-codex.md` y suelta el cerrojo. Si no puedes, caduca solo a los 90 minutos.
 - **Hechos actuales,** con fuente abierta y fecha, nunca de memoria.
+- **Repo público (D-025):** nada de datos personales ni secretos. El paquete del manual del 29-N está en el repo privado `entenderse-fuentes` (`C:\Users\Guille\Projects\entenderse-fuentes`): puedes leerlo para auditar (X-106) si tu sandbox te deja, pero nunca copies nada de allí a este repo.

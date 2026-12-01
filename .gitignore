@@ -24,3 +24,8 @@ test-results/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Fuentes privadas: viven en el repo privado entenderse-fuentes (D-025)
+fuentes/manual29n/*
+!fuentes/manual29n/README.md
+base/manual29n/*.pdf

@@ -23,7 +23,7 @@ Base: la investigación legal del 1-dic-2026 (`fuentes/investigacion/investigaci
 6. Nada agregado que se lea como apoyo a partidos. Ningún dato agregado publicado durante la congelación electoral (spec/datos-publicos.md §9: del 18 al 23-may-2027; la veda legal es del 18 al 22).
 7. Sin analítica, balizas, píxeles, fuentes, CDN ni scripts de terceros; sin cookies innecesarias.
 8. Ni gráficos, ni tablas, ni microdatos, ni citas literales de More in Common sin su permiso escrito (§3.9).
-9. El repo no se hace público sin retirar antes los datos personales de candidatos de `fuentes/manual29n`.
+9. El repo es público desde el 1-dic-2026 y sin los datos personales de candidatos: el paquete del manual se retiró de todo su historial y vive en el repo privado `entenderse-fuentes` (D-025). Nada de ese repo se copia al público.
 10. Sin el OK escrito de Guille: ni textos legales publicados, ni condiciones aceptadas, ni contratos, ni permisos pedidos, ni despliegue en abierto (D-021).
 
 ## 2. Mapa del tratamiento por etapas
@@ -32,7 +32,7 @@ R = responsable; E = encargado. Bases: propuesta para el abogado. A = pregunta d
 
 | Etapa y tratamiento | Datos | Dónde y quién | Conservación | Base propuesta |
 | --- | --- | --- | --- | --- |
-| **Repo privado (ya)** · Archivo `fuentes/manual29n` | Nombre, candidatura, provincia, puesto y probabilidad de escaño de 3.820 personas candidatas; 1.131 entradas de currículo, algunas sobre su gestión; equipos por persona. La web no los usa (`fuentes/manual29n/PROCEDENCIA.md`) | Repo privado en GitHub y su CI (E; contrato sin revisar). R: Guille | Se retiran antes de hacer público el repo | Art. 6.1.f (trazabilidad del manual). Sin informar a cada persona por esfuerzo desproporcionado (art. 14.5.b), con medidas: repo privado, sin uso y retirada (A33) |
+| **Repo privado `entenderse-fuentes`** · Archivo del manual | Nombre, candidatura, provincia, puesto y probabilidad de escaño de 3.820 personas candidatas; 1.131 entradas de currículo, algunas sobre su gestión; equipos por persona. La web no los usa (`manual29n/PROCEDENCIA.md` del repo privado) | Repo privado en GitHub y su CI (E; contrato sin revisar). R: Guille | Retirados del repo público, también de su historial (D-025) | Art. 6.1.f (trazabilidad del manual). Sin informar a cada persona por esfuerzo desproporcionado (art. 14.5.b), con medidas: repo privado aparte, sin uso y fuera del repo público (A33) |
 | **Beta (15-ene-2027)** · Acceso | Correos invitados; en cada acceso, correo, IP, país y hora | Cloudflare Access (E). R: Guille, persona física (D-004) | Registros de Access: 24 h en el plan gratuito [FL38], [FL39] | Art. 6.1.b (condiciones de la beta) o 6.1.a (A4) |
 | Beta · Uso de la web | Respuestas, texto libre y resultados | Solo en el dispositivo | Hasta que la persona los borre | ¿Hay responsable? (A3). Almacenamiento local exento (art. 22.2 LSSI) |
 | Beta · Informe con IA y lector de texto libre | Opciones, palabras libres y posición por eje, sin partidos (spec/producto-v2.md): opiniones políticas (art. 9 RGPD). En tránsito, la IP. Requisito: el Worker de IA va fuera de Access, que le añadiría un token con el correo [FL40] | Navegador → Worker (Cloudflare, E) → API de Anthropic (E; contrata Anthropic Ireland). Inferencia en cualquier país o solo en EE. UU.; reposo en EE. UU. [FL28] | Worker: nada, con sus registros desactivados [FL36]. Anthropic: hasta 30 días sin acuerdo de retención cero; 2 años si marca abuso [FL26], [FL27] | Arts. 6.1.a y 9.2.a, consentimiento explícito y separado, sujeto al art. 9.1 LOPDGDD (A1) |

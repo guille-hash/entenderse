@@ -1,6 +1,6 @@
 # Estado · Entenderse
 
-**Fase actual:** F0 Arranque → F1 Cimientos · **Calendario:** beta el 15-ene, lanzamiento el 1-mar · **Semáforo:** ámbar. `main` sigue sin protección real hasta que haya GitHub Pro, Codex aún no ha empezado, y faltan el abogado, el politólogo y los fundadores.
+**Fase actual:** F0 Arranque → F1 Cimientos · **Calendario:** beta el 15-ene, lanzamiento el 1-mar · **Semáforo:** ámbar. el repo es público y `main` está protegida desde el 1-dic (D-025); Codex aún no ha empezado, y faltan el abogado, el politólogo y los fundadores.
 
 ## Lo que tiene que hacer Guille, con fecha límite y plan B
 
@@ -8,7 +8,6 @@
 | --- | --- | --- | --- |
 | 1 | Poner la tarea programada «Entenderse · Claude trabaja su tablero» en modo Auto (Programadas → editar). Claude la reactivó el 1-dic al fusionar el PR #2. Después pulsa «Ejecutar ahora»: si hay otra sesión de Claude activa, debe terminar sin tocar nada; si no, empieza a trabajar F1 | Hoy | Sin modo Auto, cada ejecución se para a pedir permiso |
 | 2 | Lanzar Codex (su rama ya está al día con `main`): en la app de Codex, proyecto `C:\Users\Guille\Projects\criterio-web-codex` (rama `codex`), pegando `base/semilla/PROMPT-codex.md`. Crear después su ejecución cada hora con el texto «Trabaja tu tablero según AGENTS.md y coord/PROTOCOLO.md.» | 2-dic | Sin Codex no hay diseño ni revisiones; un PR que espere 48 h se te pregunta (protocolo §2) |
-| 3 | GitHub Pro (P-003) | Esta semana | `main` protegida solo por el protocolo |
 | 4 | Cuenta de Cloudflare y autorización A-003 (P-002) | 11-dic | Sin vista previa privada; si no está el 8-ene, la beta se retrasa |
 | 5 | Pedir presupuesto a abogados esta semana y elegir uno (P-005) | 11-dic | Sin dictamen el 8-ene, la beta va con plantillas (P-019) |
 | 6 | Politólogo (P-006) | 22-dic | Las posiciones de la beta van marcadas como pendientes de validación (P-022) |
@@ -28,7 +27,8 @@
   - paquete del 29-N verificado;
   - especificaciones (producto, IA, legal y datos públicos) y brief de diseño;
   - registrador elegido (DonDominio) y coste de la IA estimado;
-  - revisión independiente con sus bloqueos corregidos.
+  - revisión independiente con sus bloqueos corregidos;
+  - repo público y limpio con `main` protegida, y las fuentes con datos personales en el repo privado `entenderse-fuentes` (D-025).
 - **Siguiente:** C-101 (contrato de datos), C-104 (resultados del 29-N), C-106 (revisores), C-110 (estatutos), C-111 (paquete de la beta para el abogado) y C-112 (licencias).
 - **Bloqueos:** ninguno técnico; las dependencias humanas están arriba.
 

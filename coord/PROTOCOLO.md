@@ -20,7 +20,7 @@ Reglas comunes de los dos agentes. Las propias de cada uno están en `CLAUDE.md`
 
 ## 2. Ramas, worktrees y PR
 
-- **`main`:** solo entra por PR, con la CI en verde (`comprobar (ubuntu-latest)` y `comprobar (windows-latest)`) y con la revisión cruzada del commit exacto que se fusiona. Nadie hace push directo a `main` ni fuerza el push en ramas compartidas. Mientras Guille no contrate GitHub Pro, lo garantiza este protocolo; después, también la protección de la rama (`.github/proteccion-main.json`).
+- **`main`:** solo entra por PR, con la CI en verde (`comprobar (ubuntu-latest)` y `comprobar (windows-latest)`) y con la revisión cruzada del commit exacto que se fusiona. Nadie hace push directo a `main` ni fuerza el push en ramas compartidas. Lo garantizan este protocolo y la protección de la rama en GitHub (`.github/proteccion-main.json`), activa desde que el repo es público (D-025).
 - **Ramas de trabajo, de larga vida:**
   - `claude`, en `C:\Users\Guille\Projects\criterio-web`;
   - `codex`, en `C:\Users\Guille\Projects\criterio-web-codex` (worktree del mismo repo).
@@ -164,6 +164,7 @@ Los dos se actualizan al cerrar cada sesión.
 
 ## 11. Seguridad, privacidad y dependencias
 
+- **Repo público (D-025):** nada de datos personales, secretos ni fuentes en bruto. Las fuentes con datos personales o de terceros viven en el repo privado `entenderse-fuentes` (`C:\Users\Guille\Projects\entenderse-fuentes`); la fábrica las lee de allí y al repo público solo pasa lo transformado y sin datos personales. `npm run check` falla si vuelven a entrar.
 - **Nunca en el repo:** secretos (claves, tokens, `.env`) ni datos personales reales de usuarios. Los datos de prueba son sintéticos.
 - **Las claves y secretos de los servicios los pone Guille,** sin que los vea un agente.
 - **Nada del repo privado se sube a servicios de terceros** sin autorización, salvo GitHub y la CI.
