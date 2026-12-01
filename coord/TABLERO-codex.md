@@ -38,7 +38,7 @@ Primera versión preparada por Claude el 1-dic; a partir de aquí lo mantiene Co
 
 | ID | P | Tarea | Depende de | Criterio de hecho | Estado |
 | --- | --- | --- | --- | --- | --- |
-| X-401 | P0 | **Pantalla de donación y panel con datos sintéticos:** variantes del mensaje, «Aportar mis respuestas» y «No, gracias» con el mismo peso visual, contador y enlace; sin datos reales (D-015) | C-402 | e2e y capturas | pendiente |
+| X-401 | P0 | **Pantalla de donación y panel con datos sintéticos** (DP-11, DP-12 y DP-16 de `spec/datos-publicos.md` §12): texto del §3, variantes del mensaje, «Aportar mis respuestas» y «No, gracias» con el mismo peso visual, contador y enlace. Cada gráfico e imagen lleva la marca «Datos inventados para la demostración». Sin datos reales (D-015) | C-402 | e2e de igualdad visual de los botones y capturas | pendiente |
 
 ## F5 · Beta privada (15 ene–7 feb)
 

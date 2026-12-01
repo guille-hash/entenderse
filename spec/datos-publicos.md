@@ -2,7 +2,7 @@
 
 **Entenderse** (antes «Criterio y Empatía») · `spec/datos-publicos.md` · v0.1 · 1-dic-2026
 
-Borrador de Claude para Guille y el abogado (D-017). Mandan DECISIONES.md (D-002, D-012, D-015, D-019, D-022). Base: investigaciones de datos públicos y legal del 1-dic-2026. «Cálculo propio»: fórmulas exactas o simulación con sus scripts. [no verificado]: sin confirmar en fuente abierta.
+Borrador de Claude para Guille y el abogado (D-017). Mandan DECISIONES.md (D-002, D-012, D-015, D-019, D-022 y D-023). Base: investigaciones de datos públicos y legal del 1-dic-2026. «Cálculo propio»: fórmulas exactas o simulación con sus scripts. [no verificado]: sin confirmar en fuente abierta.
 
 ## 0. Cifras propuestas
 
@@ -10,7 +10,7 @@ Borrador de Claude para Guille y el abogado (D-017). Mandan DECISIONES.md (D-002
 |---|---|
 | Ruido | k-RR por pregunta, ε = 2 (respuesta real con p = 0,55–0,60) |
 | Contexto | Núcleo exacto (edad 4, sexo, zona NUTS-1, estudios 3) y una extra sorteada con ε = 3 |
-| Servidor | Relé OHTTP de otra entidad; sin registros; contadores que suben en lotes de 11 |
+| Servidor | Relé OHTTP de otra entidad; sin registros de acceso; contadores que suben en lotes de 11 |
 | Umbral | n ≥ 100 y n_eff ≥ 100; «orientativo» si n_eff < 300 |
 | Congelación | De D−5 a D+1; en 2027, del 18 al 23 de mayo |
 | Indicador | Sí / vistas; 1.300 vistas por variante para detectar 5 pp |
@@ -38,7 +38,7 @@ Al final, con el resultado ya visto, una vez por versión del banco. Tras «No, 
 > **Se envía:** la opción que elegiste en cada caso; tu edad, sexo, zona y estudios por tramos; y un dato más de tu situación, elegido al azar.
 > **Antes de salir,** tu dispositivo cambia al azar entre 4 y 5 de cada 10 respuestas. Ninguna respuesta suelta dice lo que contestaste; el conjunto sigue siendo fiable.
 > **No se envía:** ni tu IP, ni tu nombre, ni la hora, ni lo que escribiste, ni tu resultado, ni tu cercanía a ningún partido.
-> **Cómo llega:** por un intermediario de otra entidad que borra tu IP. Nuestro servidor no guarda registros.
+> **Cómo llega:** a través de un intermediario de otra entidad, para que tu IP no llegue a nuestro servidor, que tampoco anota quién se conecta.
 > **Después:** sale en unos minutos y hasta entonces puedes cancelarlo. Una vez enviado no podemos encontrarlo ni borrarlo, porque no sabemos cuál es el tuyo.
 > Solo para mayores de 18 años. [Ver exactamente qué se enviaría]
 > Al pulsar «Aportar mis respuestas» aceptas que tratemos estas respuestas, que reflejan opiniones políticas, solo para estadísticas públicas agregadas.
@@ -68,7 +68,7 @@ Al final, con el resultado ya visto, una vez por versión del banco. Tras «No, 
 - **Categorías:** las 4 o 5 opciones, «no lo tengo claro» y «sin respuesta cerrada» (saltada, o texto propio sin opción confirmada). El texto nunca sale. La importancia por bloque, si existe, viaja igual.
 - **No va la posición en los ejes:** se recalcula en el servidor; enviarla anularía el ruido.
 
-**Qué preguntas vio.** Si el recorrido depende de las respuestas, como la exprés adaptativa del plan de octubre, saber qué preguntas vio la persona revela respuestas sin ruido. Modo A (recorrido no adaptativo): un mapa de bits en claro. Modo B: viajan todas las del banco y «sin respuesta cerrada» entra en el sorteo. Error típico de una opción del 20 % con 2.000 donantes y k = 7 (cálculo propio):
+**Qué preguntas vio.** Si el recorrido depende de las respuestas, como la exprés adaptativa del plan de octubre, saber qué preguntas vio la persona revela respuestas sin ruido. Modo A (recorrido no adaptativo): un mapa de bits en claro. Modo B (adaptativo): viajan todas las del banco y «sin respuesta cerrada» entra en el sorteo. Error típico de una opción del 20 % con 2.000 donantes y k = 7 (cálculo propio):
 
 | Pregunta vista por | Modo A | Modo B |
 |---|---|---|
@@ -86,7 +86,7 @@ Al final, con el resultado ya visto, una vez por versión del banco. Tras «No, 
 | Sexo | Mujer, hombre, prefiero no decirlo | Exacta | «Otro» crearía celdas de una persona |
 | Zona NUTS-1 | Noroeste, Noreste, Madrid, Centro, Este, Sur (con Ceuta y Melilla), Canarias; prefiero no decirlo (y quien vive fuera) | Exacta | 19 comunidades disparan la unicidad |
 | Estudios | Hasta ESO; Bachillerato o FP media; superiores | Exacta | CINE 0–2, 3–4 y 5–8, como el INE |
-| Una extra sorteada | Municipio (hasta 10.000, hasta 100.000, más); situación laboral (trabaja, en paro, jubilada, otra); vivienda (propiedad, alquiler, otra) | k-RR, ε = 3 | Sin ruido dejaría entre el 36 % y el 58 % de los registros en celdas de menos de 11 con 10.000 donantes |
+| Una extra sorteada | Municipio (hasta 10.000, hasta 100.000, más); situación laboral (con empleo, en paro, jubilación o pensión, otra); vivienda (propiedad, alquiler, otra) | k-RR, ε = 3 | Sin ruido dejaría entre el 36 % y el 58 % de los registros en celdas de menos de 11 con 10.000 donantes |
 
 La comunidad entra como cuarta extra desde 20.000 donantes. **Nunca:** año de nacimiento, municipio, código postal, ingresos, patrimonio, origen, pertenencia, medios ni termómetro.
 
@@ -163,8 +163,8 @@ Dispositivo → **relé** (otra entidad: ve la IP, no el contenido) → **pasare
 ### 6.2 Encaje con Cloudflare (D-019) y la otra entidad
 
 - **Dónde:** la web en Pages; pasarela, cola y contadores en un Worker con D1, en un subdominio propio.
-- **Sin registros:** los Workers nuevos traen los registros activados al 100 %. Hay que fijar `observability.enabled = false`, sin Logpush ni Tail, con prueba en CI.
-- **Pasarela:** propia, con `@hpke/ohttp`, o el OHTTP Gateway de Cloudflare (beta cerrada y de pago desde el 2-10-2026; comprarlo es puerta de Guille).
+- **Sin registros de acceso (D-023):** los Workers nuevos traen los registros (logs) activados al 100 %. Hay que fijar `observability.enabled = false`, sin Logpush ni Tail, con prueba en CI.
+- **Pasarela:** propia, con `@hpke/ohttp`, o el OHTTP Gateway de Cloudflare (anunciado el 2-10-2026; beta cerrada y de pago; comprarlo es puerta de Guille).
 - **El relé no puede ser Cloudflare:** su Gateway no descifra lo que llega desde la propia Cloudflare, y su OHTTP Relay (Enterprise) guarda IP y metadatos unos 124 días.
 - **Residual:** Cloudflare aloja web y pasarela y podría correlacionar por tiempo visita y envío; lo reducen la espera y el contrato de encargo. Falta saber qué metadatos guarda sin registros activados [no verificado].
 
@@ -234,7 +234,7 @@ Un grupo suprimido se deduce restando del total. Por eso: (1) se fusiona con el 
 
 - **Particiones fijas,** de una variable: total, edad, sexo, zona, estudios, municipio, situación laboral y vivienda. Edad × sexo, solo cuando sus 8 celdas pasen el umbral. Sin filtros, fechas a elegir ni API.
 - **Cadencia:** una instantánea el primer lunes de cada mes; un grupo solo cambia con 100 altas o más; en veda se aplaza (§9). La primera con datos reales necesita el OK de Guille (D-021).
-- **Aviso en cada gráfico:** «Describe a quienes han usado Entenderse y han querido aportar sus respuestas, no a una muestra al azar de España. La ponderación corrige edad, sexo, zona y estudios, no el interés por la política». En WhoGetsMyVote aceptaron más los interesados en la política (46 % frente a 31 %; Germann y otros, 2026).
+- **Aviso en cada gráfico:** «Describe a quienes han usado Entenderse y han querido aportar sus respuestas, no a una muestra al azar de España. La ponderación corrige edad, sexo, zona y estudios, no el interés por la política». En WhoGetsMyVote, quienes aceptaron estaban más interesados en la política (46 % frente a 31 %; Germann y otros, 2026).
 
 ### 8.4 Ponderación con el INE (opcional)
 
@@ -254,7 +254,7 @@ Un grupo suprimido se deduce restando del total. Por eso: (1) se fusiona con el 
 
 **Regla.** Ante cualquier elección en España (generales, europeas, autonómicas, municipales, también parciales, y referendos), de las 0:00 de D−5 a las 0:00 de D+1 (D, día de la votación): no sale ninguna instantánea, el panel y el contador muestran el último valor con un aviso y no se difunde ninguna cifra. El panel sigue visible [punto para el abogado].
 
-**Por qué.** El art. 69.7 LOREG prohíbe publicar, difundir o reproducir sondeos electorales en los cinco días anteriores al de la votación (multa de 3.000 a 30.000 €, art. 153.2). Para la JEC es sondeo cualquier estudio del apoyo a candidaturas, incluidos los paneles web y los encubiertos (acuerdo 93/2022), y es lícito lo que no pregunta preferencias ni estima resultados (116/2026). Sin voto, el panel no debería ser sondeo; congelar es prudencia (D-002). Añado el día de la votación como margen.
+**Por qué.** El art. 69.7 LOREG prohíbe publicar, difundir o reproducir sondeos electorales en los cinco días anteriores al de la votación (multa de 3.000 a 30.000 €, art. 153.2). Para la JEC es sondeo cualquier estudio del apoyo a candidaturas, incluidos los paneles web y los encubiertos (acuerdo 93/2022); lo decisivo es preguntar por las preferencias políticas de los participantes o estimar resultados (acuerdo 116/2026). Sin voto ni estimaciones, el panel no debería ser un sondeo; congelar es prudencia (D-002). Añado el día de la votación como margen.
 
 | 2027 | Fecha |
 |---|---|
@@ -278,7 +278,7 @@ Un grupo suprimido se deduce restando del total. Por eso: (1) se fusiona con el 
 
 **Beta (desde el 15-ene-2027, de 20 a 50 personas): «modo simulación», propuesta que decide Guille.**
 - Misma pantalla y botones, con un aviso: «Estamos en pruebas: no se envía ninguna respuesta. Solo contamos cuántas personas dirían que sí y cuántas que no».
-- Sin contador. Las balizas van a un punto sin Cloudflare Access ni cookies, para que no lleven la identidad del probador, y el recuento se lee solo como total de la beta: con pocas personas conocidas, un recuento diario señala a alguien.
+- Sin contador. Las balizas van a un punto sin Cloudflare Access ni cookies, para que no lleven la identidad del probador (Access guarda 24 h su correo y su IP, D-023), y el recuento se lee solo como total de la beta: con pocas personas conocidas, un recuento diario señala a alguien.
 - **Mide** si se entiende la pantalla («¿qué crees que se enviaba?», en la entrevista), no la tasa: con 50 personas y un 30 %, el intervalo va del 19 % al 44 %.
 - **Sesgo al alza:** decir que sí no cuesta nada. El 79 % se declaró dispuesto a donar y lo hizo el 48 % de ellos (Keusch y otros, 2024); en Ohme y otros (2021), el 76 % frente al 15 %. Los probadores, además, confían en Guille.
 - **Del 1-mar al dictamen,** el mismo modo en la web pública daría miles de vistas para comparar variantes, con contador honesto («X personas han dicho que aportarían»). La tasa real se vuelve a medir al abrir.
@@ -337,7 +337,7 @@ ID provisionales. P0: antes del 1-mar-2027. P1: antes de abrir la donación.
 | DP-05 | `stats/publicar`: umbral, supresión, redondeo, particiones, 100 altas | Claude | P0 | DP-04 | Ningún suprimido se deduce por resta |
 | DP-06 | Donantes sintéticos simétricos y con autoselección conocida | Claude | P0 | DP-01 | Recupera los parámetros |
 | DP-07 | Worker: pasarela OHTTP, validación, cola, lotes de 11, contadores | Claude | P0 | DP-01 | Ningún contador sube con menos de 11 |
-| DP-08 | Sin registros: observabilidad, Logpush y Tail apagados | Claude | P0 | DP-07 | La CI falla si se activan |
+| DP-08 | Sin registros de acceso: observabilidad, Logpush y Tail apagados | Claude | P0 | DP-07 | La CI falla si se activan |
 | DP-09 | Antifraude: prueba de trabajo, cuarentena, marca local | Claude | P0 | DP-07 | Retiene un lote con duplicados |
 | DP-10 | Balizas, contadores de la tasa y contador público | Claude | P0 | DP-07 | Solo filas por día y variante |
 | DP-11 | Pantalla, vista previa y modo simulación (si se aprueba) | Codex | P0 | DP-02, DP-10 | Texto del §3; AA |

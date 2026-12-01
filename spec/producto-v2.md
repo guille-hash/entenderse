@@ -105,7 +105,7 @@ Se mantienen del plan de octubre: autonomía y no moderación, incertidumbre vis
 - **Trazabilidad:** cada caso enlaza con los enunciados documentados que lo anclan (AF### del banco de 240 del manual o enunciados nuevos sacados de votaciones) para que la posición de cada partido sea comprobable. Cada opción tiene un valor de −2 a +2 en su eje y, si procede, en otro eje con su peso.
 - **Olas:**
   - Ola 1, de 40 a 60 casos, que revisa Guille antes de congelarla (puerta 3, objetivo 22-dic).
-  - Versión exprés de unos 20 casos, con al menos dos por eje.
+  - Versión exprés de unos 20 casos, con al menos dos por eje. Es un conjunto fijo, no adaptativo como proponía el plan de octubre: si las preguntas dependieran de las respuestas, saber qué preguntas vio alguien revelaría sus respuestas aunque lleven ruido, y la donación tendría que enviar todo el banco, con mucho más error (`spec/datos-publicos.md` §4.1).
   - Ola 2, hasta unos 120, durante la beta.
   - El banco se congela antes del lanzamiento como banco v1.0, con registro de cambios.
 - **Herencia del 29-N:** los 40 enunciados del test y sus opciones razonadas sirven de anclas y de fuente de posiciones. Las escenas son nuevas. Lecciones que se aplican: un vacío no es un 0, una abstención es una postura desconocida, el voto histórico vale como mucho ±1 y un enunciado con contrapartida («aunque…») exige pruebas de que la lista la acepta (resúmenes del manual en `fuentes/manual29n/`).

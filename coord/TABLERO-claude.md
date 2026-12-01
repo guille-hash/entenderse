@@ -59,11 +59,12 @@ Las tareas detalladas salen de `spec/datos-publicos.md`. No se recoge ningún da
 
 | ID | P | Tarea | Depende de | Criterio de hecho | Estado |
 | --- | --- | --- | --- | --- | --- |
-| C-401 | P0 | **Registro donado, aleatorización en el dispositivo y estimadores** (`stats/`) | C-101 | Pruebas de insesgadez con datos sintéticos | pendiente |
-| C-402 | P0 | **Agregación,** umbrales, supresión complementaria y ponderación con el INE | C-401 | Pruebas con datos sintéticos | pendiente |
-| C-403 | P0 | **Servidor mínimo de donación,** cerrado, y análisis de reidentificación con datos sintéticos | C-402 | Pruebas y análisis en `coord/revisiones/` | pendiente |
-| C-404 | P0 | **Borrador completo de la EIPD** | C-403 | Listo para el abogado | pendiente |
-| C-405 | P1 | **Modo simulación** de la donación para la beta | P-008 | Solo si Guille lo aprueba | pendiente |
+| C-401 | P0 | **Registro donado, aleatorización en el dispositivo y estimadores** (`stats/`): DP-01, DP-02, DP-03 y DP-06 de `spec/datos-publicos.md` §12 | C-101 | Los criterios de esas DP | pendiente |
+| C-402 | P0 | **Agregación,** umbrales, supresión complementaria, ponderación con el INE, página de método y bloqueo por calendario electoral: DP-04, DP-05, DP-14 y DP-15 | C-401 | Los criterios de esas DP | pendiente |
+| C-403 | P0 | **Servidor de donación cerrado** (pasarela, lotes de 11, sin registros, antifraude y contadores) y **reidentificación con sintéticos:** DP-07, DP-08, DP-09, DP-10 y DP-13 | C-402 | Los criterios de esas DP; hoja de reidentificación revisada por un subagente independiente | pendiente |
+| C-404 | P1 | **EIPD completa** de la donación y paquete para el abogado (DP-17) | C-403 | Firmada por el responsable antes de abrir | pendiente |
+| C-405 | P1 | **Modo simulación** de la donación para la beta (con DP-10 y DP-11) | P-008 | Solo si Guille lo aprueba | pendiente |
+| C-406 | P1 | **Entidad del relé OHTTP** y convenio (DP-18); prueba de extremo a extremo con el relé real y datos sintéticos (DP-19) | P-020 | Contrato firmado por Guille o la asociación; el Worker no ve IP | pendiente |
 
 ## F5 · Beta privada (15 ene–7 feb)
 
