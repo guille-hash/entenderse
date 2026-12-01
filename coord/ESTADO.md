@@ -29,7 +29,7 @@
   - especificaciones (producto, IA, legal y datos públicos) y brief de diseño;
   - registrador elegido (DonDominio) y coste de la IA estimado;
   - revisión independiente con sus bloqueos corregidos;
-  - repo público y limpio con `main` protegida (https://github.com/guille-hash/entenderse), con las fuentes con datos personales en el repo privado `entenderse-fuentes` y el repo anterior como archivo privado `entenderse-archivo` (D-025).
+  - repo público y limpio con `main` protegida (https://github.com/guille-hash/entenderse), con las fuentes con datos personales en el repo privado `entenderse-fuentes` y el repo anterior como archivo privado `entenderse-archivo` (D-025). GitHub creó el repo con Actions sin activar; Claude lo activó el 1-dic dentro de A-003, porque sin la CI la protección de `main` no deja fusionar nada.
 - **En revisión:** PR #1 del repo público (C-114 y C-116), a la espera del veredicto de Codex. Si pasan 48 horas sin veredicto, Claude te preguntará si se fusiona con la revisión de un subagente independiente (protocolo §2).
 - **Siguiente:** C-101 (contrato de datos), C-104 (resultados del 29-N), C-106 (revisores), C-110 (estatutos), C-111 (paquete de la beta para el abogado) y C-112 (licencias).
 - **Bloqueos:** ninguno técnico; las dependencias humanas están arriba.
