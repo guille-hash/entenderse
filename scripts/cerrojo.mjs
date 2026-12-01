@@ -3,70 +3,67 @@
  * Cerrojo de sesiones de Entenderse.
  *
  * Evita que dos sesiones del mismo agente (por ejemplo, la tarea programada de
- * cada hora y una sesión interactiva) trabajen a la vez. Cada agente guarda su
- * cerrojo en la carpeta .cerrojos/ de su propio checkout (ignorada por git), y
- * «estado» lee los de todos los worktrees del repo, así que cada agente ve
- * también el del otro.
+ * cada hora y una sesión interactiva) trabajen a la vez. Cada checkout guarda
+ * sus cerrojos en su carpeta .cerrojos/ (ignorada por git), pero hay un solo
+ * cerrojo por agente en todo el repo: «tomar» y «estado» miran los .cerrojos/
+ * de todos los worktrees. El script localiza su propio checkout, así que da
+ * igual desde qué carpeta se ejecute.
  *
- * Uso (desde cualquier carpeta del repo o de un worktree):
- *   node scripts/cerrojo.mjs estado [agente]                    0 = libre o caducado, 3 = ocupado
+ * Uso:
+ *   node scripts/cerrojo.mjs estado [agente]                    0 = libre o caducado, 3 = ocupado, 2 = error
  *   node scripts/cerrojo.mjs tomar <agente> [--tarea "texto"]   imprime la sesión; 3 = ocupado
  *   node scripts/cerrojo.mjs renovar <agente> <sesión> [--tarea "texto"]
  *   node scripts/cerrojo.mjs soltar <agente> <sesión>
  *   node scripts/cerrojo.mjs soltar <agente> --forzar           solo para uso manual de Guille
+ *   node scripts/cerrojo.mjs hook <agente>                      para los hooks de Claude Code (JSON por stdin)
  *
  * Un cerrojo caduca si su último latido tiene más de CERROJO_TTL_MIN minutos
- * (90 por defecto). «estado» no escribe nada.
+ * (90 por defecto). Con los hooks de .claude/settings.json, la sesión de Claude
+ * Code que lo toma queda vinculada a él: lo renueva sola cada vez que usa una
+ * herramienta y lo suelta al cerrarse. «estado» no escribe nada.
  */
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const AGENTES = ['claude', 'codex'];
 const TTL_MIN = Number(process.env.CERROJO_TTL_MIN ?? 90);
-const SALIDA = { ok: 0, uso: 2, ocupado: 3, ajeno: 4 };
+const LIMPIAR_ARCHIVADOS_DIAS = 7;
+const SALIDA = { ok: 0, error: 2, ocupado: 3, ajeno: 4 };
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function git(args) {
   try {
-    return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return execFileSync('git', args, { cwd: RAIZ, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
     return null;
   }
 }
 
-/** Carpeta de cerrojos del checkout actual (la raíz del worktree o, fuera de git, la carpeta actual). */
-function directorio({ crear }) {
-  const dir = path.join(path.resolve(git(['rev-parse', '--show-toplevel']) ?? '.'), '.cerrojos');
+const enRepo = () => fs.existsSync(path.join(RAIZ, '.git'));
+const rutaDe = (dir, agente) => path.join(dir, `${agente}.json`);
+const minutosDesde = (iso) => (Date.now() - Date.parse(iso)) / 60000;
+
+function dirPropio({ crear }) {
+  const dir = path.join(RAIZ, '.cerrojos');
   if (crear) fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
 
-/** Carpetas de cerrojos de todos los worktrees del repo, empezando por la propia. */
-function directoriosDeTodos() {
-  const dirs = [directorio({ crear: false })];
-  const lista = git(['worktree', 'list', '--porcelain']) ?? '';
-  for (const linea of lista.split(/\r?\n/)) {
+/** Carpetas de cerrojos de todos los worktrees del repo; la propia, la primera. */
+function dirsDeTodos() {
+  const dirs = [dirPropio({ crear: false })];
+  for (const linea of (git(['worktree', 'list', '--porcelain']) ?? '').split(/\r?\n/)) {
     if (linea.startsWith('worktree ')) {
       const dir = path.join(path.resolve(linea.slice('worktree '.length)), '.cerrojos');
-      if (!dirs.includes(dir)) dirs.push(dir);
+      if (!dirs.some((d) => path.relative(d, dir) === '')) dirs.push(dir);
     }
   }
   return dirs;
 }
-
-/** El cerrojo más reciente de un agente en cualquier worktree. */
-function leerDeTodos(agente) {
-  let mejor = null;
-  for (const dir of directoriosDeTodos()) {
-    const c = fs.existsSync(dir) ? leer(rutaDe(dir, agente)) : null;
-    if (c && (!mejor || Date.parse(c.latido) > Date.parse(mejor.latido))) mejor = c;
-  }
-  return mejor;
-}
-
-const rutaDe = (dir, agente) => path.join(dir, `${agente}.json`);
 
 function leer(ruta) {
   let texto;
@@ -84,22 +81,33 @@ function leer(ruta) {
   }
 }
 
-const minutosDesde = (iso) => (Date.now() - Date.parse(iso)) / 60000;
+const vigente = (c) => c != null && Number.isFinite(Date.parse(c.latido)) && minutosDesde(c.latido) < TTL_MIN;
 
-function vigente(c) {
-  return c != null && Number.isFinite(Date.parse(c.latido)) && minutosDesde(c.latido) < TTL_MIN;
+/** El cerrojo vigente de un agente en cualquier worktree o, si no hay, el más reciente. */
+function buscar(agente) {
+  let mejor = null;
+  for (const dir of dirsDeTodos()) {
+    const c = fs.existsSync(dir) ? leer(rutaDe(dir, agente)) : null;
+    if (!c) continue;
+    if (!mejor || (vigente(c) && !vigente(mejor.c)) || (vigente(c) === vigente(mejor.c) && Date.parse(c.latido) > Date.parse(mejor.c.latido))) {
+      mejor = { c, dir };
+    }
+  }
+  return mejor;
 }
 
-function describir(agente, c) {
+function describir(agente, c, dir) {
   if (!c) return `${agente}: libre`;
   const hace = Math.max(0, Math.round(minutosDesde(c.latido)));
   if (!vigente(c)) return `${agente}: caducado (último latido hace ${hace} min; se puede tomar)`;
+  const donde = dir && path.relative(dirPropio({ crear: false }), dir) !== '' ? `, en ${path.dirname(dir)}` : '';
   return (
     `${agente}: OCUPADO por la sesión ${c.sesion ?? '?'}` +
     (c.inicio ? ` desde ${c.inicio}` : '') +
     `, último latido hace ${hace} min` +
     (c.tarea ? `, tarea: ${c.tarea}` : '') +
-    (c.equipo ? `, equipo: ${c.equipo}` : '')
+    (c.equipo ? `, equipo: ${c.equipo}` : '') +
+    donde
   );
 }
 
@@ -114,40 +122,76 @@ function escribirAtomico(ruta, datos) {
   fs.renameSync(tmp, ruta);
 }
 
+function limpiarArchivados(dir, agente) {
+  try {
+    for (const nombre of fs.readdirSync(dir)) {
+      if (!nombre.startsWith(`${agente}.caducado-`)) continue;
+      const ruta = path.join(dir, nombre);
+      if ((Date.now() - fs.statSync(ruta).mtimeMs) / 86400000 > LIMPIAR_ARCHIVADOS_DIAS) fs.unlinkSync(ruta);
+    }
+  } catch {
+    // La limpieza nunca impide tomar el cerrojo.
+  }
+}
+
 function exigirAgente(a) {
   if (!AGENTES.includes(a)) {
     console.error(`Agente desconocido: ${a ?? '(ninguno)'}. Usa ${AGENTES.join(' o ')}.`);
-    process.exit(SALIDA.uso);
+    process.exit(SALIDA.error);
   }
   return a;
+}
+
+function exigirRepo() {
+  if (!enRepo()) {
+    console.error(`No encuentro el repo en ${RAIZ}: no puedo saber el estado del cerrojo.`);
+    process.exit(SALIDA.error);
+  }
 }
 
 const [orden, ...resto] = process.argv.slice(2);
 
 switch (orden) {
   case 'estado': {
+    exigirRepo();
     const pedido = resto[0] ? exigirAgente(resto[0]) : null;
     let ocupado = false;
     for (const a of pedido ? [pedido] : AGENTES) {
-      const c = leerDeTodos(a);
-      console.log(describir(a, c));
-      if (pedido && vigente(c)) ocupado = true;
+      const hallado = buscar(a);
+      console.log(describir(a, hallado?.c ?? null, hallado?.dir));
+      if (pedido && vigente(hallado?.c)) ocupado = true;
     }
     process.exit(ocupado ? SALIDA.ocupado : SALIDA.ok);
     break;
   }
   case 'tomar': {
+    exigirRepo();
     const agente = exigirAgente(resto[0]);
-    const dir = directorio({ crear: true });
-    const ruta = rutaDe(dir, agente);
-    const actual = leer(ruta);
-    if (vigente(actual)) {
-      console.log(describir(agente, actual));
+    const hallado = buscar(agente);
+    if (vigente(hallado?.c)) {
+      console.log(describir(agente, hallado.c, hallado.dir));
       process.exit(SALIDA.ocupado);
     }
+    const dir = dirPropio({ crear: true });
+    limpiarArchivados(dir, agente);
+    const ruta = rutaDe(dir, agente);
+    const actual = leer(ruta);
     if (actual) {
+      // Caducado: se archiva. Si al archivar resulta que otro proceso acababa de
+      // escribir uno nuevo, se devuelve a su sitio y esta sesión no lo toma.
+      const archivo = path.join(dir, `${agente}.caducado-${Date.now()}-${process.pid}.json`);
       try {
-        fs.renameSync(ruta, path.join(dir, `${agente}.caducado-${Date.now()}.json`));
+        fs.renameSync(ruta, archivo);
+        const archivado = leer(archivo);
+        if (archivado && !archivado.corrupto && archivado.sesion !== actual.sesion) {
+          try {
+            fs.renameSync(archivo, ruta);
+          } catch {
+            // Si no se puede devolver, el otro proceso lo detectará al renovar.
+          }
+          console.log(describir(agente, archivado, dir));
+          process.exit(SALIDA.ocupado);
+        }
       } catch (e) {
         if (e.code !== 'ENOENT') throw e;
       }
@@ -161,12 +205,13 @@ switch (orden) {
       latido: ahora,
       tarea: opcion(resto, '--tarea') ?? null,
       equipo: os.hostname(),
+      sesion_claude: null,
     };
     try {
       fs.writeFileSync(ruta, JSON.stringify(datos, null, 2) + '\n', { flag: 'wx' });
     } catch (e) {
       if (e.code === 'EEXIST') {
-        console.log(describir(agente, leer(ruta)));
+        console.log(describir(agente, leer(ruta), dir));
         process.exit(SALIDA.ocupado);
       }
       throw e;
@@ -176,9 +221,10 @@ switch (orden) {
     break;
   }
   case 'renovar': {
+    exigirRepo();
     const agente = exigirAgente(resto[0]);
     const sesion = resto[1];
-    const ruta = rutaDe(directorio({ crear: true }), agente);
+    const ruta = rutaDe(dirPropio({ crear: true }), agente);
     const actual = leer(ruta);
     if (!actual || actual.sesion !== sesion) {
       console.error(`El cerrojo de ${agente} no es de la sesión ${sesion ?? '(ninguna)'}. ${describir(agente, actual)}`);
@@ -191,12 +237,13 @@ switch (orden) {
     break;
   }
   case 'soltar': {
+    exigirRepo();
     const agente = exigirAgente(resto[0]);
-    const dir = directorio({ crear: false });
-    const ruta = rutaDe(dir, agente);
-    const actual = fs.existsSync(dir) ? leer(ruta) : null;
+    const ruta = rutaDe(dirPropio({ crear: false }), agente);
+    const actual = leer(ruta);
     if (!actual) {
-      console.log(`${agente}: ya estaba libre.`);
+      const enOtro = buscar(agente);
+      console.log(enOtro?.c && vigente(enOtro.c) ? `En este checkout no hay cerrojo; ${describir(agente, enOtro.c, enOtro.dir)}` : `${agente}: ya estaba libre.`);
       process.exit(SALIDA.ok);
     }
     if (resto[1] !== '--forzar' && actual.sesion !== resto[1]) {
@@ -208,7 +255,43 @@ switch (orden) {
     process.exit(SALIDA.ok);
     break;
   }
+  case 'hook': {
+    // Llamado por los hooks de Claude Code. Nunca falla ni escribe en la salida:
+    // un error aquí no debe molestar a la sesión.
+    try {
+      const agente = AGENTES.includes(resto[0]) ? resto[0] : 'claude';
+      let entrada = {};
+      try {
+        entrada = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
+      } catch {
+        entrada = {};
+      }
+      const idSesion = entrada.session_id;
+      if (!idSesion || !enRepo()) process.exit(SALIDA.ok);
+      const ruta = rutaDe(dirPropio({ crear: false }), agente);
+      const actual = leer(ruta);
+      if (!actual || actual.corrupto || !vigente(actual)) process.exit(SALIDA.ok);
+      if (entrada.hook_event_name === 'SessionEnd') {
+        if (actual.sesion_claude === idSesion) fs.unlinkSync(ruta);
+        process.exit(SALIDA.ok);
+      }
+      if (!actual.sesion_claude) {
+        // Vincula el cerrojo a la sesión de Claude Code que acaba de tomarlo.
+        const orden = String(entrada.tool_input?.command ?? '');
+        const acabaDeTomarlo = new RegExp(`cerrojo(\\.mjs)?["']?\\s+(--\\s+)?tomar\\s+${agente}\\b`).test(orden);
+        if (acabaDeTomarlo && minutosDesde(actual.inicio) < 5) {
+          escribirAtomico(ruta, { ...actual, sesion_claude: idSesion, latido: new Date().toISOString() });
+        }
+      } else if (actual.sesion_claude === idSesion && minutosDesde(actual.latido) >= 1) {
+        escribirAtomico(ruta, { ...actual, latido: new Date().toISOString() });
+      }
+    } catch {
+      // Silencio: el cerrojo sigue pudiendo renovarse a mano.
+    }
+    process.exit(SALIDA.ok);
+    break;
+  }
   default:
-    console.error('Uso: node scripts/cerrojo.mjs estado|tomar|renovar|soltar … (detalles en la cabecera del archivo).');
-    process.exit(SALIDA.uso);
+    console.error('Uso: node scripts/cerrojo.mjs estado|tomar|renovar|soltar|hook … (detalles en la cabecera del archivo).');
+    process.exit(SALIDA.error);
 }

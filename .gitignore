@@ -8,7 +8,7 @@ test-results/
 *.log
 *.tmp
 
-# Cerrojos de sesión fuera de git (normalmente viven en el directorio común de git)
+# Cerrojos de sesión: cada checkout guarda los suyos aquí (scripts/cerrojo.mjs)
 .cerrojos/
 
 # Secretos: nunca en el repo

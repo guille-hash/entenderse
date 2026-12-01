@@ -13,14 +13,16 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const valor = (nombre) => {
   const i = args.indexOf(nombre);
   return i === -1 ? undefined : args[i + 1];
 };
 const origen = path.resolve(valor('--origen') ?? path.join(os.homedir(), 'Documents', 'manual29n'));
-const destino = path.resolve('fuentes', 'manual29n');
+const destino = path.join(RAIZ, 'fuentes', 'manual29n');
 const simular = args.includes('--simular');
 
 const REGLAS = [
@@ -75,11 +77,13 @@ for (const regla of REGLAS) {
 // Sumas publicadas por la propia síntesis (rutas relativas a sintesis/).
 const publicadas = new Map();
 const sumas = path.join(origen, 'sintesis', 'SHA256SUMS.txt');
-if (fs.existsSync(sumas)) {
-  for (const linea of fs.readFileSync(sumas, 'utf8').split(/\r?\n/)) {
-    const m = linea.match(/^([0-9a-fA-F]{64})\s+\*?(.+?)\s*$/);
-    if (m) publicadas.set(m[2].replace(/\\/g, '/').replace(/^\.\//, ''), m[1].toLowerCase());
-  }
+if (!fs.existsSync(sumas)) {
+  console.error(`Falta ${sumas}: sin las sumas publicadas no se puede comprobar el paquete.`);
+  process.exit(1);
+}
+for (const linea of fs.readFileSync(sumas, 'utf8').split(/\r?\n/)) {
+  const m = linea.match(/^([0-9a-fA-F]{64})\s+\*?(.+?)\s*$/);
+  if (m) publicadas.set(m[2].replace(/\\/g, '/').replace(/^\.\//, ''), m[1].toLowerCase());
 }
 
 let bytes = 0;
@@ -107,6 +111,24 @@ for (const ruta of seleccion) {
 }
 
 if (!simular) fs.writeFileSync(path.join(destino, 'MANIFIESTO.csv'), filas.join('\n') + '\n');
+
+// Avisa de lo que sobra en el destino (ya no está en el origen); no lo borra.
+if (fs.existsSync(destino)) {
+  const esperados = new Set(seleccion.map((r) => relativa(r)).concat(['MANIFIESTO.csv', 'PROCEDENCIA.md']));
+  const sobrantes = [];
+  const recorrerDestino = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const ruta = path.join(dir, e.name);
+      if (e.isDirectory()) recorrerDestino(ruta);
+      else {
+        const rel = path.relative(destino, ruta).split(path.sep).join('/');
+        if (!esperados.has(rel)) sobrantes.push(rel);
+      }
+    }
+  };
+  recorrerDestino(destino);
+  if (sobrantes.length) console.warn(`Aviso: ${sobrantes.length} archivos del destino ya no están en el origen:\n` + sobrantes.join('\n'));
+}
 
 console.log(
   `${simular ? 'Simulación: se copiarían' : 'Copiados'} ${seleccion.length} archivos (${(bytes / 1048576).toFixed(1)} MB) ` +

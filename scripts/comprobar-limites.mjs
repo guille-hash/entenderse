@@ -5,7 +5,8 @@
  * core/ es el motor: TypeScript puro, determinista y sin red. No puede usar
  * módulos de Node, el navegador, la red, el azar sin semilla, la hora del
  * sistema ni paquetes externos, y no depende de ia/, app/ ni stats/.
- * Se permiten las importaciones solo de tipos («import type»).
+ * Se permiten las importaciones solo de tipos («import type», «export type»).
+ * El tsconfig de core/ (sin tipos de Node ni del DOM) es la segunda barrera.
  *
  * Uso: node scripts/comprobar-limites.mjs   (sale con 1 si hay infracciones)
  */
@@ -15,19 +16,36 @@ import { fileURLToPath } from 'node:url';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const REGLAS_CORE = [
-  { patron: /\bfrom\s+['"]node:|\bimport\s*\(\s*['"]node:/, motivo: 'no puede usar módulos de Node' },
-  { patron: /\brequire\s*\(/, motivo: 'no usa require' },
-  { patron: /\bfetch\s*\(|\bXMLHttpRequest\b|\bWebSocket\b|\bEventSource\b|\bsendBeacon\b/, motivo: 'no hace llamadas de red' },
-  { patron: /\b(window|document|localStorage|sessionStorage|indexedDB|navigator)\s*\./, motivo: 'no toca el navegador' },
-  { patron: /\bMath\.random\s*\(/, motivo: 'es determinista: usa el generador con semilla' },
-  { patron: /\bDate\.now\s*\(|\bnew\s+Date\s*\(\s*\)|\bperformance\.now\s*\(/, motivo: 'es determinista: la fecha y la hora entran como parámetro' },
-  { patron: /\bfrom\s+['"][^'"]*\/(ia|app|stats)\//, motivo: 'no depende de ia/, app/ ni stats/' },
+// Reglas sobre el código sin comentarios y con el contenido de las cadenas vaciado.
+const REGLAS_CODIGO = [
+  { patron: /\brequire\s*\(/g, motivo: 'no usa require' },
+  { patron: /\bfetch\s*\(|\bXMLHttpRequest\b|\bWebSocket\b|\bEventSource\b|\bsendBeacon\b/g, motivo: 'no hace llamadas de red' },
+  { patron: /\b(?:window|document|localStorage|sessionStorage|indexedDB|navigator|globalThis)\s*[.[]/g, motivo: 'no toca el navegador ni el entorno global' },
+  { patron: /\bMath\.random\s*\(/g, motivo: 'es determinista: usa el generador con semilla' },
   {
-    patron: /^\s*import\s+(?!type\b)[^;]*?\bfrom\s+['"](?![./])[^'"]+['"]/m,
-    motivo: 'no importa paquetes externos (solo «import type»)',
+    patron: /\bDate\.now\s*\(|\bnew\s+Date\s*\(\s*\)|(?<![.\w])Date\s*\(|\bperformance\.now\s*\(/g,
+    motivo: 'es determinista: la fecha y la hora entran como parámetro',
   },
 ];
+
+// Especificadores de módulo: import/export … from '…', import '…' e import('…').
+const IMPORTACIONES = [
+  /(?:^|[;\n])\s*import\s+(?!type\b)(?:[\s\S]*?\bfrom\s*)?(['"])([^'"\n]+)\1/g,
+  /(?:^|[;\n])\s*export\s+(?!type\b)[^;]*?\bfrom\s*(['"])([^'"\n]+)\1/g,
+  /\bimport\s*\(\s*(['"])([^'"\n]+)\1\s*\)/g,
+];
+
+function sinComentarios(texto) {
+  return texto
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+    .replace(/(^|[^:'"`\\])\/\/[^\n]*/g, (m, antes) => antes + ' '.repeat(m.length - antes.length));
+}
+
+function cadenasVaciadas(texto) {
+  return texto.replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g, (m) => m[0] + ' '.repeat(m.length - 2) + m[0]);
+}
+
+const lineaDe = (texto, indice) => texto.slice(0, indice).split('\n').length;
 
 function archivos(dir, ext) {
   if (!fs.existsSync(dir)) return [];
@@ -44,16 +62,29 @@ function archivos(dir, ext) {
 }
 
 const infracciones = [];
-for (const archivo of archivos(path.join(RAIZ, 'core'), ['.ts', '.mts', '.js', '.mjs'])) {
-  const lineas = fs.readFileSync(archivo, 'utf8').split(/\r?\n/);
-  lineas.forEach((linea, i) => {
-    const sinComentario = linea.replace(/\/\/.*$/, '');
-    for (const { patron, motivo } of REGLAS_CORE) {
-      if (patron.test(sinComentario)) {
-        infracciones.push(`${path.relative(RAIZ, archivo)}:${i + 1}: core/ ${motivo}\n    ${linea.trim()}`);
-      }
+for (const archivo of archivos(path.join(RAIZ, 'core'), ['.ts', '.mts', '.cts', '.js', '.mjs'])) {
+  const original = fs.readFileSync(archivo, 'utf8');
+  const limpio = sinComentarios(original);
+  const lineas = original.split(/\r?\n/);
+  const anotar = (indice, motivo) => {
+    const n = lineaDe(limpio, indice);
+    infracciones.push(`${path.relative(RAIZ, archivo)}:${n}: core/ ${motivo}\n    ${(lineas[n - 1] ?? '').trim()}`);
+  };
+
+  for (const patron of IMPORTACIONES) {
+    for (const m of limpio.matchAll(patron)) {
+      const modulo = m[2];
+      const indice = m.index + m[0].indexOf(modulo);
+      if (modulo.startsWith('node:')) anotar(indice, 'no puede usar módulos de Node');
+      else if (!modulo.startsWith('.') && !modulo.startsWith('/')) anotar(indice, `no importa paquetes externos (${modulo}); solo «import type»`);
+      else if (/(^|\/)(ia|app|stats)\//.test(modulo)) anotar(indice, 'no depende de ia/, app/ ni stats/');
     }
-  });
+  }
+
+  const codigo = cadenasVaciadas(limpio);
+  for (const { patron, motivo } of REGLAS_CODIGO) {
+    for (const m of codigo.matchAll(patron)) anotar(m.index, motivo);
+  }
 }
 
 if (infracciones.length) {

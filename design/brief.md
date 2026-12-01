@@ -22,7 +22,7 @@ Entenderse (entender.se) es una web pública y gratuita para entender tu propio 
 | Casos | Pensar sin prisa ni presión; ninguna opción parece la buena |
 | Mapa | Reconocerse, con su margen de duda |
 | Informe | Que la describen con justicia y con sus propias razones |
-| Comparación a ciegas | Sorpresa sin tribu: «coincido más de lo que creía» |
+| Comparación a ciegas | Curiosidad sin tribu: «no era lo que esperaba» |
 | Empatía | Curiosidad por el otro, no lástima ni rechazo |
 | Salida | Control de sus datos: guardar, llevárselos y borrarlos |
 
@@ -35,12 +35,19 @@ Entenderse (entender.se) es una web pública y gratuita para entender tu propio 
 ## 4. Principios visuales de neutralidad
 
 - **Colores:** ni rojo y azul para izquierda y derecha, ni colores de partido para nada. La paleta es neutra y legible para personas daltónicas. El color codifica funciones (tu posición, margen, foco), nunca bandos.
+  - Regla operativa: ningún color codifica posiciones ni partidos.
+  - Los colores de acento guardan una distancia mínima con los colores corporativos de los partidos, según una lista con fuente que prepara Codex y revisa el panel.
 - **Partidos:**
   - En la comparación a ciegas, todas las propuestas (A, B, C…) tienen la misma tarjeta, tamaño, color y tipografía; las letras no se colorean.
   - Al revelar, las siglas aparecen con el mismo estilo neutro: sin logotipos, sin colores corporativos y sin fotos de líderes.
 - **La persona es la protagonista visual,** nunca los políticos. Su punto y su margen son lo más visible del mapa.
 - **Sin símbolos de identidad:** ni banderas (de España ni de las comunidades), ni hemiciclos, ni mapas de España coloreados por resultados, ni iconografía asociada a un bloque.
 - **Simetría:** los dos polos de cada eje tienen el mismo peso visual, la misma longitud de etiqueta y un color neutro. El orden de las opciones en los casos es aleatorio; el diseño no puede delatar una «opción de centro».
+- **Polos en pantalla:**
+  - El signo interno (−2…+2) nunca se muestra.
+  - La colocación de los polos sigue `spec/metodo.md`: la mitad de los ejes con cada orientación, o sorteada por persona, para que ninguna sensibilidad quede siempre del mismo lado.
+  - Las etiquetas tienen el mismo molde y ninguna palabra de bloque.
+  - Los dos ejes del resumen 2D, y por qué, también están en `spec/metodo.md`.
 - **Incertidumbre visible:** los márgenes se dibujan siempre; los empates se ven como empates (no hay «ganador»). El resumen 2D lleva un aviso de que comprime información.
 - **Movimiento que explica:** del caso al eje y del eje al mapa. Nada de movimiento decorativo, y siempre respetando `prefers-reduced-motion`.
 - **Imágenes:** originales y acreditadas, o ninguna.

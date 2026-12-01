@@ -1,59 +1,120 @@
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-const SCRIPT = fileURLToPath(new URL('../../scripts/cerrojo.mjs', import.meta.url));
-let dir: string;
+// Cada prueba copia el script a un repo temporal: nunca toca el cerrojo real.
+const ORIGEN = fileURLToPath(new URL('../../scripts/cerrojo.mjs', import.meta.url));
+let base: string;
+let repo: string;
 
-function cerrojo(args: string[], env: Record<string, string> = {}) {
-  const r = spawnSync(process.execPath, [SCRIPT, ...args], {
-    cwd: dir,
+function git(cwd: string, args: string[]) {
+  execFileSync('git', ['-c', 'user.name=prueba', '-c', 'user.email=prueba@ejemplo.invalid', '-c', 'commit.gpgsign=false', ...args], {
+    cwd,
+    stdio: 'ignore',
+  });
+}
+
+function cerrojo(raiz: string, args: string[], opciones: { env?: Record<string, string>; entrada?: string } = {}) {
+  const r = spawnSync(process.execPath, [path.join(raiz, 'scripts', 'cerrojo.mjs'), ...args], {
+    cwd: base,
     encoding: 'utf8',
-    env: { ...process.env, GIT_CEILING_DIRECTORIES: path.dirname(dir), ...env },
+    input: opciones.entrada ?? '',
+    env: { ...process.env, ...opciones.env },
   });
   return { codigo: r.status, salida: `${r.stdout}${r.stderr}`.trim() };
 }
 
+const leerCerrojo = (raiz: string) => JSON.parse(fs.readFileSync(path.join(raiz, '.cerrojos', 'claude.json'), 'utf8'));
+
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cerrojo-'));
+  base = fs.mkdtempSync(path.join(os.tmpdir(), 'cerrojo-'));
+  repo = path.join(base, 'repo');
+  fs.mkdirSync(path.join(repo, 'scripts'), { recursive: true });
+  fs.copyFileSync(ORIGEN, path.join(repo, 'scripts', 'cerrojo.mjs'));
+  fs.writeFileSync(path.join(repo, '.gitignore'), '.cerrojos/\n');
+  git(repo, ['init', '-q']);
+  git(repo, ['add', '-A']);
+  git(repo, ['commit', '-qm', 'inicio']);
 });
 
 afterEach(() => {
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(base, { recursive: true, force: true });
 });
 
 describe('cerrojo de sesiones', () => {
   it('empieza libre y «estado» no escribe nada', () => {
-    expect(cerrojo(['estado', 'claude']).codigo).toBe(0);
-    expect(fs.readdirSync(dir)).toEqual([]);
+    expect(cerrojo(repo, ['estado', 'claude']).codigo).toBe(0);
+    expect(fs.existsSync(path.join(repo, '.cerrojos'))).toBe(false);
   });
 
   it('se toma una vez, bloquea a la segunda sesión y se suelta con su sesión', () => {
-    const tomado = cerrojo(['tomar', 'claude', '--tarea', 'C-001']);
+    const tomado = cerrojo(repo, ['tomar', 'claude', '--tarea', 'inicio']);
     expect(tomado.codigo).toBe(0);
     const sesion = tomado.salida;
     expect(sesion).toMatch(/^claude-\d{12}-[0-9a-f]{6}$/);
 
-    expect(cerrojo(['estado', 'claude']).codigo).toBe(3);
-    expect(cerrojo(['tomar', 'claude']).codigo).toBe(3);
-    expect(cerrojo(['estado', 'codex']).codigo).toBe(0);
+    expect(cerrojo(repo, ['estado', 'claude']).codigo).toBe(3);
+    expect(cerrojo(repo, ['tomar', 'claude']).codigo).toBe(3);
+    expect(cerrojo(repo, ['estado', 'codex']).codigo).toBe(0);
 
-    expect(cerrojo(['renovar', 'claude', 'otra-sesion']).codigo).toBe(4);
-    expect(cerrojo(['renovar', 'claude', sesion, '--tarea', 'C-002']).codigo).toBe(0);
-    expect(cerrojo(['soltar', 'claude', 'otra-sesion']).codigo).toBe(4);
-    expect(cerrojo(['soltar', 'claude', sesion]).codigo).toBe(0);
-    expect(cerrojo(['estado', 'claude']).codigo).toBe(0);
+    expect(cerrojo(repo, ['renovar', 'claude', 'otra-sesion']).codigo).toBe(4);
+    expect(cerrojo(repo, ['renovar', 'claude', sesion, '--tarea', 'C-101']).codigo).toBe(0);
+    expect(cerrojo(repo, ['soltar', 'claude', 'otra-sesion']).codigo).toBe(4);
+    expect(cerrojo(repo, ['soltar', 'claude', sesion]).codigo).toBe(0);
+    expect(cerrojo(repo, ['estado', 'claude']).codigo).toBe(0);
   });
 
-  it('un cerrojo caducado se puede tomar', () => {
-    expect(cerrojo(['tomar', 'codex']).codigo).toBe(0);
-    expect(cerrojo(['tomar', 'codex'], { CERROJO_TTL_MIN: '0' }).codigo).toBe(0);
+  it('un cerrojo caducado se puede tomar y queda archivado', () => {
+    expect(cerrojo(repo, ['tomar', 'codex']).codigo).toBe(0);
+    expect(cerrojo(repo, ['tomar', 'codex'], { env: { CERROJO_TTL_MIN: '0' } }).codigo).toBe(0);
+    expect(fs.readdirSync(path.join(repo, '.cerrojos')).some((n) => n.startsWith('codex.caducado-'))).toBe(true);
   });
 
-  it('rechaza agentes desconocidos', () => {
-    expect(cerrojo(['tomar', 'otro']).codigo).toBe(2);
+  it('hay un solo cerrojo por agente aunque haya varios worktrees', () => {
+    const otro = path.join(base, 'otro');
+    git(repo, ['worktree', 'add', '-q', otro, '-b', 'otra-rama']);
+    expect(cerrojo(repo, ['tomar', 'claude']).codigo).toBe(0);
+    expect(cerrojo(otro, ['estado', 'claude']).codigo).toBe(3);
+    expect(cerrojo(otro, ['tomar', 'claude']).codigo).toBe(3);
+  });
+
+  it('un cerrojo a medio escribir cuenta como ocupado hasta que caduca', () => {
+    fs.mkdirSync(path.join(repo, '.cerrojos'));
+    fs.writeFileSync(path.join(repo, '.cerrojos', 'claude.json'), '{"agente": "cla');
+    expect(cerrojo(repo, ['estado', 'claude']).codigo).toBe(3);
+    expect(cerrojo(repo, ['estado', 'claude'], { env: { CERROJO_TTL_MIN: '0' } }).codigo).toBe(0);
+  });
+
+  it('el hook vincula el cerrojo a la sesión de Claude Code que lo toma, lo renueva y lo suelta al cerrar', () => {
+    expect(cerrojo(repo, ['tomar', 'claude', '--tarea', 'inicio']).codigo).toBe(0);
+    const tomar = JSON.stringify({
+      session_id: 'S1',
+      hook_event_name: 'PostToolUse',
+      tool_name: 'Bash',
+      tool_input: { command: 'node scripts/cerrojo.mjs tomar claude --tarea inicio' },
+    });
+    expect(cerrojo(repo, ['hook', 'claude'], { entrada: tomar }).codigo).toBe(0);
+    expect(leerCerrojo(repo).sesion_claude).toBe('S1');
+
+    const fin = (id: string) => JSON.stringify({ session_id: id, hook_event_name: 'SessionEnd' });
+    expect(cerrojo(repo, ['hook', 'claude'], { entrada: fin('S2') }).codigo).toBe(0);
+    expect(leerCerrojo(repo).sesion_claude).toBe('S1');
+    expect(cerrojo(repo, ['hook', 'claude'], { entrada: fin('S1') }).codigo).toBe(0);
+    expect(cerrojo(repo, ['estado', 'claude']).codigo).toBe(0);
+  });
+
+  it('el hook nunca falla, aunque la entrada no sea JSON', () => {
+    expect(cerrojo(repo, ['hook', 'claude'], { entrada: 'no es json' }).codigo).toBe(0);
+  });
+
+  it('rechaza agentes desconocidos y avisa si no está en un repo', () => {
+    expect(cerrojo(repo, ['tomar', 'otro']).codigo).toBe(2);
+    const suelto = path.join(base, 'suelto');
+    fs.mkdirSync(path.join(suelto, 'scripts'), { recursive: true });
+    fs.copyFileSync(ORIGEN, path.join(suelto, 'scripts', 'cerrojo.mjs'));
+    expect(cerrojo(suelto, ['estado', 'claude']).codigo).toBe(2);
   });
 });

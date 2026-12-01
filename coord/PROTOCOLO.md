@@ -6,69 +6,91 @@ Reglas comunes de los dos agentes. Las propias de cada uno están en `CLAUDE.md`
 
 | Ruta | Dueño | El otro agente… |
 | --- | --- | --- |
-| `spec/`, `fuentes/`, `data/` (con `data/schemas/`), `core/`, `content/`, `stats/`, `ia/`, `factory/`, `tests/` (salvo `tests/e2e/`) | Claude | lee, revisa y propone; los cambios de contrato, en `coord/CAMBIOS-CONTRATO.md` |
-| `app/`, `design/` (salvo `design/brief.md`), `tests/e2e/` | Codex | lee y revisa |
-| `design/brief.md`, `CLAUDE.md`, `AGENTS.md`, `README.md` | Claude | propone cambios en una revisión o en su PR |
-| `coord/TABLERO-claude.md` · `coord/TABLERO-codex.md` | Claude · Codex | Claude, como director, puede proponer tareas a Codex en `coord/ESTADO.md` |
-| `coord/DECISIONES.md` | Claude anota lo que decide Guille | Codex también puede anotar lo que Guille decida en una sesión suya, con fecha y «Guille (sesión de Codex)» |
-| `coord/PREGUNTAS.md`, `coord/ESTADO.md` | Los dos (cada pregunta con su autor; cada uno su sección de ESTADO) | — |
+| `spec/`, `fuentes/`, `data/` (con `data/schemas/`), `core/`, `content/`, `stats/`, `ia/` (también el servidor de IA y su despliegue), `factory/`, `tests/` salvo `tests/e2e/` | Claude | Lee, revisa y propone; los cambios de contrato, en `coord/CAMBIOS-CONTRATO.md` |
+| `app/` (y el despliegue de la web en Cloudflare Pages con Access), `design/` salvo `design/brief.md`, `tests/e2e/` | Codex | Lee y revisa |
+| `design/brief.md`, `CLAUDE.md`, `AGENTS.md`, `README.md` | Claude | Codex propone cambios en `coord/BUZON-codex.md` o en una revisión |
+| `coord/DECISIONES.md`, `coord/PREGUNTAS.md`, `coord/ESTADO.md` (fuente única, en la rama `claude`) | Claude | Codex los lee y no los edita (§7) |
+| `coord/TABLERO-claude.md` · `coord/TABLERO-codex.md` | Claude · Codex | Claude, como director, propone tareas a Codex en `coord/ESTADO.md` |
+| `coord/ESTADO-codex.md`, `coord/BUZON-codex.md` | Codex | Claude los lee en cada sesión |
 | `coord/CAMBIOS-CONTRATO.md` | Codex propone y Claude resuelve | — |
-| `coord/revisiones/` | Los dos (cada archivo, de su autor) | — |
-| `package.json`, `package-lock.json`, `tsconfig*.json`, `vitest.config.ts`, `.github/`, `scripts/`, `.gitattributes`, `.gitignore`, `.editorconfig`, `.nvmrc`, este protocolo | Compartidos | Todo cambio, por PR con revisión del otro |
+| `coord/revisiones/` | Los dos; cada archivo, de su autor | — |
+| `package.json`, `package-lock.json`, `tsconfig*.json`, `vitest.config.ts`, `.github/`, `.claude/`, `scripts/`, `.gitattributes`, `.gitignore`, `.editorconfig`, `.nvmrc`, este protocolo | Compartidos | Todo cambio, por PR con revisión del otro |
 
 **El contrato** es `data/schemas/` más la API pública de `core/` (lo que exporta `core/src/index.ts`). Es de Claude. Codex lo consume y propone cambios; nunca lo edita.
 
 ## 2. Ramas, worktrees y PR
 
-- **`main`, protegida:** solo entra por PR, con la CI en verde (`comprobar (ubuntu-latest)` y `comprobar (windows-latest)`) y la revisión cruzada con veredicto. Nadie hace push directo a `main` ni fuerza el push en ramas compartidas.
-- **Ramas de trabajo:**
+- **`main`:** solo entra por PR, con la CI en verde (`comprobar (ubuntu-latest)` y `comprobar (windows-latest)`) y con la revisión cruzada del commit exacto que se fusiona. Nadie hace push directo a `main` ni fuerza el push en ramas compartidas. Mientras Guille no contrate GitHub Pro, lo garantiza este protocolo; después, también la protección de la rama (`.github/proteccion-main.json`).
+- **Ramas de trabajo, de larga vida:**
   - `claude`, en `C:\Users\Guille\Projects\criterio-web`;
   - `codex`, en `C:\Users\Guille\Projects\criterio-web-codex` (worktree del mismo repo).
   
-  Los worktrees comparten refs: cada agente puede leer la rama del otro sin red (`git show codex:ruta` o `git show claude:ruta`).
-- **Cada PR sale de una rama instantánea**, para que sea pequeño aunque la rama de trabajo siga avanzando:
-  1. Antes de empezar una tarea, pon al día la rama de trabajo con `git merge origin/main`.
-  2. Al terminarla, con `npm run check` en verde: `git push origin claude:pr-claude-<ID>` (o `codex:pr-codex-<ID>`) y `gh pr create --base main --head pr-claude-<ID>`.
-  3. Las correcciones de un PR se hacen en su rama instantánea (`git switch pr-claude-<ID>`, commit y push) y después se fusionan de vuelta en la rama de trabajo.
-  4. Tras la integración: `git merge origin/main` en la rama de trabajo; la rama instantánea se borra.
-- **Título del PR:** `<ID> · <qué hace>`. El cuerpo sigue `.github/pull_request_template.md`. Una tarea por PR; nada que no sea de la tarea.
-- **Integración:**
-  - Integra Claude, con `gh pr merge <n> --merge --delete-branch`, cuando hay CI en verde y veredicto «se puede fusionar» del otro agente.
-  - Excepciones sin revisión cruzada: los PR que solo tocan `coord/ESTADO.md`, `coord/PREGUNTAS.md`, `coord/DECISIONES.md` o los tableros, y el arreglo urgente de una CI rota en `main`, que se revisa después.
-  - El PR de arranque (F0) lo revisa un subagente independiente, porque Codex aún no trabaja.
-- **Codex sin red o sin `gh`:** commitea en `codex` y lo anota en su sección de `coord/ESTADO.md`. Claude empuja la rama instantánea y abre el PR por él.
-- **Una sola cuenta de GitHub:** los dos agentes usan la de Guille, así que GitHub no deja aprobar un PR propio. Las revisiones van como comentario del PR o en `coord/revisiones/`, con su veredicto, y la protección de `main` exige CI, no aprobaciones.
+  **La copia principal de cada agente nunca cambia de rama.** Los worktrees comparten refs: cada agente lee la rama del otro sin red con `git show codex:<ruta>` o `git show claude:<ruta>`.
+- **Sincronizar** (al empezar cada sesión y antes de abrir un PR), con una sola orden: `git fetch origin && git pull --no-rebase origin <tu rama> && git merge origin/main`.
+- **Commits:**
+  - en castellano;
+  - empiezan por el ID de la tarea (`C-101 · …` o `X-202 · …`);
+  - terminan con la línea `Agente: claude` o `Agente: codex`; los de Claude llevan además su línea `Co-Authored-By`;
+  - un commit «WIP» solo existe en la rama de trabajo.
+- **Abrir un PR** en cuanto haya una tarea terminada, sin acumular más de dos o tres:
+  1. `npm run check` en verde y la punta de la rama sin ningún WIP.
+  2. Rama instantánea del commit exacto: `git push origin <sha>:refs/heads/pr-claude-<ID>` (o `pr-codex-<ID>`).
+  3. `gh pr create --base main --head pr-claude-<ID>`, con título `<IDs> · <qué hace>` y el cuerpo de `.github/pull_request_template.md`. Si el PR arrastra commits de otras tareas sin fusionar, se listan en el cuerpo.
+- **Correcciones:** se hacen en la rama de trabajo y se vuelve a empujar la instantánea (`git push origin <sha nuevo>:refs/heads/pr-claude-<ID>`, solo si avanza), pidiendo revisión de lo nuevo.
+- **Integración:** la hace Claude, nunca Codex.
+  - Se fusiona con `gh pr merge <n> --merge --match-head-commit <sha revisado>`, cuando la CI está en verde y hay un veredicto «se puede fusionar» de ese mismo sha.
+  - Después, `git push origin --delete pr-claude-<ID>` (no se usa `--delete-branch`) y cada agente sincroniza.
+  - Con la protección en modo estricto, si el PR queda desfasado, `gh pr update-branch <n>` y vuelta a la CI.
+- **Sin revisión cruzada solo entran:** los PR que solo tocan `coord/ESTADO.md`, `coord/PREGUNTAS.md` o los tableros, y el arreglo urgente de una CI rota en `main`, que se revisa después. `coord/DECISIONES.md` siempre pasa revisión.
+- **El PR de arranque (F0)** lo revisa un subagente independiente, porque Codex aún no trabaja.
+- **Si un PR espera más de 48 horas sin veredicto** (por ejemplo, porque Codex no está trabajando), Claude pregunta a Guille en `coord/PREGUNTAS.md` si lo fusiona con la revisión de un subagente independiente.
+- **Codex sin red o sin `gh`:** commitea en `codex` y lo pide en `coord/BUZON-codex.md`. Claude empuja la instantánea desde la ref local `codex` y abre el PR por él.
 
 ## 3. Cerrojos
 
-- `node scripts/cerrojo.mjs estado [agente]` informa sin escribir nada: sale con 0 si el cerrojo está libre o caducado y con 3 si está ocupado. Sin agente, muestra los dos.
-- `tomar <agente> --tarea "<ID>"` imprime la sesión, que hay que guardar. Después, `renovar <agente> <sesión>` al cerrar cada tarea y al menos cada 30 minutos, y `soltar <agente> <sesión>` al terminar.
-- Cada agente guarda el suyo en `.cerrojos/` de su checkout, fuera de git. Caduca a los 90 minutos sin latido; el siguiente que lo tome archiva el caducado.
-- **Si tu cerrojo está ocupado y Guille no te habla,** terminas sin tocar nada. Esto es lo que hace la tarea programada de cada hora cuando hay otra sesión activa.
-- `soltar <agente> --forzar` es solo para Guille, a mano, si un cerrojo se queda colgado.
+- **`node scripts/cerrojo.mjs estado [agente]`:** informa sin escribir nada. Sale con 0 si está libre o caducado, 3 si está ocupado y 2 si hay un error. Sin agente, muestra los dos.
+- **`tomar <agente> --tarea inicio`:** imprime la sesión, que hay que guardar. Hay un solo cerrojo por agente en todo el repo: mira los de todos los worktrees.
+- **Si `tomar` sale con 3 aunque `estado` dijera libre,** otra sesión ha ganado la carrera: termina sin tocar nada.
+- **Renovación automática de Claude:** los hooks de `.claude/settings.json` vinculan el cerrojo a la sesión de Claude Code que lo toma, lo renuevan cada vez que usa una herramienta y lo sueltan al cerrarse. Si los hooks no funcionan (por ejemplo, en una sesión donde no se carguen), se renueva a mano con `renovar <agente> <sesión>` al cerrar cada tarea y al menos cada 30 minutos.
+- **Caducidad:** a los 90 minutos sin latido. El siguiente que lo toma archiva el viejo (los archivados se borran a los 7 días).
+- **Cerrojo ocupado:**
+  - Sin Guille delante, terminas sin tocar nada. Es lo que hace la tarea programada de cada hora cuando hay otra sesión activa.
+  - Con Guille delante, le contestas, pero no escribes en la copia ni haces commits.
+- **`soltar <agente> --forzar`:** solo para Guille, a mano, si un cerrojo se queda colgado.
 
 ## 4. La sesión tipo
 
-1. Cerrojo.
-2. Copia limpia y en tu rama.
-3. Ponerte al día:
-   - `git fetch origin`; `git pull --no-rebase origin <tu rama>` (Guille puede haber contestado en GitHub) y `git merge origin/main`;
-   - `coord/DECISIONES.md`, las respuestas nuevas de `coord/PREGUNTAS.md` (Codex las lee con `git show claude:coord/PREGUNTAS.md`), las revisiones nuevas y el tablero del otro;
-   - los PR abiertos y su CI.
-4. Desbloquear: CI roto, correcciones pedidas a tus PR y revisiones que te esperan.
-5. Avanzar tu tablero en orden (P0 antes que P1, respetando las dependencias).
-6. Cerrar:
+1. Cerrojo (§3).
+2. Recuperación si hace falta (§5).
+3. Sincronizar (§2).
+4. Leer las fuentes únicas:
+   - `coord/DECISIONES.md`, `coord/PREGUNTAS.md` y `coord/ESTADO.md`. Codex los lee en `origin/claude` tras el `fetch`, o en `claude` sin red.
+   - Las revisiones nuevas y los PR abiertos con su CI.
+   - Claude lee además `coord/ESTADO-codex.md`, `coord/BUZON-codex.md` y `coord/TABLERO-codex.md` con `git show codex:`.
+5. Desbloquear: CI roto, correcciones pedidas a tus PR, revisiones que te esperan y entradas nuevas del buzón (Claude).
+6. Avanzar tu tablero en orden (P0 antes que P1, respetando las dependencias).
+7. Cerrar:
    - pruebas en verde;
    - commit y push de tu rama de trabajo;
    - PR si una tarea ha terminado;
-   - tu sección de `coord/ESTADO.md` y tu tablero al día;
+   - tu estado al día (`coord/ESTADO.md` Claude; `coord/ESTADO-codex.md` Codex) y tu tablero;
    - soltar el cerrojo.
 
-Claude empuja `claude` al cerrar cada sesión: así Guille lee `coord/ESTADO.md` y `coord/PREGUNTAS.md` al día en GitHub, en la rama `claude`. Claude copia allí las preguntas nuevas de Codex.
+Claude empuja `claude` al cerrar cada sesión: así Guille lee `coord/ESTADO.md` y `coord/PREGUNTAS.md` al día en GitHub, en la rama `claude`.
 
-## 5. Revisiones cruzadas (formato F26)
+## 5. Recuperación tras un corte
 
-El revisor no ha escrito el trabajo y no lo modifica. Lee el diff (`gh pr diff <n>` o `git diff main...pr-<agente>-<ID>`), ejecuta las pruebas y comprueba:
+Si al tomar el cerrojo (porque el anterior había caducado) la copia no está limpia, se recupera así, en este orden, y se anota en el estado:
+
+1. **Hay `.git/index.lock`** (o el de `.git/worktrees/<nombre>/`): como el cerrojo había caducado, no queda ninguna sesión viva; bórralo.
+2. **Hay un merge a medias** (`git rev-parse -q --verify MERGE_HEAD` responde): `git merge --abort`.
+3. **La copia no está en tu rama:** si hay cambios, commit «WIP recuperado» en esa rama. Después, `git switch <tu rama>`.
+4. **Hay cambios sin commitear en tu rama:** commit «WIP <ID o "recuperado"> (recuperado)». No se exige verde: un WIP nunca entra en un PR.
+5. **La sincronización da conflictos:** `git merge --abort`, nota en el estado y pregunta en `coord/PREGUNTAS.md` (Claude) o en el buzón (Codex). Termina la sesión sin seguir.
+
+## 6. Revisiones cruzadas (formato F26)
+
+El revisor no ha escrito el trabajo y no lo modifica. Lee el diff (`gh pr diff <n>` o `git diff origin/main...<sha>`), ejecuta las pruebas y comprueba:
 
 1. **Encargo y contrato:** hace lo que pide la tarea y respeta el contrato y la arquitectura (núcleo sin interfaz ni red; adaptadores intercambiables).
 2. **Neutralidad:**
@@ -87,21 +109,25 @@ El revisor no ha escrito el trabajo y no lo modifica. Lee el diff (`gh pr diff <
    - pruebas que falten;
    - accesibilidad.
 
-**Formato:** una tabla con gravedad (bloquea, importante o menor), archivo y línea, problema, cómo reproducirlo y corrección propuesta. Termina con una línea `VEREDICTO: se puede fusionar` o `VEREDICTO: no se puede fusionar`.
+**Formato:**
+- La primera línea es `Revisión de <Codex|Claude> · <IDs> · commit <sha>`.
+- Una tabla con gravedad (bloquea, importante o menor), archivo y línea, problema, cómo reproducirlo y corrección propuesta.
+- La última línea es `VEREDICTO: se puede fusionar` o `VEREDICTO: no se puede fusionar`.
 
-- Va como comentario del PR (`gh pr comment <n> --body-file <archivo>`).
+**Dónde va:**
+- Como comentario del PR (`gh pr comment <n> --body-file <archivo>`).
+- Si no hay red, en `coord/revisiones/` de tu rama: Claude la lee con `git show codex:` y la copia al PR.
 - Las auditorías de datos o textos (F4, F9, auditoría adversarial) van además a `coord/revisiones/AAAA-MM-DD-<tema>-<revisor>.md`.
-- **Plazo:** en la siguiente sesión del revisor. Una revisión pendiente bloquea antes que una tarea nueva.
 
-## 6. Cambios de contrato
-
-Codex propone en `coord/CAMBIOS-CONTRATO.md` con una entrada CC-### que recoge fecha, qué cambia, por qué, a qué afecta y un ejemplo. Claude responde en su siguiente sesión: acepta (y lo implementa en un PR suyo), rechaza con motivo o propone otra forma. Mientras tanto, Codex sigue con un adaptador local en `app/` que no toca el contrato.
+**Plazo:** en la siguiente sesión del revisor. Una revisión pendiente va antes que una tarea nueva.
 
 ## 7. Preguntas, decisiones y puertas
 
-- **`coord/PREGUNTAS.md`:** cada pregunta lleva ID P-###, fecha, autor, la pregunta, la opción por defecto con su porqué, si es reversible y su estado (abierta; preguntada el <fecha>; respondida: <respuesta>).
-  - Si es reversible, se sigue con la opción por defecto. Si no, se pasa a otra tarea.
-- **Lo que decide Guille** pasa a `coord/DECISIONES.md` con fecha, decisión, por qué y quién. Las autorizaciones (publicar en abierto, comprar, aceptar condiciones, enviar correos, cuentas y DNS, datos reales de la donación) solo valen si constan en su sección «Autorizaciones».
+- **Fuente única:** `coord/PREGUNTAS.md`, `coord/DECISIONES.md` y `coord/ESTADO.md` existen solo en la rama `claude`, y solo los edita Claude. Los ID P-### y D-### los asigna Claude.
+- **Codex** escribe en su buzón (`coord/BUZON-codex.md`) sus preguntas para Guille (BZ-###, con su opción por defecto), los mensajes para Claude y lo que Guille le decida en una sesión suya. Claude lo pasa a PREGUNTAS o DECISIONES en su siguiente sesión.
+- **Cada pregunta** lleva ID, fecha, autor, la pregunta, la opción por defecto con su porqué, si es reversible y su estado (abierta; preguntada el <fecha>; respondida: <respuesta>). Si es reversible, se sigue con la opción por defecto. Si no lo es, o si toca un principio, se espera.
+- **`coord/DECISIONES.md` solo recoge decisiones de Guille,** con su origen: entrevista, sesión con fecha o commit suyo en GitHub. Las precisiones y opciones por defecto de los agentes van a PREGUNTAS.
+- **Las autorizaciones** (publicar en abierto, comprar, aceptar condiciones, enviar correos, cuentas y DNS, datos reales de la donación) solo valen con el texto literal de Guille y su referencia, en la sección «Autorizaciones».
 - **Puertas de Guille (D-021):**
   1. nombre y dominio;
   2. dirección de diseño;
@@ -110,39 +136,44 @@ Codex propone en `coord/CAMBIOS-CONTRATO.md` con una entrada CC-### que recoge f
   5. primer despliegue público.
 
   En una puerta no se sigue sin su respuesta.
-- **Cómo responde Guille:** editando `coord/PREGUNTAS.md` en GitHub (rama `claude`) desde el móvil, o en una sesión con cualquiera de los dos agentes. Lo que responda en una sesión, el agente lo anota en el archivo.
+- **Cómo responde Guille:** editando `coord/PREGUNTAS.md` en GitHub (rama `claude`) desde el móvil, o en una sesión con cualquiera de los dos agentes. Lo que responda en una sesión, el agente lo anota: Claude en el archivo y Codex en su buzón.
 
 ## 8. Tableros
 
-Cada tarea: ID (`C-###` Claude, `X-###` Codex), prioridad (P0 o P1), fase, qué es, de qué depende, criterio de hecho (verificable) y estado (pendiente, en curso, en revisión con el número de PR, hecho, o bloqueada y por qué). Las tareas nuevas se añaden al final de su fase. Lo que pase de una fase a otra se dice en `coord/ESTADO.md`.
+Cada tarea: ID (`C-###` Claude, `X-###` Codex), prioridad (P0 o P1), qué es, de qué depende, criterio de hecho (verificable, con números si mide algo) y estado (pendiente, en curso, en revisión con el número de PR, hecho, o bloqueada y por qué). Las tareas nuevas se añaden al final de su fase. `npm run check` comprueba que cada C-### o X-### citado en los documentos existe en un tablero.
 
-## 9. `coord/ESTADO.md`
+## 9. Estado
 
-Una pantalla: fase actual y semáforo, qué se ha hecho desde la última vez, qué viene, bloqueos y preguntas para Guille, y una sección por agente con la fecha de su última sesión. Se actualiza al cerrar cada sesión.
+- **`coord/ESTADO.md` (Claude):** una pantalla con la fase, el semáforo, qué se ha hecho, qué viene, lo que tiene que hacer Guille y, con plan B y fecha límite, las dependencias humanas. Incluye un resumen del estado de Codex.
+- **`coord/ESTADO-codex.md` (Codex):** el suyo.
+
+Los dos se actualizan al cerrar cada sesión.
 
 ## 10. Sin cuota, sin red, sin Guille
 
 - **Sin cuota:**
   - commit «WIP <ID>: …» en tu rama de trabajo (nunca en `main`) y push;
-  - nota en tu sección de `coord/ESTADO.md` con lo que queda a medias y cómo retomarlo;
+  - nota en tu estado con lo que queda a medias y cómo retomarlo;
   - soltar el cerrojo.
   
-  Si no da tiempo, el cerrojo caduca solo. El otro agente sigue con su carril y no toca el trabajo a medias del primero.
+  Si la sesión se corta antes, el cerrojo caduca solo y la siguiente aplica la recuperación (§5). El otro agente sigue con su carril y no toca el trabajo a medias del primero.
 - **Sin red:** se trabaja en lo que no la necesita y se anota.
 - **Sin Guille:** se sigue con las opciones por defecto reversibles. Nunca se cruza una puerta ni una autorización.
 
 ## 11. Seguridad, privacidad y dependencias
 
-- **Nunca en el repo:** secretos (claves, tokens, `.env`) ni datos personales reales de usuarios. Los datos de prueba son sintéticos; los datos públicos de fuentes (por ejemplo, candidaturas) viven en `fuentes/` con su procedencia.
+- **Nunca en el repo:** secretos (claves, tokens, `.env`) ni datos personales reales de usuarios. Los datos de prueba son sintéticos.
+- **Las claves y secretos de los servicios los pone Guille,** sin que los vea un agente.
 - **Nada del repo privado se sube a servicios de terceros** sin autorización, salvo GitHub y la CI.
-- **Dependencias:** las mínimas, con licencia libre y sin nada de terceros cargado en tiempo de ejecución en el navegador. En las ejecuciones programadas no se añaden dependencias.
+- **Dependencias:** las mínimas, con licencia libre y sin nada de terceros cargado en tiempo de ejecución en el navegador. En las ejecuciones programadas no se añaden dependencias; se piden.
+- **La CI:** las pruebas e2e corren solo en Ubuntu (los minutos de Windows cuentan más en un repo privado), y las capturas para Guille van a `tests/e2e/capturas/<ID>/`, enlazadas desde el PR.
 
 ## 12. Neutralidad en cada PR que toque textos o datos
 
 Comprobación mínima del autor, que el revisor repite:
 - intercambio de etiquetas;
 - extensión y tono simétricos entre polos y sensibilidades;
-- ningún término vetado (D-022);
+- ningún término vetado (D-022 y `content/terminos-vetados.json`);
 - cada dato con fuente y fecha;
 - nada que pueda leerse como intención de voto, sondeo o recomendación.
 

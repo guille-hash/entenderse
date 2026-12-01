@@ -28,11 +28,13 @@ Registro de lo decidido: fecha, decisión, por qué y quién. Lo que no está aq
 | D-020 | 2026-12-01 | Correo de contacto: hola@entender.se se reenvía gratis al buzón de Guille. Por ahora no se envía nada desde esa dirección. | Sin otro proveedor ni coste; separa la dirección pública del correo personal. | Guille (entrevista, ronda 5) |
 | D-021 | 2026-12-01 | Puertas de Guille (Claude o Codex se paran y Guille decide antes de seguir): 1) nombre y dominio (el nombre está decidido; la compra es suya); 2) dirección de diseño; 3) banco de casos antes de congelarlo; 4) texto legal, privacidad y consentimientos; 5) primer despliegue público. Además, comprar, publicar en abierto, aceptar condiciones, enviar correos y tocar cuentas o DNS necesitan siempre su OK escrito en la sección «Autorizaciones». | Las decisiones caras de deshacer o que comprometen a Guille. | Guille (entrevista, ronda 5) |
 | D-022 | 2026-12-01 | Botón de la donación: «Aportar mis respuestas» y «No, gracias», con el mismo peso visual. Sustituye a «Sumar mis respuestas» en los prompts de lanzamiento. Regla general de texto: ningún botón, título ni lema usa palabras que coincidan con nombres o lemas de partidos (Sumar, Podemos, Adelante, Junts o «Juntos», Vox…). | «Sumar» es el nombre de un partido; en una web política puede leerse como un guiño. | Guille (entrevista, ronda 5) |
-| D-023 | 2026-12-01 | Precisiones técnicas a D-016 y D-019 tras la investigación legal:<br>1. «No se guardan» significa que nuestro servidor no guarda nada. El proveedor de IA conserva los datos hasta 30 días (2 años si marca abuso), salvo retención cero o Claude en la UE (P-018).<br>2. «Sin registros» exige desactivarlos en el Worker. Cloudflare Access guarda 24 h el correo y la IP de cada tester.<br>3. Hasta el dictamen, ninguna respuesta real de otra persona sale hacia una API de IA.<br>4. Además del aviso visible, el texto generado lleva una marca legible por máquina (art. 50.2 del Reglamento de IA). | `spec/legal.md`: apartado 1 y «Choques con DECISIONES.md». Evita prometer lo que el diseño no cumple. | Claude (precisión técnica; Guille puede cambiarla) |
+Las precisiones y opciones por defecto de los agentes no van aquí, sino a `coord/PREGUNTAS.md` (las de la investigación legal del 1-dic, en P-021).
 
 ## Autorizaciones
 
-| ID | Fecha | Qué se autoriza | Límites |
-| --- | --- | --- | --- |
-| A-001 | 2026-12-01 | Crear el repo privado en GitHub con gh, proteger main y crear el worktree de Codex. | Repo privado. Hacerlo público es publicar en abierto y necesita su propia autorización. |
-| A-002 | 2026-12-01 | Crear una tarea programada local de Claude Desktop, cada hora, en esta carpeta y en modo Auto. | Solo la tarea descrita en el prompt de lanzamiento. |
+Solo con el texto literal de Guille y su referencia.
+
+| ID | Fecha | Qué se autoriza | Texto de Guille (referencia) | Límites |
+| --- | --- | --- | --- | --- |
+| A-001 | 2026-12-01 | Crear el repo privado en GitHub con gh, proteger main y crear el worktree de Codex | «Repo privado en GitHub con gh […] Protege main» y «Crea para Codex el worktree ../criterio-web-codex» (prompt de lanzamiento, paso 2) | Repo privado. Hacerlo público es publicar en abierto y necesita su propia autorización. |
+| A-002 | 2026-12-01 | Crear la tarea programada local de Claude Desktop | «Crea una tarea programada local de Desktop cada hora en esta carpeta, en modo Auto» (prompt de lanzamiento, «Al terminar el paso 2») | Solo esa tarea, con su texto literal. |

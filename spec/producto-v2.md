@@ -68,7 +68,7 @@ Se mantienen del plan de octubre: autonomía y no moderación, incertidumbre vis
    - «Lo diría de otra forma»: texto libre que se queda en el dispositivo. La persona indica a qué opción se parece; si ha activado la IA, esta lo propone y la persona confirma o corrige.
    - «No lo tengo claro», que cuenta como dato, y «Saltar».
    - Cada respuesta se guarda al momento y se puede seguir otro día.
-3. **Tu situación (opcional, en el dispositivo).** Solo lo que sitúa los casos en tu vida: por ejemplo, si vives de alquiler, la pregunta de vivienda te llega como inquilino y después la ves desde el otro lado. Nunca mueve tu posición calculada. Prohibidas las frases del tipo «la gente como tú suele votar X».
+3. **Tu situación (opcional, en el dispositivo).** Solo lo que sitúa los casos en tu vida: por ejemplo, si vives de alquiler, la pregunta de vivienda te llega como inquilino y después la ves desde el otro lado. Nunca mueve tu posición calculada. Las variantes de un caso comparten el mismo ID de caso y de opción, y la variante que viste nunca sale del dispositivo. Prohibidas las frases del tipo «la gente como tú suele votar X».
 4. **Importancia.** Repartes el peso entre bloques de temas.
 5. **Tu mapa.** Una tira por eje con tu punto y tu margen, y la marca de fiabilidad del eje. Un resumen en dos ejes con el aviso de que comprime. Aquí los partidos aún no aparecen.
 6. **Tu informe de criterio.** Lo redacta la IA, marcada como tal, o las plantillas si no hay IA (§7). Incluye tu pensamiento en una frase, lo que te define, tus temas abiertos y preguntas para seguir pensando.
@@ -112,9 +112,12 @@ Se mantienen del plan de octubre: autonomía y no moderación, incertidumbre vis
 
 ### 6.2 Mapa y motor
 
-- **Ejes:** los diez del codebook v1 (D01 Economía y mercado; D02 Impuestos y redistribución; D03 Estado del bienestar; D04 Inmigración; D05 Valores sociales; D06 Seguridad y libertades; D07 Modelo territorial; D08 Europa y mundo; D09 Medio ambiente y energía; D10 Instituciones y contrapesos) y D11 como eje en pruebas (§10). El signo es una convención: +2 no es mejor ni más de izquierdas.
+- **Ejes:** los diez del codebook v1 (D01 Economía y mercado; D02 Impuestos y redistribución; D03 Estado del bienestar; D04 Inmigración; D05 Valores sociales; D06 Seguridad y libertades; D07 Modelo territorial; D08 Europa y mundo; D09 Medio ambiente y energía; D10 Instituciones y contrapesos) y D11 como eje en pruebas (§10). El signo es una convención y nunca se muestra. En el codebook heredado, el +2 coincide casi siempre con el polo que en España se asocia a la izquierda. Por eso:
+  - en pantalla, la mitad de los ejes va con cada orientación, o se sortea por persona;
+  - las etiquetas de los polos siguen el mismo molde y no usan palabras de bloque (ni «progresista» ni «conservador» como etiqueta);
+  - los dos ejes del resumen 2D se eligen con un criterio documentado en `spec/metodo.md` y revisado por el panel (C-201).
 - **Posición de la persona:** media ponderada de sus respuestas en cada eje, con intervalo del 90 % por remuestreo de casos (semilla fija). Con menos de dos respuestas en un eje, no se informa.
-- **Fiabilidad del eje para comparar:** el mapa distingue los ejes «para conocerte» de los ejes «comparables con partidos». Al cierre del manual del 29-N solo D04, D06 y D07 eran comparables, y de forma exploratoria (α útil 0,728, 0,833 y 1,000 con pocos pares, p. 155). El banco nuevo y la validación humana deben ampliar esa lista; la regla de aptitud se publica en `spec/metodo.md` (tarea C-103).
+- **Fiabilidad del eje para comparar:** el mapa distingue los ejes «para conocerte» de los ejes «comparables con partidos». Al cierre del manual del 29-N solo D04, D06 y D07 eran comparables, y de forma exploratoria (α útil 0,728, 0,833 y 1,000 con pocos pares, p. 155). El banco nuevo y la validación humana deben ampliar esa lista; la regla de aptitud se publica en `spec/metodo.md` (tareas C-102 y C-201).
 - **Comparación (método principal):**
   - **Base común:** solo cuentan los casos con respuesta de la persona y posición documentada de la candidatura.
   - **Distancia:** media de la distancia absoluta dentro de cada tema, ponderada por la importancia, en una escala de 0 a 4 que se presenta como porcentaje de coincidencia.
@@ -144,7 +147,7 @@ Lenguaje: describe y no prescribe; números con margen; sin «moderado», «radi
 
 ### 6.4 Comparación a ciegas
 
-- **Con quién:** las candidaturas de referencia de la legislatura que empieza. La propuesta por defecto son las que obtuvieron escaño el 29-N, más las que se presentaron en la provincia de la persona si esta la indica. Hace falta el resultado oficial con fuente (tarea C-105) y la decisión de Guille (PREGUNTAS.md).
+- **Con quién:** las candidaturas de referencia de la legislatura que empieza. La propuesta por defecto son las que obtuvieron escaño el 29-N, más las que se presentaron en la provincia de la persona si esta la indica. Hace falta el resultado oficial con fuente (tarea C-104) y la decisión de Guille (P-009).
 - **A ciegas:**
   - Cada persona recibe letras asignadas al azar, que quedan fijas para ella.
   - Las tarjetas enseñan coincidencias y diferencias tema a tema, la cobertura (en cuántos casos hay posición documentada), el margen y los empates.
@@ -153,7 +156,8 @@ Lenguaje: describe y no prescribe; números con margen; sin «moderado», «radi
 - **Declarado y votado:** cuando haya votaciones suficientes de la nueva legislatura, interruptor entre lo que dicen los programas y lo que votan (§9).
 - **Calidad de los datos:**
   - Las posiciones heredadas del manual las codificaron IAs (manual A con Claude, B con Codex, síntesis con Codex). Se marcan así y no se publican sin la validación de un politólogo (D-017).
-  - Cobertura desigual: en el test del 29-N, UPC tenía 2 de 40 posiciones y Podemos 32. Una candidatura por debajo del mínimo de cobertura no recibe porcentaje: se dice por qué.
+  - Cobertura desigual: en el test del 29-N, la candidatura con más cobertura tenía 32 posiciones de 40 y la que menos, 2. Una candidatura por debajo del mínimo de cobertura no recibe porcentaje: se dice por qué.
+  - En la beta privada, las posiciones sin validar se enseñan marcadas como pendientes de validación (P-022).
 
 ### 6.5 Empatía con datos (lanzamiento)
 
@@ -166,7 +170,7 @@ Lenguaje: describe y no prescribe; números con margen; sin «moderado», «radi
 
 ### 6.6 Lo que piensa España
 
-Panel público de medias y distribuciones de las opiniones y del contexto de quienes aporten sus respuestas, agrupadas y con umbral. Nunca recoge el voto ni publica afinidades por partido, y se congela en los cinco días previos a cualquier elección. Para el lanzamiento se construye entero con datos sintéticos, pero no recoge datos reales hasta el dictamen escrito del abogado (D-015). Diseño completo en `spec/datos-publicos.md`.
+Panel público de medias y distribuciones de las opiniones y del contexto de quienes aporten sus respuestas, agrupadas y con umbral. Nunca recoge el voto ni publica afinidades por partido, y se congela en los cinco días previos a cualquier elección. Se construye con datos sintéticos después de la beta y solo en el entorno privado: ni panel ni simulación en público hasta el dictamen (P-014). No recoge datos reales hasta el dictamen escrito del abogado (D-015). Diseño completo en `spec/datos-publicos.md`.
 
 ### 6.7 Después del lanzamiento
 
@@ -199,7 +203,7 @@ Panel público de medias y distribuciones de las opiniones y del contexto de qui
   - intercambio de etiquetas;
   - comprobación automática de que no aparece ningún partido ni consejo de voto;
   - lectura del panel plural sobre una muestra.
-- **Usos de Guille:** sus pruebas personales con su propia cuenta de Claude. A terceros, la IA solo llega por API con tope (D-013 y D-016). El coste por informe y el tope de la beta los estima la tarea C-106.
+- **Usos de Guille:** sus pruebas personales con su propia cuenta de Claude. A terceros, la IA solo llega por API con tope (D-013 y D-016). El coste por informe y el tope de la beta los estima la tarea C-105 (`spec/ia.md`).
 - **Encaje legal:**
   - **Reglamento de IA:** la IA queda fuera de la comparación para no convertir la web en una aplicación de consejo de voto con IA (anexo III 8(b), desde el 2-dic-2027). Aun así, la Comisión podría evaluar la web como un todo (borrador de directrices, ap. 75).
   - **LOPDGDD, el riesgo mayor:** si el abogado entiende que el informe sirve para «identificar la ideología» (art. 9.1), el consentimiento no basta. Quedarían los planes B de `spec/legal.md` §3.2: solo plantillas, IA en el dispositivo o «llévatelo a tu asistente».
@@ -223,7 +227,7 @@ Panel público de medias y distribuciones de las opiniones y del contexto de qui
   
   Se conservan en `fuentes/` como archivo.
 - **Codificación con IA y validación humana:** cualquier posición o texto que produzca una IA en la fábrica queda marcado hasta que lo valida una persona: el politólogo para las posiciones y el panel plural para los casos y los textos. La procedencia se publica.
-- **Método publicado:** `spec/metodo.md` (C-103) recoge el motor, la regla de aptitud de los ejes y los resultados de las pruebas de control. Todo cambio del motor o del banco sube de versión y entra en el registro de cambios público.
+- **Método publicado:** `spec/metodo.md` (C-102 y C-201) recoge el motor, la regla de aptitud de los ejes y los resultados de las pruebas de control. Todo cambio del motor o del banco sube de versión y entra en el registro de cambios público.
 
 ## 9. Mantenimiento tras el 29-N
 
@@ -233,7 +237,8 @@ Panel público de medias y distribuciones de las opiniones y del contexto de qui
   3. Pruebas de F7 y F9.
   4. Nota pública de cambios.
 - **Declarado frente a votado:** las posiciones declaradas vienen de los programas del 29-N; las reveladas, de las votaciones de la nueva legislatura. Se presentan por separado y se puede alternar entre ellas.
-- **Congelación preelectoral:** desde la publicación de cualquier convocatoria electoral que afecte a la comparación, el banco, el motor y las posiciones quedan congelados hasta el día de la votación. Solo se corrigen errores, con nota pública. En los cinco días previos no se publica ni se actualiza ningún dato agregado.
+- **Congelación preelectoral:** desde la publicación de cualquier convocatoria electoral que afecte a la comparación, el banco, el motor y las posiciones quedan congelados hasta el día de la votación. Solo se corrigen errores, con nota pública. Desde las 0:00 de cinco días antes hasta las 0:00 del día siguiente a la votación no se publica ni se actualiza ningún dato agregado (`spec/datos-publicos.md` §9).
+- **Si se repiten las generales:** con las Cortes constituidas el 23-dic, no sería antes de abril o mayo de 2027. Se aplica la congelación y lo que diga el abogado sobre la comparación durante la campaña (`spec/legal.md`).
 - **Próximas generales:** se invita a las candidaturas a revisar su ficha y a responder el banco con una justificación, y se publican las discrepancias, como en Wahl-O-Mat o Smartvote.
 
 ## 10. ¿Un eje de Tecnología, IA y trabajo?
@@ -257,7 +262,7 @@ Panel público de medias y distribuciones de las opiniones y del contexto de qui
 - **Datos en el dispositivo:** IndexedDB, sin cuenta ni cookies de seguimiento. Guardar las propias respuestas en el dispositivo está exento de consentimiento de cookies, pero se informa igual.
 - **Sin terceros en el navegador:** ni scripts, ni fuentes, ni analítica de terceros, y política de seguridad de contenidos estricta. Todo se sirve desde el propio dominio.
 - **Copia y borrado:** copia en archivo cifrada con WebCrypto si la persona pone contraseña, y borrado total verificable.
-- **Contadores agregados sin identificadores** en el servidor, solo si hacen falta para un indicador (§14), conforme a la guía de medición de audiencia de la AEPD.
+- **Contadores agregados sin identificadores** en el servidor, solo si Guille los aprueba (P-017), conforme a la guía de medición de audiencia de la AEPD.
 - **Secretos:** nunca en el repo. Viven en Cloudflare (secretos del Worker) y en el equipo de Guille.
 
 ## 12. Accesibilidad, lenguas y tono
@@ -274,7 +279,7 @@ Panel público de medias y distribuciones de las opiniones y del contexto de qui
 | F1 Cimientos | 2–11 dic | Contrato de datos, motor con pruebas, migración del 29-N, resultados del 29-N, esqueleto de la web en entorno privado | Guille elige la dirección de diseño (puerta 2) |
 | F2 De los casos al mapa | 9–22 dic | Banco ola 1 (40–60), auditoría simétrica (F4, F9), posiciones por caso y recorrido completo sin IA | Guille revisa el banco (puerta 3) |
 | F3 Empatía e informes | 21 dic–10 ene | «Lo que creemos del otro», «Argumenta como el otro», informes con IA y su evaluación, servidor con tope y protocolo de testimonios | Evaluación simétrica de la IA en verde |
-| F4 Lo que piensa España | 4–14 ene | Donación, agregación y panel con datos sintéticos (sin datos reales, D-015) | Pruebas de umbrales y de reidentificación en verde |
+| F4 Lo que piensa España | 8–28 feb (P1, después de la beta) | Donación, agregación y panel con datos sintéticos, solo en el entorno privado (sin datos reales, D-015) | Pruebas de umbrales y de reidentificación en verde |
 | F5 Beta privada | 15 ene–7 feb | 20–50 personas diversas con acceso privado (Access: 50 usuarios en el plan gratuito), correcciones y ola 2 del banco. La IA para testers, solo con el dictamen de la beta (antes del 8-ene); si no llega, beta con plantillas (P-019) | Correcciones bloqueantes cerradas |
 | F6 Legal y lanzamiento | Desde diciembre hasta el 1 mar | Acta de la asociación en diciembre (su inscripción puede tardar tres meses); dictamen del lanzamiento antes del 12-feb; textos legales (puerta 4) y despliegue público (puerta 5) | Visto bueno escrito del abogado y de Guille |
 | Después | Desde el 1 mar | Apertura de la donación con dictamen, Mesa compartida, Tu bolsillo, testimonios, traducciones y mantenimiento mensual; veda del 18 al 22-may | — |
@@ -283,8 +288,8 @@ Es un calendario apretado y con Navidad en medio. La ruta crítica es el banco o
 
 ## 14. Indicadores, sin rastrear a nadie
 
-- **Tasa de aceptación de la donación:** el indicador clave en cuanto se abra; en la beta, como simulación honesta si Guille lo aprueba (`spec/datos-publicos.md`).
-- **Recorridos terminados e informes con IA frente a plantillas,** con contadores agregados en el servidor y sin identificadores.
+- **Tasa de aceptación de la donación:** el indicador clave en cuanto se abra. En la beta, se estima con la pregunta voluntaria del cuestionario; con la simulación, solo si Guille aprueba P-008 (`spec/datos-publicos.md` §10).
+- **Recorridos terminados e informes con IA frente a plantillas,** solo si Guille aprueba P-017 (contadores agregados en el servidor, sin identificadores y en lotes diferidos).
 - **Comprensión del informe y de la empatía:** cuestionario voluntario de la beta.
 - **Neutralidad:** métricas de F9 publicadas en cada versión.
 - **Coste de IA por informe** y gasto frente al tope.
