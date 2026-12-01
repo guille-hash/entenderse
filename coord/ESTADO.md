@@ -11,7 +11,7 @@
 | 1 | Activar en GitHub «Keep my email addresses private» (Settings → Emails; P-028) | Hoy | No se fusiona ningún PR: cada fusión publicaría tu correo real |
 | 2 | Poner la tarea programada «Entenderse · Claude trabaja su tablero» en modo Auto y crear la ejecución cada hora de Codex, si aún no están | Hoy | Los agentes solo trabajan cuando abres una sesión |
 | 3 | Pedir presupuesto a abogados y elegir uno (P-005). Perfil y dónde buscar en `coord/revisores.md` | 11-dic | Sin dictamen el 8-ene, la beta va con plantillas (P-019). El paquete para el abogado ya está listo (`legal/beta/`) |
-| 4 | Cuenta de Cloudflare y una autorización escrita nueva para Pages y Access (P-002) | 11-dic | Sin vista previa privada; si no está el 8-ene, la beta se retrasa |
+| 4 | Cuenta de Cloudflare: creada el 2-dic. Falta tu autorización escrita para Pages, Access y el Worker (P-002; será A-004) | 11-dic | Sin vista previa privada; si no está el 8-ene, la beta se retrasa |
 | 5 | Enviar, si quieres, el correo a More in Common (P-027; borrador en `coord/borradores/permiso-more-in-common.md`) | 18-dic | La empatía del lanzamiento usa solo datos del CIS y del INE |
 | 6 | Politólogo y panel plural (P-006; dudas P-030 a P-033) | 22-dic | Las posiciones de la beta van marcadas como pendientes de validación (P-022) |
 | 7 | Fundadores y acta de la asociación (P-007) | 31-dic | Decides si el 1-mar se lanza a tu nombre o se retrasa |
