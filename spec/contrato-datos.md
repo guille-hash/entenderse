@@ -2,7 +2,14 @@
 
 Versión 0.2.0 · 2-dic-2026 · Tareas C-101 y C-103 · Es contrato de Claude (`coord/PROTOCOLO.md` §1). Codex propone cambios en `coord/CAMBIOS-CONTRATO.md`.
 
-**Cambios de la 0.2.0** (compatibles: ningún archivo válido de la 0.1.0 deja de serlo, salvo por el número de versión del contrato):
+**Cambios de la 0.2.0.** La 0.1.0 nunca llegó a `main`, así que la 0.2.0 los reúne sin promesa de compatibilidad. Tras la revisión independiente:
+- solo una persona valida (politólogo, panel o abogado), nunca una IA;
+- en las votaciones, la abstención es `null` y no 0;
+- las URL son http o https;
+- el registro guarda la orientación sorteada de los ejes;
+- la integridad comprueba el tema y las anclas de cada caso.
+
+Además:
 - tipo nuevo `medidas`, con las medidas de los programas: candidatura, tema, tipo, resumen, instrumento, calendario, coste, financiación, cita y procedencia;
 - en los enunciados, campos opcionales:
   - `explicacion`, que dice qué está en juego en términos neutrales;
@@ -36,8 +43,8 @@ Este documento resume el contrato para leerlo sin abrir el código. La fuente ú
 
 Cada archivo es un objeto JSON con `meta`:
 
-- `tipo`: ejes, candidaturas, enunciados, posiciones, casos, situaciones, textos, fuentes, versiones, legislatura, terminos-vetados, registro o resultado. Elige el esquema con el que se valida.
-- `version` del archivo y `contrato` con el que valida (hoy, 0.1.0).
+- `tipo`: ejes, candidaturas, enunciados, posiciones, medidas, casos, situaciones, textos, fuentes, versiones, legislatura, terminos-vetados, registro o resultado. Elige el esquema con el que se valida.
+- `version` del archivo y `contrato` con el que valida (hoy, 0.2.0).
 - `fecha`, `generadoPor` (el script de `factory/` o «a mano») y `datosDeEjemplo` (`true` solo en `data/ejemplo/`).
 - `aviso`, opcional: lo que la web debe enseñar con esos datos. Por ejemplo, «Codificación con IA, pendiente de validación humana».
 

@@ -29,9 +29,10 @@
       "propuestaIA": false
     },
     {
-      "tipo": "no-claro",
+      "tipo": "opcion",
       "casoId": "CA-003",
-      "casoVersion": 1
+      "casoVersion": 1,
+      "opcionId": "CA-003-c"
     },
     {
       "tipo": "opcion",
@@ -47,6 +48,12 @@
     },
     {
       "tipo": "opcion",
+      "casoId": "CA-006",
+      "casoVersion": 1,
+      "opcionId": "CA-006-d"
+    },
+    {
+      "tipo": "opcion",
       "casoId": "CA-007",
       "casoVersion": 1,
       "opcionId": "CA-007-c"
@@ -58,8 +65,19 @@
       "opcionId": "CA-008-c"
     },
     {
-      "tipo": "saltar",
+      "tipo": "opcion",
+      "casoId": "CA-009",
+      "casoVersion": 1,
+      "opcionId": "CA-009-b"
+    },
+    {
+      "tipo": "no-claro",
       "casoId": "CA-010",
+      "casoVersion": 1
+    },
+    {
+      "tipo": "saltar",
+      "casoId": "CA-011",
       "casoVersion": 1
     }
   ],

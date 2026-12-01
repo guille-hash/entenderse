@@ -213,7 +213,7 @@ export const Posicion = z
     candidaturaId: IdCandidatura,
     enunciadoId: IdEnunciado,
     canal: z.enum(['programa', 'votos', 'declaraciones', 'sintesis']),
-    valor: Valor.nullable().meta({
+    valor: z.number().min(-2).max(2).nullable().meta({
       description:
         'Acuerdo con el enunciado, de −2 (muy en contra) a +2 (muy a favor); en el eje cuenta valor × dirección del enunciado. null: sin posición documentada (un vacío no es un 0 y una abstención es una postura desconocida).',
     }),

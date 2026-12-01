@@ -60,7 +60,12 @@ export interface OpcionesMotor {
 
 /** Respuestas que valen: de un caso que existe y de su versión actual. */
 export function respuestasVigentes(respuestas: readonly Respuesta[], casos: ReadonlyMap<string, Caso>): Respuesta[] {
-  return respuestas.filter((r) => casos.get(r.casoId)?.version === r.casoVersion);
+  return respuestas.filter((r) => {
+    const caso = casos.get(r.casoId);
+    if (!caso || caso.version !== r.casoVersion) return false;
+    const opciones = r.tipo === 'opcion' ? [r.opcionId] : r.tipo === 'libre' ? r.parecidaA : [];
+    return opciones.every((id) => caso.opciones.some((o) => o.id === id));
+  });
 }
 
 export function calcular(entrada: EntradaMotor, opciones: OpcionesMotor = {}): Resultado {

@@ -95,6 +95,11 @@ export function leerCsv(texto: string): Record<string, string>[] {
 }
 
 const idCandidatura = (id: string) => ID_CANDIDATURA[id] ?? id;
+/** Quita nombres de personas (p. ej., quien firma una iniciativa: «(Sra. …)»). Al repo público no pasa ningún nombre (D-025). */
+export const sinNombres = (texto: string) =>
+  texto
+    .replace(/\s*\((?:Sr|Sra|Señor|Señora|D|Dña)\.?\s[^)]*\)/gu, '')
+    .replace(/\b(?:Sr|Sra|Señor|Señora)\.?\s+[A-ZÁÉÍÓÚÑ][\p{L}-]*(?:\s+[A-ZÁÉÍÓÚÑ][\p{L}-]*)*/gu, '[nombre omitido]');
 const fechaValida = (f: string) => /^\d{4}-\d{2}-\d{2}$/.test(f);
 const recortar = (texto: string, maximo: number, avisos: { recortes: number }) => {
   if (texto.length <= maximo) return texto;
@@ -269,7 +274,7 @@ export function migrar(entrada: Entrada): Salida {
       valor: Number(p.posicion_final),
       margen: MARGEN[confianza],
       confianza,
-      cita: { fuenteId, ...(p.pagina ? { localizador: recortar(p.pagina, 500, avisos) } : {}), ...(p.cita ? { cita: recortar(p.cita, 1000, avisos) } : {}) },
+      cita: { fuenteId, ...(p.pagina ? { localizador: recortar(sinNombres(p.pagina), 500, avisos) } : {}), ...(p.cita ? { cita: recortar(sinNombres(p.cita), 1000, avisos) } : {}) },
       procedencia: pendiente(MODELOS[p.modelos_sostienen_final ?? 'ninguno'] ?? MODELOS.ninguno),
     });
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARCHIVOS_PERMITIDOS, leerCsv, migrar, validar, type Entrada } from '../../factory/migrar-29n.ts';
+import { ARCHIVOS_PERMITIDOS, leerCsv, migrar, sinNombres, validar, type Entrada } from '../../factory/migrar-29n.ts';
 
 // Migración del 29-N (C-103 y C-104) con un paquete inventado: la CI no tiene el repo
 // privado entenderse-fuentes, así que aquí se prueban las reglas, no los datos reales.
@@ -104,6 +104,12 @@ describe('migración del 29-N', () => {
 
   it('fuentes: los programas quedan registrados y citados', () => {
     expect(a['fuentes.json'].fuentes.map((f: any) => f.id)).toEqual(['AFI-0001', 'F-BOE-X', 'F-DOC-ABC123', 'F-MANUAL-29N', 'F-RES-29N']);
+  });
+
+  it('quita los nombres de personas de localizadores y citas (D-025)', () => {
+    expect(sinNombres('Proposición no de Ley del Grupo Mixto (Sra. Nombre Apellido), votación 3')).toBe('Proposición no de Ley del Grupo Mixto, votación 3');
+    expect(sinNombres('Intervención del Sr. Apellido en el pleno')).toBe('Intervención del [nombre omitido] en el pleno');
+    expect(sinNombres('Sin nombres aquí.')).toBe('Sin nombres aquí.');
   });
 
   it('es reproducible: mismas fuentes, mismos archivos', () => {

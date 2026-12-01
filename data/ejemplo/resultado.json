@@ -17,41 +17,41 @@
   "ejes": [
     {
       "ejeId": "D01",
-      "respuestas": 2,
-      "noClaro": 1,
-      "informable": true,
-      "valor": -0.5,
-      "intervalo": [
-        -1,
-        0
-      ]
-    },
-    {
-      "ejeId": "D02",
-      "respuestas": 2,
+      "respuestas": 3,
       "noClaro": 0,
       "informable": true,
       "valor": 0,
       "intervalo": [
-        -1,
+        -0.6666666666666666,
+        0.6666666666666666
+      ]
+    },
+    {
+      "ejeId": "D02",
+      "respuestas": 3,
+      "noClaro": 0,
+      "informable": true,
+      "valor": 0.3333333333333333,
+      "intervalo": [
+        -0.3333333333333333,
         1
       ]
     },
     {
       "ejeId": "D03",
-      "respuestas": 2,
+      "respuestas": 3,
       "noClaro": 0,
       "informable": true,
-      "valor": 1,
+      "valor": 0.3333333333333333,
       "intervalo": [
-        1,
+        -0.3333333333333333,
         1
       ]
     },
     {
       "ejeId": "D04",
       "respuestas": 0,
-      "noClaro": 0,
+      "noClaro": 1,
       "informable": false,
       "valor": null,
       "intervalo": null
@@ -61,55 +61,69 @@
     "candidaturas": [
       {
         "candidaturaId": "ALFA",
-        "apta": false,
-        "coincidencia": null,
-        "intervalo": null,
-        "casosComunes": 6,
-        "ejesComparables": 0,
+        "apta": true,
+        "coincidencia": 58.33333333333333,
+        "intervalo": [
+          49.583333333333336,
+          69.72569444444443
+        ],
+        "casosComunes": 9,
+        "ejesComparables": 3,
         "porTema": [
           {
             "temaId": "T01",
-            "coincidencia": 62.5,
-            "casos": 2
+            "coincidencia": 58.33333333333333,
+            "casos": 3
           },
           {
             "temaId": "T02",
-            "coincidencia": 56.25,
-            "casos": 2
+            "coincidencia": 50,
+            "casos": 3
           },
           {
             "temaId": "T03",
-            "coincidencia": 50,
-            "casos": 2
+            "coincidencia": 66.66666666666667,
+            "casos": 3
           }
         ],
-        "puestos": null
+        "puestos": {
+          "principal": 2,
+          "euclidea": 2,
+          "acuerdos": 3
+        }
       },
       {
         "candidaturaId": "BETA",
-        "apta": false,
-        "coincidencia": null,
-        "intervalo": null,
-        "casosComunes": 6,
-        "ejesComparables": 0,
+        "apta": true,
+        "coincidencia": 66.66666666666667,
+        "intervalo": [
+          58.31597222222221,
+          78.88888888888889
+        ],
+        "casosComunes": 9,
+        "ejesComparables": 3,
         "porTema": [
           {
             "temaId": "T01",
-            "coincidencia": 62.5,
-            "casos": 2
+            "coincidencia": 58.33333333333333,
+            "casos": 3
           },
           {
             "temaId": "T02",
-            "coincidencia": 87.5,
-            "casos": 2
+            "coincidencia": 83.33333333333334,
+            "casos": 3
           },
           {
             "temaId": "T03",
-            "coincidencia": 100,
-            "casos": 2
+            "coincidencia": 83.33333333333334,
+            "casos": 3
           }
         ],
-        "puestos": null
+        "puestos": {
+          "principal": 1,
+          "euclidea": 1,
+          "acuerdos": 1
+        }
       },
       {
         "candidaturaId": "DELTA",
@@ -134,36 +148,104 @@
       },
       {
         "candidaturaId": "GAMMA",
-        "apta": false,
-        "coincidencia": null,
-        "intervalo": null,
-        "casosComunes": 6,
-        "ejesComparables": 0,
+        "apta": true,
+        "coincidencia": 53.47222222222223,
+        "intervalo": [
+          36.66666666666667,
+          70.13888888888889
+        ],
+        "casosComunes": 9,
+        "ejesComparables": 3,
         "porTema": [
           {
             "temaId": "T01",
-            "coincidencia": 37.5,
-            "casos": 2
+            "coincidencia": 50,
+            "casos": 3
           },
           {
             "temaId": "T02",
-            "coincidencia": 56.25,
-            "casos": 2
+            "coincidencia": 62.5,
+            "casos": 3
           },
           {
             "temaId": "T03",
-            "coincidencia": 75,
-            "casos": 2
+            "coincidencia": 58.33333333333333,
+            "casos": 3
           }
         ],
-        "puestos": null
+        "puestos": {
+          "principal": 3,
+          "euclidea": 3,
+          "acuerdos": 2
+        }
       }
     ],
-    "empate": false,
-    "empatadas": []
+    "empate": true,
+    "empatadas": [
+      "ALFA",
+      "BETA",
+      "GAMMA"
+    ]
   },
-  "criterioPropio": [],
-  "coincidenciasLejanas": [],
-  "puentes": [],
-  "sinComparacion": "cobertura-insuficiente"
+  "criterioPropio": [
+    {
+      "casoId": "CA-001",
+      "candidaturaId": "BETA",
+      "distancia": 2
+    },
+    {
+      "casoId": "CA-003",
+      "candidaturaId": "BETA",
+      "distancia": 2
+    },
+    {
+      "casoId": "CA-009",
+      "candidaturaId": "BETA",
+      "distancia": 2
+    }
+  ],
+  "coincidenciasLejanas": [
+    {
+      "casoId": "CA-003",
+      "candidaturaId": "GAMMA"
+    },
+    {
+      "casoId": "CA-004",
+      "candidaturaId": "GAMMA"
+    },
+    {
+      "casoId": "CA-006",
+      "candidaturaId": "GAMMA"
+    },
+    {
+      "casoId": "CA-007",
+      "candidaturaId": "GAMMA"
+    },
+    {
+      "casoId": "CA-008",
+      "candidaturaId": "GAMMA"
+    }
+  ],
+  "puentes": [
+    {
+      "temaId": "T01",
+      "casos": [
+        "CA-003"
+      ]
+    },
+    {
+      "temaId": "T02",
+      "casos": [
+        "CA-004",
+        "CA-006"
+      ]
+    },
+    {
+      "temaId": "T03",
+      "casos": [
+        "CA-007",
+        "CA-008"
+      ]
+    }
+  ]
 }

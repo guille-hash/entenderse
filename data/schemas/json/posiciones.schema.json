@@ -102,8 +102,7 @@
               {
                 "type": "number",
                 "minimum": -2,
-                "maximum": 2,
-                "description": "Valor en un eje, de −2 a +2. El signo es una convención y nunca se muestra."
+                "maximum": 2
               },
               {
                 "type": "null"

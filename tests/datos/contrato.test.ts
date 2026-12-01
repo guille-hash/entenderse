@@ -6,6 +6,7 @@ import {
   ArchivoCasos,
   Caso,
   ESQUEMA_POR_TIPO,
+  Fuente,
   Meta,
   Posicion,
   Registro,
@@ -123,6 +124,52 @@ describe('contrato de datos: datos reales y contenidos', () => {
     // Registros y resultados de personas nunca entran en el repo: viven en su dispositivo.
     for (const v of validados) expect(['registro', 'resultado'], relativa(v.ruta)).not.toContain(v.tipo);
     expect(comprobarIntegridad(conjunto(validados))).toEqual([]);
+  });
+
+  it('ningún JSON de data/ ni de content/, en ninguna subcarpeta, es de una persona ni nombra a nadie', () => {
+    const todos = (dir: string): string[] =>
+      fs.existsSync(path.join(RAIZ, dir))
+        ? fs.readdirSync(path.join(RAIZ, dir), { withFileTypes: true }).flatMap((e) =>
+            e.isDirectory() ? (dir === 'data' && ['ejemplo', 'schemas'].includes(e.name) ? [] : todos(`${dir}/${e.name}`)) : e.name.endsWith('.json') ? [`${dir}/${e.name}`] : [],
+          )
+        : [];
+    for (const ruta of [...todos('data'), ...todos('content')]) {
+      const texto = fs.readFileSync(path.join(RAIZ, ruta), 'utf8');
+      const tipo = (JSON.parse(texto) as { meta?: { tipo?: string } }).meta?.tipo;
+      expect(['registro', 'resultado'], ruta).not.toContain(tipo);
+      // Ningún nombre de persona tras un tratamiento (D-025): las fuentes se citan sin nombres.
+      expect(texto.match(/\b(?:Sr|Sra|Señor|Señora)\.?\s+[A-ZÁÉÍÓÚÑ]/u)?.[0] ?? null, ruta).toBeNull();
+    }
+  });
+});
+
+describe('contrato de datos: reglas añadidas tras la revisión independiente', () => {
+  const procedencia = { codificacion: 'ia', validacion: { estado: 'pendiente' } };
+  const cita = { fuenteId: 'F-0001' };
+  const posicion = { candidaturaId: 'ALFA', enunciadoId: 'EN001', canal: 'programa', valor: 1, margen: 1, confianza: 'media', cita, procedencia };
+
+  it('una IA no valida: solo politólogo, panel o abogado', () => {
+    expect(Validacion.safeParse({ estado: 'validada', rol: 'claude', fecha: '2026-12-02' }).success).toBe(false);
+    expect(Validacion.safeParse({ estado: 'validada', rol: 'panel', fecha: '2026-12-02' }).success).toBe(true);
+  });
+
+  it('una abstención en una votación es null, nunca 0', () => {
+    expect(Posicion.safeParse({ ...posicion, canal: 'votos', valor: 0 }).success).toBe(false);
+  });
+
+  it('las URL de las fuentes son http o https', () => {
+    const fuente = { id: 'F-0009', titulo: 'Prueba', tipo: 'otra', fechaConsulta: '2026-12-02' };
+    expect(Fuente.safeParse({ ...fuente, url: 'https://example.org' }).success).toBe(true);
+    expect(Fuente.safeParse({ ...fuente, url: 'javascript:alert(1)' }).success).toBe(false);
+  });
+
+  it('la integridad comprueba el tema y las anclas del caso', () => {
+    const roto = conjunto(EJEMPLO.map(validar));
+    roto.casos!.casos[0]!.temaId = 'T02';
+    roto.casos!.casos[1]!.anclas = ['EN004'];
+    const problemas = comprobarIntegridad(roto).join('\n');
+    expect(problemas).toMatch(/su tema T02 no incluye su eje D01/);
+    expect(problemas).toMatch(/el ancla EN004 no es del eje D01/);
   });
 });
 

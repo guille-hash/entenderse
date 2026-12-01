@@ -257,6 +257,11 @@ describe('motor: contrato, determinismo y opciones', () => {
     expect(calcular(entrada(registro(vieja))).sinComparacion).toBe('sin-respuestas');
   });
 
+  it('una respuesta con una opción que no existe no cuenta y no rompe el cálculo', () => {
+    const r = calcular(entrada(registro([{ tipo: 'opcion', casoId: 'CA-001', casoVersion: 1, opcionId: 'CA-001-e' }])));
+    expect(r.sinComparacion).toBe('sin-respuestas');
+  });
+
   it('el contexto personal no mueve nada', () => {
     const con = calcular(entrada({ ...registro(MANO), situaciones: ['turnos-noche'] }));
     const sin = calcular(entrada({ ...registro(MANO), situaciones: [] }));
