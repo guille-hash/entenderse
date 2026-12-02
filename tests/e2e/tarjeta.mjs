@@ -169,6 +169,7 @@ export async function probarVersionYOrden(navegador, origen) {
       }));
       await pagina.goto(origen);
       await pagina.getByRole('link',{name:'Retomar en el caso 1'}).click();
+      await expect(pagina.getByRole('heading',{level:1})).toHaveText('¿Qué horario propondrías?');
       await expect(pagina.getByRole('radio',{checked:true})).toHaveCount(0);
       assert.deepEqual((await orden(pagina)).sort(), ['CA-001-a','CA-001-b','CA-001-c','CA-001-d']);
       await pagina.getByRole('button',{name:'Saltar',exact:true}).click();
