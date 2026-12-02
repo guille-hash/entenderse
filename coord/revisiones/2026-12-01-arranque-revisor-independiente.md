@@ -245,3 +245,46 @@ El veredicto del final de esta sección sustituye a los anteriores y vale solo p
 3. Corregir ESTADO (V3) en ese mismo PR, y dejar V4 como tarea.
 
 VEREDICTO: se puede fusionar
+
+## Verificación sobre 3cc5b82
+
+Revisión del subagente independiente · C-006 (PR #2) · commit 3cc5b82b6d6a32c09d02def1dae381f00778b67a
+
+El veredicto del final de esta sección vale solo para ese commit. El PR #1 se fusionó en `main` como 5e9d8bf, con `da8c669` como cabeza, tal como pedía la verificación anterior.
+
+### Qué he ejecutado
+
+1. **Diferencias revisadas:** `git diff 5e9d8bf..3cc5b82` (5 archivos). En este informe solo se añade, sin cambios, mi sección sobre `da8c669`.
+2. **Pruebas y CI:** `npm run check` en Windows pasa (28 pruebas). La CI del PR #2 sobre `3cc5b82` está en verde en Ubuntu y Windows, y el cuerpo del PR declara que no arrastra commits de otras tareas.
+3. **Mis reproducciones,** repetidas con el script de `3cc5b82` en repos temporales:
+   - Carrera de 6 procesos en 40 rondas: ninguna con dos ganadores.
+   - V1: S1 toma el cerrojo, y el `tomar` de S2 sale 3 con su salida real («claude: OCUPADO por la sesión claude-…»). El hook de S2 deja `sesion_claude` en `null`, y su SessionEnd ya no borra el cerrojo de S1. Un `tomar` correcto sí vincula.
+   - V2, cambio de hace 0 min sin cerrojo: no toma (sale 3), tanto sin preparar como preparado.
+   - V2, carpeta nueva de hace 2 h con un archivo editado ahora: no toma (3).
+   - V2, cambio de hace 2 h con el cerrojo caducado hace 4 h: toma (0), como debe.
+   - Un renombrado preparado con espacios en el nombre se lee bien.
+
+### Estado de V1 a V4
+
+| Hallazgo | Estado | Cómo lo he comprobado |
+| --- | --- | --- |
+| V1 | Resuelto | scripts/cerrojo.mjs:363-364: solo vincula si una línea de la salida es exactamente la sesión. Reproducción repetida con la salida real, y la prueba del repo usa ya la salida de un `tomar` fallido de verdad. Si la herramienta devolviera la salida con otra forma, no vincularía, y entonces vale la renovación a mano de CLAUDE.md:20: el fallo es seguro. |
+| V2 | Resuelto | scripts/cerrojo.mjs:183-203: sin `trim()`, con `--untracked-files=all` y con los pares de los renombrados. He repetido los seis casos y la causa aislada, y hay dos pruebas nuevas (cambio sin preparar y carpeta nueva). |
+| V3 | Resuelto para la tarea de Claude; queda W1 | ESTADO.md:9 dice ahora que la tarea se reactiva al fusionar el PR #2. |
+| V4 | Resuelto (documentado) | PROTOCOLO:53 explica que la exclusión mutua es por worktree y que cada agente trabaja solo en el suyo. |
+
+### Lo que queda (no bloquea este PR)
+
+| Gravedad | Archivo y línea | Problema | Cómo reproducirlo o comprobarlo | Corrección propuesta |
+| --- | --- | --- | --- | --- |
+| Importante, fuera de este PR (W2) | Rama `codex` (`af533e5`); coord/TABLERO-claude.md:10 (C-002); coord/ESTADO.md:11 | `codex` sigue en `af533e5`, sin sincronizar con `main`, y el punto 2 de ESTADO ya se cumple («cuando F0 esté en main»). Si Guille lanza hoy Codex, arrancará leyendo los AGENTS.md y PROTOCOLO antiguos. | `git branch -r -v`: `origin/codex` en `af533e5` y `origin/main` en `5e9d8bf`. | Antes de lanzar Codex, llevar `codex` a `main` (avance rápido en su worktree) y marcar C-002 como hecha. |
+| Menor (W1) | coord/ESTADO.md:11 | El punto 2 manda crear la ejecución horaria de Codex justo después de lanzarlo, sin esperar al PR #2, cuya guarda (V2) es la que protege a Codex. | Leer el punto 2. | Fusionar el PR #2 antes de que Guille lance Codex, o decirlo en el punto 2. |
+| Menor (W3) | scripts/cerrojo.mjs:205-215 | Un borrado no tiene fecha, así que la guarda no lo ve: si el único cambio de una sesión viva es un archivo borrado, `tomar` toma. Es un caso raro. | Repo temporal: borrar un archivo versionado y ejecutar `tomar`, que sale 0. | Para las rutas borradas, usar la fecha de su carpeta. |
+
+### Condiciones
+
+1. Fusionar exactamente este commit: `gh pr merge 2 --merge --match-head-commit 3cc5b82b6d6a32c09d02def1dae381f00778b67a`.
+2. Después, reactivar la tarea programada y comprobar con «Ejecutar ahora», mientras otra sesión tenga el cerrojo, que termina sin tocar nada.
+3. Antes de lanzar Codex, W2; su ejecución horaria, con el PR #2 ya en `main` (W1). W3, como tarea.
+
+VEREDICTO: se puede fusionar

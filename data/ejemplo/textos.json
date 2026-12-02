@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "tipo": "textos",
+    "version": "0.1.0",
+    "contrato": "0.2.0",
+    "fecha": "2026-12-01",
+    "generadoPor": "a mano (datos de ejemplo de C-101)",
+    "datosDeEjemplo": true,
+    "aviso": "Datos de ejemplo inventados: no se parecen a ninguna candidatura real."
+  },
+  "textos": [
+    {
+      "id": "llegada.titulo",
+      "tipo": "titulo",
+      "es": "Pueblo de ejemplo",
+      "contexto": "Título de la portada con los datos de ejemplo."
+    },
+    {
+      "id": "boton.empezar",
+      "tipo": "boton",
+      "es": "Empezar",
+      "ca": "Començar",
+      "eu": "Hasi",
+      "gl": "Comezar"
+    },
+    {
+      "id": "boton.no-claro",
+      "tipo": "boton",
+      "es": "No lo tengo claro"
+    },
+    {
+      "id": "boton.saltar",
+      "tipo": "boton",
+      "es": "Saltar"
+    },
+    {
+      "id": "aviso.ejemplo",
+      "tipo": "aviso",
+      "es": "Datos de ejemplo: nada de esto es real."
+    },
+    {
+      "id": "glosario.eje",
+      "tipo": "glosario",
+      "es": "Eje: una línea con dos maneras de ver un asunto, una en cada extremo."
+    }
+  ]
+}

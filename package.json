@@ -16,7 +16,11 @@
     "test:watch": "vitest",
     "cerrojo": "node scripts/cerrojo.mjs",
     "importar:manual29n": "node factory/importar-manual29n.mjs",
-    "sincronizar": "node scripts/sincronizar.mjs"
+    "sincronizar": "node scripts/sincronizar.mjs",
+    "esquemas": "node scripts/exportar-esquemas.ts",
+    "ejemplo": "node scripts/ejemplo-resultado.ts",
+    "informe-motor": "node scripts/informe-motor.ts",
+    "migrar-29n": "node factory/migrar-29n.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

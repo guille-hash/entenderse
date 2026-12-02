@@ -1,0 +1,250 @@
+{
+  "title": "Entenderse · posiciones",
+  "description": "Contrato de datos 0.2.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano. Este JSON Schema comprueba la forma, pero no las reglas entre campos (un vacío no es un 0, el voto vale como mucho ±1, una respuesta por caso…): esas solo las comprueban el contrato Zod y npm run check.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "meta": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "ejes",
+            "candidaturas",
+            "enunciados",
+            "posiciones",
+            "casos",
+            "situaciones",
+            "textos",
+            "fuentes",
+            "versiones",
+            "legislatura",
+            "terminos-vetados",
+            "medidas",
+            "registro",
+            "resultado"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión de este archivo."
+        },
+        "contrato": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión del contrato con la que valida."
+        },
+        "fecha": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "description": "Fecha AAAA-MM-DD."
+        },
+        "generadoPor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+          "description": "Script de factory/ que lo genera, o «a mano» en content/."
+        },
+        "datosDeEjemplo": {
+          "type": "boolean",
+          "description": "true solo en data/ejemplo/: datos inventados."
+        },
+        "aviso": {
+          "description": "Aviso que la web enseña con estos datos.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        }
+      },
+      "required": [
+        "tipo",
+        "version",
+        "contrato",
+        "fecha",
+        "generadoPor",
+        "datosDeEjemplo"
+      ],
+      "additionalProperties": false
+    },
+    "posiciones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "candidaturaId": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
+            "description": "Candidatura, con el identificador del paquete del 29-N en mayúsculas y con guiones."
+          },
+          "enunciadoId": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
+            "description": "Enunciado: AF### y A-Dxx-yy del manual, EN### nuevos y VT#### de votaciones."
+          },
+          "canal": {
+            "type": "string",
+            "enum": [
+              "programa",
+              "votos",
+              "declaraciones",
+              "sintesis"
+            ]
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": -2,
+                "maximum": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Acuerdo con el enunciado, de −2 (muy en contra) a +2 (muy a favor); en el eje cuenta valor × dirección del enunciado. null: sin posición documentada (un vacío no es un 0 y una abstención es una postura desconocida)."
+          },
+          "margen": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Margen en la escala del eje; null si no hay valor."
+          },
+          "confianza": {
+            "type": "string",
+            "enum": [
+              "alta",
+              "media",
+              "baja",
+              "sin-evidencia"
+            ]
+          },
+          "cita": {
+            "type": "object",
+            "properties": {
+              "fuenteId": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
+                "description": "Fuente: AFI-#### del manual y F-#### nuevas."
+              },
+              "localizador": {
+                "description": "Página, artículo, votación…",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              },
+              "cita": {
+                "description": "Fragmento literal breve.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              }
+            },
+            "required": [
+              "fuenteId"
+            ],
+            "additionalProperties": false
+          },
+          "procedencia": {
+            "type": "object",
+            "properties": {
+              "codificacion": {
+                "type": "string",
+                "enum": [
+                  "humana",
+                  "ia"
+                ]
+              },
+              "modelos": {
+                "description": "Qué IA codificó y en qué fase (p. ej., «manual A: Claude»).",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                }
+              },
+              "validacion": {
+                "type": "object",
+                "properties": {
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "pendiente",
+                      "validada",
+                      "corregida",
+                      "rechazada"
+                    ]
+                  },
+                  "rol": {
+                    "description": "Quién valida: una persona, por su rol y nunca por su nombre. Una IA no valida lo que codifica otra IA (D-017).",
+                    "type": "string",
+                    "enum": [
+                      "politologo",
+                      "panel",
+                      "abogado"
+                    ]
+                  },
+                  "fecha": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                    "description": "Fecha AAAA-MM-DD."
+                  },
+                  "nota": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                  }
+                },
+                "required": [
+                  "estado"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "codificacion",
+              "validacion"
+            ],
+            "additionalProperties": false,
+            "description": "Quién produjo el dato y si lo ha validado una persona. Lo codificado por IA y pendiente se marca en pantalla."
+          }
+        },
+        "required": [
+          "candidaturaId",
+          "enunciadoId",
+          "canal",
+          "valor",
+          "margen",
+          "confianza",
+          "procedencia"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "meta",
+    "posiciones"
+  ],
+  "additionalProperties": false
+}

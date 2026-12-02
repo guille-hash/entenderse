@@ -1,0 +1,424 @@
+/**
+ * Migración del 29-N (C-103 y C-104): del paquete del manual, que vive en el repo
+ * privado entenderse-fuentes, y de fuentes/resultados-29n/ a data/*.json v0.
+ *
+ * - Solo lee los archivos de ARCHIVOS_PERMITIDOS: ninguno con datos personales
+ *   (nada de candidatos, currículos ni equipos). Al repo público solo pasa lo transformado.
+ * - Todo lo que codificó una IA en el manual queda «codificación con IA, pendiente de
+ *   validación humana» (D-017 y P-022).
+ * - Valida contra el contrato y su integridad antes de escribir, y deja el informe de
+ *   cobertura por candidatura en factory/informes/cobertura-29n.md.
+ * - Reproducible: con las mismas fuentes, los mismos archivos. `--comprobar` no escribe y
+ *   falla si data/ no coincide con lo que se generaría.
+ *
+ * Uso: node factory/migrar-29n.ts [--paquete <carpeta manual29n>] [--comprobar]
+ *      (por defecto, ENTENDERSE_FUENTES o ../entenderse-fuentes, y su carpeta manual29n)
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ESQUEMA_POR_TIPO, type ArchivoCandidaturas, type Candidatura, type Cita, type Enunciado, type Fuente, type Medida, type Posicion } from '../data/schemas/contrato.ts';
+import { comprobarIntegridad } from '../data/schemas/integridad.ts';
+
+export const VERSION_CONTRATO_MIGRACION = '0.2.0';
+
+/** Lo único que se lee del paquete privado. Ningún archivo con datos personales. */
+export const ARCHIVOS_PERMITIDOS = [
+  'ejes.csv',
+  'dimensiones_y_prioridades.csv',
+  'afirmaciones.csv',
+  'posiciones.csv',
+  'test_40.csv',
+  'medidas.csv',
+  'fuentes.csv',
+  'versiones_programas.csv',
+] as const;
+type ArchivoPaquete = (typeof ARCHIVOS_PERMITIDOS)[number];
+
+/** Identificadores del paquete que no encajan en el contrato (mayúsculas con guiones). */
+const ID_CANDIDATURA: Record<string, string> = { 'EH BILDU': 'EH' };
+/** Ejes comparables al cierre del manual, de forma exploratoria (spec/producto-v2.md §6.2). */
+const EJES_COMPARABLES = new Set(['D04', 'D06', 'D07']);
+/** Margen v0 según la confianza (spec/metodo.md §3.1; C-204 lo afina con las fuentes). */
+const MARGEN = { alta: 0.5, media: 1, baja: 1.5 } as const;
+const FECHA_MANUAL = '2026-11-24';
+const MODELOS: Record<string, string[]> = {
+  'solo A': ['manual A: Claude', 'síntesis: Codex'],
+  'solo B': ['manual B: Codex', 'síntesis: Codex'],
+  ambos: ['manual A: Claude', 'manual B: Codex', 'síntesis: Codex'],
+  ninguno: ['síntesis: Codex'],
+};
+const pendiente = (modelos?: string[]) => ({ codificacion: 'ia' as const, ...(modelos ? { modelos } : {}), validacion: { estado: 'pendiente' as const } });
+
+export interface Entrada {
+  paquete: Record<ArchivoPaquete, string>;
+  /** Opciones razonadas del test de 40 (base/prototipo-29n/datos/opciones_*.json), por número. */
+  opciones: Record<string, { contexto?: string; opciones?: { v: number; texto: string }[] }>;
+  /** fuentes/resultados-29n/congreso.csv y generales.csv */
+  congreso: string;
+  generales: string;
+}
+
+/** Lector de CSV con comillas, BOM y finales CRLF. */
+export function leerCsv(texto: string): Record<string, string>[] {
+  const t = texto.replace(/^﻿/, '');
+  const filas: string[][] = [];
+  let fila: string[] = [];
+  let campo = '';
+  let entreComillas = false;
+  for (let i = 0; i < t.length; i += 1) {
+    const c = t[i] as string;
+    if (entreComillas) {
+      if (c === '"') {
+        if (t[i + 1] === '"') {
+          campo += '"';
+          i += 1;
+        } else entreComillas = false;
+      } else campo += c;
+    } else if (c === '"') entreComillas = true;
+    else if (c === ',') {
+      fila.push(campo);
+      campo = '';
+    } else if (c === '\n') {
+      fila.push(campo.replace(/\r$/, ''));
+      filas.push(fila);
+      fila = [];
+      campo = '';
+    } else campo += c;
+  }
+  if (campo !== '' || fila.length > 0) {
+    fila.push(campo.replace(/\r$/, ''));
+    filas.push(fila);
+  }
+  const cabecera = filas.shift() ?? [];
+  return filas.filter((f) => f.some((x) => x !== '')).map((f) => Object.fromEntries(cabecera.map((h, i) => [h.trim(), (f[i] ?? '').trim()])));
+}
+
+const idCandidatura = (id: string) => ID_CANDIDATURA[id] ?? id;
+/** Quita nombres de personas (p. ej., quien firma una iniciativa: «(Sra. …)»). Al repo público no pasa ningún nombre (D-025). */
+export const sinNombres = (texto: string) =>
+  texto
+    .replace(/\s*\((?:Sr|Sra|Señor|Señora|D|Dña)\.?\s[^)]*\)/gu, '')
+    .replace(/\b(?:Sr|Sra|Señor|Señora)\.?\s+[A-ZÁÉÍÓÚÑ][\p{L}-]*(?:\s+[A-ZÁÉÍÓÚÑ][\p{L}-]*)*/gu, '[nombre omitido]');
+const fechaValida = (f: string) => /^\d{4}-\d{2}-\d{2}$/.test(f);
+const recortar = (texto: string, maximo: number, avisos: { recortes: number }) => {
+  if (texto.length <= maximo) return texto;
+  avisos.recortes += 1;
+  return `${texto.slice(0, maximo - 1).trimEnd()}…`;
+};
+const tipoFuente = (tipo: string): Fuente['tipo'] =>
+  tipo.includes('organismo') ? 'oficial' : tipo.includes('candidatura') ? 'programa' : tipo.includes('académico') ? 'estudio' : tipo.includes('medio') ? 'prensa' : 'otra';
+
+export interface Salida {
+  archivos: Record<string, unknown>;
+  informe: string;
+}
+
+export function migrar(entrada: Entrada): Salida {
+  const avisos = { recortes: 0, medidasSinFuente: 0, medidasSinTema: 0, posicionesSinFuente: 0, ejesSecundarios: 0 };
+  const csv = (archivo: ArchivoPaquete) => leerCsv(entrada.paquete[archivo]);
+  const congreso = leerCsv(entrada.congreso);
+  const generales = Object.fromEntries(leerCsv(entrada.generales).map((r) => [r.clave as string, r]));
+  const fechaResultados = [...congreso.map((r) => r.fecha_consulta as string)].sort().at(-1) ?? FECHA_MANUAL;
+  const meta = (tipo: string, fecha: string, aviso?: string) => ({
+    tipo,
+    version: '0.1.0',
+    contrato: VERSION_CONTRATO_MIGRACION,
+    fecha,
+    generadoPor: 'factory/migrar-29n.ts',
+    datosDeEjemplo: false,
+    ...(aviso ? { aviso } : {}),
+  });
+  const AVISO_IA = 'Codificación con IA, pendiente de validación humana.';
+
+  // ── Fuentes ──
+  const fuentes = new Map<string, Fuente>();
+  const porUrl = new Map<string, string>();
+  for (const f of csv('fuentes.csv')) {
+    if (!f.url || !fechaValida(f.fecha_consulta ?? '')) continue;
+    porUrl.set(f.url, f.fuente_id as string);
+  }
+  const fuentesCsv = new Map(csv('fuentes.csv').map((f) => [f.fuente_id as string, f]));
+  const programas = csv('versiones_programas.csv');
+  const programaDe = new Map<string, string>();
+  const programasPendientes: [string, string, string][] = [];
+  for (const p of programas) {
+    if (!p.url || !fechaValida(p.fecha_consulta ?? '') || !p.documento_id) continue;
+    const id = `F-${p.documento_id.toUpperCase()}`;
+    if (!porUrl.has(p.url)) porUrl.set(p.url, id);
+    fuentes.set(id, { id, titulo: `Programa electoral de ${p.candidatura}: «${p.titulo}»`, tipo: 'programa', url: p.url, fechaConsulta: p.fecha_consulta as string, ...(p.sha256 ? { sha256: p.sha256 } : {}) });
+    programasPendientes.push([idCandidatura(p.candidatura as string), p.url, id]);
+  }
+  const usarFuente = (url: string | undefined): string | undefined => {
+    if (!url) return undefined;
+    const id = porUrl.get(url);
+    if (!id) return undefined;
+    if (!fuentes.has(id)) {
+      const f = fuentesCsv.get(id);
+      if (!f) return undefined;
+      fuentes.set(id, { id, titulo: recortar(f.titulo as string, 1000, avisos), tipo: tipoFuente(f.tipo ?? ''), url: f.url as string, fechaConsulta: f.fecha_consulta as string });
+    }
+    return id;
+  };
+  for (const [candidatura, url, id] of programasPendientes) programaDe.set(candidatura, usarFuente(url) ?? id);
+  fuentes.set('F-MANUAL-29N', { id: 'F-MANUAL-29N', titulo: 'Manual del votante 29-N, síntesis 1.2 (paquete de datos, repo privado entenderse-fuentes)', tipo: 'estudio', editor: 'Promotor de Entenderse, con Claude y Codex', fechaConsulta: FECHA_MANUAL });
+  const fuenteResultados = congreso[0]?.fuente_url;
+  if (fuenteResultados) {
+    fuentes.set('F-RES-29N', { id: 'F-RES-29N', titulo: 'Ministerio del Interior: escrutinio provisional del Congreso, elecciones generales del 29-N-2026', tipo: 'oficial', url: fuenteResultados, fechaConsulta: fechaResultados });
+  }
+  for (const r of Object.values(generales)) {
+    if (r.fuente_id && r.fuente_url && !fuentes.has(r.fuente_id)) {
+      fuentes.set(r.fuente_id, { id: r.fuente_id, titulo: r.fuente_titulo as string, tipo: 'oficial', url: r.fuente_url, fechaConsulta: r.fecha_consulta as string });
+    }
+  }
+
+  // ── Ejes, bloques y temas ──
+  const afirmaciones = csv('afirmaciones.csv');
+  const ejes = csv('ejes.csv').map((e) => ({
+    id: e.eje_id as string,
+    nombre: e.nombre as string,
+    definicion: e.definicion as string,
+    polos: { menos2: { etiqueta: e.polo_menos2 as string, ancla: e.ancla_menos2 as string }, mas2: { etiqueta: e.polo_mas2 as string, ancla: e.ancla_mas2 as string } },
+    ancla0: e.ancla_0 as string,
+    procedencia: pendiente(['codebook v1 del manual del 29-N: Claude y Codex']),
+    uso: EJES_COMPARABLES.has(e.eje_id as string) ? 'comparable' : 'personal',
+    orientacion: 'sorteo',
+  }));
+  const temasCsv = csv('dimensiones_y_prioridades.csv').filter((t) => /^T\d{2}$/.test(t.dimension ?? ''));
+  const ejesDeTema = (tema: string) => [...new Set(afirmaciones.filter((a) => a.dimension_tematica === tema).map((a) => a.eje_id as string))].sort();
+  const temas = temasCsv.map((t) => ({ id: t.dimension as string, nombre: t.nombre as string, bloqueId: `B${(t.dimension as string).slice(1)}`, ejes: ejesDeTema(t.dimension as string) }));
+  // Un bloque por tema: agruparlos es una decisión de diseño que queda para C-201.
+  const bloques = temasCsv.map((t) => ({ id: `B${(t.dimension as string).slice(1)}`, nombre: t.nombre as string }));
+
+  // ── Candidaturas y legislatura ──
+  const posicionesCsv = csv('posiciones.csv');
+  const medidasCsv = csv('medidas.csv');
+  const resultados = new Map(congreso.map((r) => [r.candidatura_id as string, r]));
+  const sinFila = Object.fromEntries(
+    Object.values(generales)
+      .filter((r) => (r.clave as string).startsWith('nombre:'))
+      .map((r) => [(r.clave as string).slice('nombre:'.length), r]),
+  );
+  const ids = [...new Set([...posicionesCsv.map((p) => idCandidatura(p.candidatura as string)), ...congreso.map((r) => r.candidatura_id as string)])].sort();
+  const candidaturas: Candidatura[] = ids.map((id) => {
+    const r = resultados.get(id);
+    const s = sinFila[id];
+    const citas: Cita[] = [];
+    if (r && fuentes.has('F-RES-29N')) citas.push({ fuenteId: 'F-RES-29N' });
+    if (s?.fuente_id) citas.push({ fuenteId: s.fuente_id });
+    const programa = programaDe.get(id);
+    if (programa) citas.push({ fuenteId: programa });
+    return { id, nombre: r?.nombre_oficial ?? s?.valor ?? id, siglas: r?.siglas_oficiales ?? s?.siglas ?? id, fuentes: citas.length ? citas : [{ fuenteId: 'F-MANUAL-29N' }] };
+  });
+
+  const num = (clave: string) => Number(generales[clave]?.valor);
+  const legislatura = {
+    meta: meta('legislatura', fechaResultados, 'Resultados provisionales del Ministerio del Interior; los oficiales los publicará la Junta Electoral Central en el BOE.'),
+    legislatura: generales.legislatura?.valor ?? 'XVI',
+    eleccion: { tipo: 'generales', camara: 'congreso', fecha: '2026-11-29' },
+    estado: congreso.every((r) => r.estado === 'oficial') ? 'oficial' : 'provisional',
+    escanosTotales: num('escanos'),
+    participacion: num('participacion'),
+    constitucionCortes: generales.constitucion?.valor,
+    resultados: congreso.map((r) => ({
+      candidaturaId: r.candidatura_id,
+      nombreOficial: r.nombre_oficial,
+      siglasOficiales: r.siglas_oficiales,
+      votos: Number(r.votos),
+      porcentaje: Number(r.porcentaje_votos_validos),
+      escanos: Number(r.escanos),
+    })),
+    // P-009, opción por defecto: las candidaturas con escaño (la parte provincial espera a C-104b).
+    referencia: congreso.filter((r) => Number(r.escanos) > 0).map((r) => r.candidatura_id),
+    fuentes: [{ fuenteId: 'F-RES-29N' }, ...(generales.constitucion?.fuente_id ? [{ fuenteId: generales.constitucion.fuente_id }] : [])],
+  };
+
+  // ── Enunciados ──
+  const test = new Map(csv('test_40.csv').map((t) => [t.afirmacion_id as string, Number(t.numero)]));
+  const enunciados: Enunciado[] = afirmaciones.map((a) => {
+    if (a.eje_secundario) avisos.ejesSecundarios += 1;
+    const numero = test.get(a.afirmacion_id as string);
+    const razonadas = numero ? entrada.opciones[String(numero)] : undefined;
+    const e: Enunciado = {
+      id: a.afirmacion_id as string,
+      texto: a.texto as string,
+      temaId: a.dimension_tematica as string,
+      ejeId: a.eje_id as string,
+      direccion: Number(a.direccion) === -1 ? -1 : 1,
+      origen: 'manual29n',
+      fuentes: [{ fuenteId: 'F-MANUAL-29N', localizador: 'afirmaciones.csv' }],
+      procedencia: pendiente(['manual del 29-N: Claude y Codex']),
+    };
+    if (a.explicacion_neutral) e.explicacion = recortar(a.explicacion_neutral, 2000, avisos);
+    if (a.argumento_a_favor && a.argumento_en_contra) e.argumentos = { aFavor: recortar(a.argumento_a_favor, 2000, avisos), enContra: recortar(a.argumento_en_contra, 2000, avisos) };
+    if (numero) e.test29n = { numero };
+    if (razonadas?.contexto) e.contexto = recortar(razonadas.contexto, 1000, avisos);
+    if (razonadas?.opciones?.length) e.opcionesRazonadas = razonadas.opciones.map((o) => ({ valor: o.v, texto: recortar(o.texto, 600, avisos) }));
+    return e;
+  });
+
+  // ── Posiciones (canal «síntesis»: la posición final del manual) ──
+  const posiciones: Posicion[] = [];
+  for (const p of posicionesCsv) {
+    if (p.posicion_final === '' || p.posicion_final === undefined) continue;
+    const fuenteId = usarFuente(p.url);
+    if (!fuenteId) {
+      avisos.posicionesSinFuente += 1;
+      continue;
+    }
+    const confianza = (['alta', 'media', 'baja'] as const).find((c) => c === p.confianza) ?? 'baja';
+    posiciones.push({
+      candidaturaId: idCandidatura(p.candidatura as string),
+      enunciadoId: p.afirmacion_id as string,
+      canal: 'sintesis',
+      valor: Number(p.posicion_final),
+      margen: MARGEN[confianza],
+      confianza,
+      cita: { fuenteId, ...(p.pagina ? { localizador: recortar(sinNombres(p.pagina), 500, avisos) } : {}), ...(p.cita ? { cita: recortar(sinNombres(p.cita), 1000, avisos) } : {}) },
+      procedencia: pendiente(MODELOS[p.modelos_sostienen_final ?? 'ninguno'] ?? MODELOS.ninguno),
+    });
+  }
+
+  // ── Medidas ──
+  const TIPOS: Record<string, Medida['tipo']> = { 'medida concreta': 'medida', 'declaración genérica': 'declaracion', objetivo: 'objetivo', 'objetivo general': 'objetivo' };
+  const medidas: Medida[] = [];
+  for (const m of medidasCsv) {
+    if (!/^T\d{2}$/.test(m.dimension_sintesis ?? '')) {
+      avisos.medidasSinTema += 1;
+      continue;
+    }
+    const fuenteId = usarFuente(m.url);
+    if (!fuenteId) {
+      avisos.medidasSinFuente += 1;
+      continue;
+    }
+    const medida: Medida = {
+      id: (m.medida_id as string).toUpperCase(),
+      candidaturaId: idCandidatura(m.candidatura as string),
+      temaId: m.dimension_sintesis as string,
+      tipo: TIPOS[m.tipo ?? ''] ?? 'medida',
+      resumen: recortar(m.resumen as string, 2000, avisos),
+      cita: { fuenteId, ...(m.pagina ? { localizador: `p. ${m.pagina}` } : {}) },
+      procedencia: pendiente(),
+    };
+    if (m.instrumento) medida.instrumento = recortar(m.instrumento, 200, avisos);
+    if (m.calendario) medida.calendario = recortar(m.calendario, 500, avisos);
+    if (m.coste_declarado) medida.coste = recortar(m.coste_declarado, 500, avisos);
+    if (m.financiacion_declarada) medida.financiacion = recortar(m.financiacion_declarada, 1000, avisos);
+    medidas.push(medida);
+  }
+
+  const porId = <T extends { id: string }>(a: T, b: T) => a.id.localeCompare(b.id);
+  const archivos: Record<string, unknown> = {
+    'ejes.json': { meta: meta('ejes', FECHA_MANUAL, 'Ejes del codebook v1 del manual; C-201 los revisa (codebook v2).'), ejes, bloques, temas },
+    'candidaturas.json': { meta: meta('candidaturas', fechaResultados), candidaturas },
+    'enunciados.json': { meta: meta('enunciados', FECHA_MANUAL, AVISO_IA), enunciados: enunciados.sort(porId) },
+    'posiciones.json': {
+      meta: meta('posiciones', FECHA_MANUAL, AVISO_IA),
+      posiciones: posiciones.sort((a, b) => a.candidaturaId.localeCompare(b.candidaturaId) || a.enunciadoId.localeCompare(b.enunciadoId)),
+    },
+    'medidas.json': { meta: meta('medidas', FECHA_MANUAL, AVISO_IA), medidas: medidas.sort(porId) },
+    'fuentes.json': { meta: meta('fuentes', fechaResultados), fuentes: [...fuentes.values()].sort(porId) },
+    'legislatura.json': legislatura,
+  };
+  return { archivos, informe: informe(archivos, avisos) };
+}
+
+function informe(archivos: Record<string, unknown>, avisos: Record<string, number>): string {
+  const cands = (archivos['candidaturas.json'] as ArchivoCandidaturas).candidaturas;
+  const posiciones = (archivos['posiciones.json'] as { posiciones: Posicion[] }).posiciones;
+  const enunciados = (archivos['enunciados.json'] as { enunciados: Enunciado[] }).enunciados;
+  const medidas = (archivos['medidas.json'] as { medidas: Medida[] }).medidas;
+  const legislatura = archivos['legislatura.json'] as { resultados: { candidaturaId: string; escanos: number }[] };
+  const ejes = [...new Set(enunciados.map((e) => e.ejeId))].sort();
+  const ejeDe = new Map(enunciados.map((e) => [e.id, e.ejeId]));
+  const enTest = new Set(enunciados.filter((e) => e.test29n).map((e) => e.id));
+  const lineas = [
+    '# Cobertura de la migración del 29-N',
+    '',
+    'Generado por `factory/migrar-29n.ts` (C-103). No se edita a mano: se rehace al migrar.',
+    '',
+    `Posiciones documentadas (canal síntesis) de cada candidatura sobre los ${enunciados.length} enunciados del manual, por eje; las del test de 40; medidas; escaños provisionales del 29-N. Todo lo codificado por IA está pendiente de validación humana.`,
+    '',
+    `| Candidatura | Escaños | Posiciones | ${ejes.join(' | ')} | Test de 40 | Medidas |`,
+    `| --- | --- | --- | ${ejes.map(() => '---').join(' | ')} | --- | --- |`,
+  ];
+  for (const c of cands) {
+    const suyas = posiciones.filter((p) => p.candidaturaId === c.id);
+    const porEje = ejes.map((e) => suyas.filter((p) => ejeDe.get(p.enunciadoId) === e).length);
+    const escanos = legislatura.resultados.find((r) => r.candidaturaId === c.id)?.escanos;
+    lineas.push(
+      `| ${c.id} | ${escanos ?? '—'} | ${suyas.length} | ${porEje.join(' | ')} | ${suyas.filter((p) => enTest.has(p.enunciadoId)).length} | ${medidas.filter((m) => m.candidaturaId === c.id).length} |`,
+    );
+  }
+  lineas.push(
+    '',
+    '## Avisos de la migración',
+    '',
+    `- Enunciados con eje secundario en el manual, sin dirección ni peso: ${avisos.ejesSecundarios}. Quedan fuera hasta el codebook v2 (C-201).`,
+    `- Posiciones documentadas sin fuente localizable: ${avisos.posicionesSinFuente}. No se migran.`,
+    `- Medidas sin tema o sin fuente localizable: ${avisos.medidasSinTema} y ${avisos.medidasSinFuente}. No se migran.`,
+    `- Textos recortados al máximo del contrato (con «…»): ${avisos.recortes}.`,
+    '- Solo se migra el canal «síntesis» (la posición final del manual). Programa, votos y declaraciones por separado, con sus fuentes, en C-204.',
+    '- Ejes comparables según el manual: D04, D06 y D07 (exploratorio). El resto, «para conocerte» hasta el codebook v2 y la regla de aptitud (C-201).',
+    '- Un bloque de importancia por tema: agruparlos es una decisión de diseño que queda para C-201.',
+    '',
+  );
+  return lineas.join('\n');
+}
+
+/** Valida cada archivo contra su esquema y la integridad del conjunto; lanza si algo falla. */
+export function validar(archivos: Record<string, unknown>): void {
+  const problemas: string[] = [];
+  const conjunto: Record<string, unknown> = {};
+  for (const [nombre, datos] of Object.entries(archivos)) {
+    const tipo = (datos as { meta: { tipo: keyof typeof ESQUEMA_POR_TIPO } }).meta.tipo;
+    const r = ESQUEMA_POR_TIPO[tipo].safeParse(datos);
+    if (!r.success) problemas.push(...r.error.issues.slice(0, 5).map((i) => `${nombre}: ${i.path.join('.')}: ${i.message}`));
+    conjunto[tipo] = datos;
+  }
+  problemas.push(...comprobarIntegridad(conjunto));
+  if (problemas.length) throw new Error(`La migración no cumple el contrato:\n${problemas.slice(0, 30).join('\n')}`);
+}
+
+// ── Ejecución ──
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const args = process.argv.slice(2);
+  const i = args.indexOf('--paquete');
+  const paquete = path.resolve(i >= 0 ? (args[i + 1] as string) : path.join(process.env.ENTENDERSE_FUENTES ?? path.join(RAIZ, '..', 'entenderse-fuentes'), 'manual29n'));
+  const datos = path.join(paquete, 'sintesis', 'paquete_datos');
+  if (!fs.existsSync(datos)) {
+    console.error(`No encuentro el paquete del manual en ${datos} (repo privado entenderse-fuentes, D-025).`);
+    process.exit(1);
+  }
+  const leer = (ruta: string) => fs.readFileSync(ruta, 'utf8');
+  const opciones = {
+    ...JSON.parse(leer(path.join(RAIZ, 'base/prototipo-29n/datos/opciones_01_20.json'))),
+    ...JSON.parse(leer(path.join(RAIZ, 'base/prototipo-29n/datos/opciones_21_40.json'))),
+  };
+  const salida = migrar({
+    paquete: Object.fromEntries(ARCHIVOS_PERMITIDOS.map((a) => [a, leer(path.join(datos, a))])) as Record<ArchivoPaquete, string>,
+    opciones,
+    congreso: leer(path.join(RAIZ, 'fuentes/resultados-29n/congreso.csv')),
+    generales: leer(path.join(RAIZ, 'fuentes/resultados-29n/generales.csv')),
+  });
+  validar(salida.archivos);
+  const destino = (nombre: string) => path.join(RAIZ, 'data', nombre);
+  const texto = (datos: unknown) => `${JSON.stringify(datos, null, 2)}\n`;
+  const rutaInforme = path.join(RAIZ, 'factory/informes/cobertura-29n.md');
+  if (args.includes('--comprobar')) {
+    const distintos = Object.entries(salida.archivos).filter(([n, d]) => !fs.existsSync(destino(n)) || leer(destino(n)) !== texto(d)).map(([n]) => n);
+    if (!fs.existsSync(rutaInforme) || leer(rutaInforme) !== salida.informe) distintos.push('factory/informes/cobertura-29n.md');
+    if (distintos.length) {
+      console.error(`No coincide con lo que genera la migración: ${distintos.join(', ')}`);
+      process.exit(1);
+    }
+    console.log('data/ coincide con la migración del 29-N.');
+  } else {
+    for (const [nombre, d] of Object.entries(salida.archivos)) fs.writeFileSync(destino(nombre), texto(d));
+    fs.mkdirSync(path.dirname(rutaInforme), { recursive: true });
+    fs.writeFileSync(rutaInforme, salida.informe);
+    console.log(`Migrados ${Object.keys(salida.archivos).length} archivos a data/ e informe en factory/informes/cobertura-29n.md`);
+  }
+}

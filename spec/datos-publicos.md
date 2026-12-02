@@ -5,7 +5,7 @@
 Borrador de Claude para Guille y el abogado (D-017), corregido tras la revisión independiente del 1-dic (`coord/revisiones/2026-12-01-arranque-revisor-independiente.md`: I5 a I8, I10, I11, M3 y M7 a M9). Mandan DECISIONES.md (D-002, D-012, D-015, D-019 y D-022) y, como opción por defecto, PREGUNTAS.md (P-008, P-014, P-017 y P-021).
 
 - **Base:** `fuentes/investigacion/investigacion-datos-publicos.md` y la investigación legal recogida en `spec/legal.md`.
-- **«Cálculo propio»:** los scripts de `stats/simulaciones/` (`ldp_calc.py`, `profile_attack.py`, `calc_spec.py` y `calc_modos.py`). Copias pendientes: DP-21.
+- **«Cálculo propio»:** los scripts de `stats/simulaciones/` (`ldp_calc.py`, `profile_attack.py`, `calc_spec.py` y `calc_modos.py`). Copiados el 1-dic-2026, sin cambios (DP-21; procedencia en `stats/simulaciones/README.md`).
 - **Fuentes externas:** [FD1] a [FD44] (§13). [no verificado]: sin confirmar en fuente abierta.
 
 ## 0. Cifras propuestas
@@ -373,7 +373,7 @@ ID provisionales. P0: antes del 1-mar-2027. P1: antes de abrir la donación.
 | DP-18 | Buscar la entidad del relé y de las fichas, y preparar el convenio | Claude; firma Guille | P1 | — | Contrato firmado |
 | DP-19 | Prueba de extremo a extremo con relé, fichas y datos sintéticos | Claude + Codex | P1 | DP-09, DP-18 | El Worker no ve IP de clientes |
 | DP-20 | Preguntas de la donación en el cuestionario de la beta | Claude | P0 | — | Texto del §3, «¿Aportarías tus respuestas?» y «¿Qué crees que se enviaría?» |
-| DP-21 | Copiar al repo, sin cambios, la investigación (`fuentes/investigacion/`) y los cuatro scripts (`stats/simulaciones/`) | Claude (director) | P0 | — | Copias idénticas a las del 1-dic; las rutas de este documento existen |
+| DP-21 | Copiar al repo, sin cambios, la investigación (`fuentes/investigacion/`) y los cuatro scripts (`stats/simulaciones/`) | Claude (director) | P0 | — | Hecho el 1-dic (C-114): copias idénticas y rutas existentes |
 
 ## 13. Fuentes (consultadas el 1-12-2026)
 

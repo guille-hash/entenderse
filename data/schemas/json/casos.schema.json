@@ -1,0 +1,389 @@
+{
+  "title": "Entenderse · casos",
+  "description": "Contrato de datos 0.2.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano. Este JSON Schema comprueba la forma, pero no las reglas entre campos (un vacío no es un 0, el voto vale como mucho ±1, una respuesta por caso…): esas solo las comprueban el contrato Zod y npm run check.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "meta": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "ejes",
+            "candidaturas",
+            "enunciados",
+            "posiciones",
+            "casos",
+            "situaciones",
+            "textos",
+            "fuentes",
+            "versiones",
+            "legislatura",
+            "terminos-vetados",
+            "medidas",
+            "registro",
+            "resultado"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión de este archivo."
+        },
+        "contrato": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión del contrato con la que valida."
+        },
+        "fecha": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "description": "Fecha AAAA-MM-DD."
+        },
+        "generadoPor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+          "description": "Script de factory/ que lo genera, o «a mano» en content/."
+        },
+        "datosDeEjemplo": {
+          "type": "boolean",
+          "description": "true solo en data/ejemplo/: datos inventados."
+        },
+        "aviso": {
+          "description": "Aviso que la web enseña con estos datos.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        }
+      },
+      "required": [
+        "tipo",
+        "version",
+        "contrato",
+        "fecha",
+        "generadoPor",
+        "datosDeEjemplo"
+      ],
+      "additionalProperties": false
+    },
+    "casos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^CA-\\d{3}$",
+            "description": "Caso del banco: CA-001…"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "temaId": {
+            "type": "string",
+            "pattern": "^T\\d{2}$",
+            "description": "Tema: T01…T15."
+          },
+          "ejeId": {
+            "type": "string",
+            "pattern": "^D\\d{2}$",
+            "description": "Eje del codebook: D01…D11."
+          },
+          "escena": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1200,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "pregunta": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "opciones": {
+            "minItems": 4,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^CA-\\d{3}-[a-e]$",
+                  "description": "Opción de un caso: CA-001-a…CA-001-e."
+                },
+                "texto": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                "razon": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                  "description": "Su mejor razón."
+                },
+                "precio": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                  "description": "Su precio: «…, aunque…»."
+                },
+                "valor": {
+                  "type": "object",
+                  "properties": {
+                    "principal": {
+                      "type": "number",
+                      "minimum": -2,
+                      "maximum": 2,
+                      "description": "Valor en el eje del caso."
+                    },
+                    "secundario": {
+                      "description": "Valor en otro eje, con su peso, si procede.",
+                      "type": "object",
+                      "properties": {
+                        "ejeId": {
+                          "type": "string",
+                          "pattern": "^D\\d{2}$",
+                          "description": "Eje del codebook: D01…D11."
+                        },
+                        "valor": {
+                          "type": "number",
+                          "minimum": -2,
+                          "maximum": 2,
+                          "description": "Valor en un eje, de −2 a +2. El signo es una convención y nunca se muestra."
+                        },
+                        "peso": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "ejeId",
+                        "valor",
+                        "peso"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "principal"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "texto",
+                "razon",
+                "precio",
+                "valor"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "hermanoId": {
+            "description": "Caso hermano, con la perspectiva cruzada.",
+            "type": "string",
+            "pattern": "^CA-\\d{3}$"
+          },
+          "anclas": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40,
+              "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
+              "description": "Enunciado: AF### y A-Dxx-yy del manual, EN### nuevos y VT#### de votaciones."
+            },
+            "description": "Enunciados documentados que lo anclan."
+          },
+          "variantes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "situacionId": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "description": "Situación de «Tu situación», en minúsculas con guiones."
+                },
+                "escena": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1200,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                "pregunta": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                "opciones": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^CA-\\d{3}-[a-e]$",
+                        "description": "Opción de un caso: CA-001-a…CA-001-e."
+                      },
+                      "texto": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300,
+                        "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                      },
+                      "razon": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300,
+                        "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                      },
+                      "precio": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300,
+                        "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "situacionId",
+                "escena"
+              ],
+              "additionalProperties": false,
+              "description": "La misma pregunta vista desde una situación. Comparte el ID del caso y de sus opciones, y nunca sale del dispositivo."
+            }
+          },
+          "expres": {
+            "type": "boolean",
+            "description": "Forma parte del conjunto fijo de la versión exprés."
+          },
+          "ola": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "porQueMide": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "riesgoSesgo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "procedencia": {
+            "type": "object",
+            "properties": {
+              "codificacion": {
+                "type": "string",
+                "enum": [
+                  "humana",
+                  "ia"
+                ]
+              },
+              "modelos": {
+                "description": "Qué IA codificó y en qué fase (p. ej., «manual A: Claude»).",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                }
+              },
+              "validacion": {
+                "type": "object",
+                "properties": {
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "pendiente",
+                      "validada",
+                      "corregida",
+                      "rechazada"
+                    ]
+                  },
+                  "rol": {
+                    "description": "Quién valida: una persona, por su rol y nunca por su nombre. Una IA no valida lo que codifica otra IA (D-017).",
+                    "type": "string",
+                    "enum": [
+                      "politologo",
+                      "panel",
+                      "abogado"
+                    ]
+                  },
+                  "fecha": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                    "description": "Fecha AAAA-MM-DD."
+                  },
+                  "nota": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                  }
+                },
+                "required": [
+                  "estado"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "codificacion",
+              "validacion"
+            ],
+            "additionalProperties": false,
+            "description": "Quién produjo el dato y si lo ha validado una persona. Lo codificado por IA y pendiente se marca en pantalla."
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "temaId",
+          "ejeId",
+          "escena",
+          "pregunta",
+          "opciones",
+          "anclas",
+          "expres",
+          "ola",
+          "procedencia"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "meta",
+    "casos"
+  ],
+  "additionalProperties": false
+}

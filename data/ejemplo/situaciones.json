@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "tipo": "situaciones",
+    "version": "0.1.0",
+    "contrato": "0.2.0",
+    "fecha": "2026-12-01",
+    "generadoPor": "a mano (datos de ejemplo de C-101)",
+    "datosDeEjemplo": true,
+    "aviso": "Datos de ejemplo inventados: no se parecen a ninguna candidatura real."
+  },
+  "situaciones": [
+    {
+      "id": "turnos-dia",
+      "grupo": "horario-trabajo",
+      "texto": "Trabajo de día"
+    },
+    {
+      "id": "turnos-noche",
+      "grupo": "horario-trabajo",
+      "texto": "Trabajo de noche"
+    }
+  ]
+}

@@ -4,4 +4,4 @@ Scripts reproducibles que pasan de `fuentes/` a `data/`. Rehacer los datos con u
 
 | Script | Qué hace |
 | --- | --- |
-| `importar-manual29n.mjs` | Copia el paquete de datos del manual del 29-N a `fuentes/manual29n/` y comprueba sus SHA-256 |
+| `importar-manual29n.mjs` | Copia el paquete de datos del manual del 29-N al repo privado `entenderse-fuentes` (por defecto, `../entenderse-fuentes/manual29n`) y comprueba sus SHA-256 |
