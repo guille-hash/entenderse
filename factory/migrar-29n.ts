@@ -10,10 +10,14 @@
  *   cobertura por candidatura en factory/informes/cobertura-29n.md.
  * - Reproducible: con las mismas fuentes, los mismos archivos. `--comprobar` no escribe y
  *   falla si data/ no coincide con lo que se generaría.
+ * - Sin la revisión privada de nombres de esta versión del paquete (manual29n/revision-nombres.json,
+ *   con su huella), no genera nada y no toca data/ (C-118).
  *
- * Uso: node factory/migrar-29n.ts [--paquete <carpeta manual29n>] [--comprobar]
- *      (por defecto, ENTENDERSE_FUENTES o ../entenderse-fuentes, y su carpeta manual29n)
+ * Uso: node factory/migrar-29n.ts [--paquete <carpeta manual29n>] [--comprobar | --huella]
+ *      (por defecto, ENTENDERSE_FUENTES o ../entenderse-fuentes, y su carpeta manual29n;
+ *      --huella escribe la huella del paquete, para la revisión de nombres)
  */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -66,6 +70,8 @@ export interface Entrada {
  * repo privado, porque lleva los nombres; aquí solo se aplica, y falla si un registro ya no lo necesita.
  */
 export interface RevisionNombres {
+  /** Huella del paquete revisado (`huellaPaquete`): si el paquete cambia, la revisión deja de valer. */
+  paquete: string;
   omitir: { archivo: string; id: string; campo: string; texto: string }[];
 }
 
@@ -511,47 +517,108 @@ export function validar(archivos: Record<string, unknown>): void {
   if (problemas.length) throw new Error(`La migración no cumple el contrato:\n${problemas.slice(0, 30).join('\n')}`);
 }
 
+// ── Generación ──
+/** Lee los archivos permitidos del paquete privado (carpeta manual29n). */
+export function leerPaquete(paquete: string): Record<ArchivoPaquete, string> {
+  const datos = path.join(paquete, 'sintesis', 'paquete_datos');
+  if (!fs.existsSync(datos)) throw new Error(`No encuentro el paquete del manual en ${datos} (repo privado entenderse-fuentes, D-025).`);
+  return Object.fromEntries(ARCHIVOS_PERMITIDOS.map((a) => [a, fs.readFileSync(path.join(datos, a), 'utf8')])) as Record<ArchivoPaquete, string>;
+}
+
+/** Huella del paquete: sha256 de los archivos permitidos, en orden. La revisión de nombres declara la que revisó. */
+export function huellaPaquete(paquete: Readonly<Record<ArchivoPaquete, string>>): string {
+  const huella = createHash('sha256');
+  for (const a of ARCHIVOS_PERMITIDOS) huella.update(`${a}\n${paquete[a] ?? ''}\n`);
+  return huella.digest('hex');
+}
+
+/** Comprueba la revisión privada antes de usarla: su forma, y que sea de esta versión del paquete. */
+export function comprobarRevision(revision: unknown, huella: string): RevisionNombres {
+  const r = revision as Partial<RevisionNombres> | null;
+  const entradaValida = (o: unknown) =>
+    !!o && typeof o === 'object' && ['archivo', 'id', 'campo', 'texto'].every((k) => typeof (o as Record<string, unknown>)[k] === 'string' && (o as Record<string, string>)[k] !== '');
+  if (!r || typeof r !== 'object' || typeof r.paquete !== 'string' || !Array.isArray(r.omitir) || !r.omitir.every(entradaValida)) {
+    throw new Error('La revisión privada de nombres está mal formada: hace falta {paquete, omitir: [{archivo, id, campo, texto}]}.');
+  }
+  if (r.paquete !== huella) throw new Error('La revisión privada de nombres es de otra versión del paquete: revísala y actualiza su huella (--huella).');
+  return r as RevisionNombres;
+}
+
+export interface OpcionesGenerar {
+  /** Raíz del repo: de ella se leen las opciones y los resultados, y en su data/ se escribe. */
+  raiz: string;
+  /** Carpeta manual29n del repo privado. */
+  paquete: string;
+  /** No escribe: devuelve lo que no coincide con lo que hay. */
+  comprobar?: boolean;
+}
+
+/**
+ * Genera data/ desde el paquete privado. Antes de escribir nada exige la revisión privada de nombres de esta
+ * versión del paquete: si falta, está mal formada o es de otra versión, se para sin tocar los archivos de destino.
+ */
+export function generar({ raiz, paquete, comprobar = false }: OpcionesGenerar): { distintos: string[]; escritos: number } {
+  const archivosPaquete = leerPaquete(paquete);
+  const rutaRevision = path.join(paquete, 'revision-nombres.json');
+  if (!fs.existsSync(rutaRevision)) throw new Error('Falta la revisión privada de nombres (manual29n/revision-nombres.json): sin ella no se genera data/ (C-118).');
+  let bruta: unknown;
+  try {
+    bruta = JSON.parse(fs.readFileSync(rutaRevision, 'utf8'));
+  } catch {
+    throw new Error('La revisión privada de nombres está mal formada: no es un JSON válido.');
+  }
+  const revisionNombres = comprobarRevision(bruta, huellaPaquete(archivosPaquete));
+  const leer = (ruta: string) => fs.readFileSync(ruta, 'utf8');
+  const salida = migrar({
+    paquete: archivosPaquete,
+    opciones: {
+      ...JSON.parse(leer(path.join(raiz, 'base/prototipo-29n/datos/opciones_01_20.json'))),
+      ...JSON.parse(leer(path.join(raiz, 'base/prototipo-29n/datos/opciones_21_40.json'))),
+    },
+    congreso: leer(path.join(raiz, 'fuentes/resultados-29n/congreso.csv')),
+    generales: leer(path.join(raiz, 'fuentes/resultados-29n/generales.csv')),
+    revisionNombres,
+  });
+  validar(salida.archivos);
+  const destino = (nombre: string) => path.join(raiz, 'data', nombre);
+  const texto = (d: unknown) => `${JSON.stringify(d, null, 2)}\n`;
+  const rutaInforme = path.join(raiz, 'factory/informes/cobertura-29n.md');
+  if (comprobar) {
+    const distintos = Object.entries(salida.archivos)
+      .filter(([n, d]) => !fs.existsSync(destino(n)) || leer(destino(n)) !== texto(d))
+      .map(([n]) => n);
+    if (!fs.existsSync(rutaInforme) || leer(rutaInforme) !== salida.informe) distintos.push('factory/informes/cobertura-29n.md');
+    return { distintos, escritos: 0 };
+  }
+  fs.mkdirSync(path.join(raiz, 'data'), { recursive: true });
+  for (const [nombre, d] of Object.entries(salida.archivos)) fs.writeFileSync(destino(nombre), texto(d));
+  fs.mkdirSync(path.dirname(rutaInforme), { recursive: true });
+  fs.writeFileSync(rutaInforme, salida.informe);
+  return { distintos: [], escritos: Object.keys(salida.archivos).length };
+}
+
 // ── Ejecución ──
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const args = process.argv.slice(2);
   const i = args.indexOf('--paquete');
   const paquete = path.resolve(i >= 0 ? (args[i + 1] as string) : path.join(process.env.ENTENDERSE_FUENTES ?? path.join(RAIZ, '..', 'entenderse-fuentes'), 'manual29n'));
-  const datos = path.join(paquete, 'sintesis', 'paquete_datos');
-  if (!fs.existsSync(datos)) {
-    console.error(`No encuentro el paquete del manual en ${datos} (repo privado entenderse-fuentes, D-025).`);
-    process.exit(1);
-  }
-  const leer = (ruta: string) => fs.readFileSync(ruta, 'utf8');
-  const opciones = {
-    ...JSON.parse(leer(path.join(RAIZ, 'base/prototipo-29n/datos/opciones_01_20.json'))),
-    ...JSON.parse(leer(path.join(RAIZ, 'base/prototipo-29n/datos/opciones_21_40.json'))),
-  };
-  const salida = migrar({
-    paquete: Object.fromEntries(ARCHIVOS_PERMITIDOS.map((a) => [a, leer(path.join(datos, a))])) as Record<ArchivoPaquete, string>,
-    opciones,
-    congreso: leer(path.join(RAIZ, 'fuentes/resultados-29n/congreso.csv')),
-    generales: leer(path.join(RAIZ, 'fuentes/resultados-29n/generales.csv')),
-    ...(fs.existsSync(path.join(paquete, 'revision-nombres.json'))
-      ? { revisionNombres: JSON.parse(leer(path.join(paquete, 'revision-nombres.json'))) as RevisionNombres }
-      : {}),
-  });
-  validar(salida.archivos);
-  const destino = (nombre: string) => path.join(RAIZ, 'data', nombre);
-  const texto = (datos: unknown) => `${JSON.stringify(datos, null, 2)}\n`;
-  const rutaInforme = path.join(RAIZ, 'factory/informes/cobertura-29n.md');
-  if (args.includes('--comprobar')) {
-    const distintos = Object.entries(salida.archivos).filter(([n, d]) => !fs.existsSync(destino(n)) || leer(destino(n)) !== texto(d)).map(([n]) => n);
-    if (!fs.existsSync(rutaInforme) || leer(rutaInforme) !== salida.informe) distintos.push('factory/informes/cobertura-29n.md');
-    if (distintos.length) {
-      console.error(`No coincide con lo que genera la migración: ${distintos.join(', ')}`);
-      process.exit(1);
+  try {
+    if (args.includes('--huella')) {
+      console.log(huellaPaquete(leerPaquete(paquete)));
+    } else if (args.includes('--comprobar')) {
+      const { distintos } = generar({ raiz: RAIZ, paquete, comprobar: true });
+      if (distintos.length) {
+        console.error(`No coincide con lo que genera la migración: ${distintos.join(', ')}`);
+        process.exit(1);
+      }
+      console.log('data/ coincide con la migración del 29-N.');
+    } else {
+      const { escritos } = generar({ raiz: RAIZ, paquete });
+      console.log(`Migrados ${escritos} archivos a data/ e informe en factory/informes/cobertura-29n.md`);
     }
-    console.log('data/ coincide con la migración del 29-N.');
-  } else {
-    for (const [nombre, d] of Object.entries(salida.archivos)) fs.writeFileSync(destino(nombre), texto(d));
-    fs.mkdirSync(path.dirname(rutaInforme), { recursive: true });
-    fs.writeFileSync(rutaInforme, salida.informe);
-    console.log(`Migrados ${Object.keys(salida.archivos).length} archivos a data/ e informe en factory/informes/cobertura-29n.md`);
+  } catch (e) {
+    console.error((e as Error).message);
+    process.exit(1);
   }
 }

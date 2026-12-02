@@ -1,5 +1,19 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { aplicarRevision, ARCHIVOS_PERMITIDOS, leerCsv, migrar, sinNombres, validar, type Entrada } from '../../factory/migrar-29n.ts';
+import {
+  aplicarRevision,
+  ARCHIVOS_PERMITIDOS,
+  comprobarRevision,
+  generar,
+  huellaPaquete,
+  leerCsv,
+  migrar,
+  sinNombres,
+  validar,
+  type Entrada,
+} from '../../factory/migrar-29n.ts';
 
 // Migración del 29-N (C-103 y C-104) con un paquete inventado: la CI no tiene el repo
 // privado entenderse-fuentes, así que aquí se prueban las reglas, no los datos reales.
@@ -159,7 +173,7 @@ describe('migración del 29-N', () => {
 
   it('aplica la revisión privada de nombres por registro y campo, y falla sin dar el nombre si ya no hace falta', () => {
     const archivos = { 'medidas.json': { medidas: [{ id: 'M-1', resumen: 'Recuperar los bienes de Inventado y su familia' }] } };
-    const revision = { omitir: [{ archivo: 'medidas.json', id: 'M-1', campo: 'resumen', texto: 'Inventado' }] };
+    const revision = { paquete: 'huella-inventada', omitir: [{ archivo: 'medidas.json', id: 'M-1', campo: 'resumen', texto: 'Inventado' }] };
     aplicarRevision(archivos, revision);
     expect(archivos['medidas.json'].medidas[0]!.resumen).toBe('Recuperar los bienes de [nombre omitido] y su familia');
     const mensajeDe = (accion: () => void) => {
@@ -173,8 +187,64 @@ describe('migración del 29-N', () => {
     const yaAplicada = mensajeDe(() => aplicarRevision(archivos, revision));
     expect(yaAplicada).toMatch(/ya no contiene/);
     expect(yaAplicada).not.toContain('Inventado');
-    expect(mensajeDe(() => aplicarRevision(archivos, { omitir: [{ archivo: 'medidas.json', id: 'M-2', campo: 'resumen', texto: 'Otro' }] }))).toMatch(/no encuentro medidas\.json M-2/);
+    expect(mensajeDe(() => aplicarRevision(archivos, { paquete: 'huella-inventada', omitir: [{ archivo: 'medidas.json', id: 'M-2', campo: 'resumen', texto: 'Otro' }] }))).toMatch(/no encuentro medidas\.json M-2/);
     aplicarRevision(archivos, undefined);
+  });
+
+  it('sin la revisión privada de nombres de esta versión del paquete no genera nada y no toca data/ (revisión del PR #28)', () => {
+    // Un repo y un paquete inventados en una carpeta temporal: nunca se escribe en el data/ real.
+    const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'entenderse-generar-'));
+    try {
+      const carpetaPaquete = path.join(raiz, 'manual29n');
+      const datos = path.join(carpetaPaquete, 'sintesis', 'paquete_datos');
+      fs.mkdirSync(datos, { recursive: true });
+      for (const a of ARCHIVOS_PERMITIDOS) fs.writeFileSync(path.join(datos, a), entrada.paquete[a]);
+      fs.mkdirSync(path.join(raiz, 'base/prototipo-29n/datos'), { recursive: true });
+      fs.writeFileSync(path.join(raiz, 'base/prototipo-29n/datos/opciones_01_20.json'), JSON.stringify(entrada.opciones));
+      fs.writeFileSync(path.join(raiz, 'base/prototipo-29n/datos/opciones_21_40.json'), '{}');
+      fs.mkdirSync(path.join(raiz, 'fuentes/resultados-29n'), { recursive: true });
+      fs.writeFileSync(path.join(raiz, 'fuentes/resultados-29n/congreso.csv'), entrada.congreso);
+      fs.writeFileSync(path.join(raiz, 'fuentes/resultados-29n/generales.csv'), entrada.generales);
+      fs.mkdirSync(path.join(raiz, 'data'));
+      const centinela = path.join(raiz, 'data', 'medidas.json');
+      fs.writeFileSync(centinela, 'sin tocar');
+      const rutaRevision = path.join(carpetaPaquete, 'revision-nombres.json');
+      const huella = huellaPaquete(entrada.paquete);
+      const seParaSinTocar = (motivo: RegExp) => {
+        expect(() => generar({ raiz, paquete: carpetaPaquete })).toThrow(motivo);
+        expect(fs.readFileSync(centinela, 'utf8')).toBe('sin tocar');
+        expect(fs.readdirSync(path.join(raiz, 'data'))).toEqual(['medidas.json']);
+        expect(fs.existsSync(path.join(raiz, 'factory'))).toBe(false);
+      };
+      seParaSinTocar(/Falta la revisión privada de nombres/);
+      fs.writeFileSync(rutaRevision, '{ esto no es JSON');
+      seParaSinTocar(/mal formada/);
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: 'nada' }));
+      seParaSinTocar(/mal formada/);
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [{ archivo: 'medidas.json', id: '', campo: 'resumen', texto: 'X' }] }));
+      seParaSinTocar(/mal formada/);
+      fs.writeFileSync(rutaRevision, JSON.stringify({ omitir: [] }));
+      seParaSinTocar(/mal formada/);
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: 'huella-de-otro-paquete', omitir: [] }));
+      seParaSinTocar(/otra versión del paquete/);
+      // Control positivo: con la revisión de esta versión, genera y escribe.
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [] }));
+      expect(generar({ raiz, paquete: carpetaPaquete, comprobar: true }).distintos).toContain('medidas.json');
+      expect(fs.readFileSync(centinela, 'utf8')).toBe('sin tocar');
+      expect(generar({ raiz, paquete: carpetaPaquete }).escritos).toBeGreaterThan(0);
+      expect(fs.readFileSync(centinela, 'utf8')).not.toBe('sin tocar');
+      expect(generar({ raiz, paquete: carpetaPaquete, comprobar: true }).distintos).toEqual([]);
+    } finally {
+      fs.rmSync(raiz, { recursive: true, force: true });
+    }
+  });
+
+  it('la huella cambia con el paquete y la revisión se comprueba antes de usarla', () => {
+    const otro = { ...entrada.paquete, 'ejes.csv': `${entrada.paquete['ejes.csv']}\n` };
+    expect(huellaPaquete(otro)).not.toBe(huellaPaquete(entrada.paquete));
+    expect(huellaPaquete(entrada.paquete)).toBe(huellaPaquete({ ...entrada.paquete }));
+    expect(() => comprobarRevision(null, 'h')).toThrow(/mal formada/);
+    expect(comprobarRevision({ paquete: 'h', omitir: [] }, 'h')).toEqual({ paquete: 'h', omitir: [] });
   });
 
   it('es reproducible: mismas fuentes, mismos archivos', () => {
