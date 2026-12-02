@@ -27,6 +27,19 @@ Si una escritura falla, la tarjeta conserva la respuesta para reintentar. Tambi�
 | Segundo caso | [claro](../tests/e2e/capturas/X-202/segundo-caso-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/segundo-caso-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-202/segundo-caso-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/segundo-caso-escritorio-oscuro.jpg) |
 | Portada al volver | [claro](../tests/e2e/capturas/X-202/retomar-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/retomar-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-202/retomar-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/retomar-escritorio-oscuro.jpg) |
 
+## Fecha y procedencia del registro personal
+
+Al entrar, el navegador guarda el orden de las opciones y la orientación del mapa. Cada respuesta se incorpora al confirmarla. La fecha del registro es el día local de la última confirmación, o el de creación mientras está vacío. Abrir la web otro día conserva esa fecha. El registro identifica a Entenderse como autora y toma del banco la marca de datos de ejemplo.
+
+En una sesión antigua, la web recupera la fecha del último instante de respuesta disponible en la zona horaria del dispositivo. Si las respuestas carecen de hora, conserva la fecha que había. También conserva los textos, las opciones, el idioma y el orden del recorrido.
+
+Playwright simula las 23:05 UTC del 31 de diciembre de 2026. A ese mismo instante le corresponde el 1 de enero en Madrid y el 31 de diciembre en Canarias. La versión anterior, `39c6b70`, guardaba el 31 en Madrid y atribuía el registro a quien escribió el ejemplo. La prueba cubre también ambos husos en verano. Para regenerar las vistas del aviso actual, compila la aplicación y ejecuta `npm run test:e2e:app -- --capturas-registro`. [Prueba del registro](../tests/e2e/registro.mjs)
+
+| Portada | Aviso anterior | Aviso actual |
+| --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-214/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-214/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-214/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-214/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-214/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-214/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-214/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-214/despues-escritorio-oscuro.jpg) |
+
 ## Consultar el mapa en otra pestaña
 
 Puedes dejar el mapa abierto mientras revisas un caso en otra pestaña del mismo navegador. Al confirmar una respuesta, la tira, la tabla y el plano recogen el nuevo cálculo. La portada también actualiza el enlace al siguiente caso. La tabla abierta conserva el foco y una tarjeta en la que ya escribes conserva el texto y la selección.

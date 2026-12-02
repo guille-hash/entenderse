@@ -10,7 +10,7 @@
   "idioma": { "es": "Idioma" },
   "entrada": { "es": "Dos decisiones sobre la biblioteca de un pueblo inventado. Piensa qué horario te serviría como visitante y cuál elegirías si trabajaras allí." },
   "verEjemplo": { "es": "Ver un mapa de ejemplo" },
-  "privacidad": { "es": "Al continuar, tu respuesta se guarda en este navegador." },
+  "privacidad": { "es": "Al entrar, tu navegador guarda el orden de las opciones y la orientación del mapa. Guarda cada respuesta cuando la confirmas." },
   "temporal": { "es": "Las respuestas nuevas se quedan aquí hasta que cierres o recargues esta pestaña." },
   "falloGuardado": { "es": "El navegador no ha podido guardar esta respuesta. Puedes volver a intentarlo." },
   "revisarRespuesta": { "es": "La respuesta guardada ha cambiado. Revisa este caso antes de continuar." },

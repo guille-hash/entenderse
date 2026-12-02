@@ -12,6 +12,7 @@ import { comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
+import { capturarAvisoRegistro, probarFechasRegistro, probarRegistroAnterior } from './registro.mjs';
 import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarVersionYOrden } from './tarjeta.mjs';
 
 const capturar = process.argv.includes('--capturas');
@@ -256,12 +257,16 @@ try {
   await probarVueltaSinCanal(navegador, origen);
   await probarVersionYOrden(navegador, origen);
   await probarFalloDeGuardado(navegador, origen);
+  await probarFechasRegistro(navegador, origen);
+  await probarRegistroAnterior(navegador, origen);
+  if (process.argv.includes('--capturas-registro')) await capturarAvisoRegistro(navegador, origen);
   await probarLecturaAmpliada(navegador, origen);
   if (process.argv.includes('--capturas-lectura')) await capturarLecturaAmpliada(navegador, origen);
   if (process.argv.includes('--capturas-pestanas')) await capturarMapaEntrePestanas(navegador, origen);
   assert.deepEqual(problemas, []);
   console.log('Correctos CSP, red local, teclado y toque, temas, idiomas, entradas directas y reflujo a 320 px.');
   console.log('Guardado comprobado al reabrir, entre pestañas, al cambiar la versión del caso y al interrumpir una escritura.');
+  console.log('Fecha del registro comprobada en Madrid y Canarias, también al recuperar sesiones anteriores.');
   console.log('Borrado del navegador comprobado con una respuesta editada y con una respuesta ya marcada.');
   console.log('Mapa comprobado con los ejes invertidos, perfiles incompletos, dos perfiles espejo y márgenes puntuales.');
 } finally {
