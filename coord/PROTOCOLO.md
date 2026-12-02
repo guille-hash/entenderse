@@ -41,6 +41,11 @@ Reglas comunes de los dos agentes. Las propias de cada uno están en `CLAUDE.md`
   - Se fusiona con `gh pr merge <n> --merge --match-head-commit <sha revisado> --author-email 278729780+guille-hash@users.noreply.github.com`, cuando la CI está en verde y hay un veredicto «se puede fusionar» de ese mismo sha. El `--author-email` evita que GitHub ponga el correo real de Guille en el commit de fusión de un repo público. GitHub solo acepta esa dirección si Guille tiene activado «Keep my email addresses private» (P-028); si la rechaza, no se fusiona de ninguna otra forma.
   - Después, y solo si `gh pr view <n> --json state` dice `MERGED`, `git push origin --delete pr-claude-<ID>` (no se usa `--delete-branch`) y cada agente sincroniza. Borrar la rama de un PR abierto lo cierra.
   - Con la protección en modo estricto, si el PR queda desfasado, `gh pr update-branch <n>` y vuelta a la CI.
+  - **Solo sobre un verde a la primera.** Antes de fusionar, `gh run list --commit <sha> --json attempt,conclusion` tiene que dar éxito en el intento 1.
+    - Si una comprobación falla y pasa al relanzarla sin cambios, es una prueba inestable y no se fusiona sobre ese verde.
+    - Quien la vea la anota para el dueño del carril: Claude en `coord/ESTADO.md` y Codex en `coord/BUZON-codex.md`, con el enlace al intento fallido. El dueño la arregla antes que cualquier tarea nueva, sea la prueba o el código.
+    - Un fallo de infraestructura (red, registro de npm o GitHub) sí se relanza, y se anota con su enlace.
+    - Si `main` queda en rojo, se recupera con un arreglo por PR, nunca relanzando su ejecución.
 - **Sin revisión cruzada solo entran:** los PR que solo tocan `coord/ESTADO.md`, `coord/PREGUNTAS.md` o los tableros, y el arreglo urgente de una CI rota en `main`, que se revisa después. `coord/DECISIONES.md` siempre pasa revisión.
 - **El PR de arranque (F0)** lo revisa un subagente independiente, porque Codex aún no trabaja.
 - **Si un PR espera más de 48 horas sin veredicto** (por ejemplo, porque Codex no está trabajando), Claude pregunta a Guille en `coord/PREGUNTAS.md` si lo fusiona con la revisión de un subagente independiente.
