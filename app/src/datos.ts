@@ -24,8 +24,6 @@ function mezclar<T>(lista: T[]): T[] {
   }
   return copia;
 }
-export const opcionesPorCaso = new Map(recorrido.map(caso => [caso.id, mezclar(caso.opciones)]));
-
 function orientaciones(guardadas: Registro['orientaciones'] = {}) {
   const elegidas = { ...guardadas };
   for (const eje of ejes.ejes) {
@@ -37,24 +35,43 @@ function orientaciones(guardadas: Registro['orientaciones'] = {}) {
 }
 
 export const muestra: Registro = { ...modelo, orientaciones: orientaciones(modelo.orientaciones) };
-export const personal: Registro = {
-  meta: { ...modelo.meta, fecha: new Date().toISOString().slice(0, 10) }, idioma: 'es',
-  bancoVersion: casos.meta.version, respuestas: [], importancias: {}, situaciones: [],
-  orientaciones: orientaciones(),
-};
+
+// El orden de presentación es propio de la interfaz y queda fuera del contrato del registro.
+export interface SesionCasos {
+  registro: Registro;
+  orden: Record<string, string[]>;
+}
+
+export function prepararSesion(anterior?: SesionCasos): SesionCasos {
+  const registro: Registro = anterior?.registro ?? {
+    meta: { ...modelo.meta, fecha: new Date().toISOString().slice(0, 10) }, idioma: 'es',
+    bancoVersion: casos.meta.version, respuestas: [], importancias: {}, situaciones: [],
+  };
+  const orden: SesionCasos['orden'] = {};
+  for (const caso of recorrido) {
+    const ids = caso.opciones.map(opcion => opcion.id);
+    const previo = anterior?.orden?.[caso.id];
+    orden[caso.id] = previo?.length === ids.length && ids.every(id => previo.includes(id)) ? previo : mezclar(ids);
+  }
+  const fijas = orientaciones(registro.orientaciones);
+  if (anterior && Object.keys(fijas).length === Object.keys(registro.orientaciones ?? {}).length
+    && recorrido.every(caso => orden[caso.id] === anterior.orden?.[caso.id])) return anterior;
+  return { registro: { ...registro, orientaciones: fijas }, orden };
+}
+
+export function respuestaDelCaso(caso: Caso, registro: Registro) {
+  return registro.respuestas.find(r => r.casoId === caso.id && respuestasVigentes([r], porId).length > 0);
+}
 
 export function invertido(eje: Eje, registro: Registro): boolean {
   return (eje.orientacion === 'sorteo' ? registro.orientaciones?.[eje.id] : eje.orientacion) === 'invertida';
 }
 
-export function guardar(caso: Caso, eleccion: string, idioma: Idioma): boolean {
-  const base = { casoId: caso.id, casoVersion: caso.version };
-  const respuesta: Respuesta = eleccion === 'no-claro' || eleccion === 'saltar'
-    ? { ...base, tipo: eleccion } : { ...base, tipo: 'opcion', opcionId: eleccion };
-  if (!respuestasVigentes([respuesta], porId).length) return false;
-  personal.idioma = idioma;
-  personal.respuestas = [...personal.respuestas.filter(r => r.casoId !== caso.id), respuesta];
-  return true;
+export function anotarRespuesta(sesion: SesionCasos, respuesta: Respuesta, idioma: Idioma): SesionCasos {
+  const registro = sesion.registro;
+  const respuestas = registro.respuestas.filter(r => r.casoId !== respuesta.casoId);
+  respuestas.push(respuesta);
+  return { ...sesion, registro: { ...registro, idioma, bancoVersion: casos.meta.version, respuestas } };
 }
 
 export function perfil(registro: Registro) {

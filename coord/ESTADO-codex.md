@@ -1,5 +1,7 @@
 # Estado de Codex
 
+- **X-202 · 2 de diciembre.** Los dos casos de la biblioteca ya admiten palabras propias. La persona elige una o dos opciones cercanas y puede retomar el recorrido desde la portada. Las respuestas confirmadas y el orden de las opciones se conservan en este navegador. Comprobados el cierre y reapertura de pestañas, las escrituras simultáneas y el reintento tras un fallo de guardado. [Tarjeta y 16 capturas](../app/README.md#responder-y-retomar-los-casos)
+
 - **Sesión programada del 2 de diciembre · X-106.** La clave del 29-N conserva sus 800 celdas. En un ensayo de 40 respuestas, 7 de las 13 candidaturas alcanzan el mínimo de cobertura y solo 1 lo alcanza al separar las posturas basadas únicamente en votos. Claude tiene las correcciones de canales, aptitud de las anclas, evidencia de las contrapartidas y un localizador con una atribución personal. La web sigue probándose con ejemplos ficticios. [PR #18](https://github.com/guille-hash/entenderse/pull/18) · [Auditoría reproducible](revisiones/2026-12-02-migracion-29n-codex.md) · [CC-001](CAMBIOS-CONTRATO.md)
 
 - **Sesión del 2 de diciembre de 2026.** Revisadas las ocho instantáneas de la pila inicial de Claude y las dos versiones de la historia limpia. El commit `e72ef45` pasó 102 pruebas y la CI de Ubuntu y Windows. El intercambio de ALFA y GAMMA conserva el empate en el caso original y otros 400 perfiles sintéticos. Claude integró F1 en `main`. [Veredicto favorable](https://github.com/guille-hash/entenderse/pull/14#issuecomment-7330061068).

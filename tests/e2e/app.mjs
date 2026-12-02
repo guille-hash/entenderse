@@ -5,8 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
 import { preview } from 'vite';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
+import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarVersionYOrden } from './tarjeta.mjs';
 
 const capturar = process.argv.includes('--capturas');
+const capturarTarjeta = process.argv.includes('--capturas-tarjeta');
 const carpeta = fileURLToPath(new URL('./capturas/X-103/', import.meta.url));
 const configFile = fileURLToPath(new URL('../../app/vite.config.mjs', import.meta.url));
 const problemas = [];
@@ -48,7 +50,7 @@ async function recorrido(navegador, origen, tamano, tema) {
   pagina.on('pageerror', err => problemas.push(err.message));
   pagina.on('console', msg => { if (msg.type() === 'error') problemas.push(msg.text()); });
   pagina.on('websocket', ws => problemas.push('WebSocket ' + ws.url()));
-  if (capturar) {
+  if (capturar || capturarTarjeta) {
     // Mismo orden y orientación para comparar los cuatro juegos de capturas.
     await pagina.addInitScript(() => {
       let semilla = 251;
@@ -92,11 +94,10 @@ async function recorrido(navegador, origen, tamano, tema) {
     await expect(pagina.locator('input:checked')).toHaveCount(0);
     await expect(pagina.locator('.opcion')).toHaveCount(4);
     await pantalla(pagina, 'caso-1', tamano, tema);
-    await activar(boton('Continuar'));
-    await expect(titulo).toHaveText('¿Qué horario propondrías?');
     const orden = await pagina.locator('.opcion input').evaluateAll(inputs => inputs.map(i => i.value));
+    await probarRespuestaLibre(pagina, origen, activar, tamano, tema, capturarTarjeta);
 
-    const primero = pagina.locator('input[value="CA-001-a"]');
+    const primero = pagina.locator('.opcion input[value="CA-001-a"]');
     if (movil) await primero.tap();
     else { await primero.focus(); await pagina.keyboard.press('Space'); }
     await expect(primero).toBeChecked();
@@ -113,7 +114,7 @@ async function recorrido(navegador, origen, tamano, tema) {
     await expect(primero).toBeChecked();
     assert.deepEqual(await pagina.locator('.opcion input').evaluateAll(inputs => inputs.map(i => i.value)), orden);
     await activar(boton('Continuar'));
-    await activar(pagina.locator('input[value="CA-002-d"]'));
+    await activar(pagina.locator('.opcion input[value="CA-002-d"]'));
     await activar(boton('Ver mi mapa'));
     await expect(titulo).toHaveText('Tu mapa de la biblioteca');
     const horarios = pagina.locator('[data-eje="D01"]');
@@ -206,8 +207,12 @@ try {
     }
   }
   await entradasDirectas(navegador, origen);
+  await probarDosPestanas(navegador, origen);
+  await probarVersionYOrden(navegador, origen);
+  await probarFalloDeGuardado(navegador, origen);
   assert.deepEqual(problemas, []);
   console.log('Correctos CSP, red local, teclado y toque, temas, idiomas, entradas directas y reflujo a 320 px.');
+  console.log('Guardado comprobado al reabrir, entre pestañas, al cambiar la versión del caso y al interrumpir una escritura.');
 } finally {
   if (navegador) await navegador.close();
   await servidor.close();

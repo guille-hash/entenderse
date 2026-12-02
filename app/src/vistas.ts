@@ -1,5 +1,5 @@
-import type { Caso } from './contrato';
-import { opcionesPorCaso, personal, recorrido } from './datos';
+import type { Registro } from './contrato';
+import { recorrido, respuestaDelCaso } from './datos';
 import { editorial, es, escapar, interpolar, lenguas, type Idioma } from './idiomas';
 
 export function cabecera(idioma: Idioma, tema: string): string {
@@ -28,32 +28,15 @@ function ficha(): string {
     </div></div>`;
 }
 
-export function portada(idioma: Idioma): string {
+export function portada(idioma: Idioma, registro: Registro): string {
+  const pendientes = recorrido.filter(caso => !respuestaDelCaso(caso, registro));
+  const siguiente = pendientes[0];
+  const paso = siguiente ? recorrido.indexOf(siguiente) + 1 : 0;
+  const accion = pendientes.length === recorrido.length ? editorial('boton.empezar', idioma)
+    : siguiente ? escapar(interpolar(es.retomar, { actual: paso })) : es.verMiMapa;
   return `<main id="contenido" class="limite apertura"><div class="entrada">
     <h1 id="titulo" tabindex="-1">${editorial('llegada.titulo', idioma)}</h1><p class="entradilla">${es.entrada}</p>
-    <div class="acciones"><a class="boton" href="#caso-1">${editorial('boton.empezar', idioma)}</a>
+    <div class="acciones"><a class="boton" href="${siguiente ? '#caso-' + paso : '#mapa'}">${accion}</a>
       <a class="enlace" href="#ejemplo">${es.verEjemplo}</a></div>
     </div>${ficha()}</main>`;
-}
-
-export function tarjeta(caso: Caso, indice: number, idioma: Idioma): string {
-  const respuesta = personal.respuestas.find(r => r.casoId === caso.id);
-  const marcado = respuesta?.tipo === 'opcion' ? respuesta.opcionId : respuesta?.tipo;
-  const paso = interpolar(es.paso, { actual: indice + 1, total: recorrido.length });
-  const opciones = opcionesPorCaso.get(caso.id)!.map(opcion =>
-    `<label class="opcion"><input type="radio" name="eleccion" value="${escapar(opcion.id)}" required${marcado === opcion.id ? ' checked' : ''}>
-    <span><strong>${escapar(opcion.texto)}</strong><small>${escapar(opcion.razon)} ${escapar(opcion.precio)}</small></span></label>`);
-  const progreso = recorrido.map((_, i) => `<i${i <= indice ? ' class="activo"' : ''}></i>`).join('');
-  return `<main id="contenido" class="caso-app"><div class="columna-caso">
-    <div class="metadatos"><span>${escapar(paso)}</span><div class="progreso" aria-hidden="true">${progreso}</div></div>
-    <p class="escena">${escapar(caso.escena)}</p><h1 id="titulo" tabindex="-1">${escapar(caso.pregunta)}</h1>
-    <form id="responder"><fieldset class="respuestas"><legend>${es.selecciona}</legend><div class="opciones">${opciones.join('')}</div>
-      <div class="alternativas"><label><input type="radio" value="no-claro" name="eleccion"${marcado === 'no-claro' ? ' checked' : ''}>
-      ${editorial('boton.no-claro', idioma)}</label></div></fieldset>
-      <div class="acciones"><button class="boton" type="submit">${indice === recorrido.length - 1 ? es.verMiMapa : es.continuar}</button>
-      <button class="enlace discreto" type="button" id="saltar">${editorial('boton.saltar', idioma)}</button>
-      ${indice > 0 ? `<a class="enlace anterior" href="#caso-${indice}">${es.regresar}</a>` : ''}</div>
-    </form>${caso.procedencia.codificacion === 'ia' && caso.procedencia.validacion.estado === 'pendiente'
-      ? `<p class="origen" data-procedencia="ia">${es.procedencia}</p>` : ''}
-  </div></main>`;
 }
