@@ -68,7 +68,7 @@
       "id": "comparacion.empate-margen",
       "tipo": "aviso",
       "es": "Empate entre {letras}: sus márgenes se solapan, así que no se puede decir cuál está más cerca de tus respuestas. No hay un partido tuyo.",
-      "contexto": "{letras}: «A, C y D». Cuando el empate sale de que los márgenes se solapan."
+      "contexto": "{letras}: «A, C y D». Cuando los márgenes calculados se solapan con el de la primera."
     },
     {
       "id": "comparacion.empate-metodos",
@@ -81,6 +81,12 @@
       "tipo": "aviso",
       "es": "Empate entre {letras}: sus márgenes se solapan y, según cómo se mida la cercanía, va primera una u otra. No se puede decir cuál está más cerca de tus respuestas. No hay un partido tuyo.",
       "contexto": "{letras}: «A, C y D». Cuando se dan las dos causas."
+    },
+    {
+      "id": "comparacion.empate-igualdad",
+      "tipo": "aviso",
+      "es": "Empate entre {letras}: tienen la misma coincidencia con tus respuestas. No hay un partido tuyo.",
+      "contexto": "{letras}: «A y C». Cuando comparten la puntuación y no hay márgenes calculados que se solapen."
     },
     {
       "id": "comparacion.ver-sigla",

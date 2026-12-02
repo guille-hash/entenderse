@@ -24,6 +24,7 @@ export const TEXTOS_COMPARACION = [
   'comparacion.empate-margen',
   'comparacion.empate-metodos',
   'comparacion.empate-ambos',
+  'comparacion.empate-igualdad',
   'comparacion.ver-sigla',
   'comparacion.ver-todas',
   'comparacion.ver-aviso',
@@ -137,11 +138,13 @@ export function asignarLetras(candidaturas: readonly string[], semilla: number):
 const NBSP = ' ';
 
 /**
- * Por qué hay empate, sacado del resultado como lo decide el motor (spec/metodo.md §4): los márgenes del primero
- * se solapan con los de otra (o dos comparten el primer puesto), las tres formas de medir no coinciden en cuál va
- * primera, o las dos cosas.
+ * Por qué hay empate, sacado del resultado como lo decide el motor (spec/metodo.md §4): los márgenes calculados de
+ * la primera se solapan con los de otra, las tres formas de medir no coinciden en cuál va primera, o las dos cosas.
+ * Si comparten la puntuación sin márgenes calculados, se dice eso y no se habla de márgenes.
  */
-export function causaDelEmpate(resultado: Resultado): 'comparacion.empate-margen' | 'comparacion.empate-metodos' | 'comparacion.empate-ambos' {
+export function causaDelEmpate(
+  resultado: Resultado,
+): 'comparacion.empate-margen' | 'comparacion.empate-metodos' | 'comparacion.empate-ambos' | 'comparacion.empate-igualdad' {
   const aptas = (resultado.comparacion?.candidaturas ?? []).filter((c) => c.apta && c.puestos);
   const primeras = (metodo: 'principal' | 'euclidea' | 'acuerdos') =>
     aptas
@@ -153,9 +156,11 @@ export function causaDelEmpate(resultado: Resultado): 'comparacion.empate-margen
   const delPrincipal = aptas.filter((c) => c.puestos!.principal === 1);
   const solapa = (a: (typeof aptas)[number], b: (typeof aptas)[number]) =>
     !!a.intervalo && !!b.intervalo && a.intervalo[0] <= b.intervalo[1] && b.intervalo[0] <= a.intervalo[1];
-  const porMargen = delPrincipal.length > 1 || delPrincipal.some((p) => aptas.some((r) => r.candidaturaId !== p.candidaturaId && solapa(p, r)));
+  // Solo cuenta el solapamiento de márgenes calculados: sin remuestreo, los intervalos son nulos.
+  const porMargen = delPrincipal.some((p) => aptas.some((r) => r.candidaturaId !== p.candidaturaId && solapa(p, r)));
   if (porMargen && porMetodos) return 'comparacion.empate-ambos';
-  return porMetodos ? 'comparacion.empate-metodos' : 'comparacion.empate-margen';
+  if (porMargen) return 'comparacion.empate-margen';
+  return porMetodos ? 'comparacion.empate-metodos' : 'comparacion.empate-igualdad';
 }
 
 export function redactarComparacion(entrada: EntradaRedaccion): ComparacionRedactada {

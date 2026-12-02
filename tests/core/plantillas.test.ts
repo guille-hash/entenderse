@@ -185,6 +185,34 @@ describe('plantillas de la comparación a ciegas (C-206)', () => {
     expect(c.comoLeer.lineas.at(-1)?.texto).toBe('Cada posición enlaza a su fuente, con su fecha. Datos: versión 0.1.0, del 1-dic-2026.');
   });
 
+  it('un empate exacto sin márgenes dice que comparten la puntuación; con márgenes, que se solapan (segunda revisión del PR #28)', () => {
+    // Solo ALFA y BETA, las dos con las posiciones de BETA.
+    const dos = ['ALFA', 'BETA'];
+    const deBeta = datosEjemplo.posiciones.posiciones.filter((p) => p.candidaturaId === 'BETA');
+    const datosIguales = {
+      ...datosEjemplo,
+      candidaturas: { ...datosEjemplo.candidaturas, candidaturas: datosEjemplo.candidaturas.candidaturas.filter((c) => dos.includes(c.id)) },
+      posiciones: { ...datosEjemplo.posiciones, posiciones: [...deBeta, ...deBeta.map((p) => ({ ...p, candidaturaId: 'ALFA' }))] },
+    };
+    const correr = (opciones: { remuestreos?: number }) =>
+      calcular({ ejes: ArchivoEjes.parse(leer('data/ejemplo/ejes.json')), casos: archivoCasos, registro: registroEjemplo, candidaturas: datosIguales }, opciones);
+    const letrasDos = asignarLetras(dos, 7);
+    const l = dos.map((id) => letrasDos[id]!).sort();
+
+    const sinMargen = correr({ remuestreos: 0 });
+    expect(sinMargen.comparacion!.empatadas).toEqual(dos);
+    expect(sinMargen.comparacion!.candidaturas.every((c) => c.intervalo === null)).toBe(true);
+    expect(causaDelEmpate(sinMargen)).toBe('comparacion.empate-igualdad');
+    expect(redactarComparacion(entrada(sinMargen, letrasDos)).empate).toBe(
+      `Empate entre ${l[0]} y ${l[1]}: tienen la misma coincidencia con tus respuestas. No hay un partido tuyo.`,
+    );
+
+    const conMargen = correr({});
+    expect(conMargen.comparacion!.candidaturas.every((c) => c.intervalo !== null)).toBe(true);
+    expect(causaDelEmpate(conMargen)).toBe('comparacion.empate-margen');
+    expect(redactarComparacion(entrada(conMargen, letrasDos)).empate).toMatch(/: sus márgenes se solapan, así que/);
+  });
+
   it('sin cobertura suficiente: el aviso y las tarjetas sin porcentaje, con la salida real del motor', () => {
     const pocos = registroEjemplo.respuestas.filter((x) => ['CA-001', 'CA-004', 'CA-007'].includes(x.casoId));
     const r = motor(pocos);
