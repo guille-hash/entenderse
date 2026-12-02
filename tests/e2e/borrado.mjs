@@ -228,6 +228,22 @@ export async function probarSaltoConRespuestaNueva(navegador, origen) {
 
     await editora.getByRole('button', {name: 'Saltar'}).click();
     await expect(editora.locator('#titulo')).toHaveText('¿Qué turno pedirías para el equipo?');
+    await expect(editora.locator('#titulo')).toBeFocused();
     assert.deepEqual((await leerSesion(otra)).registro.respuestas.map(r => [r.casoId, r.tipo]), [['CA-001', 'saltar']]);
+
+    // La última tarjeta lleva al mapa incluso si se borró la base mientras se consultaba.
+    const segunda = editora.locator('[name="eleccion"][value="CA-002-d"]');
+    await segunda.check();
+    await editora.getByRole('button', {name: 'Ver mi mapa', exact: true}).click();
+    await expect(editora).toHaveURL(origen + '/#mapa');
+    await editora.goBack();
+    await expect(segunda).toBeChecked();
+    await contexto.setOffline(true);
+    await borrarBaseDelEjemplo(editora);
+    await editora.getByRole('button', {name: 'Saltar'}).focus();
+    await editora.keyboard.press('Enter');
+    await expect(editora).toHaveURL(origen + '/#mapa');
+    await expect(editora.locator('#titulo')).toBeFocused();
+    assert.deepEqual((await leerSesion(editora)).registro.respuestas.map(r => [r.casoId, r.tipo]), [['CA-002', 'saltar']]);
   } finally { await contexto.close(); }
 }

@@ -48,7 +48,18 @@ Las capturas muestran qué ocurre al abrir el enlace al primer caso con euskera 
 | Móvil | [Claro](../tests/e2e/capturas/X-218/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-218/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-218/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-218/despues-movil-oscuro.jpg) |
 | Escritorio | [Claro](../tests/e2e/capturas/X-218/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-218/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-218/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-218/despues-escritorio-oscuro.jpg) |
 
-Playwright retiene el módulo hasta que el salto nativo ha dado el foco al contenido. Después comprueba la pregunta, el foco, la dirección y los botones Atrás y Adelante. También abre directamente `#contenido` desde otro documento y verifica que se queda en la portada. Cuando el navegador solo facilita la URL inicial, la web recupera su fragmento en la entrada actual del historial. Tras compilar, `npm run test:e2e:app -- --capturas-enlace` regenera las cuatro capturas posteriores.
+Playwright retiene el módulo mientras la persona pulsa Tab e Intro. Comprueba el foco en el título provisional y en la pregunta al terminar la carga. El enlace funciona desde el HTML inicial. La política de seguridad permite ese código por su huella SHA-256, que la prueba calcula a partir del HTML compilado. Tras compilar, `npm run test:e2e:app -- --capturas-enlace` regenera las cuatro capturas posteriores.
+
+### Volver con Atrás después de usar el teclado
+
+«Ir al contenido» mueve el foco dentro de la pantalla. Un solo Atrás vuelve a la página de procedencia y Adelante recupera el caso o el mapa. Playwright comprueba también la longitud del historial al pulsar Intro y el recorrido con la API de navegación desactivada.
+
+Las imágenes muestran una recarga de `?lang=gl#contenido` después de visitar el segundo caso. Antes reaparecía la pregunta sobre los turnos de la biblioteca. Ahora se abre la portada con «Galego» seleccionado, el texto de respaldo en castellano y el foco en el título. Atrás permite volver a la pregunta. `npm run test:e2e:app -- --capturas-historial` regenera las imágenes posteriores.
+
+| Vista | Antes de corregir la recarga | Después |
+| --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-220/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-220/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-220/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-220/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-220/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-220/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-220/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-220/despues-escritorio-oscuro.jpg) |
 
 ## Responder y retomar los casos
 
@@ -221,6 +232,8 @@ Si otra pestaña ha guardado una respuesta distinta mientras editabas, la tarjet
 | Escritorio | [Claro](../tests/e2e/capturas/X-219/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-219/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-219/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-219/despues-escritorio-oscuro.jpg) |
 
 Playwright prueba la tarjeta intacta y la editada. Salta sin conexión, con el teclado o por tacto, y lee el registro persistido. Otra prueba comprueba que la respuesta nueva de una segunda pestaña se conserva hasta que la persona decide sustituirla. Tras compilar, `npm run test:e2e:app -- --capturas-salto-borrado` regenera las cuatro vistas posteriores.
+
+Después de confirmar el segundo «Saltar», el foco pasa al título del caso siguiente. Si borras la base con la última tarjeta abierta y activas «Saltar» con Intro, se abre el mapa con el título enfocado. La prueba lee IndexedDB y comprueba que solo queda el salto del último caso.
 
 ## Capturas del esqueleto X-103
 
