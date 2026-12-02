@@ -35,6 +35,7 @@ export {
 export { MINIMO_RESPUESTAS_EJE } from './posicion.ts';
 export {
   asignarLetras,
+  causaDelEmpate,
   redactarComparacion,
   rellenar,
   TEXTOS_COMPARACION,

@@ -20,7 +20,10 @@ export const TEXTOS_COMPARACION = [
   'comparacion.no-apta',
   'comparacion.tema',
   'comparacion.tema-sin-datos',
-  'comparacion.empate',
+  'comparacion.tema-sin-porcentaje',
+  'comparacion.empate-margen',
+  'comparacion.empate-metodos',
+  'comparacion.empate-ambos',
   'comparacion.ver-sigla',
   'comparacion.ver-todas',
   'comparacion.ver-aviso',
@@ -133,6 +136,28 @@ export function asignarLetras(candidaturas: readonly string[], semilla: number):
 
 const NBSP = ' ';
 
+/**
+ * Por qué hay empate, sacado del resultado como lo decide el motor (spec/metodo.md §4): los márgenes del primero
+ * se solapan con los de otra (o dos comparten el primer puesto), las tres formas de medir no coinciden en cuál va
+ * primera, o las dos cosas.
+ */
+export function causaDelEmpate(resultado: Resultado): 'comparacion.empate-margen' | 'comparacion.empate-metodos' | 'comparacion.empate-ambos' {
+  const aptas = (resultado.comparacion?.candidaturas ?? []).filter((c) => c.apta && c.puestos);
+  const primeras = (metodo: 'principal' | 'euclidea' | 'acuerdos') =>
+    aptas
+      .filter((c) => c.puestos![metodo] === 1)
+      .map((c) => c.candidaturaId)
+      .sort()
+      .join('|');
+  const porMetodos = primeras('principal') !== primeras('euclidea') || primeras('principal') !== primeras('acuerdos');
+  const delPrincipal = aptas.filter((c) => c.puestos!.principal === 1);
+  const solapa = (a: (typeof aptas)[number], b: (typeof aptas)[number]) =>
+    !!a.intervalo && !!b.intervalo && a.intervalo[0] <= b.intervalo[1] && b.intervalo[0] <= a.intervalo[1];
+  const porMargen = delPrincipal.length > 1 || delPrincipal.some((p) => aptas.some((r) => r.candidaturaId !== p.candidaturaId && solapa(p, r)));
+  if (porMargen && porMetodos) return 'comparacion.empate-ambos';
+  return porMetodos ? 'comparacion.empate-metodos' : 'comparacion.empate-margen';
+}
+
 export function redactarComparacion(entrada: EntradaRedaccion): ComparacionRedactada {
   const { resultado, textos, letras } = entrada;
   const t = (id: (typeof TEXTOS_COMPARACION)[number]) => {
@@ -174,31 +199,36 @@ export function redactarComparacion(entrada: EntradaRedaccion): ComparacionRedac
             }
           : { id: 'comparacion.coincidencia-sin-margen', texto: rellenar(t('comparacion.coincidencia-sin-margen'), { valor: porcentaje(c.coincidencia) }) },
       );
-      lineas.push({ id: 'comparacion.cobertura', texto: rellenar(t('comparacion.cobertura'), { casos: casos(c.casosComunes), ejes: ejes(c.ejesComparables) }) });
+      lineas.push({
+        id: 'comparacion.cobertura',
+        texto: rellenar(t('comparacion.cobertura'), { casos: casos(c.casosComunes), ejes: ejes(c.ejesComparables), minimoCasos: casos(MINIMO_CASOS_POR_EJE) }),
+      });
     } else {
+      // El mínimo es de casos en cada eje: se dicen aparte los casos en común y los ejes que ya llegan.
       lineas.push({
         id: 'comparacion.no-apta',
         texto: rellenar(t('comparacion.no-apta'), {
           minimoCasos: casos(MINIMO_CASOS_POR_EJE),
           minimoEjes: ejes(MINIMO_EJES_COMPARABLES),
           casos: casos(c.casosComunes),
-          ejes: ejes(c.ejesComparables),
+          listos: c.ejesComparables,
+          necesarios: MINIMO_EJES_COMPARABLES,
         }),
       });
     }
-    const temas = c.apta
-      ? [...c.porTema]
-          .sort((a, b) => a.temaId.localeCompare(b.temaId))
-          .map((tm) =>
-            tm.coincidencia === null || tm.casos === 0
-              ? { id: 'comparacion.tema-sin-datos', texto: rellenar(t('comparacion.tema-sin-datos'), { tema: nombre(entrada.temas, tm.temaId, 'el tema') }) }
-              : {
-                  id: 'comparacion.tema',
-                  texto: rellenar(t('comparacion.tema'), { tema: nombre(entrada.temas, tm.temaId, 'el tema'), valor: porcentaje(tm.coincidencia), casos: casos(tm.casos) }),
-                },
-          )
-      : [];
-    return { letra: l, candidaturaId: c.candidaturaId, apta: c.apta && c.coincidencia !== null, titulo: rellenar(t('comparacion.propuesta'), { letra: l }), lineas, temas };
+    const apta = c.apta && c.coincidencia !== null;
+    const temas = [...c.porTema]
+      .sort((a, b) => a.temaId.localeCompare(b.temaId))
+      .flatMap((tm): LineaTexto[] => {
+        const tema = nombre(entrada.temas, tm.temaId, 'el tema');
+        if (tm.casos === 0) return apta ? [{ id: 'comparacion.tema-sin-datos', texto: rellenar(t('comparacion.tema-sin-datos'), { tema }) }] : [];
+        // Sin cobertura global no hay porcentaje, tampoco por tema (spec/metodo.md §3.2): solo los casos en común.
+        if (!apta || tm.coincidencia === null) {
+          return [{ id: 'comparacion.tema-sin-porcentaje', texto: rellenar(t('comparacion.tema-sin-porcentaje'), { tema, casos: casos(tm.casos) }) }];
+        }
+        return [{ id: 'comparacion.tema', texto: rellenar(t('comparacion.tema'), { tema, valor: porcentaje(tm.coincidencia), casos: casos(tm.casos) }) }];
+      });
+    return { letra: l, candidaturaId: c.candidaturaId, apta, titulo: rellenar(t('comparacion.propuesta'), { letra: l }), lineas, temas };
   });
   const valorDe = new Map((resultado.comparacion?.candidaturas ?? []).map((c) => [c.candidaturaId, c.coincidencia ?? -1]));
   tarjetas.sort((a, b) => {
@@ -208,6 +238,7 @@ export function redactarComparacion(entrada: EntradaRedaccion): ComparacionRedac
   });
 
   const empatadas = resultado.comparacion?.empate ? resultado.comparacion.empatadas.map(letra).sort((a, b) => a.localeCompare(b)) : [];
+  const empate = empatadas.length > 1 ? rellenar(t(causaDelEmpate(resultado)), { letras: lista(empatadas) }) : null;
   const apartado = (
     titulo: (typeof TEXTOS_COMPARACION)[number],
     explicacion: (typeof TEXTOS_COMPARACION)[number],
@@ -224,7 +255,7 @@ export function redactarComparacion(entrada: EntradaRedaccion): ComparacionRedac
     titulo: t('comparacion.titulo'),
     explicacion: t('comparacion.explicacion'),
     tarjetas,
-    empate: empatadas.length > 1 ? rellenar(t('comparacion.empate'), { letras: lista(empatadas) }) : null,
+    empate,
     sinComparacion: resultado.sinComparacion ? t(`sin-comparacion.${resultado.sinComparacion}` as const) : null,
     botones: { verSigla: t('comparacion.ver-sigla'), verTodas: t('comparacion.ver-todas'), aviso: t('comparacion.ver-aviso') },
     criterioPropio: apartado('criterio-propio.titulo', 'criterio-propio.explicacion', [...resultado.criterioPropio].sort(ordenCaso).map(lineaCaso('criterio-propio.caso'))),

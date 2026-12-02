@@ -1,7 +1,7 @@
 {
   "meta": {
     "tipo": "textos",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "contrato": "0.2.0",
     "fecha": "2026-12-02",
     "generadoPor": "a mano (C-206): plantillas fijas de la comparación a ciegas; nunca las escribe la IA",
@@ -39,14 +39,14 @@
     {
       "id": "comparacion.cobertura",
       "tipo": "texto",
-      "es": "Comparada en {casos} de los tuyos y en {ejes}.",
-      "contexto": "{casos}: «9 casos» o «1 caso»; {ejes}: «3 ejes» o «1 eje»."
+      "es": "Comparada en {casos} en común contigo, con {ejes} que llegan al mínimo de {minimoCasos}.",
+      "contexto": "{casos}: «9 casos» o «1 caso». {ejes}: «3 ejes», los que tienen al menos {minimoCasos} en común. {minimoCasos}: «3 casos»."
     },
     {
       "id": "comparacion.no-apta",
       "tipo": "texto",
-      "es": "Sin porcentaje: no hay datos suficientes. Hacen falta al menos {minimoCasos} en {minimoEjes}, y aquí hay {casos} en {ejes}.",
-      "contexto": "Tarjeta de una candidatura por debajo de la cobertura mínima."
+      "es": "Sin porcentaje todavía: hacen falta {minimoCasos} en común en cada uno de al menos {minimoEjes}. Ahora hay {casos} en común. Ejes con ese mínimo: {listos} de {necesarios}.",
+      "contexto": "Tarjeta de una candidatura por debajo de la cobertura mínima. {listos} y {necesarios} son números («0 de 3»)."
     },
     {
       "id": "comparacion.tema",
@@ -59,10 +59,28 @@
       "es": "{tema}: sin casos comparables."
     },
     {
-      "id": "comparacion.empate",
+      "id": "comparacion.tema-sin-porcentaje",
+      "tipo": "texto",
+      "es": "{tema}: {casos} en común, todavía sin porcentaje.",
+      "contexto": "Temas de una tarjeta sin porcentaje: se dicen los casos en común, pero no la coincidencia."
+    },
+    {
+      "id": "comparacion.empate-margen",
       "tipo": "aviso",
-      "es": "Empate entre {letras}: con el margen, no se puede decir cuál está más cerca de tus respuestas. No hay un partido tuyo.",
-      "contexto": "{letras}: «A, C y D»."
+      "es": "Empate entre {letras}: sus márgenes se solapan, así que no se puede decir cuál está más cerca de tus respuestas. No hay un partido tuyo.",
+      "contexto": "{letras}: «A, C y D». Cuando el empate sale de que los márgenes se solapan."
+    },
+    {
+      "id": "comparacion.empate-metodos",
+      "tipo": "aviso",
+      "es": "Empate entre {letras}: según cómo se mida la cercanía, va primera una u otra, así que no se puede decir cuál está más cerca de tus respuestas. No hay un partido tuyo.",
+      "contexto": "{letras}: «A, C y D». Cuando las tres formas de medir no coinciden en cuál va primera."
+    },
+    {
+      "id": "comparacion.empate-ambos",
+      "tipo": "aviso",
+      "es": "Empate entre {letras}: sus márgenes se solapan y, según cómo se mida la cercanía, va primera una u otra. No se puede decir cuál está más cerca de tus respuestas. No hay un partido tuyo.",
+      "contexto": "{letras}: «A, C y D». Cuando se dan las dos causas."
     },
     {
       "id": "comparacion.ver-sigla",
@@ -82,7 +100,7 @@
     {
       "id": "sin-comparacion.nada-claro",
       "tipo": "texto",
-      "es": "Has marcado «No lo tengo claro» en todos los casos, así que no hay nada que comparar. Es una respuesta válida y tu mapa la recoge."
+      "es": "Aún no hay respuestas con una opción elegida que comparar. Hasta ahora has marcado «No lo tengo claro», y quizá has saltado algún caso o te quedan por responder. Dudar es una respuesta válida y tu mapa la recoge."
     },
     {
       "id": "sin-comparacion.cobertura-insuficiente",
@@ -92,7 +110,7 @@
     {
       "id": "sin-comparacion.sin-respuestas",
       "tipo": "texto",
-      "es": "Aún no has respondido ningún caso."
+      "es": "Aún no hay ninguna respuesta que comparar."
     },
     {
       "id": "criterio-propio.titulo",
@@ -154,7 +172,7 @@
     {
       "id": "como-leer.margen",
       "tipo": "texto",
-      "es": "El margen sale de repetir el cálculo muchas veces con distintas combinaciones de tus casos. Si dos márgenes se solapan, no se puede decir cuál está más cerca."
+      "es": "El margen sale de repetir el cálculo muchas veces con distintas combinaciones de tus casos. Además, la cercanía se mide de otras dos formas. Si dos márgenes se solapan, o si las formas de medir no coinciden en cuál va primera, no se puede decir cuál está más cerca."
     },
     {
       "id": "como-leer.limites",

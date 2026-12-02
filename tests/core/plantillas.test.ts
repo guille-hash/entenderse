@@ -1,15 +1,35 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { asignarLetras, redactarComparacion, rellenar, TEXTOS_COMPARACION, textosPorId, type ComparacionRedactada, type EntradaRedaccion } from '../../core/src/plantillas.ts';
-import { ArchivoCasos, ArchivoEjes, ArchivoTextos, Resultado } from '../../data/schemas/contrato.ts';
+import { calcular } from '../../core/src/index.ts';
+import {
+  asignarLetras,
+  causaDelEmpate,
+  redactarComparacion,
+  rellenar,
+  TEXTOS_COMPARACION,
+  textosPorId,
+  type ComparacionRedactada,
+  type EntradaRedaccion,
+} from '../../core/src/plantillas.ts';
+import { ArchivoCandidaturas, ArchivoCasos, ArchivoEjes, ArchivoEnunciados, ArchivoPosiciones, ArchivoTextos, Registro, Resultado } from '../../data/schemas/contrato.ts';
 
 const leer = (ruta: string) => JSON.parse(fs.readFileSync(fileURLToPath(new URL(`../../${ruta}`, import.meta.url)), 'utf8'));
 const archivoTextos = ArchivoTextos.parse(leer('content/textos/comparacion.json'));
 const textos = textosPorId(archivoTextos);
 const resultado = Resultado.parse(leer('data/ejemplo/resultado.json'));
 const temas = Object.fromEntries(ArchivoEjes.parse(leer('data/ejemplo/ejes.json')).temas.map((t) => [t.id, t.nombre]));
-const casos = Object.fromEntries(ArchivoCasos.parse(leer('data/ejemplo/casos.json')).casos.map((c) => [c.id, c.pregunta]));
+const archivoCasos = ArchivoCasos.parse(leer('data/ejemplo/casos.json'));
+const casos = Object.fromEntries(archivoCasos.casos.map((c) => [c.id, c.pregunta]));
+// El motor sobre el pueblo ficticio, para probar las plantillas con su salida real.
+const registroEjemplo = Registro.parse(leer('data/ejemplo/registro.json'));
+const datosEjemplo = {
+  candidaturas: ArchivoCandidaturas.parse(leer('data/ejemplo/candidaturas.json')),
+  enunciados: ArchivoEnunciados.parse(leer('data/ejemplo/enunciados.json')),
+  posiciones: ArchivoPosiciones.parse(leer('data/ejemplo/posiciones.json')),
+};
+const motor = (respuestas: Registro['respuestas']) =>
+  calcular({ ejes: ArchivoEjes.parse(leer('data/ejemplo/ejes.json')), casos: archivoCasos, registro: { ...registroEjemplo, respuestas }, candidaturas: datosEjemplo });
 const ids = resultado.comparacion!.candidaturas.map((c) => c.candidaturaId);
 const letras = asignarLetras(ids, 7);
 const entrada = (r: Resultado = resultado, l: Record<string, string> = letras): EntradaRedaccion => ({
@@ -65,22 +85,61 @@ describe('plantillas de la comparación a ciegas (C-206)', () => {
     expect([...conA].sort()).toEqual([...ids].sort());
   });
 
-  it('ordena por coincidencia, con su margen, y deja al final las que no llegan a la cobertura', () => {
+  it('ordena por coincidencia, con su margen, y deja al final las que no llegan a la cobertura, con sus temas sin porcentaje', () => {
     const c = redactarComparacion(entrada());
     expect(c.tarjetas.map((t) => t.candidaturaId)).toEqual(['BETA', 'ALFA', 'GAMMA', 'DELTA']);
     const beta = c.tarjetas[0]!;
     expect(beta.titulo).toBe(`Propuesta ${letras.BETA}`);
-    expect(beta.lineas.map((l) => l.texto)).toEqual(['Coincidencia con tus respuestas: 67 %, con un margen de 58 % a 79 %.', 'Comparada en 9 casos de los tuyos y en 3 ejes.']);
+    expect(beta.lineas.map((l) => l.texto)).toEqual([
+      'Coincidencia con tus respuestas: 67\u00a0%, con un margen de 58\u00a0% a 79\u00a0%.',
+      'Comparada en 9\u00a0casos en común contigo, con 3\u00a0ejes que llegan al mínimo de 3\u00a0casos.',
+    ]);
     const delta = c.tarjetas[3]!;
     expect(delta.apta).toBe(false);
-    expect(delta.temas).toEqual([]);
-    expect(delta.lineas[0]!.texto).toBe('Sin porcentaje: no hay datos suficientes. Hacen falta al menos 3 casos en 3 ejes, y aquí hay 2 casos en 0 ejes.');
+    // El mínimo es de casos en cada eje: se distinguen los casos en común de los ejes que ya llegan.
+    expect(delta.lineas[0]!.texto).toBe(
+      'Sin porcentaje todavía: hacen falta 3\u00a0casos en común en cada uno de al menos 3\u00a0ejes. Ahora hay 2\u00a0casos en común. Ejes con ese mínimo: 0 de 3.',
+    );
+    // Conserva los temas con casos documentados, sin porcentaje (spec/metodo.md §3.2).
+    expect(delta.temas.map((l) => l.texto)).toEqual([`${temas.T01}: 1\u00a0caso en común, todavía sin porcentaje.`, `${temas.T02}: 1\u00a0caso en común, todavía sin porcentaje.`]);
+    expect(delta.temas.map((l) => l.texto).join(' ')).not.toMatch(/%/);
   });
 
-  it('un empate se dice con las letras, y que no hay un partido tuyo', () => {
+  it('un empate se dice con las letras, con su causa sacada del resultado, y que no hay un partido tuyo', () => {
     const c = redactarComparacion(entrada());
     const empatadas = ['ALFA', 'BETA', 'GAMMA'].map((id) => letras[id]!).sort();
-    expect(c.empate).toBe(`Empate entre ${empatadas[0]}, ${empatadas[1]} y ${empatadas[2]}: con el margen, no se puede decir cuál está más cerca de tus respuestas. No hay un partido tuyo.`);
+    // En el ejemplo, los tres métodos dan primera a BETA, y los márgenes de ALFA y GAMMA se solapan con el suyo.
+    expect(causaDelEmpate(resultado)).toBe('comparacion.empate-margen');
+    expect(c.empate).toBe(
+      `Empate entre ${empatadas[0]}, ${empatadas[1]} y ${empatadas[2]}: sus márgenes se solapan, así que no se puede decir cuál está más cerca de tus respuestas. No hay un partido tuyo.`,
+    );
+  });
+
+  it('un empate por métodos no se atribuye al margen: perfil de la revisión del PR #28, del motor al texto', () => {
+    const elegidas = ['c', 'c', 'b', 'a', 'd', 'e', 'c', 'a', 'b'];
+    const r = motor(elegidas.map((l, i) => ({ tipo: 'opcion' as const, casoId: `CA-00${i + 1}`, casoVersion: 1, opcionId: `CA-00${i + 1}-${l}` })));
+    const porId = Object.fromEntries(r.comparacion!.candidaturas.map((c) => [c.candidaturaId, c]));
+    // BETA va primera por el método principal y GAMMA por acuerdos, con márgenes separados; el de ALFA sí se solapa con el de BETA.
+    expect(porId.BETA!.puestos?.principal).toBe(1);
+    expect(porId.GAMMA!.puestos?.acuerdos).toBe(1);
+    expect(porId.GAMMA!.intervalo![1]).toBeLessThan(porId.BETA!.intervalo![0]);
+    expect(r.comparacion!.empatadas).toEqual(['ALFA', 'BETA', 'GAMMA']);
+    expect(causaDelEmpate(r)).toBe('comparacion.empate-ambos');
+    const l = ['ALFA', 'BETA', 'GAMMA'].map((id) => letras[id]!).sort();
+    expect(redactarComparacion(entrada(r)).empate).toBe(
+      `Empate entre ${l[0]}, ${l[1]} y ${l[2]}: sus márgenes se solapan y, según cómo se mida la cercanía, va primera una u otra. No se puede decir cuál está más cerca de tus respuestas. No hay un partido tuyo.`,
+    );
+    // Si ningún margen se solapa con el de la primera, la causa son solo los métodos.
+    const separados: Resultado = {
+      ...r,
+      comparacion: {
+        ...r.comparacion!,
+        candidaturas: r.comparacion!.candidaturas.map((c) => (c.candidaturaId === 'ALFA' ? { ...c, intervalo: [20, 40] as [number, number] } : c)),
+        empatadas: ['BETA', 'GAMMA'],
+      },
+    };
+    expect(causaDelEmpate(separados)).toBe('comparacion.empate-metodos');
+    expect(redactarComparacion(entrada(separados)).empate).toMatch(/: según cómo se mida la cercanía, va primera una u otra, así que no se puede decir/);
   });
 
   it('mismo molde para todas: las tarjetas aptas tienen las mismas líneas en el mismo orden', () => {
@@ -126,13 +185,39 @@ describe('plantillas de la comparación a ciegas (C-206)', () => {
     expect(c.comoLeer.lineas.at(-1)?.texto).toBe('Cada posición enlaza a su fuente, con su fecha. Datos: versión 0.1.0, del 1-dic-2026.');
   });
 
-  it('sin comparación, explica por qué y no enseña tarjetas ni empates', () => {
-    for (const motivo of ['nada-claro', 'cobertura-insuficiente', 'sin-respuestas'] as const) {
-      const c = redactarComparacion(entrada({ ...resultado, comparacion: null, sinComparacion: motivo, criterioPropio: [], coincidenciasLejanas: [], puentes: [] }));
-      expect(c.tarjetas).toEqual([]);
-      expect(c.empate).toBeNull();
-      expect(c.sinComparacion).toBe(textos[`sin-comparacion.${motivo}`]);
-      expect([c.criterioPropio, c.lejanas, c.puentes]).toEqual([null, null, null]);
+  it('sin cobertura suficiente: el aviso y las tarjetas sin porcentaje, con la salida real del motor', () => {
+    const pocos = registroEjemplo.respuestas.filter((x) => ['CA-001', 'CA-004', 'CA-007'].includes(x.casoId));
+    const r = motor(pocos);
+    expect(r.sinComparacion).toBe('cobertura-insuficiente');
+    const c = redactarComparacion(entrada(r));
+    expect(c.sinComparacion).toBe(textos['sin-comparacion.cobertura-insuficiente']);
+    expect(c.empate).toBeNull();
+    expect(c.tarjetas).toHaveLength(4);
+    for (const t of c.tarjetas) {
+      expect(t.apta).toBe(false);
+      expect(t.lineas.map((l) => l.id)).toEqual(['comparacion.no-apta']);
+      expect(t.temas.every((l) => l.id === 'comparacion.tema-sin-porcentaje')).toBe(true);
+    }
+    // Tres casos de ejes distintos: tres en común, y ningún eje llega aún a tres.
+    expect(c.tarjetas.find((t) => t.candidaturaId === 'ALFA')!.lineas[0]!.texto).toMatch(/Ahora hay 3\u00a0casos en común\. Ejes con ese mínimo: 0 de 3\.$/);
+    expect(c.tarjetas.map((t) => t.letra)).toEqual([...c.tarjetas.map((t) => t.letra)].sort());
+  });
+
+  it('sin respuestas comparables, el motivo no se atribuye a todos los casos', () => {
+    const mezcla = motor([
+      { tipo: 'no-claro', casoId: 'CA-001', casoVersion: 1 },
+      { tipo: 'saltar', casoId: 'CA-002', casoVersion: 1 },
+    ]);
+    expect(mezcla.sinComparacion).toBe('nada-claro');
+    const c = redactarComparacion(entrada(mezcla));
+    expect(c.sinComparacion).toBe(textos['sin-comparacion.nada-claro']);
+    expect(c.sinComparacion).not.toMatch(/todos los casos/);
+    expect(c.tarjetas).toEqual([]);
+    expect([c.criterioPropio, c.lejanas, c.puentes]).toEqual([null, null, null]);
+    for (const respuestas of [[], [{ tipo: 'saltar', casoId: 'CA-001', casoVersion: 1 }]] as Registro['respuestas'][]) {
+      const r = motor(respuestas);
+      expect(r.sinComparacion).toBe('sin-respuestas');
+      expect(redactarComparacion(entrada(r)).sinComparacion).toBe('Aún no hay ninguna respuesta que comparar.');
     }
   });
 
