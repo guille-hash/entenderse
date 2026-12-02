@@ -14,6 +14,17 @@ El catálogo de C-101 aporta los textos editoriales disponibles en cada lengua. 
 
 Después de compilar, `npm run test:e2e:app` recorre la aplicación con Chromium. La variable opcional `ENTENDERSE_CANAL_CHROMIUM=chrome` permite usar un Chrome local.
 
+## Ir al contenido mientras se abre el registro local
+
+«Ir al contenido» está disponible con la primera pulsación de Tab, incluso mientras el navegador abre IndexedDB. Si ya tiene el foco al terminar la carga, lo conserva. Si la persona ha pulsado Intro, el foco pasa del título provisional al del caso solicitado. Con JavaScript desactivado, el enlace lleva al contenido del documento inicial.
+
+Playwright detiene la primera apertura de IndexedDB hasta después de pulsar Tab. Comprueba los dos órdenes posibles de Intro y vuelve a comprobar la dirección del caso. Las imágenes muestran el foco en ese instante de espera. `npm run test:e2e:app -- --capturas-foco` regenera las cuatro capturas posteriores. [Fallo de CI reproducido](https://github.com/guille-hash/entenderse/actions/runs/46920487209)
+
+| Vista | Antes | Después |
+| --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-217/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-217/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-217/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-217/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-217/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-217/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-217/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-217/despues-escritorio-oscuro.jpg) |
+
 ## Responder y retomar los casos
 
 «Lo diría de otra forma» permite escribir hasta 1.000 caracteres y marcar una o dos opciones cercanas. Al confirmar, el navegador guarda la respuesta en IndexedDB. El motor recibe las opciones señaladas por la persona. «No lo tengo claro» conserva una duda y «Saltar» deja el caso fuera del cálculo. Al volver, la portada lleva al primer caso pendiente o al mapa si el recorrido está completo. Cada caso conserva el orden sorteado de sus opciones.

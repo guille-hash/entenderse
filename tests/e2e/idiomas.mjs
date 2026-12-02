@@ -97,6 +97,7 @@ async function probarCopia(navegador, origen, catalogo) {
     await expect(estatica.locator('html')).toHaveAttribute('lang', 'es');
     await expect(estatica).toHaveTitle(catalogo.tituloPagina.es);
     await expect(estatica.locator('h1')).toHaveText(catalogo.tituloPagina.es);
+    await expect(estatica.getByRole('link', {name: catalogo.saltarContenido.es, exact: true})).toHaveCount(1);
     await expect(estatica.locator('main p')).toHaveText(catalogo.sinJs.es);
     await expect(estatica.locator('meta[name="description"]')).toHaveAttribute('content', catalogo.entrada.es);
     await comprobarReflujo(estatica);
@@ -107,6 +108,7 @@ async function probarCopia(navegador, origen, catalogo) {
   try {
     await pagina.goto(origen + '/?lang=eu');
     await expect(pagina.getByRole('banner').getByText('Datos de ejemplo: nada de esto es real.')).toBeVisible();
+    await expect(pagina.locator('.salto [lang="eu"]')).toHaveText(catalogo.saltarContenido.eu);
     await expect(pagina.locator('.entradilla [lang="eu"]')).toHaveText(catalogo.entrada.eu);
     await expect(meta).toHaveAttribute('content', catalogo.entrada.eu);
     await expect(meta).toHaveAttribute('lang', 'eu');
@@ -165,7 +167,7 @@ async function probarCopia(navegador, origen, catalogo) {
 export async function probarCatalogoParcial(navegador) {
   probarRevisionEditorial();
   const catalogo = Object.fromEntries(Object.entries(rotulos).map(([clave, {es}]) => [clave, {es}]));
-  for (const clave of ['tituloPagina', 'entrada', 'sinJs']) {
+  for (const clave of ['tituloPagina', 'entrada', 'sinJs', 'saltarContenido']) {
     catalogo[clave].es = alargar(catalogo[clave].es) + ' «A & B» < 5 "ejemplos" $&';
   }
   for (const [clave, ficha] of Object.entries(catalogo)) {

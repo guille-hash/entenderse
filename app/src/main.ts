@@ -8,6 +8,7 @@ import { confirmar, leerBorrador, mismaSeleccion, prepararCampos, tarjeta, type 
 import { actualizarLecturas, cabecera, portada } from './vistas';
 
 const aplicacion = document.querySelector<HTMLElement>('#aplicacion')!;
+const salto = document.querySelector<HTMLAnchorElement>('.salto')!;
 const url = new URL(location.href);
 let idioma = elegirIdioma(url.searchParams.get('lang'));
 let tema = 'sistema';
@@ -34,6 +35,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
   const pagina = paso ? tarjeta(paso, idioma, sesion, edicion?.campos) : vistaDeLectura(hash);
   const aviso = temporal ? `<p class="limite aviso-almacen" role="status">${t('temporal')}</p>` : '';
   const pie = temporal ? '' : `<footer class="pie"><div class="limite">${t('privacidad')}</div></footer>`;
+  salto.innerHTML = t('saltarContenido');
   aplicacion.innerHTML = `${cabecera(idioma, tema)}${aviso}${pagina}${pie}`;
   const titular = document.getElementById('titulo')!;
   const lenguaTitulo = titular.querySelector<HTMLElement>('[lang]')?.lang ?? titular.closest<HTMLElement>('[lang]')!.lang;
@@ -151,11 +153,9 @@ aplicacion.addEventListener('change', evento => {
     document.getElementById('idioma')!.focus();
   }
 });
-aplicacion.addEventListener('click', evento => {
-  if (evento.target instanceof Element && evento.target.closest('.salto')) {
-    evento.preventDefault();
-    document.getElementById('titulo')!.focus();
-  }
+salto.addEventListener('click', evento => {
+  evento.preventDefault();
+  document.getElementById('titulo')!.focus();
 });
 async function iniciar() {
   try { sesion = await actualizarSesion(prepararSesion); }
@@ -168,7 +168,8 @@ async function iniciar() {
     pintar(true);
     void leerCambios();
   });
-  pintar();
+  // Si la persona ya saltó al contenido inicial, lleva el foco al título de la pantalla solicitada.
+  pintar(aplicacion.contains(document.activeElement));
 }
 const inicio = iniciar();
 const avisarGuardado = observarSesion(leerCambios);

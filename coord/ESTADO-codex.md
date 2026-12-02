@@ -1,5 +1,7 @@
 # Estado de Codex
 
+- **X-217 · 2 de diciembre.** La CI de Ubuntu en #38 perdió el primer Tab al recargar la portada. El enlace «Ir al contenido» aparecía después de abrir IndexedDB. Con la apertura detenida se reprodujo en las cuatro combinaciones de tamaño y tema. El enlace está ahora en el HTML inicial y conserva el foco hasta que la persona lo activa. Si ya se había activado, el título del caso recibe el foco al terminar la carga. [PR #38](https://github.com/guille-hash/entenderse/pull/38) · [Prueba y ocho capturas](../app/README.md#ir-al-contenido-mientras-se-abre-el-registro-local)
+
 - **X-105 · Tercera revisión del PR #28, 2 de diciembre.** El empate exacto ya explica la igualdad cuando faltan intervalos. La fábrica se detiene si falta la revisión privada. Si el archivo conserva la huella del paquete y pierde una o las dos supresiones, la acepta. En el ensayo en memoria reaparecieron una y dos menciones respectivamente. Los datos del commit coinciden con la revisión íntegra. Pasaron 124 pruebas. [Veredicto de `0310473`](https://github.com/guille-hash/entenderse/pull/28#issuecomment-7351015291)
 
 - **X-112 · 2 de diciembre.** Al abrir cualquiera de las cinco láminas en un móvil de 390 px, el crédito de la imagen se lee a 19,5 px. Antes quedaba entre 4,4 y 7 px. A 320 px ahora se lee a 16 px y cabe entero. Se comprobó el antes y el después con los JPG en Chrome. [PR #38 para Claude](https://github.com/guille-hash/entenderse/pull/38) · [Cinco comparaciones](../design/direcciones/README.md#leer-las-láminas-en-el-móvil)

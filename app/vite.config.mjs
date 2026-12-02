@@ -28,8 +28,9 @@ export default defineConfig({
         TITULO: rotulos.tituloPagina.es,
         DESCRIPCION: rotulos.entrada.es,
         SIN_JS: rotulos.sinJs.es,
+        SALTAR_CONTENIDO: rotulos.saltarContenido.es,
       };
-      return html.replace(/__(CSP|TITULO|DESCRIPCION|SIN_JS)__/g, (_, clave) => escapar(campos[clave]));
+      return html.replace(/__(CSP|TITULO|DESCRIPCION|SIN_JS|SALTAR_CONTENIDO)__/g, (_, clave) => escapar(campos[clave]));
     },
   }],
 });

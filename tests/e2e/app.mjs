@@ -9,6 +9,7 @@ import { comprobarVetados } from '../../factory/vetados.ts';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
 import { probarAyudas } from './ayudas.mjs';
 import { probarBorradoConBorrador, probarBorradoDelNavegador } from './borrado.mjs';
+import { probarFocoInicial } from './foco-inicial.mjs';
 import { comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
@@ -241,6 +242,10 @@ async function entradasDirectas(navegador, origen) {
     const estatica = await sinJs.newPage();
     await estatica.goto(origen);
     await expect(estatica.getByText(/Datos de ejemplo. Activa JavaScript/)).toBeVisible();
+    await estatica.keyboard.press('Tab');
+    await expect(estatica.getByRole('link', {name: 'Ir al contenido'})).toBeFocused();
+    await estatica.keyboard.press('Enter');
+    await expect(estatica.getByRole('main')).toBeFocused();
     await comprobarReflujo(estatica);
   } finally { await sinJs.close(); }
 }
@@ -255,6 +260,7 @@ try {
   for (const tamano of ['movil','escritorio']) {
     for (const tema of ['claro','oscuro']) {
       await recorrido(navegador, origen, tamano, tema);
+      await probarFocoInicial(navegador, origen, tamano, tema, process.argv.includes('--capturas-foco') ? 'despues' : undefined);
       await probarSaltoSinSubmitter(navegador, origen, tamano, tema, process.argv.includes('--capturas-salto') ? 'despues' : undefined);
       await probarBorradoDelNavegador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrado'));
       await probarBorradoConBorrador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrador') ? 'despues' : undefined);
