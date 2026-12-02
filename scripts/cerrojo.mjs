@@ -146,21 +146,26 @@ function limpiarArchivados(dir, agente) {
 function enExclusion(dir, agente, fn) {
   const marca = path.join(dir, `${agente}.tomando`);
   const pausa = new Int32Array(new SharedArrayBuffer(4));
+  const maxReintentos = 100;
   for (let intento = 0; ; intento++) {
     try {
       fs.mkdirSync(marca);
       break;
     } catch (e) {
-      if (e.code !== 'EEXIST') throw e;
-      try {
-        if (Date.now() - fs.statSync(marca).mtimeMs > 60000) {
-          fs.rmdirSync(marca); // marca huérfana de un proceso que murió
-          continue;
+      if (e.code === 'EEXIST') {
+        if (intento >= maxReintentos) return null;
+        try {
+          if (Date.now() - fs.statSync(marca).mtimeMs > 60000) {
+            fs.rmdirSync(marca); // marca huérfana de un proceso que murió
+            continue;
+          }
+        } catch (lectura) {
+          if (lectura.code !== 'ENOENT' && !(process.platform === 'win32' && lectura.code === 'EPERM')) throw lectura;
         }
-      } catch {
-        continue;
+      } else if (process.platform !== 'win32' || e.code !== 'EPERM' || intento >= maxReintentos) {
+        throw e;
       }
-      if (intento >= 100) return null;
+      // En Windows, mkdir puede dar EPERM mientras se termina de retirar la marca de otra sesión.
       Atomics.wait(pausa, 0, 0, 50);
     }
   }

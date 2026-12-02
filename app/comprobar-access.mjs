@@ -30,15 +30,14 @@ export async function comprobarAccess(equipo, proyecto, vistas, solicitar = fetc
   return resultados;
 }
 
-function esArchivoDeEntrada() {
-  if (import.meta.main !== undefined) return import.meta.main;
+export function esArchivoDeEntrada(modulo, entrada) {
+  if (modulo.main !== undefined) return modulo.main;
   // Node 24.0 y 24.1. La orden puede llegar por un enlace al worktree.
-  const entrada = process.argv[1];
   if (!entrada || !existsSync(entrada)) return false;
-  return realpathSync.native(entrada) === realpathSync.native(fileURLToPath(import.meta.url));
+  return realpathSync.native(entrada) === realpathSync.native(fileURLToPath(modulo.url));
 }
 
-if (esArchivoDeEntrada()) {
+if (esArchivoDeEntrada(import.meta, process.argv[1])) {
   const [equipo, proyecto, ...vistas] = process.argv.slice(2);
   try {
     const resultados = await comprobarAccess(equipo, proyecto, vistas);

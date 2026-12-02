@@ -1,7 +1,10 @@
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { expect, it, vi } from 'vitest';
-import { comprobarAccess } from './comprobar-access.mjs';
+import { comprobarAccess, esArchivoDeEntrada } from './comprobar-access.mjs';
 
 const principal = 'pueblo-ficticio.pages.dev';
 const equipo = 'equipo-ficticio';
@@ -47,6 +50,32 @@ it('detecta un argumento mal copiado antes de hacer peticiones', async () => {
 });
 
 const orden = fileURLToPath(new URL('./comprobar-access.mjs', import.meta.url));
+
+it('usa la marca de entrada cuando Node la proporciona', () => {
+  const url = pathToFileURL(orden).href;
+  expect(esArchivoDeEntrada({url, main: true}, undefined)).toBe(true);
+  expect(esArchivoDeEntrada({url, main: false}, orden)).toBe(false);
+});
+
+it('sin import.meta.main identifica el mismo archivo a ambos lados de un enlace de directorio', () => {
+  const carpeta = mkdtempSync(join(tmpdir(), 'entenderse-access-'));
+  try {
+    const real = join(carpeta, 'real');
+    const alias = join(carpeta, 'ruta con espacios');
+    mkdirSync(real);
+    const archivo = join(real, 'orden.mjs');
+    writeFileSync(archivo, '');
+    symlinkSync(real, alias, 'junction');
+    const enlazado = join(alias, 'orden.mjs');
+    const modulo = {url: pathToFileURL(archivo).href};
+    expect(esArchivoDeEntrada(modulo, enlazado)).toBe(true);
+    expect(esArchivoDeEntrada({url: pathToFileURL(enlazado).href}, archivo)).toBe(true);
+    expect(esArchivoDeEntrada(modulo, orden)).toBe(false);
+    expect(esArchivoDeEntrada(modulo, join(carpeta, 'ausente.mjs'))).toBe(false);
+    expect(esArchivoDeEntrada(modulo, undefined)).toBe(false);
+  } finally { rmSync(carpeta, {recursive: true, force: true}); }
+});
+
 const pagesSimulado = `globalThis.fetch = async direccion => {
   const {hostname, pathname} = new URL(direccion);
   if (hostname.startsWith('abierta.') && pathname === '/marca.svg') return new Response(null);
