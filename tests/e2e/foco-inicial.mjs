@@ -69,7 +69,9 @@ async function saltarDuranteLaDescarga(pagina, destino) {
   await expect(titulo).toHaveText('Pueblo de ejemplo · Entenderse');
   const entradas = await pagina.evaluate(() => history.length);
   await pagina.keyboard.press('Tab');
-  await expect(pagina.getByRole('link', {name: 'Ir al contenido'})).toBeFocused();
+  const salto = pagina.getByRole('link', {name: 'Ir al contenido'});
+  await expect(salto).toBeFocused();
+  await expect(salto).toHaveAttribute('href', new URL(destino).hash);
   await pagina.keyboard.press('Enter');
   await expect(titulo).toBeFocused();
   await expect(pagina).toHaveURL(destino);
@@ -123,7 +125,7 @@ export async function probarEntradaAlAncla(navegador, origen) {
 
     // Un navegador sin la API de navegación también vuelve al origen con un solo Atrás.
     await pagina.addInitScript(() => Object.defineProperty(window, 'navigation', {value: undefined}));
-    const destino = origen + '/#ejemplo';
+    const destino = origen + '/?lang=gl#ejemplo';
     await saltarDuranteLaDescarga(pagina, destino);
     await expect(titulo).toHaveText('El mapa de una persona ficticia');
     await expect(titulo).toBeFocused();
@@ -133,6 +135,27 @@ export async function probarEntradaAlAncla(navegador, origen) {
     await pagina.goForward();
     await expect(pagina).toHaveURL(destino);
     await expect(titulo).toHaveText('El mapa de una persona ficticia');
+
+    // El enlace debe seguir al caso también al navegar dentro del mismo documento.
+    await pagina.getByRole('link', {name: 'Volver a la portada'}).click();
+    await pagina.getByRole('link', {name: 'Comezar'}).click();
+    await expect(titulo).toHaveText('¿Qué horario propondrías?');
+    const salto = pagina.getByRole('link', {name: 'Ir al contenido'});
+    await expect(salto).toHaveAttribute('href', '#caso-1');
+    await salto.focus();
+    const entradas = await pagina.evaluate(() => history.length);
+    const [otra] = await Promise.all([
+      pagina.context().waitForEvent('page', {timeout: 5000}),
+      salto.click({modifiers: ['ControlOrMeta']}),
+    ]);
+    try {
+      const caso = origen + '/?lang=gl#caso-1';
+      await expect(otra.getByRole('heading', {level: 1})).toHaveText('¿Qué horario propondrías?');
+      await expect(otra).toHaveURL(caso);
+      await expect(pagina).toHaveURL(caso);
+      await expect(salto).toBeFocused();
+      expect(await pagina.evaluate(() => history.length)).toBe(entradas);
+    } finally { await otra.close(); }
   } finally { await pagina.close(); }
 }
 

@@ -66,6 +66,8 @@ Playwright retiene el módulo mientras la persona pulsa Tab e Intro. Comprueba e
 
 «Ir al contenido» mueve el foco dentro de la pantalla. Un solo Atrás vuelve a la página de procedencia y Adelante recupera el caso o el mapa. Playwright comprueba también la longitud del historial al pulsar Intro y el recorrido con la API de navegación desactivada.
 
+Con Ctrl+clic o Cmd+clic puedes abrir el caso en otra pestaña. El enlace conserva la pantalla y el idioma al navegar entre casos. La prueba abre otra pestaña desde el primer caso en gallego y comprueba el historial y el foco de la pestaña de origen. [Prueba del salto](../tests/e2e/foco-inicial.mjs)
+
 Las imágenes muestran una recarga de `?lang=gl#contenido` después de visitar el segundo caso. Antes reaparecía la pregunta sobre los turnos de la biblioteca. Ahora se abre la portada con «Galego» seleccionado, el texto de respaldo en castellano y el foco en el título. Atrás permite volver a la pregunta. `npm run test:e2e:app -- --capturas-historial` regenera las imágenes posteriores.
 
 | Vista | Antes de corregir la recarga | Después |
@@ -175,6 +177,8 @@ El campo «Tu respuesta, en tus palabras» desactiva el corrector ortográfico d
 
 El resumen del mapa identifica Horarios «En horizontal» y Sonido «En vertical». La descripción accesible nombra los dos polos de cada eje, la posición y el margen. `npm run check` y `npm run app:build` ejecutan la misma validación de los cuatro ejemplos, los rótulos y los tipos de la web. [Revisión del mapa](https://github.com/guille-hash/entenderse/pull/20#issuecomment-7343464507) · [Revisión de la compilación](https://github.com/guille-hash/entenderse/pull/17#issuecomment-7343348536)
 
+El resumen precisa que Horarios se lee de izquierda a derecha y Sonido de abajo arriba. Así se puede situar «Plazas con música» en la parte inferior y «Plazas tranquilas» en la superior también al escuchar el gráfico. [Lectura de la figura](../tests/e2e/capturas/X-222/despues-plano.aria.yml) · [Antes y después en móvil y escritorio](../tests/e2e/capturas/X-222/)
+
 | Resumen del pueblo ficticio | Antes | Con los rótulos nuevos |
 | --- | --- | --- |
 | Móvil | [Claro](../tests/e2e/capturas/X-212/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-212/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-212/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-212/despues-movil-oscuro.jpg) |
@@ -210,7 +214,7 @@ Las capturas muestran la respuesta libre tras el primer intento de continuar. La
 
 Si intentas continuar sin marcar una opción parecida, cada casilla expone «Elige al menos una opción parecida» al recorrerla con Tab. Al marcar una con Espacio o elegir otro tipo de respuesta, el aviso se retira de las cuatro. En el árbol de accesibilidad de Chrome, la versión anterior identificaba el aviso solo en la primera casilla. [Lectura anterior](../tests/e2e/capturas/X-115/antes-descripciones.json) · [Lectura actual](../tests/e2e/capturas/X-115/despues-descripciones.json)
 
-Las imágenes muestran el foco en la segunda casilla. Con la web compilada, `npm run test:e2e:app -- --capturas-casillas` regenera las cuatro vistas actuales y sus descripciones. [Capturas en móvil y escritorio, en claro y oscuro](../tests/e2e/capturas/X-115/)
+Con el aviso visible, Chrome identifica las cuatro casillas como inválidas. Tras marcar una, las cuatro recuperan su estado normal. Las lecturas del árbol muestran el cambio. Las imágenes de las dos versiones coincidían píxel a píxel y se conserva un solo juego con el foco en la segunda casilla. `npm run test:e2e:app -- --capturas-casillas` regenera las cuatro vistas de la web compilada. [Árbol anterior](../tests/e2e/capturas/X-117/antes-casillas.json) · [Árbol corregido](../tests/e2e/capturas/X-117/despues-casillas.json) · [Capturas del formulario](../tests/e2e/capturas/X-115/)
 
 ## Límite de la respuesta y escala de los ejes
 

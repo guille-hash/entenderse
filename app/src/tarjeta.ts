@@ -81,20 +81,18 @@ function validarConAviso(campo: HTMLTextAreaElement | HTMLInputElement, aviso: H
       const descripcion = visible ? (inicial + ' ' + aviso.id).trim() : inicial;
       if (descripcion) control.setAttribute('aria-describedby', descripcion);
       else control.removeAttribute('aria-describedby');
+      if (visible) control.setAttribute('aria-invalid', 'true');
+      else control.removeAttribute('aria-invalid');
     }
   }
   campo.addEventListener('invalid', evento => {
     evento.preventDefault();
     mostrarAviso(true);
-    campo.setAttribute('aria-invalid', 'true');
     if (campo === campo.form?.querySelector('input:invalid, textarea:invalid')) campo.focus();
   });
   return (valido: boolean) => {
     campo.setCustomValidity(valido ? '' : aviso.textContent!);
-    if (valido && !aviso.hidden) {
-      mostrarAviso(false);
-      campo.removeAttribute('aria-invalid');
-    }
+    if (valido && !aviso.hidden) mostrarAviso(false);
   };
 }
 

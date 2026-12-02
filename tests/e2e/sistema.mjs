@@ -70,8 +70,8 @@ async function graficos(pagina) {
     assert.ok(Math.abs(valores[i] - fraccion(valor)) < .001, 'El plano debe proyectar los dos ejes y sus márgenes');
   });
   const lectura = (await pagina.locator('.plano').ariaSnapshot()).replace(/\s+/g, ' ');
-  assert.match(lectura, /En horizontal, Economía y mercado\. De «Más competencia» a «Más regulación»\..*37,5\s*%.*10\s*%.*50\s*%/);
-  assert.match(lectura, /En vertical, Transición energética\. De «Cambio gradual» a «Cambio rápido»\..*75\s*%/);
+  assert.match(lectura, /En horizontal, de izquierda a derecha\. El eje «Economía y mercado» va de «Más competencia» a «Más regulación»\..*37,5\s*%.*10\s*%.*50\s*%/);
+  assert.match(lectura, /En vertical, de abajo arriba\. El eje «Transición energética» va de «Cambio gradual» a «Cambio rápido»\..*75\s*%/);
 }
 
 async function comprobarSistema(contexto, origen, tamano, tema, capturar) {
@@ -223,8 +223,8 @@ async function comprobarExtremosYRespaldo(pagina, origen) {
   await expect(plano.locator('.margen-x')).toHaveAttribute('x2', '0');
   await expect(plano.locator('.margen-y')).toHaveCount(0);
   const lecturaInvertida = await pagina.locator('.plano').ariaSnapshot();
-  assert.match(lecturaInvertida, /En horizontal, Economía y mercado\. De «Más regulación» a «Más competencia»/);
-  assert.match(lecturaInvertida, /En vertical, Transición energética\. De «Cambio rápido» a «Cambio gradual»/);
+  assert.match(lecturaInvertida, /En horizontal, de izquierda a derecha\. El eje «Economía y mercado» va de «Más regulación» a «Más competencia»/);
+  assert.match(lecturaInvertida, /En vertical, de abajo arriba\. El eje «Transición energética» va de «Cambio rápido» a «Cambio gradual»/);
   await comprobarReflujo(pagina);
   ejes[1] = {...ejes[1], punto: null};
   await pagina.reload();

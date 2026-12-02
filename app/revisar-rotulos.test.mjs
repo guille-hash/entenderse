@@ -24,8 +24,17 @@ describe('Rótulos del prototipo', () => {
       {donde: 'app/paso.ca', motivo: 'falta {total}'},
       {donde: 'app/paso.eu', motivo: 'falta {actual}'},
       {donde: 'app/paso.eu', motivo: 'sobra {actuala}'},
-      {donde: 'app/paso.gl', motivo: 'llaves sin un campo válido'},
+      {donde: 'app/paso.gl', motivo: 'campo entre llaves no válido (usa letras ASCII, dígitos o guion bajo)'},
     ]);
+  });
+
+  it('admite tildes en la frase e identifica los campos con caracteres fuera de ASCII', () => {
+    expect(revisar({fecha: {es: 'Año {ano_2}', ca: 'Any {ano_2}'}})).toEqual([]);
+    for (const idioma of ['es', 'ca']) {
+      expect(revisar({fecha: {es: 'Año', [idioma]: 'Año {año}'}})).toEqual([
+        {donde: 'app/fecha.' + idioma, motivo: 'campo entre llaves no válido (usa letras ASCII, dígitos o guion bajo)'},
+      ]);
+    }
   });
 
   it.each([

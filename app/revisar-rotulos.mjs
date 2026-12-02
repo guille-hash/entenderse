@@ -22,7 +22,9 @@ export function revisarRotulos(lista, casos, ejes, textos, catalogo = rotulos) {
     const originales = new Set(traducciones.es.match(huecos));
     for (const [idioma, texto] of Object.entries(traducciones)) {
       const donde = id + '.' + idioma;
-      if (/[{}]/.test(texto.replace(huecos, ''))) problemas.push({ donde, motivo: 'llaves sin un campo válido' });
+      if (/[{}]/.test(texto.replace(huecos, ''))) {
+        problemas.push({ donde, motivo: 'campo entre llaves no válido (usa letras ASCII, dígitos o guion bajo)' });
+      }
       if (idioma === 'es') continue;
       const traducidos = new Set(texto.match(huecos));
       for (const campo of originales.difference(traducidos)) problemas.push({ donde, motivo: 'falta ' + campo });

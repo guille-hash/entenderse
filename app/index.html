@@ -5,15 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="__CSP__">
-  <script>
-    document.addEventListener('click', evento => {
-      if (!(evento.target instanceof Element) || !evento.target.closest('a.salto')) return;
-      evento.preventDefault();
-      const titulo = document.getElementById('titulo');
-      if (titulo) titulo.focus();
-      else document.addEventListener('DOMContentLoaded', () => document.getElementById('titulo').focus(), {once: true});
-    });
-  </script>
   <meta name="description" content="__DESCRIPCION__">
   <meta name="robots" content="noindex">
   <link rel="icon" href="./marca.svg" type="image/svg+xml">
@@ -22,6 +13,17 @@
 <body>
   <a class="salto" href="#contenido">__SALTAR_CONTENIDO__</a>
   <div id="aplicacion"><main id="contenido" tabindex="-1" class="limite"><h1 id="titulo" tabindex="-1">__TITULO__</h1><p>__SIN_JS__</p></main></div>
+  <script>
+    const enlaceSalto = document.querySelector('a.salto');
+    const actualizarDestino = () => enlaceSalto.setAttribute('href', location.hash || '#contenido');
+    actualizarDestino();
+    addEventListener('hashchange', actualizarDestino);
+    enlaceSalto.addEventListener('click', evento => {
+      if (evento.defaultPrevented || evento.button !== 0 || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+      evento.preventDefault();
+      document.getElementById('titulo').focus();
+    });
+  </script>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
