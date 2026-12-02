@@ -3,7 +3,7 @@ import { Texto } from '../data/schemas/contrato.ts';
 import rotulos from './src/rotulos.json' with { type: 'json' };
 
 const lenguas = Texto.pick({ es: true, ca: true, eu: true, gl: true });
-const textosLargos = new Set(['sinJs', 'entrada', 'privacidad', 'temporal', 'falloGuardado', 'revisarRespuesta',
+const textosLargos = new Set(['sinJs', 'entrada', 'privacidad', 'temporal', 'falloGuardado', 'revisarRespuesta', 'revisarBorrador',
   'selecciona', 'parecidas', 'faltaTexto', 'faltaParecida', 'introMapa', 'introVacio', 'explicaEscala',
   'insuficiente', 'avisoResumen', 'lecturaPlano', 'margenesPlano', 'faltaUnEje', 'faltanDosEjes', 'procedencia']);
 

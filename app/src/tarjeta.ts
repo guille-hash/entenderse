@@ -16,19 +16,19 @@ function desdeRespuesta(respuesta?: Respuesta): Borrador {
   };
 }
 
-export function coincideConGuardada(borrador: Borrador, respuesta?: Respuesta): boolean {
-  const guardada = desdeRespuesta(respuesta);
-  return borrador.eleccion === guardada.eleccion && borrador.texto === guardada.texto
-    && borrador.parecidas.length === guardada.parecidas.length
-    && borrador.parecidas.every(id => guardada.parecidas.includes(id));
+export function mismaSeleccion(anterior: Respuesta | undefined, actual: Respuesta | undefined): boolean {
+  const mostrada = desdeRespuesta(anterior);
+  const vigente = desdeRespuesta(actual);
+  return mostrada.eleccion === vigente.eleccion && mostrada.texto === vigente.texto
+    && mostrada.parecidas.length === vigente.parecidas.length && mostrada.parecidas.every(id => vigente.parecidas.includes(id));
 }
 
-export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos,
-  borrador = desdeRespuesta(respuestaDelCaso(paso.caso, sesion.registro))): string {
+export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos, edicion?: Borrador): string {
   const { caso, numero, total } = paso;
+  const borrador = edicion ?? desdeRespuesta(respuestaDelCaso(caso, sesion.registro));
   const marcado = (id: string) => borrador.eleccion === id ? ' checked' : '';
   const t = rotulosHtml(idioma);
-  const aviso = rotulo('revisarRespuesta', idioma);
+  const aviso = rotulo(edicion ? 'revisarBorrador' : 'revisarRespuesta', idioma);
   const ordenadas = sesion.orden[caso.id]!.map(id => caso.opciones.find(opcion => opcion.id === id)!);
   const opciones = ordenadas.map(opcion =>
     `<label class="opcion"><input type="radio" name="eleccion" value="${escapar(opcion.id)}" required${marcado(opcion.id)}>

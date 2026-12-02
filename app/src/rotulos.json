@@ -14,6 +14,7 @@
   "temporal": { "es": "Las respuestas nuevas se quedan aquí hasta que cierres o recargues esta pestaña." },
   "falloGuardado": { "es": "El navegador no ha podido guardar esta respuesta. Puedes volver a intentarlo." },
   "revisarRespuesta": { "es": "La respuesta guardada ha cambiado. Revisa este caso antes de continuar." },
+  "revisarBorrador": { "es": "La respuesta anterior ha cambiado o se ha borrado. Revisa tu borrador y vuelve a confirmarlo si quieres guardarlo." },
   "seguirTemporal": { "es": "Continuar solo en esta pestaña" },
   "retomar": { "es": "Retomar en el caso {actual}" },
   "ficha": { "es": "Ficha de biblioteca" },

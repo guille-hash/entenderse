@@ -53,6 +53,17 @@ Playwright elimina la base IndexedDB de un perfil de prueba, comprueba el guarda
 | Móvil | [Claro](../tests/e2e/capturas/X-211/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-211/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/despues-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-211/aviso-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/aviso-movil-oscuro.jpg) |
 | Escritorio | [Claro](../tests/e2e/capturas/X-211/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-211/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/despues-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-211/aviso-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/aviso-escritorio-oscuro.jpg) |
 
+## Revisar un borrador después de borrar los datos
+
+Si retocas una respuesta y después borras los datos del navegador, la tarjeta conserva el borrador en pantalla. Al pulsar «Continuar», el foco pasa al aviso y el mapa sigue con cero respuestas. Puedes salir del caso para descartar el borrador o volver a confirmar para guardarlo. La misma revisión aparece si otra pestaña ha cambiado ese caso mientras escribías. Si cambia un caso distinto, puedes continuar directamente.
+
+Playwright abre la tarjeta, el mapa y una segunda copia de la tarjeta. Borra IndexedDB desde las herramientas del navegador y comprueba el contenido del registro después de cada confirmación, también sin conexión. Las imágenes anteriores son de `2db6c2e`, donde el primer clic recuperaba el texto borrado y abría el segundo caso. Para regenerar las vistas actuales, compila la aplicación y ejecuta `npm run test:e2e:app -- --capturas-borrador`.
+
+| Vista | Antes | Borrador al revisar |
+| --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-213/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-213/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-213/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-213/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-213/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-213/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-213/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-213/despues-escritorio-oscuro.jpg) |
+
 ## Leer el mapa personal
 
 Las tiras muestran los polos y el uso de cada eje, también cuando faltan respuestas. Una posición necesita al menos dos respuestas válidas en el eje. La banda representa el intervalo del motor. El texto «Comparable con candidaturas», «Solo para conocerte» o «Eje en pruebas, solo para conocerte» procede del campo `uso` del contrato. La tabla recoge los polos en el orden de lectura, la posición, el margen, el uso y los recuentos.

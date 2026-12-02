@@ -4,7 +4,7 @@ import type { Respuesta } from './contrato';
 import { anotarRespuesta, muestra, porRuta, prepararSesion, respuestaDelCaso, type SesionCasos } from './datos';
 import { elegirIdioma, rotulo, rotulosHtml } from './idiomas';
 import { mapa } from './mapa';
-import { coincideConGuardada, confirmar, leerBorrador, prepararCampos, tarjeta, type Borrador } from './tarjeta';
+import { confirmar, leerBorrador, mismaSeleccion, prepararCampos, tarjeta, type Borrador } from './tarjeta';
 import { actualizarLecturas, cabecera, portada } from './vistas';
 
 const aplicacion = document.querySelector<HTMLElement>('#aplicacion')!;
@@ -15,6 +15,11 @@ let sesion: SesionCasos;
 let temporal = false;
 let lecturaPendiente = 0;
 let reflejarCambio: () => void;
+interface Edicion {
+  campos: Borrador;
+  origen: Respuesta | undefined;
+}
+let leerEdicion: (() => Edicion | undefined) | undefined;
 
 function vistaDeLectura(ruta: string) {
   if (ruta === 'mapa') return mapa(sesion.registro, false, idioma);
@@ -22,11 +27,11 @@ function vistaDeLectura(ruta: string) {
   return portada(idioma, sesion.registro);
 }
 
-function pintar(enfocar = false, borrador?: Borrador) {
+function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
   const t = rotulosHtml(idioma);
   const hash = location.hash.slice(1);
   const paso = porRuta.get(hash);
-  const pagina = paso ? tarjeta(paso, idioma, sesion, borrador) : vistaDeLectura(hash);
+  const pagina = paso ? tarjeta(paso, idioma, sesion, edicion?.campos) : vistaDeLectura(hash);
   const aviso = temporal ? `<p class="limite aviso-almacen" role="status">${t('temporal')}</p>` : '';
   const pie = temporal ? '' : `<footer class="pie"><div class="limite">${t('privacidad')}</div></footer>`;
   aplicacion.innerHTML = `${cabecera(idioma, tema)}${aviso}${pagina}${pie}`;
@@ -44,18 +49,26 @@ function pintar(enfocar = false, borrador?: Borrador) {
     window.scrollTo(0, 0);
   }
   if (!paso) {
+    leerEdicion = undefined;
     reflejarCambio = () => actualizarLecturas(aplicacion, vistaDeLectura(hash));
     return;
   }
   const formulario = document.querySelector<HTMLFormElement>('#responder')!;
   const mostrarGuardada = prepararCampos(formulario, idioma);
+  const avisoCambio = formulario.querySelector<HTMLElement>('#aviso-cambio')!;
+  avisoCambio.hidden = !mostrarAviso;
   const fallo = formulario.querySelector<HTMLElement>('#fallo-guardado')!;
   let guardando = false;
   let pendiente: Respuesta | undefined;
-  formulario.toggleAttribute('data-editado', borrador !== undefined);
+  let editado = edicion !== undefined;
+  // El borrador conserva la selección que vio la persona al empezar a editar, incluso al cambiar de idioma.
+  let origen = edicion ? edicion.origen : respuestaDelCaso(paso.caso, sesion.registro);
+  const edicionActual = () => editado ? { campos: leerBorrador(formulario), origen } : undefined;
+  leerEdicion = edicionActual;
   reflejarCambio = () => {
-    if (!formulario.hasAttribute('data-editado') && !guardando && !pendiente) {
-      mostrarGuardada(respuestaDelCaso(paso.caso, sesion.registro));
+    if (!editado && !guardando && !pendiente) {
+      origen = respuestaDelCaso(paso.caso, sesion.registro);
+      mostrarGuardada(origen);
     }
   };
   const terminarGuardado = (actualizada: SesionCasos, revisar = false) => {
@@ -63,17 +76,16 @@ function pintar(enfocar = false, borrador?: Borrador) {
     sesion = actualizada;
     if (!formulario.isConnected || location.hash.slice(1) !== hash) reflejarCambio();
     else if (revisar) {
-      pintar();
-      const aviso = document.getElementById('aviso-cambio')!;
-      aviso.hidden = false;
-      aviso.focus();
+      origen = respuestaDelCaso(paso.caso, actualizada.registro);
+      pintar(false, edicionActual(), true);
+      document.getElementById('aviso-cambio')!.focus();
     } else location.hash = paso.siguiente;
   };
   formulario.addEventListener('input', () => {
-    formulario.toggleAttribute('data-editado', true);
+    editado = true;
     pendiente = undefined;
     fallo.hidden = true;
-    formulario.querySelector<HTMLElement>('#aviso-cambio')!.hidden = true;
+    avisoCambio.hidden = true;
   });
   formulario.addEventListener('submit', async evento => {
     evento.preventDefault();
@@ -83,7 +95,6 @@ function pintar(enfocar = false, borrador?: Borrador) {
     const respuesta = confirmar(paso.caso, campos, saltar);
     if (!respuesta) return;
     const idiomaRespuesta = idioma;
-    const sinEditar = !saltar && !formulario.hasAttribute('data-editado');
     let revisar = false;
     guardando = true;
     formulario.setAttribute('aria-busy', 'true');
@@ -92,12 +103,13 @@ function pintar(enfocar = false, borrador?: Borrador) {
       const actualizada = temporal ? anotarRespuesta(sesion, respuesta, idiomaRespuesta) : await actualizarSesion(previa => {
         // Si el navegador ha borrado el registro, la pestaña puede conservar una copia antigua.
         const base = prepararSesion(previa);
-        if (sinEditar && !coincideConGuardada(campos, respuestaDelCaso(paso.caso, base.registro))) {
+        if (!mismaSeleccion(origen, respuestaDelCaso(paso.caso, base.registro))) {
           revisar = true;
           return base;
         }
         return anotarRespuesta(base, respuesta, idiomaRespuesta);
       });
+      // Si se borró la base, la revisión también puede haber creado una sesión vacía.
       if (!temporal) avisarGuardado();
       terminarGuardado(actualizada, revisar);
     } catch {
@@ -126,13 +138,12 @@ aplicacion.addEventListener('change', evento => {
     tema = campo.value;
     document.documentElement.dataset.tema = tema;
   } else if (campo.id === 'idioma') {
-    const formulario = document.querySelector<HTMLFormElement>('#responder[data-editado]');
-    const borrador = formulario ? leerBorrador(formulario) : undefined;
+    const revisar = document.getElementById('aviso-cambio')?.hidden === false;
     idioma = elegirIdioma(campo.value);
     const nueva = new URL(location.href);
     nueva.searchParams.set('lang', idioma);
     history.replaceState(null, '', nueva);
-    pintar(false, borrador);
+    pintar(false, leerEdicion?.(), revisar);
     document.getElementById('idioma')!.focus();
   }
 });

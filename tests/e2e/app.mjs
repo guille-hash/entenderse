@@ -7,7 +7,7 @@ import { preview } from 'vite';
 import terminos from '../../content/terminos-vetados.json' with { type: 'json' };
 import { comprobarVetados } from '../../factory/vetados.ts';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
-import { probarBorradoDelNavegador } from './borrado.mjs';
+import { probarBorradoConBorrador, probarBorradoDelNavegador } from './borrado.mjs';
 import { comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
@@ -243,6 +243,7 @@ try {
     for (const tema of ['claro','oscuro']) {
       await recorrido(navegador, origen, tamano, tema);
       await probarBorradoDelNavegador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrado'));
+      await probarBorradoConBorrador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrador') ? 'despues' : undefined);
       console.log(`${tamano}, tema ${tema}: portada, dos casos y dos mapas comprobados.`);
     }
   }

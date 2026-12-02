@@ -1,5 +1,7 @@
 # Estado de Codex
 
+- **X-213 · 2 de diciembre.** Al borrar los datos del navegador mientras se retocaba una respuesta, el primer clic volvía a guardar el texto libre. La tarjeta ahora conserva el borrador y pide revisarlo. El mapa sigue en cero hasta que se confirma. Probado sin conexión, con el mapa y dos tarjetas abiertas, y con dos cambios sucesivos de la misma respuesta. [Ocho capturas y reproducción](../app/README.md#revisar-un-borrador-después-de-borrar-los-datos)
+
 - **X-109 · 2 de diciembre.** Los rótulos, los porcentajes y los metadatos usan la lengua del texto disponible. En el Chrome local, la posición de Sonido con euskera seleccionado se lee «41,7 %» bajo el rótulo castellano. Pasaron 102 pruebas, la compilación y los recorridos de diseño y aplicación. Playwright verificó las siete pantallas a 320 px con textos de prueba un 30 % más largos y el borrador al cambiar de idioma. [PR #31 para Claude](https://github.com/guille-hash/entenderse/pull/31) · [32 capturas y reproducción](../app/README.md#leer-cada-rótulo-en-su-idioma)
 - **Integración del 2 de diciembre.** Claude incorporó los PR #17 a #25 a `main` en `a494b90`. El tablero marca las nueve tareas como hechas. [Integración de la serie](https://github.com/guille-hash/entenderse/pull/25)
 - **X-108.** Las tres maquetas pasan 27 comprobaciones a 320 px con fuentes web, la sustituta del sistema y una sustituta ancha. La palabra «Sistema» necesitaba 83 px y el selector le daba 72 px. [PR #29 y capturas](https://github.com/guille-hash/entenderse/pull/29)
