@@ -102,7 +102,9 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
       const actualizada = temporal ? anotarRespuesta(sesion, respuesta, idiomaRespuesta) : await actualizarSesion(previa => {
         // Si el navegador ha borrado el registro, la pestaña puede conservar una copia antigua.
         const base = prepararSesion(previa);
-        if (!mismaSeleccion(origen, respuestaDelCaso(paso.caso, base.registro))) {
+        const vigente = respuestaDelCaso(paso.caso, base.registro);
+        const saltoSinRespuesta = respuesta.tipo === 'saltar' && (!vigente || vigente.tipo === 'saltar');
+        if (!saltoSinRespuesta && !mismaSeleccion(origen, vigente)) {
           revisar = true;
           return base;
         }
@@ -110,6 +112,8 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
       });
       // Si se borró la base, la revisión también puede haber creado una sesión vacía.
       if (!temporal) avisarGuardado();
+      // Al saltar se descarta el borrador. Si hay una respuesta nueva, muestra la selección guardada.
+      if (revisar && respuesta.tipo === 'saltar') editado = false;
       terminarGuardado(actualizada, revisar);
     } catch {
       pendiente = respuesta;

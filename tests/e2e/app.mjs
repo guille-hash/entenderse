@@ -8,7 +8,7 @@ import terminos from '../../content/terminos-vetados.json' with { type: 'json' }
 import { comprobarVetados } from '../../factory/vetados.ts';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
 import { probarAyudas } from './ayudas.mjs';
-import { probarBorradoConBorrador, probarBorradoDelNavegador } from './borrado.mjs';
+import { probarBorradoConBorrador, probarBorradoDelNavegador, probarSaltarTrasBorrado, probarSaltoConRespuestaNueva } from './borrado.mjs';
 import { probarEntradaAlAncla, probarFocoInicial, probarSaltoAntesDelModulo } from './foco-inicial.mjs';
 import { comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
@@ -266,11 +266,13 @@ try {
       await probarSaltoSinSubmitter(navegador, origen, tamano, tema, process.argv.includes('--capturas-salto') ? 'despues' : undefined);
       await probarBorradoDelNavegador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrado'));
       await probarBorradoConBorrador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrador') ? 'despues' : undefined);
+      await probarSaltarTrasBorrado(navegador, origen, tamano, tema, process.argv.includes('--capturas-salto-borrado') ? 'despues' : undefined);
       console.log(`${tamano}, tema ${tema}: portada, dos casos y dos mapas comprobados.`);
     }
   }
   await entradasDirectas(navegador, origen);
   await probarEntradaAlAncla(navegador, origen);
+  await probarSaltoConRespuestaNueva(navegador, origen);
   await probarAyudas(navegador, origen, process.argv.includes('--capturas-ayudas') ? 'despues' : undefined);
   await comprobarPorcentajes(navegador, origen, process.argv.includes('--capturas-idiomas') ? 'despues' : undefined);
   await probarCatalogoParcial(navegador);

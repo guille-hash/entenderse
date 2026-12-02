@@ -182,6 +182,19 @@ Playwright reproduce en Chrome el dato ausente y el valor nulo. Prueba «Saltar�
 | Móvil a 320 px | [Claro](../tests/e2e/capturas/X-216/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-216/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-216/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-216/despues-movil-oscuro.jpg) |
 | Escritorio | [Claro](../tests/e2e/capturas/X-216/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-216/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-216/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-216/despues-escritorio-oscuro.jpg) |
 
+### Saltar después de borrar los datos
+
+Si borras los datos del navegador con una tarjeta abierta y pulsas «Saltar», pasas al caso siguiente en un solo toque. En el registro queda la indicación de que has saltado ese caso. El texto que estaba en pantalla se descarta.
+
+Si otra pestaña ha guardado una respuesta distinta mientras editabas, la tarjeta enseña la respuesta vigente y lleva el foco al aviso de cambio. Puedes leerla y decidir si la conservas o vuelves a pulsar «Saltar» para sustituirla.
+
+| Vista | Antes, se pide revisar la respuesta borrada | Después, se abre el segundo caso |
+| --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-219/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-219/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-219/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-219/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-219/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-219/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-219/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-219/despues-escritorio-oscuro.jpg) |
+
+Playwright prueba la tarjeta intacta y la editada. Salta sin conexión, con el teclado o por tacto, y lee el registro persistido. Otra prueba comprueba que la respuesta nueva de una segunda pestaña se conserva hasta que la persona decide sustituirla. Tras compilar, `npm run test:e2e:app -- --capturas-salto-borrado` regenera las cuatro vistas posteriores.
+
 ## Capturas del esqueleto X-103
 
 | Pantalla | Móvil | Escritorio |
