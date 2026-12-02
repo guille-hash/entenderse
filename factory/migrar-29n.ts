@@ -55,24 +55,50 @@ export const REGLA_APTITUD = { alfaMinimo: 0.67, paresMinimos: 5, enunciadosMini
 /** Tabla de fiabilidad por eje del manual: cifras agregadas, sin textos ni datos personales. */
 export const ARCHIVO_FIABILIDAD = 'sintesis/acuerdo_posiciones/estado_ejes.csv';
 
-/** Aptitud de cada eje según REGLA_APTITUD. Se para si falta un eje o si la regla no reproduce la columna del manual. */
+/**
+ * Aptitud de cada eje según REGLA_APTITUD. Se para si falta un eje, si se repite (el orden de las filas no puede decidir),
+ * si una celda no es una cifra posible o si la regla no reproduce la columna del manual.
+ * Un alfa vacío es el «no estimable» del manual (no apto); cualquier otro alfa tiene que ser finito y no pasar de 1,
+ * y los recuentos, enteros no negativos.
+ */
 export function aptitudEjes(estadoEjes: string, ejes: readonly string[]): Map<string, boolean> {
-  const filas = new Map(leerCsv(estadoEjes).map((f) => [f.eje as string, f]));
-  const numero = (v: string | undefined) => (v === undefined || v.trim() === '' ? Number.NaN : Number(v));
-  const aptitud = new Map<string, boolean>();
   const problemas: string[] = [];
+  const filas = new Map<string, Record<string, string>>();
+  for (const f of leerCsv(estadoEjes)) {
+    const eje = f.eje as string;
+    if (filas.has(eje)) problemas.push(`${eje}: fila repetida en la tabla de fiabilidad`);
+    else filas.set(eje, f as Record<string, string>);
+  }
+  const DECIMAL = /^-?\d+(\.\d+)?$/;
+  const aptitud = new Map<string, boolean>();
   for (const eje of ejes) {
     const f = filas.get(eje);
     if (!f) {
       problemas.push(`${eje}: sin fila en la tabla de fiabilidad`);
       continue;
     }
-    const alfa = numero(f.alfa_proyectable_antes);
+    const celdaAlfa = (f.alfa_proyectable_antes ?? '').trim();
+    let alfa = Number.NaN; // no estimable
+    if (celdaAlfa !== '') {
+      alfa = DECIMAL.test(celdaAlfa) ? Number(celdaAlfa) : Number.NaN;
+      if (!Number.isFinite(alfa) || alfa > 1) problemas.push(`${eje}: alfa_proyectable_antes no es un alfa posible («${celdaAlfa}»)`);
+    }
+    const recuento = (columna: string) => {
+      const v = (f[columna] ?? '').trim();
+      if (!/^\d+$/.test(v)) {
+        problemas.push(`${eje}: ${columna} no es un entero no negativo («${v}»)`);
+        return Number.NaN;
+      }
+      return Number(v);
+    };
+    const pares = recuento('n_proyectable');
+    const enunciados = recuento('preguntas_proyectables_con_par');
+    const candidaturas = recuento('candidaturas_con_par');
     const apto =
       alfa >= REGLA_APTITUD.alfaMinimo &&
-      numero(f.n_proyectable) >= REGLA_APTITUD.paresMinimos &&
-      numero(f.preguntas_proyectables_con_par) >= REGLA_APTITUD.enunciadosMinimos &&
-      numero(f.candidaturas_con_par) >= REGLA_APTITUD.candidaturasMinimas;
+      pares >= REGLA_APTITUD.paresMinimos &&
+      enunciados >= REGLA_APTITUD.enunciadosMinimos &&
+      candidaturas >= REGLA_APTITUD.candidaturasMinimas;
     const manual = f.apto_fase2 === 'sí' ? true : f.apto_fase2 === 'no' ? false : undefined;
     if (manual === undefined) problemas.push(`${eje}: apto_fase2 no es «sí» ni «no»`);
     else if (manual !== apto) problemas.push(`${eje}: la regla da ${apto ? 'apto' : 'no apto'} y el manual, ${manual ? 'apto' : 'no apto'}`);

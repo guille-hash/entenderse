@@ -56,3 +56,24 @@ console.log(['   ', ...ids].join(' | '));
 for (const a of ids) {
   console.log([a, ...ids.map((b) => (a === b ? '—' : (({ r, n }) => `${Number.isNaN(r) ? 'n/d' : r.toFixed(2)} (${n})`)(correlacion(a, b))))].join(' | '));
 }
+
+// Par provisional: el de menor correlación en valor absoluto (spec/metodo.md §7, C-201). El signo de cada eje es una
+// convención; minimizar r con signo premiaría un eje que replica otro en sentido contrario. Se comprueba que invertir
+// cualquier eje no cambia la elección.
+const elegirPar = (signo) => {
+  let mejor;
+  for (let i = 0; i < ids.length; i++)
+    for (let j = i + 1; j < ids.length; j++) {
+      const { r, n } = correlacion(ids[i], ids[j]);
+      if (Number.isNaN(r)) continue;
+      const m = Math.abs(r * signo(ids[i]) * signo(ids[j]));
+      if (!mejor || m < mejor.m) mejor = { par: `${ids[i]} y ${ids[j]}`, m, n };
+    }
+  return mejor;
+};
+const elegido = elegirPar(() => 1);
+for (const invertido of ids) {
+  const otro = elegirPar((e) => (e === invertido ? -1 : 1));
+  if (otro?.par !== elegido?.par) throw new Error(`Invertir ${invertido} cambia el par elegido: ${otro?.par} frente a ${elegido?.par}`);
+}
+console.log(`\nPar provisional (menor |r|, estable al invertir cualquier eje): ${elegido ? `${elegido.par}, |r| = ${elegido.m.toFixed(3)}, ${elegido.n} candidaturas` : 'ninguno'}`);
