@@ -13,6 +13,9 @@
     "limites": "node scripts/comprobar-limites.mjs",
     "test": "vitest run",
     "test:e2e:diseno": "node tests/e2e/direcciones.mjs",
+    "app:build": "node app/validar-ejemplo.mjs && tsc -p app/tsconfig.json && vite build --config app/vite.config.mjs",
+    "app:preview": "vite preview --config app/vite.config.mjs --host 127.0.0.1",
+    "test:e2e:app": "node tests/e2e/app.mjs",
     "test:watch": "vitest",
     "cerrojo": "node scripts/cerrojo.mjs",
     "importar:manual29n": "node factory/importar-manual29n.mjs",
@@ -26,6 +29,7 @@
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
+    "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
   "dependencies": {

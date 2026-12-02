@@ -72,7 +72,7 @@ button, select, input, textarea { font: inherit; }
   border-radius: var(--radio-pildora); background: var(--tinta); color: var(--papel);
   text-decoration: none; font-weight: var(--peso-accion); line-height: 1.15;
 }
-.boton:hover { background: var(--acento); border-color: var(--acento); }
+.boton:hover { background: var(--acento); border-color: var(--acento); text-decoration: underline; }
 .flecha { flex: none; position: relative; width: .9em; border-top: var(--borde) solid; }
 .flecha::after {
   content: ""; position: absolute; right: 0; top: -.24em; width: .4em; height: .4em;
@@ -113,17 +113,22 @@ legend { padding: 0; margin-bottom: var(--espacio-4); }
   padding: var(--espacio-3) var(--espacio-4); border: var(--borde) solid var(--trazo);
   border-radius: var(--radio-opcion);
 }
-.opcion:has(input:checked), .opcion:hover { background: var(--superficie); border-color: var(--tinta); }
-.opcion:has(input:focus-visible) { outline: var(--borde-foco) solid var(--foco); outline-offset: 2px; }
-.opcion input:focus-visible { outline: 0; }
+.opcion:hover { border-color: var(--tinta); }
+.opcion:has(input:checked) { background: var(--superficie); border-color: var(--tinta); }
+@supports selector(:has(input)) {
+  .opcion:has(input:focus-visible) { outline: var(--borde-foco) solid var(--foco); outline-offset: 2px; }
+  .opcion input:focus-visible { outline: 0; }
+}
 input[type="radio"] { flex: none; width: 1.1rem; height: 1.1rem; margin: .22em 0; accent-color: var(--tinta); }
 .opcion strong, .opcion small { display: block; }
 .opcion strong { font-weight: var(--peso-accion); }
 .opcion small, .alternativas { color: var(--tinta-secundaria); font-size: 1rem; }
 .alternativas { display: flex; flex-wrap: wrap; gap: 0 var(--espacio-5); margin-top: var(--espacio-2); }
 .alternativas label { gap: var(--espacio-2); }
-.palabras { display: none; }
-.respuestas:has(input[value="otra"]:checked) .palabras { display: grid; gap: var(--espacio-2); margin-block: var(--espacio-3); }
+.palabras { display: grid; gap: var(--espacio-2); margin-block: var(--espacio-3); }
+@supports selector(:has(input)) {
+  .respuestas:not(:has(input[value="otra"]:checked)) .palabras { display: none; }
+}
 .palabras textarea { width: 100%; resize: vertical; padding: var(--espacio-3); color: var(--tinta); background: var(--papel); border: var(--borde) solid var(--trazo); border-radius: var(--radio-opcion); }
 .caso .acciones { margin-top: var(--espacio-5); }
 

@@ -13,7 +13,7 @@ Carga primero `tokens.css` y después `componentes.css`. El documento adopta la 
 
 | Familia | Uso |
 | --- | --- |
-| Color | Papel, tinta, texto secundario, superficie, divisor, trazo de datos y foco. El foco y el estado del botón al pasar el puntero usan un gris común, elegido tras comparar 20 tonos de 12 identidades. La referencia queda para revisión del panel. [Fuentes y mediciones](referencia-color.md). |
+| Color | Papel, tinta, texto secundario, superficie, divisor, trazo de datos y foco. El foco y el botón al pasar el puntero usan un gris común. En 51 muestras de las 21 candidaturas aparecen 50 colores distintos, algunos próximos a esos grises. La asociación percibida queda para revisión del panel plural. [Fuentes y mediciones](referencia-color.md). |
 | Tipografía | Source Sans 3 para títulos, texto y acciones. IBM Plex Mono para billete, progreso y fiabilidad. Ambas fuentes se sirven con la página. [Archivos y licencias OFL](../direcciones/fuentes/README.md). |
 | Espacio y forma | Escala de 4, 8, 12, 16, 24, 32 y 48 px a tamaño de texto inicial. Márgenes fluidos, columna de respuesta de hasta 41 rem, acciones en píldora, opciones con radio de 0,75 rem y plano rectangular. |
 | Movimiento | Al llegar al mapa se ve primero el punto, después las bandas de las tiras y por último el área del plano. Con movimiento reducido se presenta la posición con sus márgenes desde el primer instante. |
