@@ -188,7 +188,7 @@ async function probar() {
         console.log(`${tamano}, tema ${tema}: nueve pantallas y la muestra X-201 comprobadas.`);
       }
     }
-    if (capturar) await guardarLaminas(navegador);
+    await guardarLaminas(navegador, { soloComprobar: !capturar });
     for (const fuentes of ['web', 'sistema', 'sustituta ancha']) {
       await comprobarReflujoEstrecho(navegador, origen, fuentes);
       console.log(`A 320 px con fuente ${fuentes}: portada, caso y mapa de las tres direcciones comprobados.`);
