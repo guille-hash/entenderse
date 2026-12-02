@@ -5,11 +5,14 @@ import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
 import { preview } from 'vite';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
+import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarVersionYOrden } from './tarjeta.mjs';
 
 const capturar = process.argv.includes('--capturas');
 const capturarTarjeta = process.argv.includes('--capturas-tarjeta');
+const capturarMapa = process.argv.includes('--capturas-mapa');
 const carpeta = fileURLToPath(new URL('./capturas/X-103/', import.meta.url));
+const carpetaMapa = fileURLToPath(new URL('./capturas/X-203/', import.meta.url));
 const configFile = fileURLToPath(new URL('../../app/vite.config.mjs', import.meta.url));
 const problemas = [];
 const aviso = 'Datos de ejemplo: nada de esto es real.';
@@ -50,7 +53,7 @@ async function recorrido(navegador, origen, tamano, tema) {
   pagina.on('pageerror', err => problemas.push(err.message));
   pagina.on('console', msg => { if (msg.type() === 'error') problemas.push(msg.text()); });
   pagina.on('websocket', ws => problemas.push('WebSocket ' + ws.url()));
-  if (capturar || capturarTarjeta) {
+  if (capturar || capturarTarjeta || capturarMapa) {
     // Mismo orden y orientación para comparar los cuatro juegos de capturas.
     await pagina.addInitScript(() => {
       let semilla = 251;
@@ -62,6 +65,14 @@ async function recorrido(navegador, origen, tamano, tema) {
   const boton = nombre => pagina.getByRole('button', { name: nombre, exact: true });
   const enlace = nombre => pagina.getByRole('link', { name: nombre, exact: true });
   const tabla = pagina.getByRole('table');
+  const capturaMapa = async nombre => {
+    await comprobarReflujo(pagina);
+    if (capturarMapa) {
+      await pagina.evaluate(() => document.fonts.ready);
+      await pagina.screenshot({path:join(carpetaMapa, `${nombre}-${tamano}-${tema}.jpg`),
+        type:'jpeg', quality:87, fullPage:true, animations:'disabled'});
+    }
+  };
   try {
     const documento = await pagina.goto(origen + '/');
     const politica = documento.headers()['content-security-policy'];
@@ -116,7 +127,7 @@ async function recorrido(navegador, origen, tamano, tema) {
     await activar(boton('Continuar'));
     await activar(pagina.locator('.opcion input[value="CA-002-d"]'));
     await activar(boton('Ver mi mapa'));
-    await expect(titulo).toHaveText('Tu mapa de la biblioteca');
+    await expect(titulo).toHaveText('Tu mapa');
     const horarios = pagina.locator('[data-eje="D01"]');
     await expect(horarios.getByText('2 respuestas')).toBeVisible();
     await expect(horarios.locator('circle')).toHaveAttribute('cx', '50%');
@@ -126,14 +137,18 @@ async function recorrido(navegador, origen, tamano, tema) {
     await expect(tabla.getByRole('row', {name:/Horarios/})).toContainText(/50\s*%/);
     await expect(tabla.getByRole('row', {name:/Fiestas/})).toContainText('Faltan respuestas');
     await comprobarReflujo(pagina);
-
-    await activar(enlace('Revisar mis respuestas'));
+    await activar(pagina.locator('summary'));
+    await probarPlanoPersonal(pagina, activar, capturaMapa);
+    await activar(enlace('Volver a los casos de la biblioteca'));
     await activar(pagina.getByRole('radio', {name:'No lo tengo claro'}));
     await activar(boton('Continuar'));
     await activar(boton('Saltar'));
     await expect(pagina.locator('.marca-punto')).toHaveCount(0);
     await expect(horarios.getByText('0 respuestas · 1 duda')).toBeVisible();
     await expect(pagina.getByText(/Para situar el punto/)).toBeVisible();
+    await expect(pagina.getByText(/hacen falta posiciones en Horarios y Sonido/)).toBeVisible();
+    await expect(pagina.locator('.punto-plano')).toHaveCount(0);
+    await capturaMapa('vacio');
     await activar(enlace('Volver a la portada'));
     await activar(enlace('Ver un mapa de ejemplo'));
     await expect(titulo).toHaveText('El mapa de una persona ficticia');
@@ -144,9 +159,7 @@ async function recorrido(navegador, origen, tamano, tema) {
     assert.ok(Math.abs(x - 100 * 5 / 12) < .001, 'El eje invertido conserva la fracción del motor');
     const [seccionJardin] = await pagina.locator('[data-eje="D03"] .polos span').allTextContents();
     await pantalla(pagina, 'ejemplo', tamano, tema);
-    await activar(pagina.locator('summary'));
-    await expect(tabla.getByRole('row', {name:/Sonido/})).toContainText(/41,7\s*%/);
-    await comprobarReflujo(pagina);
+    await probarPlanoEjemplo(pagina, capturaMapa);
     await pagina.goBack();
     await expect(titulo).toHaveText('Pueblo de ejemplo');
     await pagina.goForward();
@@ -184,6 +197,11 @@ async function entradasDirectas(navegador, origen) {
       getComputedStyle(svg.querySelector('circle')).fill, getComputedStyle(svg.closest('main')).backgroundColor,
     ]);
     assert.ok(relacionContraste(...estilos) >= 3);
+    const contrastePlano = await pagina.locator('.plano-continuo').evaluate(svg => [
+      getComputedStyle(svg.querySelector('.punto-plano')).fill, getComputedStyle(svg.querySelector('.fondo-plano')).fill,
+    ]);
+    assert.ok(relacionContraste(...contrastePlano) >= 3);
+    await expect(pagina.locator('.margenes-plano')).toHaveCSS('animation-name','none');
   } finally { await contexto.close(); }
   const sinJs = await navegador.newContext({javaScriptEnabled:false, viewport:{width:320,height:740}});
   try {
@@ -195,6 +213,7 @@ async function entradasDirectas(navegador, origen) {
 }
 
 if (capturar) await mkdir(carpeta, {recursive:true});
+if (capturarMapa) await mkdir(carpetaMapa, {recursive:true});
 const servidor = await preview({configFile, preview:{host:'127.0.0.1', port:0}});
 let navegador;
 try {
@@ -207,12 +226,14 @@ try {
     }
   }
   await entradasDirectas(navegador, origen);
+  await probarExtremos(navegador, origen);
   await probarDosPestanas(navegador, origen);
   await probarVersionYOrden(navegador, origen);
   await probarFalloDeGuardado(navegador, origen);
   assert.deepEqual(problemas, []);
   console.log('Correctos CSP, red local, teclado y toque, temas, idiomas, entradas directas y reflujo a 320 px.');
   console.log('Guardado comprobado al reabrir, entre pestañas, al cambiar la versión del caso y al interrumpir una escritura.');
+  console.log('Mapa comprobado con los ejes invertidos, perfiles incompletos, dos perfiles espejo y márgenes puntuales.');
 } finally {
   if (navegador) await navegador.close();
   await servidor.close();

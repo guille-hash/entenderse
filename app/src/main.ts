@@ -1,7 +1,7 @@
 import './estilo.css';
 import { actualizarSesion } from './almacen';
 import type { Respuesta } from './contrato';
-import { anotarRespuesta, muestra, prepararSesion, recorrido, type SesionCasos } from './datos';
+import { anotarRespuesta, muestra, porRuta, prepararSesion, type SesionCasos } from './datos';
 import { elegirIdioma, es } from './idiomas';
 import { mapa } from './mapa';
 import { confirmar, leerBorrador, prepararCampos, tarjeta, type Borrador } from './tarjeta';
@@ -14,18 +14,12 @@ let tema = 'sistema';
 let sesion: SesionCasos;
 let temporal = false;
 
-function ruta() {
-  const hash = location.hash.slice(1);
-  const indice = recorrido.findIndex((_, i) => hash === `caso-${i + 1}`);
-  return { indice, hash };
-}
-
 function pintar(enfocar = false, borrador?: Borrador) {
-  const { indice, hash } = ruta();
-  const caso = recorrido[indice];
+  const hash = location.hash.slice(1);
+  const paso = porRuta.get(hash);
   let pagina: string;
-  if (caso) pagina = tarjeta(caso, indice, idioma, sesion, borrador);
-  else if (hash === 'mapa' || hash === 'ejemplo') pagina = mapa(hash === 'ejemplo' ? muestra : sesion.registro, hash === 'ejemplo', idioma);
+  if (paso) pagina = tarjeta(paso, idioma, sesion, borrador);
+  else if (hash === 'mapa' || hash === 'ejemplo') pagina = mapa(hash === 'ejemplo' ? muestra(sesion.registro) : sesion.registro, hash === 'ejemplo', idioma);
   else pagina = portada(idioma, sesion.registro);
   const aviso = temporal ? `<p class="limite aviso-almacen" role="status">${es.temporal}</p>` : '';
   const pie = temporal ? '' : `<footer class="pie"><div class="limite">${es.privacidad}</div></footer>`;
@@ -35,7 +29,7 @@ function pintar(enfocar = false, borrador?: Borrador) {
     document.getElementById('titulo')!.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
-  if (!caso) return;
+  if (!paso) return;
   const formulario = document.querySelector<HTMLFormElement>('#responder')!;
   prepararCampos(formulario);
   const fallo = formulario.querySelector<HTMLElement>('#fallo-guardado')!;
@@ -43,8 +37,9 @@ function pintar(enfocar = false, borrador?: Borrador) {
   let pendiente: Respuesta | undefined;
   const avanzar = (actualizada: SesionCasos) => {
     sesion = actualizada;
-    if (ruta().hash === hash) location.hash = indice + 1 < recorrido.length ? `caso-${indice + 2}` : 'mapa';
-    else if (ruta().indice < 0) pintar();
+    const actual = location.hash.slice(1);
+    if (actual === hash) location.hash = paso.siguiente;
+    else if (!porRuta.has(actual)) pintar();
   };
   formulario.addEventListener('input', () => {
     pendiente = undefined;
@@ -53,7 +48,7 @@ function pintar(enfocar = false, borrador?: Borrador) {
   formulario.addEventListener('submit', async evento => {
     evento.preventDefault();
     if (guardando) return;
-    const respuesta = confirmar(caso, leerBorrador(formulario), evento.submitter?.id === 'saltar');
+    const respuesta = confirmar(paso.caso, leerBorrador(formulario), evento.submitter?.id === 'saltar');
     if (!respuesta) return;
     const idiomaRespuesta = idioma;
     const anotar = (previa = sesion) => anotarRespuesta(previa, respuesta, idiomaRespuesta);

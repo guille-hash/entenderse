@@ -119,13 +119,13 @@ export async function probarDosPestanas(navegador, origen) {
     assert.equal(despues.registro.respuestas.length, 2);
     assert.deepEqual(despues.registro.orientaciones, antes.registro.orientaciones);
     assert.deepEqual(despues.orden, antes.orden);
-    await vuelta.getByRole('link',{name:'Revisar mis respuestas'}).click();
+    await vuelta.getByRole('link',{name:'Volver a los casos de la biblioteca'}).click();
     await expect(vuelta.getByRole('textbox')).toHaveValue('Abrir con horario de mañana & tarde.');
     await casilla(vuelta,'CA-001-a').uncheck();
     await vuelta.getByRole('button',{name:'Continuar',exact:true}).click();
     await vuelta.getByRole('button',{name:'Ver mi mapa'}).click();
     await expect(vuelta.locator('[data-eje="D01"] circle')).toHaveAttribute('cx','100%');
-    await vuelta.getByRole('link',{name:'Revisar mis respuestas'}).click();
+    await vuelta.getByRole('link',{name:'Volver a los casos de la biblioteca'}).click();
     await vuelta.getByRole('button',{name:'Saltar',exact:true}).click();
     await vuelta.waitForURL('**/#caso-2');
     const saltada = (await leerSesion(vuelta)).registro.respuestas.find(r => r.casoId === 'CA-001');
@@ -160,6 +160,9 @@ export async function probarVersionYOrden(navegador, origen) {
             const sesion = leer.result;
             sesion.registro.respuestas.find(r => r.casoId === 'CA-001').casoVersion++;
             sesion.orden['CA-001'] = ['opcion-antigua'];
+            // Una sesión de X-202 solo conoce los dos casos de la biblioteca.
+            delete sesion.orden['CA-004'];
+            delete sesion.orden['CA-005'];
             almacen.put(sesion,'biblioteca');
           };
           transaccion.onabort = () => reject(transaccion.error);
@@ -172,6 +175,10 @@ export async function probarVersionYOrden(navegador, origen) {
       await expect(pagina.getByRole('heading',{level:1})).toHaveText('¿Qué horario propondrías?');
       await expect(pagina.getByRole('radio',{checked:true})).toHaveCount(0);
       assert.deepEqual((await orden(pagina)).sort(), ['CA-001-a','CA-001-b','CA-001-c','CA-001-d']);
+      const actualizada = await leerSesion(pagina);
+      for (const id of ['CA-004','CA-005']) {
+        assert.deepEqual(actualizada.orden[id].sort(), ['a','b','c','d'].map(letra => id+'-'+letra));
+      }
       await pagina.getByRole('button',{name:'Saltar',exact:true}).click();
       await expect(radio(pagina,'no-claro')).toBeChecked();
     } finally { await pagina.close(); }

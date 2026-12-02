@@ -9,12 +9,25 @@ export const ejes = ejesEjemplo as ArchivoEjes;
 const modelo = registroEjemplo as Registro;
 const porId = new Map(casos.casos.map(caso => [caso.id, caso]));
 
-function casoDeBiblioteca(id: string): Caso {
-  const caso = porId.get(id);
-  if (!caso) throw new Error('Falta el caso de la biblioteca ' + id);
-  return caso;
+function pasosDeCasos(prefijo: string, ids: string[]) {
+  return ids.map((id, i) => {
+    const caso = porId.get(id);
+    if (!caso) throw new Error('Falta el caso de ejemplo ' + id);
+    return {
+      caso, numero: i + 1, total: ids.length, ruta: `${prefijo}-${i + 1}`,
+      anterior: i > 0 ? `${prefijo}-${i}` : null,
+      siguiente: i + 1 < ids.length ? `${prefijo}-${i + 2}` : 'mapa',
+    };
+  });
 }
-export const recorrido = [casoDeBiblioteca('CA-001'), casoDeBiblioteca('CA-002')];
+export const biblioteca = pasosDeCasos('caso', ['CA-001', 'CA-002']);
+export const plaza = pasosDeCasos('plaza', ['CA-004', 'CA-005']);
+export type Paso = (typeof biblioteca)[number];
+const pasos = [...biblioteca, ...plaza];
+export const porRuta = new Map(pasos.map(paso => [paso.ruta, paso]));
+
+// Son los temas de los dos recorridos ficticios. El par del banco político depende de C-201.
+export const ejesResumenEjemplo = [biblioteca[0]!.caso.ejeId, plaza[0]!.caso.ejeId] as const;
 
 function mezclar<T>(lista: T[]): T[] {
   const copia = [...lista];
@@ -34,7 +47,10 @@ function orientaciones(guardadas: Registro['orientaciones'] = {}) {
   return elegidas;
 }
 
-export const muestra: Registro = { ...modelo, orientaciones: orientaciones(modelo.orientaciones) };
+// Cuando la muestra no trae un sorteo, se lee con los mismos polos que el mapa de quien la abre.
+export function muestra(registro: Registro): Registro {
+  return { ...modelo, orientaciones: { ...registro.orientaciones, ...modelo.orientaciones } };
+}
 
 // El orden de presentación es propio de la interfaz y queda fuera del contrato del registro.
 export interface SesionCasos {
@@ -48,14 +64,14 @@ export function prepararSesion(anterior?: SesionCasos): SesionCasos {
     bancoVersion: casos.meta.version, respuestas: [], importancias: {}, situaciones: [],
   };
   const orden: SesionCasos['orden'] = {};
-  for (const caso of recorrido) {
+  for (const { caso } of pasos) {
     const ids = caso.opciones.map(opcion => opcion.id);
     const previo = anterior?.orden?.[caso.id];
     orden[caso.id] = previo?.length === ids.length && ids.every(id => previo.includes(id)) ? previo : mezclar(ids);
   }
   const fijas = orientaciones(registro.orientaciones);
   if (anterior && Object.keys(fijas).length === Object.keys(registro.orientaciones ?? {}).length
-    && recorrido.every(caso => orden[caso.id] === anterior.orden?.[caso.id])) return anterior;
+    && pasos.every(({ caso }) => orden[caso.id] === anterior.orden?.[caso.id])) return anterior;
   return { registro: { ...registro, orientaciones: fijas }, orden };
 }
 

@@ -17,7 +17,7 @@ await ejemplo('registro', Registro);
 
 const titulosYAcciones = new Set(['tituloPagina', 'verEjemplo', 'continuar', 'verMiMapa', 'regresar',
   'perfil', 'perfilEjemplo', 'ejes', 'tabla', 'revisar', 'volverPortada', 'saltarContenido',
-  'retomar', 'otraForma', 'seguirTemporal']);
+  'retomar', 'otraForma', 'seguirTemporal', 'resumen', 'responderPlaza', 'retomarPlaza', 'revisarPlaza']);
 const lecturas = Object.entries(rotulos).flatMap(([clave, valor]) =>
   [valor].flat().map(texto => ({donde: 'app/' + clave, tipo: titulosYAcciones.has(clave) ? 'titulo' : 'texto', texto})));
 lecturas.push(...textosDeInterfaz(textos), ...textosDeCasos(casos));

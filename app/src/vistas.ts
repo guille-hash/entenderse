@@ -1,5 +1,5 @@
 import type { Registro } from './contrato';
-import { recorrido, respuestaDelCaso } from './datos';
+import { biblioteca, respuestaDelCaso } from './datos';
 import { editorial, es, escapar, interpolar, lenguas, type Idioma } from './idiomas';
 
 export function cabecera(idioma: Idioma, tema: string): string {
@@ -29,14 +29,13 @@ function ficha(): string {
 }
 
 export function portada(idioma: Idioma, registro: Registro): string {
-  const pendientes = recorrido.filter(caso => !respuestaDelCaso(caso, registro));
+  const pendientes = biblioteca.filter(({ caso }) => !respuestaDelCaso(caso, registro));
   const siguiente = pendientes[0];
-  const paso = siguiente ? recorrido.indexOf(siguiente) + 1 : 0;
-  const accion = pendientes.length === recorrido.length ? editorial('boton.empezar', idioma)
-    : siguiente ? escapar(interpolar(es.retomar, { actual: paso })) : es.verMiMapa;
+  const accion = pendientes.length === biblioteca.length ? editorial('boton.empezar', idioma)
+    : siguiente ? escapar(interpolar(es.retomar, { actual: siguiente.numero })) : es.verMiMapa;
   return `<main id="contenido" class="limite apertura"><div class="entrada">
     <h1 id="titulo" tabindex="-1">${editorial('llegada.titulo', idioma)}</h1><p class="entradilla">${es.entrada}</p>
-    <div class="acciones"><a class="boton" href="${siguiente ? '#caso-' + paso : '#mapa'}">${accion}</a>
+    <div class="acciones"><a class="boton" href="#${siguiente?.ruta ?? 'mapa'}">${accion}</a>
       <a class="enlace" href="#ejemplo">${es.verEjemplo}</a></div>
     </div>${ficha()}</main>`;
 }

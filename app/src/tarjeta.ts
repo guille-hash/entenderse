@@ -1,5 +1,5 @@
 import type { Caso, Respuesta } from './contrato';
-import { recorrido, respuestaDelCaso, type SesionCasos } from './datos';
+import { respuestaDelCaso, type Paso, type SesionCasos } from './datos';
 import { editorial, es, escapar, interpolar, type Idioma } from './idiomas';
 
 export interface Borrador {
@@ -16,10 +16,11 @@ function desdeRespuesta(respuesta?: Respuesta): Borrador {
   };
 }
 
-export function tarjeta(caso: Caso, indice: number, idioma: Idioma, sesion: SesionCasos,
-  borrador = desdeRespuesta(respuestaDelCaso(caso, sesion.registro))): string {
+export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos,
+  borrador = desdeRespuesta(respuestaDelCaso(paso.caso, sesion.registro))): string {
+  const { caso, numero, total } = paso;
   const marcado = (id: string) => borrador.eleccion === id ? ' checked' : '';
-  const paso = interpolar(es.paso, { actual: indice + 1, total: recorrido.length });
+  const contador = interpolar(es.paso, { actual: numero, total });
   const ordenadas = sesion.orden[caso.id]!.map(id => caso.opciones.find(opcion => opcion.id === id)!);
   const opciones = ordenadas.map(opcion =>
     `<label class="opcion"><input type="radio" name="eleccion" value="${escapar(opcion.id)}" required${marcado(opcion.id)}>
@@ -27,9 +28,9 @@ export function tarjeta(caso: Caso, indice: number, idioma: Idioma, sesion: Sesi
   const parecidas = ordenadas.map(opcion =>
     `<label><input type="checkbox" name="parecida" value="${escapar(opcion.id)}"${borrador.parecidas.includes(opcion.id) ? ' checked' : ''}>
     <span>${escapar(opcion.texto)}</span></label>`);
-  const progreso = recorrido.map((_, i) => `<i${i <= indice ? ' class="activo"' : ''}></i>`).join('');
+  const progreso = Array.from({ length: total }, (_, i) => `<i${i < numero ? ' class="activo"' : ''}></i>`).join('');
   return `<main id="contenido" class="caso-app"><div class="columna-caso">
-    <div class="metadatos"><span>${escapar(paso)}</span><div class="progreso" aria-hidden="true">${progreso}</div></div>
+    <div class="metadatos"><span>${escapar(contador)}</span><div class="progreso" aria-hidden="true">${progreso}</div></div>
     <p class="escena">${escapar(caso.escena)}</p><h1 id="titulo" tabindex="-1">${escapar(caso.pregunta)}</h1>
     <form id="responder"><fieldset class="respuestas"><legend>${es.selecciona}</legend><div class="opciones">${opciones.join('')}</div>
       <div class="alternativas">
@@ -40,9 +41,9 @@ export function tarjeta(caso: Caso, indice: number, idioma: Idioma, sesion: Sesi
         <label class="palabras"><span>${es.tusPalabras}</span><textarea name="texto" rows="3" maxlength="1000" required>${escapar(borrador.texto)}</textarea></label>
         <fieldset class="parecidas"><legend>${es.parecidas}</legend>${parecidas.join('')}</fieldset>
       </fieldset>
-      <div class="acciones"><button class="boton" type="submit">${indice === recorrido.length - 1 ? es.verMiMapa : es.continuar}</button>
+      <div class="acciones"><button class="boton" type="submit">${numero === total ? es.verMiMapa : es.continuar}</button>
       <button class="enlace discreto" type="submit" id="saltar" formnovalidate>${editorial('boton.saltar', idioma)}</button>
-      ${indice > 0 ? `<a class="enlace anterior" href="#caso-${indice}">${es.regresar}</a>` : ''}</div>
+      ${paso.anterior ? `<a class="enlace anterior" href="#${paso.anterior}">${es.regresar}</a>` : ''}</div>
       <div id="fallo-guardado" hidden><p role="alert"></p><button class="enlace discreto" type="button" id="usar-temporal">${es.seguirTemporal}</button></div>
     </form>${caso.procedencia.codificacion === 'ia' && caso.procedencia.validacion.estado === 'pendiente'
       ? `<p class="origen" data-procedencia="ia">${es.procedencia}</p>` : ''}

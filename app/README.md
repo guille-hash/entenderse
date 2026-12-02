@@ -27,7 +27,26 @@ Si una escritura falla, la tarjeta conserva la respuesta para reintentar. Tambi�
 | Segundo caso | [claro](../tests/e2e/capturas/X-202/segundo-caso-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/segundo-caso-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-202/segundo-caso-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/segundo-caso-escritorio-oscuro.jpg) |
 | Portada al volver | [claro](../tests/e2e/capturas/X-202/retomar-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/retomar-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-202/retomar-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/retomar-escritorio-oscuro.jpg) |
 
-### Capturas del esqueleto X-103
+## Leer el mapa personal
+
+Las tiras muestran los polos y el uso de cada eje, también cuando faltan respuestas. Una posición necesita al menos dos respuestas válidas en el eje. La banda representa el intervalo del motor. El texto «Comparable con candidaturas», «Solo para conocerte» o «Eje en pruebas, solo para conocerte» procede del campo `uso` del contrato. La tabla recoge los polos en el orden de lectura, la posición, el margen, el uso y los recuentos.
+
+El resumen del pueblo ficticio cruza **Horarios** (de izquierda a derecha) y **Sonido** (de abajo arriba). Son los temas de los casos de la biblioteca y la plaza. Después de los dos casos de la biblioteca se pueden responder los dos de la plaza para ver el punto propio. Si falta una de las dos posiciones, la pantalla indica cuál. Las líneas que cruzan el punto representan los intervalos de cada eje por separado. El resto del perfil se conserva en las tiras. Para el banco político, C-201 documentará qué dos ejes se muestran y por qué. [Método](../spec/metodo.md)
+
+Playwright comprueba posiciones fraccionarias, intervalos de anchura cero, perfiles espejo, dudas y recuperación de sesiones anteriores. `npm run test:e2e:app -- --capturas-mapa` regenera las 28 capturas actuales. Las cuatro imágenes del mapa anterior se tomaron en `303332a`.
+
+| X-203 | Móvil | Escritorio |
+| --- | --- | --- |
+| Mapa anterior al cambio | [claro](../tests/e2e/capturas/X-203/antes-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/antes-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/antes-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/antes-escritorio-oscuro.jpg) |
+| Mapa personal con un eje | [claro](../tests/e2e/capturas/X-203/parcial-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/parcial-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/parcial-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/parcial-escritorio-oscuro.jpg) |
+| Mapa personal en dos ejes | [claro](../tests/e2e/capturas/X-203/personal-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/personal-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/personal-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/personal-escritorio-oscuro.jpg) |
+| Perfil con una duda y casos saltados | [claro](../tests/e2e/capturas/X-203/vacio-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/vacio-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/vacio-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/vacio-escritorio-oscuro.jpg) |
+| Perfil ficticio de once respuestas | [claro](../tests/e2e/capturas/X-203/ejemplo-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/ejemplo-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/ejemplo-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/ejemplo-escritorio-oscuro.jpg) |
+| Tabla del perfil ficticio | [claro](../tests/e2e/capturas/X-203/tabla-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/tabla-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/tabla-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/tabla-escritorio-oscuro.jpg) |
+| Primer caso de la plaza | [claro](../tests/e2e/capturas/X-203/plaza-1-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/plaza-1-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/plaza-1-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/plaza-1-escritorio-oscuro.jpg) |
+| Segundo caso de la plaza | [claro](../tests/e2e/capturas/X-203/plaza-2-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/plaza-2-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/plaza-2-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/plaza-2-escritorio-oscuro.jpg) |
+
+## Capturas del esqueleto X-103
 
 | Pantalla | Móvil | Escritorio |
 | --- | --- | --- |
