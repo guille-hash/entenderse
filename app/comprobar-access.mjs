@@ -1,3 +1,6 @@
+import { existsSync, realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
 // Comprobación manual de X-104, fuera del código que se sirve al navegador.
 // Los argumentos son etiquetas DNS copiadas de Zero Trust y del proyecto de Pages.
 export async function comprobarAccess(equipo, proyecto, vistas, solicitar = fetch) {
@@ -27,7 +30,15 @@ export async function comprobarAccess(equipo, proyecto, vistas, solicitar = fetc
   return resultados;
 }
 
-if (import.meta.main) {
+function esArchivoDeEntrada() {
+  if (import.meta.main !== undefined) return import.meta.main;
+  // Node 24.0 y 24.1. La orden puede llegar por un enlace al worktree.
+  const entrada = process.argv[1];
+  if (!entrada || !existsSync(entrada)) return false;
+  return realpathSync.native(entrada) === realpathSync.native(fileURLToPath(import.meta.url));
+}
+
+if (esArchivoDeEntrada()) {
   const [equipo, proyecto, ...vistas] = process.argv.slice(2);
   try {
     const resultados = await comprobarAccess(equipo, proyecto, vistas);

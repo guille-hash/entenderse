@@ -28,6 +28,16 @@ node app/comprobar-access.mjs EQUIPO PROYECTO ALIAS HASH
 
 La orden pide la portada y el icono en cada dirección sin cookies y se detiene en la primera respuesta HTTP. Comprueba el 302 a la entrada de Access del equipo y del dominio consultado. Un 200, un 404 o un fallo de red dejan esa ruta sin verificar. La salida contiene el resultado por ruta y omite las cabeceras y los parámetros de autenticación. La prueba de incógnito se completa revisando la lista de invitados y abriendo la web con una cuenta invitada. [Ejemplo del 302 en Cloudflare](https://developers.cloudflare.com/pages/configuration/debugging-pages/#blocked-http-validation) · [Pruebas con respuestas simuladas](comprobar-access.test.mjs)
 
+El código de salida indica qué se llegó a comprobar.
+
+| Código | Resultado |
+| --- | --- |
+| 0 | Todas las rutas consultadas respondieron con la entrada de Access esperada. |
+| 1 | Quedó alguna ruta sin verificar. La salida identifica cuál. |
+| 2 | Hay que corregir los argumentos antes de consultar las direcciones. |
+
+Las pruebas ejecutan la orden de Node con respuestas simuladas para los tres resultados, incluido un icono abierto entre seis rutas. También se comprobó el arranque en Windows con Node 24.0.0 y 24.1.0.
+
 ## Ir al contenido mientras se abre el registro local
 
 «Ir al contenido» está disponible con la primera pulsación de Tab, incluso mientras el navegador abre IndexedDB. Si ya tiene el foco al terminar la carga, lo conserva. Si la persona ha pulsado Intro, el foco pasa del título provisional al del caso solicitado. Con JavaScript desactivado, el enlace lleva al contenido del documento inicial.
