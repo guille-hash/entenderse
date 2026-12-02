@@ -141,6 +141,8 @@ C-102 fija el método en `spec/metodo.md` y puede ajustar este bloque.
 ### Textos, fuentes, versiones, legislatura y términos vetados
 
 - **Texto:** clave (`llegada.titulo`), tipo (botón, título, lema, texto, aviso o glosario), castellano y, cuando las haya, las traducciones al catalán, al euskera y al gallego (D-009). Los botones, títulos y lemas pasan además la regla de D-022.
+  - **Campos y plurales:** los campos van entre llaves (`{n}`, `{letra}`) y el código los rellena ya escritos. Un texto con plural lleva sus dos formas separadas por « | » («{n} respuesta | {n} respuestas»), con los mismos campos, y el código elige la forma con `Intl.PluralRules` de la lengua.
+  - **Catálogo de la web:** `content/textos/interfaz.json` tiene, con su tipo, cada rótulo de `app/src/rotulos.json` con la clave `interfaz.<clave en minúsculas con guiones>`; las dos claves de un plural se funden en la plural. `tests/contenido/textos-interfaz.test.ts` comprueba que los dos están al día mientras la web use `rotulos.json` (C-208).
 - **Fuente:** identificador, título, tipo, editor, URL, **fecha de consulta** y SHA-256 si se guarda el original.
 - **Versiones:** las versiones actuales del contrato, el motor, el banco, los datos y los textos, y el registro público de cambios.
 - **Legislatura:**

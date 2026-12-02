@@ -1,0 +1,411 @@
+{
+  "meta": {
+    "tipo": "textos",
+    "version": "0.1.0",
+    "contrato": "0.3.0",
+    "fecha": "2026-12-03",
+    "generadoPor": "a mano (C-208, parte 1): rótulos de la web de app/src/rotulos.json con su tipo; nunca los escribe la IA",
+    "datosDeEjemplo": false
+  },
+  "textos": [
+    {
+      "id": "interfaz.marca",
+      "tipo": "titulo",
+      "es": "Entenderse"
+    },
+    {
+      "id": "interfaz.titulo-pagina",
+      "tipo": "titulo",
+      "es": "Pueblo de ejemplo · Entenderse"
+    },
+    {
+      "id": "interfaz.sin-js",
+      "tipo": "aviso",
+      "es": "Datos de ejemplo. Activa JavaScript para probar los casos y leer el mapa en este dispositivo."
+    },
+    {
+      "id": "interfaz.saltar-contenido",
+      "tipo": "boton",
+      "es": "Ir al contenido"
+    },
+    {
+      "id": "interfaz.tema",
+      "tipo": "texto",
+      "es": "Apariencia",
+      "contexto": "Selector de apariencia (sistema, claro u oscuro). Antes decía «Tema», que se confundía con los temas del banco de casos."
+    },
+    {
+      "id": "interfaz.sistema",
+      "tipo": "boton",
+      "es": "Sistema"
+    },
+    {
+      "id": "interfaz.claro",
+      "tipo": "boton",
+      "es": "Claro"
+    },
+    {
+      "id": "interfaz.oscuro",
+      "tipo": "boton",
+      "es": "Oscuro"
+    },
+    {
+      "id": "interfaz.idioma",
+      "tipo": "texto",
+      "es": "Idioma"
+    },
+    {
+      "id": "interfaz.entrada",
+      "tipo": "texto",
+      "es": "Dos decisiones sobre la biblioteca de un pueblo inventado. Piensa qué horario te serviría como visitante y cuál elegirías si trabajaras allí."
+    },
+    {
+      "id": "interfaz.ver-ejemplo",
+      "tipo": "boton",
+      "es": "Ver un mapa de ejemplo"
+    },
+    {
+      "id": "interfaz.privacidad",
+      "tipo": "aviso",
+      "es": "Al entrar, tu navegador guarda la fecha, el orden de las opciones, la orientación del mapa y las letras de las propuestas. Guarda cada respuesta cuando la confirmas.",
+      "contexto": "Pie de la portada. Tiene que nombrar todo lo que el navegador guarda al entrar."
+    },
+    {
+      "id": "interfaz.temporal",
+      "tipo": "aviso",
+      "es": "Las respuestas nuevas se quedan aquí hasta que cierres o recargues esta pestaña."
+    },
+    {
+      "id": "interfaz.fallo-guardado",
+      "tipo": "aviso",
+      "es": "El navegador no ha podido guardar esta respuesta. Puedes volver a intentarlo."
+    },
+    {
+      "id": "interfaz.revisar-respuesta",
+      "tipo": "aviso",
+      "es": "La respuesta guardada ha cambiado. Revisa este caso antes de continuar."
+    },
+    {
+      "id": "interfaz.revisar-borrador",
+      "tipo": "aviso",
+      "es": "La respuesta anterior ha cambiado o se ha borrado. Revisa tu borrador y vuelve a confirmarlo si quieres guardarlo."
+    },
+    {
+      "id": "interfaz.seguir-temporal",
+      "tipo": "boton",
+      "es": "Continuar solo en esta pestaña"
+    },
+    {
+      "id": "interfaz.retomar",
+      "tipo": "boton",
+      "es": "Retomar en el caso {actual}"
+    },
+    {
+      "id": "interfaz.ficha",
+      "tipo": "titulo",
+      "es": "Ficha de biblioteca"
+    },
+    {
+      "id": "interfaz.horarios",
+      "tipo": "titulo",
+      "es": "Horarios de apertura"
+    },
+    {
+      "id": "interfaz.manana",
+      "tipo": "texto",
+      "es": "Mañana"
+    },
+    {
+      "id": "interfaz.tarde",
+      "tipo": "texto",
+      "es": "Tarde"
+    },
+    {
+      "id": "interfaz.noche",
+      "tipo": "texto",
+      "es": "Noche"
+    },
+    {
+      "id": "interfaz.selecciona",
+      "tipo": "texto",
+      "es": "Elige la respuesta que más se acerque a la tuya."
+    },
+    {
+      "id": "interfaz.otra-forma",
+      "tipo": "boton",
+      "es": "Lo diría de otra forma"
+    },
+    {
+      "id": "interfaz.tus-palabras",
+      "tipo": "texto",
+      "es": "Tu respuesta, en tus palabras"
+    },
+    {
+      "id": "interfaz.limite-texto",
+      "tipo": "texto",
+      "es": "Hasta {limite} caracteres."
+    },
+    {
+      "id": "interfaz.parecidas",
+      "tipo": "texto",
+      "es": "Marca la opción más parecida, o dos si estás entre ambas."
+    },
+    {
+      "id": "interfaz.falta-texto",
+      "tipo": "aviso",
+      "es": "Escribe tu respuesta para continuar."
+    },
+    {
+      "id": "interfaz.falta-parecida",
+      "tipo": "aviso",
+      "es": "Elige al menos una opción parecida."
+    },
+    {
+      "id": "interfaz.paso",
+      "tipo": "texto",
+      "es": "Caso {actual} de {total}"
+    },
+    {
+      "id": "interfaz.continuar",
+      "tipo": "boton",
+      "es": "Continuar"
+    },
+    {
+      "id": "interfaz.ver-mi-mapa",
+      "tipo": "boton",
+      "es": "Ver mi mapa"
+    },
+    {
+      "id": "interfaz.regresar",
+      "tipo": "boton",
+      "es": "Volver al caso anterior"
+    },
+    {
+      "id": "interfaz.perfil",
+      "tipo": "titulo",
+      "es": "Tu mapa"
+    },
+    {
+      "id": "interfaz.perfil-ejemplo",
+      "tipo": "titulo",
+      "es": "El mapa de una persona ficticia"
+    },
+    {
+      "id": "interfaz.intro-mapa",
+      "tipo": "texto",
+      "es": "Hay respuestas suficientes en {conPosicion} de {total} ejes. La banda rayada muestra el margen de cada posición."
+    },
+    {
+      "id": "interfaz.intro-vacio",
+      "tipo": "aviso",
+      "es": "Para situar el punto en una tira hacen falta al menos dos respuestas sobre ese eje."
+    },
+    {
+      "id": "interfaz.posicion",
+      "tipo": "texto",
+      "es": "Posición"
+    },
+    {
+      "id": "interfaz.margen",
+      "tipo": "texto",
+      "es": "Margen de incertidumbre"
+    },
+    {
+      "id": "interfaz.ejes",
+      "tipo": "titulo",
+      "es": "Perfil por ejes"
+    },
+    {
+      "id": "interfaz.tabla",
+      "tipo": "boton",
+      "es": "Leer los mismos datos en una tabla"
+    },
+    {
+      "id": "interfaz.eje",
+      "tipo": "texto",
+      "es": "Eje y polos"
+    },
+    {
+      "id": "interfaz.margen-tabla",
+      "tipo": "texto",
+      "es": "Margen"
+    },
+    {
+      "id": "interfaz.explica-escala",
+      "tipo": "texto",
+      "es": "La posición y el margen se leen desde el primer polo ({minimo}) hasta el segundo ({maximo})."
+    },
+    {
+      "id": "interfaz.polo-escala",
+      "tipo": "texto",
+      "es": "{polo} ({porcentaje})"
+    },
+    {
+      "id": "interfaz.insuficiente",
+      "tipo": "aviso",
+      "es": "Faltan respuestas para situar una posición."
+    },
+    {
+      "id": "interfaz.comparable",
+      "tipo": "texto",
+      "es": "Comparable con candidaturas"
+    },
+    {
+      "id": "interfaz.personal",
+      "tipo": "texto",
+      "es": "Solo para conocerte"
+    },
+    {
+      "id": "interfaz.pruebas",
+      "tipo": "texto",
+      "es": "Eje en pruebas, solo para conocerte"
+    },
+    {
+      "id": "interfaz.resumen",
+      "tipo": "titulo",
+      "es": "Resumen en dos ejes"
+    },
+    {
+      "id": "interfaz.aviso-resumen",
+      "tipo": "aviso",
+      "es": "Este resumen comprime el perfil. Las tiras conservan el detalle de todos los ejes."
+    },
+    {
+      "id": "interfaz.horizontal",
+      "tipo": "texto",
+      "es": "En horizontal, de izquierda a derecha",
+      "contexto": "Primer elemento de la lectura del plano ({sentido} en interfaz.lectura-plano)."
+    },
+    {
+      "id": "interfaz.vertical",
+      "tipo": "texto",
+      "es": "En vertical, de abajo arriba",
+      "contexto": "Primer elemento de la lectura del plano ({sentido} en interfaz.lectura-plano)."
+    },
+    {
+      "id": "interfaz.lectura-plano",
+      "tipo": "texto",
+      "es": "{sentido}. El eje «{nombre}» va de «{primero}» a «{segundo}». Posición {posicion}. Margen {margen}."
+    },
+    {
+      "id": "interfaz.margenes-plano",
+      "tipo": "texto",
+      "es": "Las líneas que cruzan el punto muestran el margen de cada eje."
+    },
+    {
+      "id": "interfaz.falta-un-eje",
+      "tipo": "aviso",
+      "es": "Para dibujar el punto falta una posición en {nombre}."
+    },
+    {
+      "id": "interfaz.faltan-dos-ejes",
+      "tipo": "aviso",
+      "es": "Para dibujar el punto hacen falta posiciones en {horizontal} y {vertical}."
+    },
+    {
+      "id": "interfaz.responder-plaza",
+      "tipo": "boton",
+      "es": "Responder los casos de la plaza"
+    },
+    {
+      "id": "interfaz.retomar-plaza",
+      "tipo": "boton",
+      "es": "Retomar los casos de la plaza"
+    },
+    {
+      "id": "interfaz.revisar-plaza",
+      "tipo": "boton",
+      "es": "Revisar los casos de la plaza"
+    },
+    {
+      "id": "interfaz.respuestas",
+      "tipo": "texto",
+      "es": "{n} respuesta | {n} respuestas",
+      "contexto": "Plural: forma singular | forma plural; el código elige con Intl.PluralRules. Sustituye a las claves respuesta y respuestas de app/src/rotulos.json."
+    },
+    {
+      "id": "interfaz.dudas",
+      "tipo": "texto",
+      "es": "{n} duda | {n} dudas",
+      "contexto": "Plural: forma singular | forma plural; el código elige con Intl.PluralRules. Sustituye a las claves duda y dudas de app/src/rotulos.json."
+    },
+    {
+      "id": "interfaz.sin-margen",
+      "tipo": "aviso",
+      "es": "Margen no disponible"
+    },
+    {
+      "id": "interfaz.revisar",
+      "tipo": "boton",
+      "es": "Volver a los casos de la biblioteca"
+    },
+    {
+      "id": "interfaz.volver-portada",
+      "tipo": "boton",
+      "es": "Volver a la portada"
+    },
+    {
+      "id": "interfaz.ver-comparacion",
+      "tipo": "boton",
+      "es": "Comparar mis respuestas"
+    },
+    {
+      "id": "interfaz.ver-comparacion-ejemplo",
+      "tipo": "boton",
+      "es": "Ver la comparación de ejemplo"
+    },
+    {
+      "id": "interfaz.comparacion-ejemplo",
+      "tipo": "titulo",
+      "es": "La comparación de una persona ficticia"
+    },
+    {
+      "id": "interfaz.volver-mapa",
+      "tipo": "boton",
+      "es": "Volver al mapa"
+    },
+    {
+      "id": "interfaz.continuar-pueblo",
+      "tipo": "boton",
+      "es": "Responder los casos que faltan"
+    },
+    {
+      "id": "interfaz.revisar-pueblo",
+      "tipo": "boton",
+      "es": "Revisar los casos del pueblo"
+    },
+    {
+      "id": "interfaz.fuentes-propuesta",
+      "tipo": "titulo",
+      "es": "Fuentes de {sigla}",
+      "contexto": "{sigla}: sigla de la candidatura, solo después de revelarla."
+    },
+    {
+      "id": "interfaz.acuerdo-enunciado",
+      "tipo": "texto",
+      "es": "Acuerdo con el enunciado: {valor} en la escala de −2 a +2.",
+      "contexto": "{valor}: número de −2 a +2 ya escrito."
+    },
+    {
+      "id": "interfaz.fecha-consulta",
+      "tipo": "texto",
+      "es": "Consulta del {fecha}",
+      "contexto": "{fecha}: fecha ya escrita («2 de diciembre de 2026»)."
+    },
+    {
+      "id": "interfaz.pendiente-posicion",
+      "tipo": "aviso",
+      "es": "Pendiente de validación humana"
+    },
+    {
+      "id": "interfaz.sin-traduccion",
+      "tipo": "aviso",
+      "es": "Texto disponible en castellano"
+    },
+    {
+      "id": "interfaz.procedencia",
+      "tipo": "aviso",
+      "es": "Caso redactado con IA, pendiente de validación humana."
+    }
+  ]
+}
