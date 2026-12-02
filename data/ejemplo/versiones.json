@@ -2,14 +2,14 @@
   "meta": {
     "tipo": "versiones",
     "version": "0.1.0",
-    "contrato": "0.2.0",
+    "contrato": "0.3.0",
     "fecha": "2026-12-01",
     "generadoPor": "a mano (datos de ejemplo de C-101)",
     "datosDeEjemplo": true,
     "aviso": "Datos de ejemplo inventados: no se parecen a ninguna candidatura real."
   },
   "actuales": {
-    "contrato": "0.2.0",
+    "contrato": "0.3.0",
     "motor": "0.1.0",
     "banco": "0.1.0",
     "datos": "0.1.0",

@@ -1,6 +1,6 @@
 {
   "title": "Entenderse · candidaturas",
-  "description": "Contrato de datos 0.2.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano. Este JSON Schema comprueba la forma, pero no las reglas entre campos (un vacío no es un 0, el voto vale como mucho ±1, una respuesta por caso…): esas solo las comprueban el contrato Zod y npm run check.",
+  "description": "Contrato de datos 0.3.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano. Este JSON Schema comprueba la forma, pero no las reglas entre campos (un vacío no es un 0, el voto vale como mucho ±1, una respuesta por caso…): esas solo las comprueban el contrato Zod y npm run check.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {

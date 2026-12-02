@@ -28,6 +28,8 @@ const TOLERANCIA = 1e-9;
 export interface OpcionesValores {
   canales: readonly Canal[];
   soloValidadas: boolean;
+  /** Si se da, solo cuentan los votos de estas legislaturas. */
+  legislaturas?: readonly string[];
 }
 
 /** Valor de cada candidatura en cada caso: candidatura → caso → valor en el eje del caso. */
@@ -48,6 +50,7 @@ export function valoresPorCaso(
     // En el lanzamiento solo cuentan las posiciones que validó o corrigió el politólogo (D-017; spec/metodo.md §3.1).
     if (opciones.soloValidadas && !(['validada', 'corregida'].includes(p.procedencia.validacion.estado) && p.procedencia.validacion.rol === 'politologo')) continue;
     if (prioridad(p.canal) === Number.POSITIVE_INFINITY) continue;
+    if (p.canal === 'votos' && opciones.legislaturas && !opciones.legislaturas.includes(p.legislatura ?? '')) continue;
     const clave = `${p.candidaturaId}\u0000${p.enunciadoId}`;
     const previa = elegida.get(clave);
     if (!previa || prioridad(p.canal) < prioridad(previa.canal)) elegida.set(clave, p);
@@ -62,7 +65,8 @@ export function valoresPorCaso(
       for (const ancla of caso.anclas) {
         const e = porEnunciado.get(ancla);
         const p = elegida.get(`${candidatura}\u0000${ancla}`);
-        if (!e || !p || p.valor === null) continue;
+        // Un enunciado que el método descarta para proyectar posturas no sirve de ancla (CC-001).
+        if (!e || e.aptoProyeccion === false || !p || p.valor === null) continue;
         const direccion = e.ejeId === caso.ejeId ? e.direccion : e.ejeSecundario?.ejeId === caso.ejeId ? e.ejeSecundario.direccion : 0;
         if (direccion === 0) continue;
         suma += direccion * p.valor;

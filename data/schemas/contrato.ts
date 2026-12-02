@@ -15,7 +15,7 @@
  */
 import { z } from 'zod';
 
-export const VERSION_CONTRATO = '0.2.0';
+export const VERSION_CONTRATO = '0.3.0';
 
 // ── Piezas comunes ────────────────────────────────────────────────────────────
 
@@ -204,6 +204,10 @@ export const Enunciado = z.strictObject({
     .meta({ description: 'Respuestas razonadas del test del 29-N, de −2 (muy en contra) a +2 (muy a favor).' }),
   test29n: z.strictObject({ numero: z.number().int().min(1).max(40) }).optional().meta({ description: 'Número en el test de 40 del 29-N.' }),
   procedencia: Procedencia.optional().meta({ description: 'Si lo redactó una IA, su validación humana.' }),
+  aptoProyeccion: z.boolean().optional().meta({
+    description:
+      'false: el método descarta el enunciado para situar posturas en su eje (duplicado, mide otra cosa o no ordena el eje). Se conserva para leerlo y trazarlo, pero no sirve de ancla en la comparación (CC-001). Si falta, es apto.',
+  }),
 });
 
 export const ArchivoEnunciados = z.strictObject({ meta: Meta, enunciados: z.array(Enunciado).min(1) });
@@ -218,11 +222,18 @@ export const Posicion = z
         'Acuerdo con el enunciado, de −2 (muy en contra) a +2 (muy a favor); en el eje cuenta valor × dirección del enunciado. null: sin posición documentada (un vacío no es un 0 y una abstención es una postura desconocida).',
     }),
     margen: z.number().min(0).max(4).nullable().meta({ description: 'Margen en la escala del eje; null si no hay valor.' }),
+    legislatura: z
+      .string()
+      .regex(/^[IVXLC]+$/)
+      .optional()
+      .meta({ description: 'Solo en el canal «votos»: legislatura de la votación, en números romanos. Distingue el voto histórico del de la legislatura en curso.' }),
     confianza: z.enum(['alta', 'media', 'baja', 'sin-evidencia']),
     cita: Cita.optional(),
     procedencia: Procedencia,
   })
   .superRefine((p, ctx) => {
+    if (p.canal === 'votos' && p.legislatura === undefined) ctx.addIssue({ code: 'custom', path: ['legislatura'], message: 'Un voto lleva la legislatura de la votación' });
+    if (p.canal !== 'votos' && p.legislatura !== undefined) ctx.addIssue({ code: 'custom', path: ['legislatura'], message: 'Solo el canal «votos» lleva legislatura' });
     if (p.valor === null) {
       if (p.margen !== null) ctx.addIssue({ code: 'custom', path: ['margen'], message: 'Sin valor no hay margen' });
       if (p.confianza !== 'sin-evidencia') ctx.addIssue({ code: 'custom', path: ['confianza'], message: 'Sin valor, la confianza es «sin-evidencia»' });

@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { ESQUEMA_POR_TIPO, type ArchivoCandidaturas, type Candidatura, type Cita, type Enunciado, type Fuente, type Medida, type Posicion } from '../data/schemas/contrato.ts';
 import { comprobarIntegridad } from '../data/schemas/integridad.ts';
 
-export const VERSION_CONTRATO_MIGRACION = '0.2.0';
+export const VERSION_CONTRATO_MIGRACION = '0.3.0';
 
 /** Lo único que se lee del paquete privado. Ningún archivo con datos personales. */
 export const ARCHIVOS_PERMITIDOS = [
@@ -252,13 +252,24 @@ const publico = (texto: string, maximo: number, avisos: { recortes: number }) =>
 const tipoFuente = (tipo: string): Fuente['tipo'] =>
   tipo.includes('organismo') ? 'oficial' : tipo.includes('candidatura') ? 'programa' : tipo.includes('académico') ? 'estudio' : tipo.includes('medio') ? 'prensa' : 'otra';
 
+const ROMANOS: [number, string][] = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+/** Legislatura de una votación del Congreso a partir de su URL de datos abiertos («…/Leg15/…» → «XV»). */
+export function legislaturaDeVotacion(url: string | undefined): string {
+  const n = Number(/\/Leg(\d{1,2})\//.exec(url ?? '')?.[1]);
+  if (!Number.isInteger(n) || n < 1 || n > 39) throw new Error(`Votación sin legislatura reconocible: ${url ?? '(sin URL)'}`);
+  let resto = n;
+  let romano = '';
+  for (const [valor, letra] of ROMANOS) while (resto >= valor) { romano += letra; resto -= valor; }
+  return romano;
+}
+
 export interface Salida {
   archivos: Record<string, unknown>;
   informe: string;
 }
 
 export function migrar(entrada: Entrada): Salida {
-  const avisos = { recortes: 0, medidasSinFuente: 0, medidasSinTema: 0, posicionesSinFuente: 0, ejesSecundarios: 0 };
+  const avisos = { soloVotos: 0, recortes: 0, medidasSinFuente: 0, medidasSinTema: 0, posicionesSinFuente: 0, ejesSecundarios: 0 };
   const csv = (archivo: ArchivoPaquete) => leerCsv(entrada.paquete[archivo]);
   const congreso = leerCsv(entrada.congreso);
   const generales = Object.fromEntries(leerCsv(entrada.generales).map((r) => [r.clave as string, r]));
@@ -392,6 +403,9 @@ export function migrar(entrada: Entrada): Salida {
       fuentes: [{ fuenteId: 'F-MANUAL-29N', localizador: 'afirmaciones.csv' }],
       procedencia: pendiente(['manual del 29-N: Claude y Codex']),
     };
+    // CC-001: el manual descarta algunos enunciados para proyectar posturas en su eje; se conservan sin servir de ancla.
+    if (a.apto_proyeccion === 'no') e.aptoProyeccion = false;
+    else if (a.apto_proyeccion !== 'sí') throw new Error(`Enunciado ${a.afirmacion_id}: apto_proyeccion debe ser «sí» o «no».`);
     if (a.explicacion_neutral) e.explicacion = publico(a.explicacion_neutral, 2000, avisos);
     if (a.argumento_a_favor && a.argumento_en_contra) e.argumentos = { aFavor: publico(a.argumento_a_favor, 2000, avisos), enContra: publico(a.argumento_en_contra, 2000, avisos) };
     if (numero) e.test29n = { numero };
@@ -410,10 +424,18 @@ export function migrar(entrada: Entrada): Salida {
       continue;
     }
     const confianza = (['alta', 'media', 'baja'] as const).find((c) => c === p.confianza) ?? 'baja';
+    // C-210: una postura sostenida solo por votaciones no es una declaración. Va al canal «votos» con su legislatura.
+    const soloVotos = !p.posicion_programa && !p.posicion_declaraciones && !!p.posicion_votos;
+    const legislatura = soloVotos ? legislaturaDeVotacion(p.url) : undefined;
+    if (soloVotos) {
+      avisos.soloVotos += 1;
+      if (Number(p.posicion_votos) !== Number(p.posicion_final)) throw new Error(`Posición ${p.candidatura} ${p.afirmacion_id}: solo votos, pero la final no coincide con el voto.`);
+    }
     posiciones.push({
       candidaturaId: idCandidatura(p.candidatura as string),
       enunciadoId: p.afirmacion_id as string,
-      canal: 'sintesis',
+      canal: soloVotos ? 'votos' : 'sintesis',
+      ...(legislatura ? { legislatura } : {}),
       valor: Number(p.posicion_final),
       margen: MARGEN[confianza],
       confianza,
@@ -503,7 +525,8 @@ function informe(archivos: Record<string, unknown>, avisos: Record<string, numbe
     `- Posiciones documentadas sin fuente localizable: ${avisos.posicionesSinFuente}. No se migran.`,
     `- Medidas sin tema o sin fuente localizable: ${avisos.medidasSinTema} y ${avisos.medidasSinFuente}. No se migran.`,
     `- Textos recortados al máximo del contrato (con «…»): ${avisos.recortes}.`,
-    '- Solo se migra el canal «síntesis» (la posición final del manual). Programa, votos y declaraciones por separado, con sus fuentes, en C-204.',
+    `- Canal «síntesis» (la posición final del manual) cuando la sostiene un programa o una declaración. Las ${avisos.soloVotos} posturas sostenidas solo por votaciones van al canal «votos» con su legislatura y no cuentan como declaradas (C-210). Programa, votos y declaraciones por separado, con sus fuentes, en C-204.`,
+    `- Enunciados que el manual descarta para proyectar posturas en su eje: ${enunciados.filter((e) => e.aptoProyeccion === false).length}, con ${posiciones.filter((p) => enunciados.find((e) => e.id === p.enunciadoId)?.aptoProyeccion === false).length} posiciones. Se conservan, pero no sirven de ancla (CC-001).`,
     '- Ejes comparables según el manual: D04, D06 y D07 (exploratorio). El resto, «para conocerte» hasta el codebook v2 y la regla de aptitud (C-201).',
     '- Un bloque de importancia por tema: agruparlos es una decisión de diseño que queda para C-201.',
     '',

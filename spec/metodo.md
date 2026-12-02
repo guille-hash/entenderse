@@ -1,6 +1,6 @@
-# Método del motor de Entenderse · v0.1.0
+# Método del motor de Entenderse · v0.2.0
 
-Versión del motor 0.1.0 · 1-dic-2026 · Tarea C-102 · Código en `core/src/` (API en `core/src/index.ts`) · Contrato de datos en `spec/contrato-datos.md`.
+Versión del motor 0.2.0 · 2-dic-2026 · Tareas C-102 y C-210 · Código en `core/src/` (API en `core/src/index.ts`) · Contrato de datos en `spec/contrato-datos.md`.
 
 El motor es determinista: con la misma entrada y la misma semilla da siempre el mismo resultado. No usa red, ni la hora del sistema, ni azar sin semilla (`npm run limites`). La IA no interviene en nada de lo que sigue: redacta o explica, pero nunca decide afinidades.
 
@@ -44,12 +44,23 @@ Este documento fija el método y los umbrales **antes** de medir con el banco re
 - **Canales:**
   - por defecto cuenta lo **declarado**, por este orden de preferencia: síntesis del manual, programa y declaraciones;
   - con el interruptor de **lo votado**, solo cuentan las votaciones, que valen como mucho ±1 por contrato.
+- **Una votación no es una declaración (C-210):**
+  - una postura del manual que solo sostienen votaciones va al canal «votos», nunca a «síntesis», y no cuenta en lo declarado;
+  - cada voto lleva la legislatura de la votación (contrato 0.3.0), y la opción `legislaturas` del motor limita lo votado a las que se pidan;
+  - para hablar de «lo votado en esta legislatura» se pasa solo la de `data/legislatura.json`; los votos de legislaturas anteriores se presentan siempre como historial, con su legislatura.
+- **Anclas aptas (CC-001):** un enunciado marcado `aptoProyeccion: false` (el método lo descarta para situar posturas en su eje: casi duplicado, mide otra cosa o no ordena el eje) se conserva para leerlo y trazarlo, pero no sirve de ancla. Un caso cuyas anclas son todas no aptas no aporta ningún caso a ninguna candidatura; si tiene anclas aptas, solo cuentan esas.
+- **Citas de enunciados compuestos (C-210):** cuando un enunciado une dos partes (por ejemplo, una medida y su efecto, o una medida «aunque» un coste), la cita tiene que acreditar las dos.
+  - Si la cita solo acredita una parte, la posición queda sin determinar (`valor: null`) o se documenta el pasaje que sostiene la otra.
+  - El criterio se aplica igual en los dos sentidos del eje y se comprueba leyendo la cita con las siglas ocultas.
+  - Lo aplica la validación humana (C-209) a todas las posiciones sobre enunciados compuestos, empezando por las dos fichas señaladas en la auditoría X-106. Hasta entonces siguen pendientes de validación y se marcan en pantalla (P-022).
 - **Validación:**
   - en la beta cuentan también las posiciones pendientes de validación, marcadas en pantalla (P-022);
   - en el lanzamiento, solo las validadas o corregidas por el politólogo (D-017, opción `soloValidadas`);
   - las rechazadas no cuentan nunca.
 
 C-204 calculará las posiciones por caso con votaciones y márgenes. Esta regla es la de la v0.
+
+Con los datos del 29-N corregidos así, 73 posturas pasan al canal «votos» (legislatura XV) y 36 enunciados no sirven de ancla. En el ensayo de la auditoría X-106 (40 casos ficticios, uno por enunciado del test), la cobertura mínima en lo declarado la alcanza 1 de las 13 candidaturas de referencia. El banco de la beta tendrá sus propios casos y anclas, y C-204 medirá su cobertura.
 
 ### 3.2 Base común y cobertura mínima
 

@@ -241,8 +241,17 @@ describe('contrato de datos: reglas del producto', () => {
 
   it('el voto vale como mucho ±1', () => {
     const cita = { fuenteId: 'F-0004' };
-    expect(Posicion.safeParse({ ...posicion, canal: 'votos', valor: -1, margen: 1, confianza: 'media', cita }).success).toBe(true);
-    expect(Posicion.safeParse({ ...posicion, canal: 'votos', valor: 2, margen: 1, confianza: 'alta', cita }).success).toBe(false);
+    expect(Posicion.safeParse({ ...posicion, canal: 'votos', legislatura: 'XV', valor: -1, margen: 1, confianza: 'media', cita }).success).toBe(true);
+    expect(Posicion.safeParse({ ...posicion, canal: 'votos', legislatura: 'XV', valor: 2, margen: 1, confianza: 'alta', cita }).success).toBe(false);
+  });
+
+  it('un voto lleva su legislatura, y solo el voto la lleva (C-210)', () => {
+    const cita = { fuenteId: 'F-0004' };
+    const voto = { ...posicion, canal: 'votos', valor: 1, margen: 1, confianza: 'media', cita };
+    expect(Posicion.safeParse(voto).success).toBe(false);
+    expect(Posicion.safeParse({ ...voto, legislatura: 'XVI' }).success).toBe(true);
+    expect(Posicion.safeParse({ ...voto, legislatura: '16' }).success).toBe(false);
+    expect(Posicion.safeParse({ ...posicion, legislatura: 'XV' }).success).toBe(false);
   });
 
   it('una validación hecha dice qué rol la hizo y cuándo', () => {

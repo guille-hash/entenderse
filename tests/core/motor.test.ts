@@ -320,3 +320,57 @@ describe('motor: contrato, determinismo y opciones', () => {
     expect(actual).toBe(resultadoDeEjemplo());
   });
 });
+
+describe('motor: correcciones de método de la auditoría X-106 (C-210)', () => {
+  const declarado = (enunciadosUsados: typeof enunciados.enunciados, posicionesUsadas: typeof posiciones.posiciones) =>
+    valoresPorCaso(casos.casos, enunciadosUsados, posicionesUsadas, { canales: CANALES_DECLARADO, soloValidadas: false });
+  const descartar = (...ids: string[]) => enunciados.enunciados.map((e) => (ids.includes(e.id) ? { ...e, aptoProyeccion: false } : e));
+
+  it('un enunciado que el método descarta no sirve de ancla; el apto sigue contando (CC-001)', () => {
+    // CA-004 ancla EN004 (dirección −1) y EN005 (+1). Gamma: −1 en EN004 y 2 en EN005.
+    expect(declarado(descartar('EN004'), posiciones.posiciones).get('GAMMA')!.get('CA-004')).toBe(2);
+    expect(declarado(descartar('EN005'), posiciones.posiciones).get('GAMMA')!.get('CA-004')).toBe(1);
+    // Delta solo documenta EN001 y EN004: sin EN004, CA-004 no le aporta ningún caso.
+    expect(declarado(descartar('EN004'), posiciones.posiciones).get('DELTA')!.has('CA-004')).toBe(false);
+    // Marcarlo explícitamente apto es lo mismo que no marcarlo.
+    const aptos = enunciados.enunciados.map((e) => ({ ...e, aptoProyeccion: true }));
+    expect(declarado(aptos, posiciones.posiciones)).toEqual(declarado(enunciados.enunciados, posiciones.posiciones));
+  });
+
+  it('la regla de aptitud no depende de las etiquetas: intercambiar dos listas intercambia sus valores', () => {
+    const cambiar = (id: string) => (id === 'ALFA' ? 'GAMMA' : id === 'GAMMA' ? 'ALFA' : id);
+    const cambiadas = posiciones.posiciones.map((p) => ({ ...p, candidaturaId: cambiar(p.candidaturaId) }));
+    const original = declarado(descartar('EN004', 'EN008'), posiciones.posiciones);
+    const intercambio = declarado(descartar('EN004', 'EN008'), cambiadas);
+    expect(intercambio.get('ALFA')).toEqual(original.get('GAMMA'));
+    expect(intercambio.get('GAMMA')).toEqual(original.get('ALFA'));
+  });
+
+  it('una postura sostenida solo por votos no cuenta como declarada, con cualquier signo', () => {
+    const cita = { fuenteId: 'F-0004' };
+    const procedencia = posiciones.posiciones[0]!.procedencia;
+    for (const valor of [-1, 1]) {
+      // Épsilon no tiene ninguna otra posición: solo un voto histórico sobre EN001 (CA-001).
+      const voto = { candidaturaId: 'EPSILON', enunciadoId: 'EN001', canal: 'votos' as const, legislatura: 'XV', valor, margen: 1, confianza: 'media' as const, cita, procedencia };
+      const conVoto = [...posiciones.posiciones, voto];
+      expect(declarado(enunciados.enunciados, conVoto).has('EPSILON')).toBe(false);
+      const votado = valoresPorCaso(casos.casos, enunciados.enunciados, conVoto, { canales: CANALES_VOTADO, soloValidadas: false });
+      // EN001 tiene dirección −1 en D01.
+      expect(votado.get('EPSILON')!.get('CA-001')).toBe(-valor);
+    }
+  });
+
+  it('el voto histórico se distingue del de la legislatura en curso; una celda vacía no aporta nada', () => {
+    const cita = { fuenteId: 'F-0004' };
+    const procedencia = posiciones.posiciones[0]!.procedencia;
+    const historico = { candidaturaId: 'EPSILON', enunciadoId: 'EN001', canal: 'votos' as const, legislatura: 'XV', valor: 1, margen: 1, confianza: 'media' as const, cita, procedencia };
+    const vacia = { candidaturaId: 'EPSILON', enunciadoId: 'EN002', canal: 'votos' as const, legislatura: 'XVI', valor: null, margen: null, confianza: 'sin-evidencia' as const, procedencia };
+    const conVotos = [...posiciones.posiciones, historico, vacia];
+    const opciones = (legislaturas?: string[]) => ({ canales: CANALES_VOTADO, soloValidadas: false, ...(legislaturas ? { legislaturas } : {}) });
+    expect(valoresPorCaso(casos.casos, enunciados.enunciados, conVotos, opciones()).get('EPSILON')!.get('CA-001')).toBe(-1);
+    expect(valoresPorCaso(casos.casos, enunciados.enunciados, conVotos, opciones(['XVI'])).has('EPSILON')).toBe(false);
+    // El voto de ejemplo de Beta es de la XVI: sigue contando al pedir solo la legislatura en curso.
+    expect(valoresPorCaso(casos.casos, enunciados.enunciados, conVotos, opciones(['XVI'])).get('BETA')!.has('CA-004')).toBe(true);
+    expect(valoresPorCaso(casos.casos, enunciados.enunciados, conVotos, opciones(['XV'])).has('BETA')).toBe(false);
+  });
+});

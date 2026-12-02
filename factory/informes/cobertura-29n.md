@@ -34,6 +34,7 @@ Posiciones documentadas (canal síntesis) de cada candidatura sobre los 240 enun
 - Posiciones documentadas sin fuente localizable: 0. No se migran.
 - Medidas sin tema o sin fuente localizable: 0 y 0. No se migran.
 - Textos recortados al máximo del contrato (con «…»): 5.
-- Solo se migra el canal «síntesis» (la posición final del manual). Programa, votos y declaraciones por separado, con sus fuentes, en C-204.
+- Canal «síntesis» (la posición final del manual) cuando la sostiene un programa o una declaración. Las 73 posturas sostenidas solo por votaciones van al canal «votos» con su legislatura y no cuentan como declaradas (C-210). Programa, votos y declaraciones por separado, con sus fuentes, en C-204.
+- Enunciados que el manual descarta para proyectar posturas en su eje: 36, con 183 posiciones. Se conservan, pero no sirven de ancla (CC-001).
 - Ejes comparables según el manual: D04, D06 y D07 (exploratorio). El resto, «para conocerte» hasta el codebook v2 y la regla de aptitud (C-201).
 - Un bloque de importancia por tema: agruparlos es una decisión de diseño que queda para C-201.

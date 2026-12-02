@@ -20,9 +20,9 @@ import type {
 import { comparar, UMBRAL_ACUERDO, UMBRAL_SEPARACION, valoresPorCaso, type Canal } from './comparacion.ts';
 import { aportes, posiciones } from './posicion.ts';
 
-export const VERSION_MOTOR = '0.1.0' as const;
+export const VERSION_MOTOR = '0.2.0' as const;
 /** Versión del contrato de datos que espera el motor (data/schemas/contrato.ts). */
-export const VERSION_CONTRATO_MOTOR = '0.2.0' as const;
+export const VERSION_CONTRATO_MOTOR = '0.3.0' as const;
 /** Semilla fija del remuestreo: el día de las elecciones, 29-11-2026. */
 export const SEMILLA = 29112026;
 export const REMUESTREOS = 2000;
@@ -56,6 +56,11 @@ export interface OpcionesMotor {
   canales?: readonly Canal[];
   /** Solo posiciones validadas por una persona (lanzamiento, D-017); en la beta, también las pendientes (P-022). */
   soloValidadas?: boolean;
+  /**
+   * Legislaturas cuyos votos cuentan en el canal «votos» (C-210). Si falta, cuentan todas; para «lo votado en esta
+   * legislatura», pasa solo la de `data/legislatura.json`. Un voto histórico nunca cuenta como declarado.
+   */
+  legislaturas?: readonly string[];
 }
 
 /** Respuestas que valen: de un caso que existe y de su versión actual. */
@@ -121,6 +126,7 @@ export function calcular(entrada: EntradaMotor, opciones: OpcionesMotor = {}): R
   const valores = valoresPorCaso(entrada.casos.casos, datos.enunciados.enunciados, datos.posiciones.posiciones, {
     canales: opciones.canales ?? CANALES_DECLARADO,
     soloValidadas: opciones.soloValidadas ?? false,
+    ...(opciones.legislaturas ? { legislaturas: opciones.legislaturas } : {}),
   });
   const referencia = datos.referencia ?? datos.candidaturas.candidaturas.map((c) => c.id);
   const candidaturas = [...referencia].sort();
