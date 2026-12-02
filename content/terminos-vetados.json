@@ -1,7 +1,7 @@
 {
   "meta": {
     "tipo": "terminos-vetados",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "contrato": "0.2.0",
     "fecha": "2026-12-02",
     "generadoPor": "a mano (C-108 y C-119)",
@@ -4567,6 +4567,166 @@
         "fechaConsulta": "2026-12-02"
       },
       "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. Sin la puntuación equivale a «Soria ya», expresión corriente. (C-119)"
+    },
+    {
+      "id": "TV-274",
+      "variantes": [
+        "F.I.A."
+      ],
+      "candidaturas": [],
+      "termino": "FIA",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Federación de los Independientes de Aragón; las dos grafías). Coincide con «fía», del verbo fiar. (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-275",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "P. Alantre",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Proyecto Alantre). (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-276",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "LIB",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Liberación Canaria). Coincide con la abreviatura «lib.» (libro, libra). (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-277",
+      "variantes": [
+        "DRG"
+      ],
+      "candidaturas": [],
+      "termino": "D.R.G",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Partido Drago Canarias). (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-278",
+      "variantes": [
+        "AHI"
+      ],
+      "candidaturas": [],
+      "termino": "A.H.I.",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Agrupación Herreña Independiente). Sin puntos coincide con «ahí». (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-279",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "SY",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Soria ¡Ya!). Dos letras, como «FO», «FV», «PH» e «IE». (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-280",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "CNV",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Convergents). (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-281",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "VLC",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Valencia Unida). Coincide con la abreviatura corriente de Valencia. (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-282",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "RRB",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Renacer Renaixer). (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-283",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "3e",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Tercera Edad en Acción). Coincide con un ordinal abreviado («3e», tercero). (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-284",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Sa Unió",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Sa Unió de Formentera, al Senado). Coincide con «la unión» en catalán de las Islas. (C-119, cotejo de Claude tras la revisión de Codex del PR #39)"
     }
   ]
 }

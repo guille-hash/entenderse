@@ -1,6 +1,11 @@
 # Términos vetados · método, equilibrio y dudas (C-108 y C-119)
 
-Versión 0.2.0 · 2-dic-2026 · Lista: `content/terminos-vetados.json` (273 términos) · Estado: corregida tras la revisión adversarial de Codex (X-107, C-119); pendiente de Guille en la puerta 3 (P-039)
+Versión 0.2.1 · 2-dic-2026 · Lista: `content/terminos-vetados.json` (284 términos) · Estado: corregida tras la revisión adversarial de Codex (X-107, C-119) y su revisión del PR #39; pendiente de Guille en la puerta 3 (P-039)
+
+**Cambios de la 0.2.1 (C-119, revisión de Codex del PR #39):**
+- Entran las siglas de las cabeceras de proclamación que no daban aviso como botón (TV-274 a TV-284): FIA y F.I.A., P. Alantre, LIB, D.R.G, A.H.I., SY, CNV, VLC, RRB, 3e y Sa Unió, con la regla de §8.3. «Sa Unió» no estaba en el cotejo de Codex: salió al repetirlo con todas las cabeceras.
+- La sigla «29» (Alternativa Malagueña) no se veta, por decisión explícita: es una cifra corriente («el 29 de noviembre»), y vetarla, aunque fuera solo en botones y títulos, pararía fechas y recuentos. El nombre sí se veta (TV-267).
+- Con la 0.2.1, de las 89 siglas distintas de las cabeceras del BOE, todas las de las candidaturas de TV-215 en adelante dan aviso como botón, salvo «29».
 
 **Cambios de la 0.2.0 (C-119):**
 - «Cs» tiene entrada propia (TV-213) con alcance «todo», como «IU» y «PP»; «Ciudadanos» (TV-023) sigue como «principal».
@@ -18,13 +23,13 @@ El archivo sigue el contrato `ArchivoTerminosVetados` de `data/schemas/contrato.
 - `version` y `fecha` van dentro de `meta`, con `tipo`, `contrato`, `generadoPor` y `datosDeEjemplo`.
 - La fecha de consulta de cada fuente es `fechaConsulta`, no `fecha_consulta`.
 
-Cada término tiene un identificador (TV-001 a TV-273), su forma canónica, sus variantes, su tipo (`nombre`, `sigla`, `lider`, `lema` o `bandera`), sus candidaturas, su alcance, una fuente con fecha de consulta y una nota. Orden:
+Cada término tiene un identificador (TV-001 a TV-284), su forma canónica, sus variantes, su tipo (`nombre`, `sigla`, `lider`, `lema` o `bandera`), sus candidaturas, su alcance, una fuente con fecha de consulta y una nota. Orden:
 
 1. Nombres y siglas (TV-001 a TV-064).
 2. Líderes y cabezas de cartel (TV-065 a TV-099).
 3. Lemas (TV-100 a TV-126).
 
-Estos tres bloques van por orden alfabético de candidatura. Las palabras bandera (TV-127 a TV-212) van por orden alfabético, con los lados mezclados. Las entradas de C-119 van al final, en el orden de los cambios de la 0.2.0: «Cs» (TV-213), «conservador» (TV-214) y las candidaturas proclamadas sin ficha (TV-215 a TV-273).
+Estos tres bloques van por orden alfabético de candidatura. Las palabras bandera (TV-127 a TV-212) van por orden alfabético, con los lados mezclados. Las entradas de C-119 van al final, en el orden de los cambios de la 0.2.0: «Cs» (TV-213), «conservador» (TV-214) y las candidaturas proclamadas sin ficha (TV-215 a TV-273), y, tras la 0.2.1, las siglas que faltaban de esas candidaturas (TV-274 a TV-284).
 
 ## 2. Criterio
 
@@ -130,7 +135,7 @@ Los titulares de las webs que ninguna fuente llama lema se quedan fuera (§8.2).
 
 ### 5.2 Por candidatura
 
-Un término cuenta en cada candidatura a la que se asocia (los compartidos cuentan varias veces). Las 64 palabras bandera sin candidatura y las 59 entradas de candidaturas proclamadas sin ficha (TV-215 a TV-273) no aparecen.
+Un término cuenta en cada candidatura a la que se asocia (los compartidos cuentan varias veces). Las 64 palabras bandera sin candidatura y las 70 entradas de candidaturas proclamadas sin ficha (TV-215 a TV-284) no aparecen.
 
 | Candidatura | Nombres | Siglas | Líderes | Lemas | Bandera | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -307,15 +312,16 @@ Las autoetiquetas de la derecha que se buscaron («patriota», «gente de bien»
 - UPN-PP: «Por decencia», «Tu voto es decisivo, no lo desperdicies», «Estás a un voto de hacerte escuchar».
 - VOX: «Ni uno más» (epígrafe del programa).
 
-### 8.3 Candidaturas proclamadas al Congreso sin identificador en `data/` (BOE-A-2026-23103)
+### 8.3 Candidaturas proclamadas al Congreso y al Senado sin identificador en `data/` (BOE-A-2026-23103)
 
 Frente Obrero; PCTE y sus marcas territoriales (PCTC, PCTG, ELAK/PCTE); PACMA; Falange Española de las JONS; Escaños en Blanco; Por un Mundo Más Justo; Partido Humanista; Iustitia Europa; Tercera Edad en Acción; Unión Cartaginense; Teruel Existe; Soria ¡Ya!; Alhora; Convergents; Liberación Canaria; Partido Drago Canarias; Partido Comunista del Pueblo Canario; Partido Autónomos; Valencia Unida; Renacer Renaixer; Agenda Valenciana; PANCAL-URCI; PREPAL; Proyecto Alantre; Federación de los Independientes de Aragón; Nuevo Extremeñismo-Adelante Extremadura; Partido Unionista Estado de España (PUEDE); Partido Demócrata Social Jubilados Europeos; Feministas al Congreso; Eguzkilore; Alternativa Malagueña. Algunas no llegaron a proclamarse en todas las circunscripciones.
 
-**Resuelto en C-119 (TV-215 a TV-273),** con la denominación y la sigla del BOE (consulta del 2-dic-2026; Unión Cartaginense no llegó a proclamarse y queda fuera). El mismo trato para todas:
+**Resuelto en C-119 (TV-215 a TV-284),** con la denominación y la sigla del BOE (consulta del 2-dic-2026; Unión Cartaginense no llegó a proclamarse y queda fuera). El mismo trato para todas:
 - nombre propio: «todo»;
 - nombre que coincide con una expresión corriente o con una palabra de una lengua cooficial («Por un mundo más justo», «Escaños en Blanco», «Agenda Valenciana», «Soria ¡Ya!», «Alhora», «Convergents», «Eguzkilore»): «principal»;
-- sigla de tres o más letras: «todo», salvo choque con una palabra («PUEDE», «MUNDO+JUSTO»: «principal»);
-- sigla de dos letras de una candidatura sin ficha («FO», «FV», «PH», «IE»): «principal», porque en la prosa chocan con abreviaturas corrientes (el pH, «i. e.»). Las siglas de dos letras de las candidaturas con ficha («Cs», «IU», «PP») siguen con «todo».
+- sigla de tres o más letras: «todo», salvo choque con una palabra o una abreviatura corriente («PUEDE», «MUNDO+JUSTO», «FIA», «A.H.I.», «LIB», «VLC», «3e», «Sa Unió»: «principal»);
+- sigla de dos letras de una candidatura sin ficha («FO», «FV», «PH», «IE», «SY»): «principal», porque en la prosa chocan con abreviaturas corrientes (el pH, «i. e.»). Las siglas de dos letras de las candidaturas con ficha («Cs», «IU», «PP») siguen con «todo».
+- sigla que es solo una cifra («29», de Alternativa Malagueña): no se veta, porque pararía fechas y recuentos; basta con el nombre. Se cotejan todas las siglas de las cabeceras de proclamación del BOE, con su grafía exacta (con y sin puntos).
 
 ## 9. Mantenimiento
 

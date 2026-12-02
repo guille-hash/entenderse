@@ -89,6 +89,24 @@ describe.runIf(fs.existsSync(path.join(RAIZ, LISTA_REAL)))('banco, textos y ejem
     expect(buscar('Lo apoya Frente Obrero.', 'texto', 'x', t).length).toBeGreaterThan(0);
   });
 
+  it('la sigla oficial sola también da aviso como botón; las que chocan con palabras, solo ahí (C-119, revisión de Codex del PR #39)', () => {
+    const t = lista().terminos;
+    // Grafías exactas de las cabeceras de proclamación del BOE-A-2026-23103 (consulta del 2-dic-2026).
+    for (const sigla of ['FIA', 'F.I.A.', 'P. ALANTRE', 'LIB', 'D.R.G', 'A.H.I.', 'SY', 'CNV', 'VLC', 'RRB', '3e', 'SA UNIÓ']) {
+      expect(buscar(sigla, 'boton', 'x', t).length, sigla).toBeGreaterThan(0);
+    }
+    // Uso corriente junto al uso como rótulo: en la prosa no se paran.
+    for (const frase of ['No se fía de nadie.', 'Está ahí al lado.', 'Vuelo a VLC el lunes.', 'Queda en 3e posición.', 'Sa unió és forta.', 'Lib. 2, cap. 4.']) {
+      expect(buscar(frase, 'texto', 'x', t), frase).toEqual([]);
+    }
+    // Las que no chocan con nada se vetan en cualquier texto.
+    for (const frase of ['Lo apoya CNV.', 'Lo apoya RRB.', 'Lo apoya D.R.G.']) expect(buscar(frase, 'texto', 'x', t).length, frase).toBeGreaterThan(0);
+    // Decisión explícita: la cifra «29» no se veta, para no parar fechas ni recuentos; el nombre sí.
+    for (const tipo of ['boton', 'titulo', 'texto']) expect(buscar('29', tipo, 'x', t), tipo).toEqual([]);
+    expect(buscar('Las elecciones del 29 de noviembre', 'titulo', 'x', t)).toEqual([]);
+    expect(buscar('Alternativa Malagueña', 'boton', 'x', t).length).toBeGreaterThan(0);
+  });
+
   it('los datos de ejemplo no nombran nada real', () => {
     const textos = [...textosDeCasos(ArchivoCasos.parse(leer('data/ejemplo/casos.json'))), ...textosDeInterfaz(ArchivoTextos.parse(leer('data/ejemplo/textos.json')))];
     expect(comprobarVetados(lista(), textos)).toEqual([]);
