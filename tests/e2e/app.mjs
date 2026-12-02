@@ -1,0 +1,266 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium, expect } from '@playwright/test';
+import { preview } from 'vite';
+import terminos from '../../content/terminos-vetados.json' with { type: 'json' };
+import { comprobarVetados } from '../../factory/vetados.ts';
+import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
+import { probarBorradoDelNavegador } from './borrado.mjs';
+import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
+import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
+import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
+import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarVersionYOrden } from './tarjeta.mjs';
+
+const capturar = process.argv.includes('--capturas');
+const capturarTarjeta = process.argv.includes('--capturas-tarjeta');
+const capturarMapa = process.argv.includes('--capturas-mapa');
+const carpeta = fileURLToPath(new URL('./capturas/X-103/', import.meta.url));
+const carpetaMapa = fileURLToPath(new URL('./capturas/X-203/', import.meta.url));
+const configFile = fileURLToPath(new URL('../../app/vite.config.mjs', import.meta.url));
+const problemas = [];
+const aviso = 'Datos de ejemplo: nada de esto es real.';
+
+async function comprobarRotulosVisibles(pagina) {
+  const rotulos = pagina.getByRole('heading').or(pagina.getByRole('button'))
+    .or(pagina.getByRole('link')).or(pagina.locator('summary:visible'));
+  const textos = await rotulos.evaluateAll(nodos => nodos.map(nodo => ({
+    donde: location.hash + '/' + nodo.localName,
+    tipo: nodo.matches('h1,h2,h3,h4,h5,h6,[role="heading"]') ? 'titulo' : 'boton',
+    texto: nodo.innerText,
+  })));
+  assert.deepEqual(comprobarVetados(terminos, textos), [], 'Términos vetados en títulos o acciones del pueblo de ejemplo');
+}
+
+async function pantalla(pagina, nombre, tamano, tema) {
+  await expect(pagina.getByText(aviso, { exact: true })).toBeVisible();
+  await pagina.evaluate(() => document.fonts.ready);
+  await comprobarReflujo(pagina);
+  await comprobarRotulosVisibles(pagina);
+  if (capturar) {
+    await pagina.screenshot({path: join(carpeta, `${nombre}-${tamano}-${tema}.jpg`), fullPage: true,
+      animations: 'disabled', type: 'jpeg', quality: 87});
+  }
+}
+
+async function recorrido(navegador, origen, tamano, tema) {
+  const movil = tamano === 'movil';
+  const contexto = await navegador.newContext({
+    viewport: movil ? {width: 360, height: 800} : {width: 1366, height: 900},
+    colorScheme: tema === 'claro' ? 'light' : 'dark', isMobile: movil, hasTouch: movil,
+    locale: 'es-ES', reducedMotion: 'reduce', serviceWorkers: 'block',
+  });
+  const peticiones = [];
+  await contexto.route(/./, ruta => {
+    const req = ruta.request();
+    const url = new URL(req.url());
+    // Chromium puede volver a solicitar el icono en cada navegación por fragmento si la prueba desactiva la caché.
+    const icono = url.origin === origen && url.pathname === '/marca.svg' && !url.search && req.method() === 'GET';
+    if (icono) return ruta.continue();
+    peticiones.push(req.resourceType() + ' ' + url.pathname + url.search);
+    if (new URL(req.url()).origin !== origen || req.method() !== 'GET' ||
+        !['document', 'stylesheet', 'font', 'script', 'image'].includes(req.resourceType())) {
+      problemas.push(`Petición inesperada ${req.method()} ${req.resourceType()} ${req.url()}`);
+      return ruta.abort();
+    }
+    return ruta.continue();
+  });
+  const pagina = await contexto.newPage();
+  pagina.on('pageerror', err => problemas.push(err.message));
+  pagina.on('console', msg => { if (msg.type() === 'error') problemas.push(msg.text()); });
+  pagina.on('websocket', ws => problemas.push('WebSocket ' + ws.url()));
+  if (capturar || capturarTarjeta || capturarMapa) {
+    // Mismo orden y orientación para comparar los cuatro juegos de capturas.
+    await pagina.addInitScript(() => {
+      let semilla = 251;
+      Math.random = () => (semilla = semilla * 48271 % 2147483647) / 2147483647;
+    });
+  }
+  const activar = elemento => movil ? elemento.tap() : elemento.click();
+  const titulo = pagina.getByRole('heading', { level: 1 });
+  const boton = nombre => pagina.getByRole('button', { name: nombre, exact: true });
+  const enlace = nombre => pagina.getByRole('link', { name: nombre, exact: true });
+  const tabla = pagina.getByRole('table');
+  const capturaMapa = async nombre => {
+    await comprobarReflujo(pagina);
+    await comprobarRotulosVisibles(pagina);
+    if (capturarMapa) {
+      await pagina.evaluate(() => document.fonts.ready);
+      await pagina.screenshot({path:join(carpetaMapa, `${nombre}-${tamano}-${tema}.jpg`),
+        type:'jpeg', quality:87, fullPage:true, animations:'disabled'});
+    }
+  };
+  try {
+    const documento = await pagina.goto(origen + '/');
+    const politica = documento.headers()['content-security-policy'];
+    for (const directiva of ["default-src 'none'", "script-src 'self'", "style-src 'self'", "connect-src 'none'", "form-action 'none'", "frame-ancestors 'none'"]) {
+      assert.ok(politica.split(';').map(d => d.trim()).includes(directiva), directiva);
+    }
+    assert.ok(!/unsafe-|https?:|data:/.test(politica));
+    const meta = await pagina.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+    assert.equal(meta, politica.split('; frame-ancestors')[0]);
+    await expect(titulo).toHaveText('Pueblo de ejemplo');
+    const temaControl = pagina.getByRole('combobox', { name: 'Tema', exact: true });
+    const colores = () => pagina.locator('body').evaluate(n => [getComputedStyle(n).color, getComputedStyle(n).backgroundColor]);
+    const inicial = await colores();
+    assert.ok(relacionContraste(...inicial) >= 4.5);
+    await temaControl.selectOption(tema === 'claro' ? 'oscuro' : 'claro');
+    assert.notEqual((await colores())[1], inicial[1]);
+    await temaControl.selectOption('sistema');
+    assert.deepEqual(await colores(), inicial);
+    await pantalla(pagina, 'portada', tamano, tema);
+    if (!movil) {
+      await pagina.reload();
+      await pagina.keyboard.press('Tab');
+      await expect(enlace('Ir al contenido')).toBeFocused();
+      await pagina.keyboard.press('Enter');
+      await expect(titulo).toBeFocused();
+    }
+    await activar(enlace('Empezar'));
+    await expect(titulo).toBeFocused();
+    await expect(titulo).toHaveText('¿Qué horario propondrías?');
+    await expect(pagina.locator('input:checked')).toHaveCount(0);
+    await expect(pagina.locator('.opcion')).toHaveCount(4);
+    await pantalla(pagina, 'caso-1', tamano, tema);
+    const orden = await pagina.locator('.opcion input').evaluateAll(inputs => inputs.map(i => i.value));
+    await probarRespuestaLibre(pagina, origen, activar, tamano, tema, capturarTarjeta);
+
+    const primero = pagina.locator('.opcion input[value="CA-001-a"]');
+    if (movil) await primero.tap();
+    else { await primero.focus(); await pagina.keyboard.press('Space'); }
+    await expect(primero).toBeChecked();
+    const recursos = peticiones.length;
+    await pagina.getByRole('combobox', {name:'Idioma'}).selectOption('ca');
+    await expect(primero).toBeChecked();
+    await expect(pagina.getByText('Texto disponible en castellano')).toBeVisible();
+    await activar(boton('Continuar'));
+    await expect(titulo).toHaveText('¿Qué turno pedirías para el equipo?');
+    await expect(pagina.locator('input:checked')).toHaveCount(0);
+    await pagina.getByRole('combobox', {name:'Idioma'}).selectOption('es');
+    await pantalla(pagina, 'caso-2', tamano, tema);
+    await activar(enlace('Volver al caso anterior'));
+    await expect(primero).toBeChecked();
+    assert.deepEqual(await pagina.locator('.opcion input').evaluateAll(inputs => inputs.map(i => i.value)), orden);
+    await activar(boton('Continuar'));
+    await activar(pagina.locator('.opcion input[value="CA-002-d"]'));
+    await activar(boton('Ver mi mapa'));
+    await expect(titulo).toHaveText('Tu mapa');
+    const horarios = pagina.locator('[data-eje="D01"]');
+    await expect(horarios.getByText('2 respuestas')).toBeVisible();
+    await expect(horarios.locator('circle')).toHaveAttribute('cx', '50%');
+    await expect(pagina.locator('.marca-punto')).toHaveCount(1);
+    await pantalla(pagina, 'mi-mapa', tamano, tema);
+    await activar(pagina.locator('summary'));
+    await expect(tabla.getByRole('row', {name:/Horarios/})).toContainText(/50\s*%/);
+    await expect(tabla.getByRole('row', {name:/Fiestas/})).toContainText('Faltan respuestas');
+    await comprobarReflujo(pagina);
+    await activar(pagina.locator('summary'));
+    await probarPlanoPersonal(pagina, activar, capturaMapa);
+    await activar(enlace('Volver a los casos de la biblioteca'));
+    await activar(pagina.getByRole('radio', {name:'No lo tengo claro'}));
+    await activar(boton('Continuar'));
+    await activar(boton('Saltar'));
+    await expect(pagina.locator('.marca-punto')).toHaveCount(0);
+    await expect(horarios.getByText('0 respuestas · 1 duda')).toBeVisible();
+    await expect(pagina.getByText(/Para situar el punto/)).toBeVisible();
+    await expect(pagina.getByText(/hacen falta posiciones en Horarios y Sonido/)).toBeVisible();
+    await expect(pagina.locator('.punto-plano')).toHaveCount(0);
+    await capturaMapa('vacio');
+    await activar(enlace('Volver a la portada'));
+    await activar(enlace('Ver un mapa de ejemplo'));
+    await expect(titulo).toHaveText('El mapa de una persona ficticia');
+    await expect(pagina.locator('.marca-punto')).toHaveCount(3);
+    const sonido = pagina.locator('[data-eje="D02"]');
+    await expect(sonido.locator('.polos span').first()).toHaveText('Plazas con música');
+    const x = parseFloat(await sonido.locator('circle').getAttribute('cx'));
+    assert.ok(Math.abs(x - 100 * 5 / 12) < .001, 'El eje invertido conserva la fracción del motor');
+    const [seccionJardin] = await pagina.locator('[data-eje="D03"] .polos span').allTextContents();
+    await pantalla(pagina, 'ejemplo', tamano, tema);
+    await probarPlanoEjemplo(pagina, capturaMapa);
+    await pagina.goBack();
+    await expect(titulo).toHaveText('Pueblo de ejemplo');
+    await pagina.goForward();
+    await expect(titulo).toHaveText('El mapa de una persona ficticia');
+    await expect(pagina.locator('[data-eje="D03"] .polos span').first()).toHaveText(seccionJardin);
+    assert.deepEqual(peticiones.slice(recursos), [], 'Recursos nuevos durante el recorrido');
+    assert.deepEqual(await contexto.cookies(), []);
+    assert.deepEqual(await pagina.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
+  } finally { await contexto.close(); }
+}
+
+async function entradasDirectas(navegador, origen) {
+  const contexto = await navegador.newContext({viewport:{width:320,height:740}, reducedMotion:'reduce'});
+  const pagina = await contexto.newPage();
+  try {
+    for (const [lang, boton, oral] of [['ca-valencia','Començar','ca'],['eu','Hasi','eu'],['gl','Comezar','gl'],['xx','Empezar','es']]) {
+      await pagina.goto(`${origen}/?lang=${lang}#inicio`);
+      await expect(pagina.getByRole('link', { name:boton, exact:true }).locator('span')).toHaveAttribute('lang', oral);
+      await expect(pagina.locator('h1 span')).toHaveAttribute('lang', 'es');
+      await comprobarReflujo(pagina);
+      await comprobarRotulosVisibles(pagina);
+    }
+    await pagina.goto(origen + '/#mapa');
+    await expect(pagina.locator('.marca-punto')).toHaveCount(0);
+    await pagina.locator('summary').click();
+    await comprobarReflujo(pagina);
+    await pagina.goto(origen + '/#caso-2');
+    await expect(pagina.getByText(aviso)).toBeVisible();
+    await comprobarReflujo(pagina);
+    await pagina.emulateMedia({forcedColors:'active'});
+    await pagina.goto(origen + '/#ejemplo');
+    await expect(pagina.locator('.marca-punto')).toHaveCount(3);
+    await pagina.locator('summary').click();
+    await comprobarReflujo(pagina);
+    const estilos = await pagina.locator('.tira-continua').first().evaluate(svg => [
+      getComputedStyle(svg.querySelector('circle')).fill, getComputedStyle(svg.closest('main')).backgroundColor,
+    ]);
+    assert.ok(relacionContraste(...estilos) >= 3);
+    const contrastePlano = await pagina.locator('.plano-continuo').evaluate(svg => [
+      getComputedStyle(svg.querySelector('.punto-plano')).fill, getComputedStyle(svg.querySelector('.fondo-plano')).fill,
+    ]);
+    assert.ok(relacionContraste(...contrastePlano) >= 3);
+    await expect(pagina.locator('.margenes-plano')).toHaveCSS('animation-name','none');
+  } finally { await contexto.close(); }
+  const sinJs = await navegador.newContext({javaScriptEnabled:false, viewport:{width:320,height:740}});
+  try {
+    const estatica = await sinJs.newPage();
+    await estatica.goto(origen);
+    await expect(estatica.getByText(/Datos de ejemplo. Activa JavaScript/)).toBeVisible();
+    await comprobarReflujo(estatica);
+  } finally { await sinJs.close(); }
+}
+
+if (capturar) await mkdir(carpeta, {recursive:true});
+if (capturarMapa) await mkdir(carpetaMapa, {recursive:true});
+const servidor = await preview({configFile, preview:{host:'127.0.0.1', port:0}});
+let navegador;
+try {
+  const origen = `http://127.0.0.1:${servidor.httpServer.address().port}`;
+  navegador = await chromium.launch({channel:process.env.ENTENDERSE_CANAL_CHROMIUM || undefined});
+  for (const tamano of ['movil','escritorio']) {
+    for (const tema of ['claro','oscuro']) {
+      await recorrido(navegador, origen, tamano, tema);
+      await probarBorradoDelNavegador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrado'));
+      console.log(`${tamano}, tema ${tema}: portada, dos casos y dos mapas comprobados.`);
+    }
+  }
+  await entradasDirectas(navegador, origen);
+  await probarExtremos(navegador, origen);
+  await probarDosPestanas(navegador, origen);
+  await probarMapaEntrePestanas(navegador, origen);
+  await probarVueltaSinCanal(navegador, origen);
+  await probarVersionYOrden(navegador, origen);
+  await probarFalloDeGuardado(navegador, origen);
+  await probarLecturaAmpliada(navegador, origen);
+  if (process.argv.includes('--capturas-lectura')) await capturarLecturaAmpliada(navegador, origen);
+  if (process.argv.includes('--capturas-pestanas')) await capturarMapaEntrePestanas(navegador, origen);
+  assert.deepEqual(problemas, []);
+  console.log('Correctos CSP, red local, teclado y toque, temas, idiomas, entradas directas y reflujo a 320 px.');
+  console.log('Guardado comprobado al reabrir, entre pestañas, al cambiar la versión del caso y al interrumpir una escritura.');
+  console.log('Borrado del navegador comprobado con una respuesta editada y con una respuesta ya marcada.');
+  console.log('Mapa comprobado con los ejes invertidos, perfiles incompletos, dos perfiles espejo y márgenes puntuales.');
+} finally {
+  if (navegador) await navegador.close();
+  await servidor.close();
+}

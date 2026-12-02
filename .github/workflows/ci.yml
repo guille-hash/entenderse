@@ -28,9 +28,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: npm run app:build
       - name: Preparar Chromium
         if: runner.os == 'Linux'
         run: npx playwright install --with-deps --only-shell chromium
       - name: Recorrer las maquetas de diseño
         if: runner.os == 'Linux'
         run: npm run test:e2e:diseno
+      - name: Probar la aplicación con el contrato de datos
+        if: runner.os == 'Linux'
+        run: npm run test:e2e:app
