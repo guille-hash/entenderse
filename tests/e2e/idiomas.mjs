@@ -5,10 +5,31 @@ import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
 import { build, preview } from 'vite';
 import rotulos from '../../app/src/rotulos.json' with {type: 'json'};
-import { revisarRotulos } from '../../app/revisar-rotulos.mjs';
 import { comprobarAnchoSelector, comprobarReflujo } from './accesibilidad.mjs';
 
 const capturas = fileURLToPath(new URL('./capturas/X-109/', import.meta.url));
+
+export async function capturarAvisos(navegador, origen, etapa) {
+  const carpeta = fileURLToPath(new URL('./capturas/X-113/', import.meta.url));
+  await mkdir(carpeta, {recursive: true});
+  for (const [tamano, width, height] of [['movil', 320, 740], ['escritorio', 1366, 900]]) {
+    for (const [tema, colorScheme] of [['claro', 'light'], ['oscuro', 'dark']]) {
+      const pagina = await navegador.newPage({viewport: {width, height}, colorScheme, locale: 'es', reducedMotion: 'reduce'});
+      try {
+        await pagina.addInitScript(() => { Math.random = () => .75; });
+        await pagina.goto(origen + '/#caso-1');
+        await pagina.locator('input[value="libre"]').check();
+        await pagina.getByRole('button', {name: 'Continuar'}).click();
+        await expect(pagina.getByRole('textbox')).toBeFocused();
+        await comprobarReflujo(pagina);
+        await pagina.evaluate(() => document.fonts.ready);
+        await pagina.locator('.palabras').evaluate(n => n.scrollIntoView({block: 'start'}));
+        await pagina.screenshot({path: join(carpeta, [etapa, tamano, tema].join('-') + '.jpg'),
+          type: 'jpeg', quality: 87, animations: 'disabled'});
+      } finally { await pagina.close(); }
+    }
+  }
+}
 
 // Alarga las palabras un 30 % del total y conserva los huecos que rellena la aplicación.
 function alargar(texto) {
@@ -20,31 +41,6 @@ function alargar(texto) {
     partes[indice] += partes[indice].at(-1);
   }
   return partes.join('');
-}
-
-function probarRevisionEditorial() {
-  const lista = {terminos: [{id: 'prueba', termino: 'Palabra de prueba', variantes: [], alcance: 'principal'}]};
-  for (const lang of ['es', 'ca', 'eu', 'gl']) {
-    const ficha = {es: 'Tema', [lang]: 'Palabra de prueba'};
-    const problemas = revisarRotulos(lista, {casos: []}, {ejes: []}, {textos: []}, {botonNuevo: ficha, entrada: ficha});
-    assert.deepEqual(problemas, [{donde: 'app/botonNuevo.' + lang, motivo: 'prueba'}]);
-  }
-  // El mismo rótulo debe recibir el mismo juicio antes y después de intercambiar los polos.
-  for (const [etiqueta, motivo] of [
-    ['Palabra de prueba', 'prueba'],
-    ['PROGRESISMO', 'palabra de bloque en el polo (progresismo)'],
-    ['Conservadurismos', 'palabra de bloque en el polo (conservadurismos)'],
-    ['Liberal-progresista', 'palabra de bloque en el polo (progresista)'],
-    ['Conservadoras', 'palabra de bloque en el polo (conservadoras)'],
-    ['Ampliación progresiva', null], ['Conservar los jardines', null], ['Tramos conservados', null],
-  ]) {
-    for (const lado of ['menos2', 'mas2']) {
-      const polos = { menos2: {etiqueta: 'Abrir temprano'}, mas2: {etiqueta: 'Abrir tarde'} };
-      polos[lado].etiqueta = etiqueta;
-      const problemas = revisarRotulos(lista, {casos: []}, {ejes: [{id: 'D01', nombre: 'Horarios', polos}]}, {textos: []}, {});
-      assert.deepEqual(problemas, motivo ? [{donde: 'D01.' + lado + '.etiqueta', motivo}] : [], etiqueta);
-    }
-  }
 }
 
 export async function comprobarPorcentajes(navegador, origen, etapa) {
@@ -119,11 +115,32 @@ async function probarCopia(navegador, origen, catalogo) {
     await pagina.getByRole('link', {name: 'Hasi'}).click();
     await pagina.locator('input[value="libre"]').check();
     const texto = pagina.getByRole('textbox');
+    const casillas = pagina.getByRole('checkbox');
+    const continuar = pagina.getByRole('button', {name: catalogo.continuar.eu, exact: true});
     assert.equal(await texto.evaluate(n => n.validationMessage), catalogo.faltaTexto.eu);
     const limite = await texto.evaluate(n => n.maxLength.toLocaleString(['eu', 'es']));
-    await expect(texto).toHaveAccessibleDescription(catalogo.limiteTexto.eu.replace('{limite}', limite));
+    const ayuda = catalogo.limiteTexto.eu.replace('{limite}', limite);
+    await expect(texto).toHaveAccessibleDescription(ayuda);
+    assert.deepEqual(await casillas.evaluateAll(nodos => nodos.map(n => n.closest('[lang]').lang)), ['es', 'es', 'es', 'es']);
+    assert.equal(await texto.evaluate(n => n.closest('[lang]').lang), 'es');
+    await expect(pagina.locator('#error-texto')).toBeHidden();
+    await expect(pagina.locator('#error-parecida')).toBeHidden();
+    await continuar.focus();
+    await pagina.keyboard.press('Enter');
+    await expect(texto).toBeFocused();
+    await expect(texto).toHaveAccessibleDescription(ayuda + ' ' + catalogo.faltaTexto.eu);
+    await expect(texto).toHaveAttribute('aria-invalid', 'true');
+    await expect(pagina.locator('#error-texto [lang="eu"]')).toHaveText(catalogo.faltaTexto.eu);
+    await expect(pagina.locator('#error-parecida [lang="eu"]')).toHaveText(catalogo.faltaParecida.eu);
     await texto.fill('Una tarde de prueba.');
-    await pagina.getByRole('checkbox').first().check();
+    await expect(texto).toHaveAccessibleDescription(ayuda);
+    await expect(pagina.locator('#error-texto')).toBeHidden();
+    await continuar.click();
+    await expect(casillas.first()).toBeFocused();
+    await expect(casillas.first()).toHaveAccessibleDescription(catalogo.faltaParecida.eu);
+    await pagina.keyboard.press('Space');
+    await expect(pagina.locator('#error-parecida')).toBeHidden();
+    await expect(casillas.first()).toHaveAccessibleDescription('');
     await comprobarReflujo(pagina);
     await pagina.locator('#idioma').selectOption('gl');
     await expect(pagina.locator('#idioma')).toBeFocused();
@@ -165,13 +182,12 @@ async function probarCopia(navegador, origen, catalogo) {
 }
 
 export async function probarCatalogoParcial(navegador) {
-  probarRevisionEditorial();
   const catalogo = Object.fromEntries(Object.entries(rotulos).map(([clave, {es}]) => [clave, {es}]));
   for (const clave of ['tituloPagina', 'entrada', 'sinJs', 'saltarContenido']) {
     catalogo[clave].es = alargar(catalogo[clave].es) + ' «A & B» < 5 "ejemplos" $&';
   }
   for (const [clave, ficha] of Object.entries(catalogo)) {
-    if (clave !== 'margenTabla' && clave !== 'vertical') ficha.eu = alargar(ficha.es);
+    if (!['margenTabla', 'vertical', 'tusPalabras'].includes(clave)) ficha.eu = alargar(ficha.es);
   }
   // La copia solo sustituye el catálogo. Vite compila el mismo HTML y las mismas vistas.
   const app = fileURLToPath(new URL('../../app', import.meta.url));

@@ -56,7 +56,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
     return;
   }
   const formulario = document.querySelector<HTMLFormElement>('#responder')!;
-  const mostrarGuardada = prepararCampos(formulario, idioma);
+  const mostrarGuardada = prepararCampos(formulario);
   const avisoCambio = formulario.querySelector<HTMLElement>('#aviso-cambio')!;
   avisoCambio.hidden = !mostrarAviso;
   const fallo = formulario.querySelector<HTMLElement>('#fallo-guardado')!;
@@ -102,7 +102,9 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
       const actualizada = temporal ? anotarRespuesta(sesion, respuesta, idiomaRespuesta) : await actualizarSesion(previa => {
         // Si el navegador ha borrado el registro, la pestaña puede conservar una copia antigua.
         const base = prepararSesion(previa);
-        if (!mismaSeleccion(origen, respuestaDelCaso(paso.caso, base.registro))) {
+        const vigente = respuestaDelCaso(paso.caso, base.registro);
+        const saltoSinRespuesta = respuesta.tipo === 'saltar' && (!vigente || vigente.tipo === 'saltar');
+        if (!saltoSinRespuesta && !mismaSeleccion(origen, vigente)) {
           revisar = true;
           return base;
         }
@@ -110,6 +112,8 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
       });
       // Si se borró la base, la revisión también puede haber creado una sesión vacía.
       if (!temporal) avisarGuardado();
+      // Al saltar se descarta el borrador. Si hay una respuesta nueva, muestra la selección guardada.
+      if (revisar && respuesta.tipo === 'saltar') editado = false;
       terminarGuardado(actualizada, revisar);
     } catch {
       pendiente = respuesta;
@@ -157,7 +161,26 @@ salto.addEventListener('click', evento => {
   evento.preventDefault();
   document.getElementById('titulo')!.focus();
 });
+
+async function recuperarRutaDelSalto() {
+  const navegacion = window.navigation;
+  const indice = navegacion?.currentEntry?.index ?? 0;
+  const anterior = indice > 0 ? navegacion.entries()[indice - 1] : undefined;
+  const entrada = anterior?.sameDocument ? anterior.url : performance.getEntriesByType('navigation')[0]?.name;
+  const fragmento = entrada ? new URL(entrada).hash : '';
+  const destino = new URL(url);
+  destino.hash = fragmento === '#contenido' ? '' : fragmento;
+  history.replaceState(history.state, '', destino);
+  // El salto nativo pudo añadir una entrada. Atrás debe volver a la página desde la que se abrió el caso.
+  if (anterior?.sameDocument && anterior.url === destino.href) {
+    try { await navegacion.traverseTo(anterior.key).finished; }
+    catch { /* La ruta ya está recuperada si otra navegación interrumpe el recorrido del historial. */ }
+  }
+}
+
 async function iniciar() {
+  const saltoInicial = url.hash === '#contenido';
+  if (saltoInicial) await recuperarRutaDelSalto();
   try { sesion = await actualizarSesion(prepararSesion); }
   catch {
     sesion = prepararSesion();
@@ -169,7 +192,7 @@ async function iniciar() {
     void leerCambios();
   });
   // Si la persona ya saltó al contenido inicial, lleva el foco al título de la pantalla solicitada.
-  pintar(aplicacion.contains(document.activeElement));
+  pintar(aplicacion.contains(document.activeElement) || (saltoInicial && document.activeElement === document.body));
 }
 const inicio = iniciar();
 const avisarGuardado = observarSesion(leerCambios);

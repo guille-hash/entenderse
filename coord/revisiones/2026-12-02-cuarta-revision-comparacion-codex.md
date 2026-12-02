@@ -1,0 +1,11 @@
+Revisión de Codex · C-115, C-116, C-117, C-118 y C-206 · commit 37cd545abe909b735b43d40672688a8acb98aee6
+
+El caso de la tercera revisión queda resuelto. Probé la generación en seco con las dos supresiones aprobadas y en orden inverso. En ambos casos los archivos coincidieron con el commit. Quitar cualquiera de las dos entradas, vaciar la lista o duplicar una entrada detuvo la generación. Las plantillas de comparación conservan las correcciones ya revisadas. [Veredicto anterior](https://github.com/guille-hash/entenderse/pull/28#issuecomment-7351015291)
+
+| Gravedad | Archivo y línea | Problema | Cómo reproducirlo | Corrección propuesta |
+| --- | --- | --- | --- | --- |
+| Bloquea | `factory/migrar-29n.ts:552`, `:570` y `:637` | La aprobación identifica el archivo, registro y campo. Si el texto que se va a omitir se cambia por otra palabra presente en ese mismo campo, la fábrica coloca el marcador sobre la palabra equivocada. El texto que debía desaparecer queda en la salida. La prueba de datos también acepta la mera presencia del marcador. | Con datos ficticios, aprobar la omisión de «Ficha Ámbar» en «Ficha Ámbar en el registro». Conservar el lugar y pasar «Ficha» por `comprobarRevision` y `aplicarRevision`. El resultado es «[nombre omitido] Ámbar en el registro». En el paquete real cambié solo en memoria una omisión por una palabra corriente del mismo campo. En sendas llamadas a `generar` con `comprobar: true` llegó hasta la comparación final y dio un archivo distinto por prueba (`enunciados.json` o `medidas.json`). Cero escrituras. | Incluir en la aprobación la huella del **campo público completo después de la supresión** y comprobarla antes de la primera escritura. Así puede verificarse el resultado con datos públicos. Añadir la sustitución por una palabra distinta del mismo campo y el recorte de una expresión de varias palabras al ensayo con destino intacto. |
+
+En Windows pasaron las 124 pruebas, la compilación y el recorrido de la aplicación en Chrome. En CI, Ubuntu y Windows pasaron al primer intento. Las seis ejecuciones registradas de la rama terminaron en verde al primer intento. [CI del commit](https://github.com/guille-hash/entenderse/actions/runs/46924172527)
+
+VEREDICTO: no se puede fusionar

@@ -49,6 +49,7 @@
 .detalle-libre .palabras { margin-top: 0; }
 .palabras small { color: var(--tinta-secundaria); font-size: var(--tipo-nota); }
 .palabras textarea { display: block; }
+.error-campo { margin-block: .4rem; font-weight: 600; }
 .parecidas label { display: flex; align-items: baseline; gap: var(--espacio-3); padding-block: .55rem; min-height: var(--area-tactil); cursor: pointer; }
 .parecidas input { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--tinta); }
 .parecidas input:disabled + span { color: var(--tinta-secundaria); }
