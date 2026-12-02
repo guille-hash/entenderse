@@ -140,7 +140,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
   });
 }
 
-// Cambio de preferencias y salto al contenido sin crear un paso adicional en el recorrido.
+// Cambiar las preferencias conserva la entrada actual del historial.
 aplicacion.addEventListener('change', evento => {
   const campo = evento.target;
   if (!(campo instanceof HTMLSelectElement)) return;
@@ -157,30 +157,13 @@ aplicacion.addEventListener('change', evento => {
     document.getElementById('idioma')!.focus();
   }
 });
-salto.addEventListener('click', evento => {
-  evento.preventDefault();
-  document.getElementById('titulo')!.focus();
-});
-
-async function recuperarRutaDelSalto() {
-  const navegacion = window.navigation;
-  const indice = navegacion?.currentEntry?.index ?? 0;
-  const anterior = indice > 0 ? navegacion.entries()[indice - 1] : undefined;
-  const entrada = anterior?.sameDocument ? anterior.url : performance.getEntriesByType('navigation')[0]?.name;
-  const fragmento = entrada ? new URL(entrada).hash : '';
-  const destino = new URL(url);
-  destino.hash = fragmento === '#contenido' ? '' : fragmento;
-  history.replaceState(history.state, '', destino);
-  // El salto nativo pudo añadir una entrada. Atrás debe volver a la página desde la que se abrió el caso.
-  if (anterior?.sameDocument && anterior.url === destino.href) {
-    try { await navegacion.traverseTo(anterior.key).finished; }
-    catch { /* La ruta ya está recuperada si otra navegación interrumpe el recorrido del historial. */ }
-  }
-}
 
 async function iniciar() {
   const saltoInicial = url.hash === '#contenido';
-  if (saltoInicial) await recuperarRutaDelSalto();
+  if (saltoInicial) {
+    url.hash = '';
+    history.replaceState(history.state, '', url);
+  }
   try { sesion = await actualizarSesion(prepararSesion); }
   catch {
     sesion = prepararSesion();

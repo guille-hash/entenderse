@@ -69,7 +69,9 @@ async function graficos(pagina) {
   [x.punto, y.punto, x.desde, x.hasta, y.desde, y.hasta].forEach((valor, i) => {
     assert.ok(Math.abs(valores[i] - fraccion(valor)) < .001, 'El plano debe proyectar los dos ejes y sus márgenes');
   });
-  await expect(pagina.locator('.plano figcaption')).toContainText(/Economía y mercado.*37,5\s*%.*10\s*%.*50\s*%.*Transición energética.*75\s*%/);
+  const lectura = (await pagina.locator('.plano').ariaSnapshot()).replace(/\s+/g, ' ');
+  assert.match(lectura, /En horizontal, Economía y mercado\. De «Más competencia» a «Más regulación»\..*37,5\s*%.*10\s*%.*50\s*%/);
+  assert.match(lectura, /En vertical, Transición energética\. De «Cambio gradual» a «Cambio rápido»\..*75\s*%/);
 }
 
 async function comprobarSistema(contexto, origen, tamano, tema, capturar) {
@@ -171,8 +173,8 @@ async function comprobarSistema(contexto, origen, tamano, tema, capturar) {
 
 async function comprobarExtremosYRespaldo(pagina, origen) {
   const ejes = [
-    {...ejesMuestra[0], desde: 1, punto: 1, hasta: 1},
-    {...ejesMuestra[1], desde: null, punto: 5, hasta: null},
+    {...ejesMuestra[0], polos: ejesMuestra[0].polos.toReversed(), desde: 1, punto: 1, hasta: 1},
+    {...ejesMuestra[1], polos: ejesMuestra[1].polos.toReversed(), desde: null, punto: 5, hasta: null},
     {...ejesMuestra[2], informable: false},
     {...ejesMuestra[3], punto: null},
   ];
@@ -220,6 +222,9 @@ async function comprobarExtremosYRespaldo(pagina, origen) {
   await expect(plano.locator('.margen-x')).toHaveAttribute('x1', '0');
   await expect(plano.locator('.margen-x')).toHaveAttribute('x2', '0');
   await expect(plano.locator('.margen-y')).toHaveCount(0);
+  const lecturaInvertida = await pagina.locator('.plano').ariaSnapshot();
+  assert.match(lecturaInvertida, /En horizontal, Economía y mercado\. De «Más regulación» a «Más competencia»/);
+  assert.match(lecturaInvertida, /En vertical, Transición energética\. De «Cambio rápido» a «Cambio gradual»/);
   await comprobarReflujo(pagina);
   ejes[1] = {...ejes[1], punto: null};
   await pagina.reload();

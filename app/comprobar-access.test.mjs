@@ -1,3 +1,5 @@
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { expect, it, vi } from 'vitest';
 import { comprobarAccess } from './comprobar-access.mjs';
 
@@ -42,4 +44,30 @@ it('detecta un argumento mal copiado antes de hacer peticiones', async () => {
   const solicitar = vi.fn();
   await expect(comprobarAccess(equipo, 'pueblo-ficticio', ['https://prueba.' + principal], solicitar)).rejects.toThrow('Uso');
   expect(solicitar).not.toHaveBeenCalled();
+});
+
+const orden = fileURLToPath(new URL('./comprobar-access.mjs', import.meta.url));
+const pagesSimulado = `globalThis.fetch = async direccion => {
+  const {hostname, pathname} = new URL(direccion);
+  if (hostname.startsWith('abierta.') && pathname === '/marca.svg') return new Response(null);
+  return Response.redirect('${entrada}' + hostname + '?kid=ficticio', 302);
+};`;
+const transporte = 'data:text/javascript,' + encodeURIComponent(pagesSimulado);
+
+it.each([
+  ['todos los accesos protegidos', [equipo, 'pueblo-ficticio', 'prueba', 'a123b456'], 0, 6],
+  ['un icono abierto entre seis rutas', [equipo, 'pueblo-ficticio', 'abierta', 'a123b456'], 1, 6],
+  ['faltan los argumentos', [], 2, 0],
+])('ejecuta la orden cuando %s', (_caso, argumentos, codigo, total) => {
+  const salida = spawnSync(process.execPath, ['--import', transporte, orden, ...argumentos], {encoding: 'utf8'});
+  expect(salida.error).toBeUndefined();
+  expect(salida.status).toBe(codigo);
+  const lineas = salida.stdout.trim().split(/\r?\n/).filter(Boolean);
+  expect(lineas).toHaveLength(total);
+  if (codigo === 0) expect(lineas.every(linea => linea.endsWith('entrada de Access verificada'))).toBe(true);
+  if (codigo === 1) expect(lineas.filter(linea => linea.includes('sin verificar'))).toEqual([
+    'https://abierta.' + principal + '/marca.svg · HTTP 200 · entrada de Access sin verificar',
+  ]);
+  if (codigo === 2) expect(salida.stderr).toMatch(/Uso:/);
+  expect(salida.stdout).not.toContain('kid=');
 });

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +10,7 @@ import { comprobarVetados } from '../../factory/vetados.ts';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
 import { probarAyudas } from './ayudas.mjs';
 import { probarBorradoConBorrador, probarBorradoDelNavegador, probarSaltarTrasBorrado, probarSaltoConRespuestaNueva } from './borrado.mjs';
-import { probarEntradaAlAncla, probarFocoInicial, probarSaltoAntesDelModulo } from './foco-inicial.mjs';
+import { probarEntradaAlAncla, probarFocoInicial, probarRecargaDelAncla, probarSaltoAntesDelModulo } from './foco-inicial.mjs';
 import { capturarAvisos, comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
@@ -101,7 +102,10 @@ async function recorrido(navegador, origen, tamano, tema) {
   try {
     const documento = await pagina.goto(origen + '/');
     const politica = documento.headers()['content-security-policy'];
-    for (const directiva of ["default-src 'none'", "script-src 'self'", "style-src 'self'", "connect-src 'none'", "form-action 'none'", "frame-ancestors 'none'"]) {
+    const saltoInicial = pagina.locator('script:not([src])');
+    await expect(saltoInicial).toHaveCount(1);
+    const huella = createHash('sha256').update(await saltoInicial.textContent()).digest('base64');
+    for (const directiva of ["default-src 'none'", `script-src 'self' 'sha256-${huella}'`, "style-src 'self'", "connect-src 'none'", "form-action 'none'", "frame-ancestors 'none'"]) {
       assert.ok(politica.split(';').map(d => d.trim()).includes(directiva), directiva);
     }
     assert.ok(!/unsafe-|https?:|data:/.test(politica));
@@ -263,6 +267,7 @@ try {
       await recorrido(navegador, origen, tamano, tema);
       await probarFocoInicial(navegador, origen, tamano, tema, process.argv.includes('--capturas-foco') ? 'despues' : undefined);
       await probarSaltoAntesDelModulo(navegador, origen, tamano, tema, process.argv.includes('--capturas-enlace'));
+      await probarRecargaDelAncla(navegador, origen, tamano, tema, process.argv.includes('--capturas-historial'));
       await probarSaltoSinSubmitter(navegador, origen, tamano, tema, process.argv.includes('--capturas-salto') ? 'despues' : undefined);
       await probarBorradoDelNavegador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrado'));
       await probarBorradoConBorrador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrador') ? 'despues' : undefined);
@@ -277,6 +282,7 @@ try {
   await comprobarPorcentajes(navegador, origen, process.argv.includes('--capturas-idiomas') ? 'despues' : undefined);
   await probarCatalogoParcial(navegador);
   if (process.argv.includes('--capturas-validacion')) await capturarAvisos(navegador, origen, 'despues');
+  if (process.argv.includes('--capturas-casillas')) await capturarAvisos(navegador, origen, 'despues', 'parecidas');
   await probarExtremos(navegador, origen);
   await probarDosPestanas(navegador, origen);
   await probarMapaEntrePestanas(navegador, origen);
