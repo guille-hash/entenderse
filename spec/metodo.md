@@ -95,6 +95,26 @@ Las empatadas son las primeras de cualquier método y las que solapan su interva
 - **Coincidencias con las propuestas lejanas:** los casos en que estás del mismo lado (un punto o menos) que la propuesta o propuestas más lejanas del método principal.
 - **Puentes:** esas mismas coincidencias agrupadas por tema y sin candidatura. Por eso pueden ir en la tarjeta para compartir, que enseña el perfil y los puentes pero nunca la comparación con partidos.
 
+### 4.1 Plantillas de la comparación a ciegas (C-206)
+
+La comparación, el criterio propio, las coincidencias lejanas, los puentes y «Cómo leer» salen de plantillas fijas, nunca de la IA (`spec/producto-v2.md` §6.3).
+- **Dónde están:** los textos, en `content/textos/comparacion.json`; el código, en `core/src/plantillas.ts`, que exporta la API pública.
+- **`asignarLetras(candidaturas, semilla)`:** sortea las letras con la semilla de la persona, para que no cambien de una visita a otra. El reparto no depende del orden de llegada ni de los nombres de las candidaturas.
+- **`redactarComparacion(entrada)`:** devuelve el texto ya escrito.
+  - Cada tarjeta lleva «Propuesta A, B…», la coincidencia con su margen, la cobertura y una línea por tema. La cobertura distingue los casos en común de los ejes que ya llegan al mínimo de casos (§3.2).
+  - Las tarjetas van de más a menos coincidencia; a igual valor, por letra, y las que no llegan a la cobertura mínima, al final y sin porcentaje, explicando qué falta: el mínimo es de casos en cada eje. Conservan sus temas con el número de casos en común, sin porcentaje.
+  - El empate nombra las letras, dice su causa y que no hay un partido tuyo. La causa sale del resultado, como la decide el motor (§4): los márgenes calculados se solapan con el de la primera, las tres formas de medir no coinciden en cuál va primera, o las dos cosas (`causaDelEmpate`). Si comparten la puntuación sin márgenes calculados (sin remuestreo), se dice que tienen la misma coincidencia y no se habla de márgenes.
+  - Sin comparación, el motivo no se atribuye a todos los casos: con dudas, saltos o casos pendientes, el texto dice que aún no hay respuestas con una opción elegida. Si ninguna candidatura llega a la cobertura, se dice y se enseñan sus tarjetas sin porcentaje.
+  - Revelar las siglas es cosa de la web y no cambia nada.
+- **Pruebas:**
+  - intercambiar dos etiquetas solo intercambia sus tarjetas, y el texto visible no cambia;
+  - el orden de entrada no cambia nada;
+  - todas las tarjetas aptas tienen el mismo molde;
+  - del motor al texto, con perfiles del pueblo ficticio: empate por métodos con márgenes separados, cobertura insuficiente, y mezcla de dudas y saltos;
+  - no quedan huecos, no hay ganadores ni etiquetas («moderado», «radical», «extremo»), ni recomendación de voto;
+  - pasan las reglas de términos vetados de C-108.
+- **Pendiente:** las cuatro secciones personales del informe sin IA, que esperan a los polos del codebook v2 (C-201).
+
 ## 5. Constantes
 
 | Constante | Valor | Dónde |

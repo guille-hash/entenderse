@@ -205,10 +205,19 @@ function cambiosEnCopia() {
 function cambioMasReciente(rutas) {
   let reciente = 0;
   for (const rel of rutas) {
+    const ruta = path.join(RAIZ, rel);
     try {
-      reciente = Math.max(reciente, fs.statSync(path.join(RAIZ, rel)).mtimeMs);
+      reciente = Math.max(reciente, fs.statSync(ruta).mtimeMs);
     } catch {
-      // Borrado o renombrado: no cuenta.
+      // Borrado (C-115): un archivo borrado no tiene fecha, pero borrarlo cambia la de su
+      // carpeta. Cuenta la de la carpeta más cercana que siga existiendo.
+      let carpeta = path.dirname(ruta);
+      while (!fs.existsSync(carpeta) && path.dirname(carpeta) !== carpeta) carpeta = path.dirname(carpeta);
+      try {
+        reciente = Math.max(reciente, fs.statSync(carpeta).mtimeMs);
+      } catch {
+        // Sin carpeta que mirar: no cuenta.
+      }
     }
   }
   return reciente;
