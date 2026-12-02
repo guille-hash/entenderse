@@ -59,12 +59,7 @@ button { cursor: pointer; }
 .perfil h2, .resumen h2 { font-size: var(--tipo-subtitulo); line-height: 1.1; letter-spacing: -.035em; }
 .eje h3 { font-size: 1.35rem; letter-spacing: -.02em; }
 .eje .sin-datos { margin-top: var(--espacio-2); }
-.lectura[open] > p { margin-block: var(--espacio-2); }
 .uso-eje { margin-top: var(--espacio-2); color: var(--tinta-secundaria); font: var(--tipo-dato)/1.5 var(--mono); }
-.tira-continua { display: block; overflow: visible; width: calc(100% - 1rem); margin-inline: .5rem; }
-.tira-continua .base, .tira-continua path, .tira-continua .franja, .tira-continua .extremo { stroke: var(--trazo); }
-.tira-continua .marca-punto { fill: var(--tinta); stroke: var(--papel); stroke-width: 2; }
-.tira-continua .extremo { stroke-width: 2; }
 .resumen { margin-block-end: var(--espacio-5); }
 .resumen .enlace { margin-top: var(--espacio-2); }
 .sentidos { display: grid; gap: var(--espacio-1); margin: var(--espacio-4) 0 0; }
@@ -72,20 +67,10 @@ button { cursor: pointer; }
 .sentidos dt { font-size: var(--tipo-nota); color: var(--tinta-secundaria); }
 .sentidos dd { margin: 0; font-weight: var(--peso-accion); }
 .resumen .plano-vacio { margin: 0; padding: var(--espacio-4); border-inline-start: 2px solid var(--trazo); }
-.plano-continuo { display: block; width: 100%; }
-.plano-continuo .fondo-plano { fill: var(--superficie); stroke: var(--trazo); stroke-width: .8; }
-.plano-continuo .reticula { fill: none; stroke: var(--divisor); stroke-width: .6; }
-.margenes-plano { fill: none; stroke: var(--tinta); stroke-width: 1.5; }
-.punto-plano { fill: var(--tinta); stroke: var(--papel); stroke-width: 1.2; }
 .pie { border-bottom: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .tira-continua .franja, .tira-continua .extremo { animation: leer-margen var(--duracion-eje) var(--curva-lectura); }
   .margenes-plano { animation: leer-margen var(--duracion-plano) var(--curva-lectura) var(--duracion-eje) backwards; }
-}
-@media (forced-colors: active) {
-  .tira-continua, .plano-continuo {
-    forced-color-adjust: none; --trazo: CanvasText; --tinta: CanvasText; --papel: Canvas; --superficie: Canvas; --divisor: GrayText;
-  }
 }
 @media (max-width: 46rem) {
   .apertura { align-content: start; padding-top: 1.5rem; }

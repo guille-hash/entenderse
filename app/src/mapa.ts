@@ -1,3 +1,4 @@
+import { planoContinuo, tiraContinua } from '../../design/sistema/componentes.mjs';
 import type { Eje, PosicionPersona, Registro } from './contrato';
 import { ejes, ejesResumenEjemplo, invertido, perfil, plaza, respuestaDelCaso } from './datos';
 import { es, escapar, interpolar, type Idioma } from './idiomas';
@@ -27,26 +28,12 @@ function leerEje(eje: Eje, posicion: PosicionPersona, registro: Registro, numero
 }
 type Lectura = ReturnType<typeof leerEje>;
 
-function tira(eje: Lectura): string {
-  let intervalo = '';
-  if (eje.banda) {
-    const inicio = eje.banda[0] * 100;
-    const fin = eje.banda[1] * 100;
-    intervalo = inicio === fin ? `<line class="extremo" x1="${inicio}%" x2="${fin}%" y1="3" y2="33"/>` :
-      `<rect class="franja" x="${inicio}%" y="13" width="${fin - inicio}%" height="10" fill="url(#rayas-${eje.id})"/>`;
-  }
-  const punto = eje.punto === null ? '' : `<circle class="marca-punto" cx="${eje.punto * 100}%" cy="18" r="6"/>`;
-  return `<svg class="tira-continua" width="100%" height="36" aria-hidden="true" focusable="false">
-    <defs><pattern id="rayas-${eje.id}" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M-1 1L1-1 M0 5L5 0 M4 6L6 4"/></pattern></defs>
-    <line class="base" x1="0" x2="100%" y1="18" y2="18"${punto ? '' : ' stroke-dasharray="3 5"'}/>${intervalo}${punto}</svg>`;
-}
-
 function tarjetaEje(eje: Lectura): string {
   const aviso = eje.punto === null ? es.insuficiente : !eje.banda ? es.sinMargen : '';
   const lectura = eje.punto === null ? '' : `<span class="solo-lector">${es.posicion} ${eje.posicionTexto}. ${es.margen} ${eje.margenTexto}.</span>`;
   return `<li class="eje" data-eje="${eje.id}"><div class="eje-cab">
     <h3>${escapar(eje.nombre)}</h3><span>${escapar(eje.recuento)}</span></div>
-    ${tira(eje)}<div class="polos"><span>${escapar(eje.primero)}</span><span>${escapar(eje.segundo)}</span></div>
+    ${tiraContinua(eje.id, eje.punto, eje.banda)}<div class="polos"><span>${escapar(eje.primero)}</span><span>${escapar(eje.segundo)}</span></div>
     ${lectura}${aviso ? `<p class="sin-datos">${aviso}</p>` : ''}<p class="uso-eje">${eje.uso}</p></li>`;
 }
 
@@ -64,28 +51,11 @@ function plano(x: Lectura, y: Lectura): string {
       : interpolar(es.faltaUnEje, { nombre: x.punto === null ? x.nombre : y.nombre });
     return `<p class="plano-vacio">${escapar(aviso)}</p>`;
   }
-  const ancho = 200, alto = 120;
-  const vertical = (distancia: number) => (1 - distancia) * alto;
-  const cx = x.punto * ancho, cy = vertical(y.punto);
-  let margenes = '';
-  if (x.banda) {
-    const desde = x.banda[0] * ancho, hasta = x.banda[1] * ancho;
-    margenes += `<line class="margen-x" x1="${desde}" x2="${hasta}" y1="${cy}" y2="${cy}"/>
-      <path d="M${desde} ${cy - 6}v12 M${hasta} ${cy - 6}v12"/>`;
-  }
-  if (y.banda) {
-    const desde = vertical(y.banda[0]), hasta = vertical(y.banda[1]);
-    margenes += `<line class="margen-y" x1="${cx}" x2="${cx}" y1="${desde}" y2="${hasta}"/>
-      <path d="M${cx - 6} ${desde}h12 M${cx - 6} ${hasta}h12"/>`;
-  }
   const describir = (eje: Lectura, sentido: string) => escapar(interpolar(es.lecturaPlano, {
     sentido, nombre: eje.nombre, primero: eje.primero, segundo: eje.segundo, posicion: eje.posicionTexto, margen: eje.margenTexto,
   }));
   return `<figure class="plano"><div aria-hidden="true"><div class="polo-y">${escapar(y.segundo)}</div>
-    <svg class="plano-continuo" viewBox="-8 -8 216 136" focusable="false">
-      <rect class="fondo-plano" width="${ancho}" height="${alto}"/>
-      <path class="reticula" d="M50 0v120 M100 0v120 M150 0v120 M0 30h200 M0 60h200 M0 90h200"/>
-      <g class="margenes-plano">${margenes}</g><circle class="punto-plano" cx="${cx}" cy="${cy}" r="3.8"/></svg>
+    ${planoContinuo(x.punto, y.punto, x.banda, y.banda)}
     <div class="polo-y">${escapar(y.primero)}</div>
     <div class="polos"><span>${escapar(x.primero)}</span><span>${escapar(x.segundo)}</span></div></div>
     <figcaption class="solo-lector">${describir(x, es.horizontal)} ${describir(y, es.vertical)}</figcaption></figure>`;

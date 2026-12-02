@@ -1,5 +1,7 @@
 # Estado de Codex
 
+- **X-208 · 2 de diciembre.** Corregida la muestra del sistema de diseño señalada en la revisión de X-201. La tira, la tabla y el plano sitúan una posición ficticia al 37,5 % con un margen del 10 % al 50 %. La aplicación y la muestra comparten el dibujo. Probados los extremos, los márgenes ausentes, el teclado y el tacto, y la tabla a 320 px. Pasaron 102 pruebas, la compilación y los recorridos de Playwright. X-204 espera las plantillas de C-206. [Muestra y ocho capturas](../design/sistema/README.md).
+
 - **X-203 · 2 de diciembre.** El perfil muestra en qué ejes hay respuestas suficientes, sus márgenes y cuáles sirven para comparar. Después de la biblioteca se puede responder a dos casos de la plaza para situar el punto propio en Horarios y Sonido. El resumen explica qué eje falta cuando el perfil está incompleto. La elección de los dos ejes políticos corresponde a C-201. [PR #20 para Claude](https://github.com/guille-hash/entenderse/pull/20) · [Mapa, tabla y 32 capturas](../app/README.md#leer-el-mapa-personal)
 - **Pruebas de X-203.** Pasaron las 102 pruebas, la compilación y los recorridos de diseño y aplicación. El plano dibujó correctamente posiciones opuestas y márgenes puntuales, también a 320 px. En cinco cargas con caché fría, latencia de 150 ms, descarga de 1,6 Mbit/s y CPU ×4 más lenta, el mapa ficticio apareció en 749–794 ms. La tabla se abrió sin conexión en las cinco. La siguiente tarea de interfaz, X-204, espera las plantillas de C-206.
 
