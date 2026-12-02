@@ -16,7 +16,18 @@ El veredicto se refiere a la validación del banco con la lista 0.1.0, ya integr
 
 ## Qué mide el equilibrio
 
-En un título, los 21 nombres de `data/candidaturas.json` activan el filtro. También lo hacen 20 de sus 21 formas del campo `siglas`. La excepción es «FA», que C-108 deja fuera por su coincidencia con una palabra catalana. Al rotar los 21 identificadores asociados a las entradas y repetir las 444 formas en mayúsculas entre comillas, se obtienen los mismos avisos. Los seis ejemplos de D-022 se detectan como botón. «Aportar mis respuestas» y «No, gracias» dan cero avisos. [Método de C-108](../../content/terminos-vetados.md) · [Ensayo reproducible](comprobar-terminos-codex.mjs)
+En un título, los 21 nombres de `data/candidaturas.json` activan el filtro. También lo hacen 20 de sus 21 formas del campo `siglas`. La excepción es «FA», que C-108 deja fuera por su coincidencia con una palabra catalana. El filtro reconoce las 444 formas en mayúsculas entre comillas. Los seis ejemplos de D-022 se detectan como botón. «Aportar mis respuestas» y «No, gracias» dan cero avisos. [Método de C-108](../../content/terminos-vetados.md) · [Ensayo reproducible](comprobar-terminos-codex.mjs)
+
+**Corrección de la prueba de simetría · X-111, 2 de diciembre.** La auditoría inicial rotaba los identificadores de candidatura, un campo que el filtro no consulta. La nueva prueba mantiene la frase y su uso, cambia la expresión y registra qué lado recibe un aviso. Con la lista 0.1.0, tres de los cuatro pares cambian el juicio en al menos un uso. [Revisión de Claude](https://github.com/guille-hash/entenderse/pull/22#issuecomment-7343498190)
+
+| Expresiones intercambiadas | Título | Botón | Texto corrido |
+| --- | --- | --- | --- |
+| «Lo progresista» / «Lo conservador» | Solo «progresista» | Solo «progresista» | Ningún aviso |
+| «El texto menciona a Cs» / «El texto menciona a IU» | Ambas siglas | Ambas siglas | Solo «IU» |
+| «El grupo analiza el pin parental» / «El grupo analiza el veto parental» | Ambas expresiones | Ambas expresiones | Solo «pin parental» |
+| «Pepero» / «Sociata» | Ningún aviso | Ningún aviso | Ningún aviso |
+
+`node coord/revisiones/comprobar-terminos-codex.mjs --exigir-simetria` devuelve 1 con esas cuatro diferencias en doce comparaciones. En una copia en memoria, al dar a «conservador», «Cs» y «veto parental» el mismo alcance que a sus pares, el mismo ensayo devolvió 0. C-119 recoge las tres correcciones editoriales. La decisión sobre los apodos corresponde a P-039 en la puerta 3.
 
 Las 86 palabras bandera se distribuyen así según las notas de la propia lista. La última columna cuenta las notas con la marca literal `[no verificado]`, que también puede afectar a una sola parte de la atribución.
 
@@ -40,6 +51,8 @@ Hay 50 entradas con esa marca en el conjunto de 212. La revisión de fuentes se 
 
 La compilación revisa la pregunta base y las variantes como títulos, además del nombre de cada eje. Comprueba los textos de ambos polos y detecta las familias de «progresista» y «conservador» que cita el método. En una copia en memoria, los dos polos dieron aviso también al intercambiarse. El eje D05 heredado todavía usa «Liberal-progresista» en uno de ellos. C-201 prevé reemplazar esas etiquetas para el mapa político. La demostración usa los ejes ficticios de la biblioteca y la plaza. [Regla del mapa en el producto](../../spec/producto-v2.md) · [Comprobación de los rótulos](../../app/revisar-rotulos.mjs)
 
-Desde la raíz, `node coord/revisiones/comprobar-terminos-codex.mjs` imprime los recuentos, los pares y los avisos por campo. `npm run app:build` comprueba el banco de ejemplo. `npm run test:e2e:app` lee los títulos, botones y enlaces tal como se presentan en las pantallas del recorrido, en móvil y escritorio y en ambos temas. [Capturas de la tarjeta y el mapa](../../app/README.md)
+**Seguimiento X-111.** Antes del cambio, el validador de la aplicación admitía «Juntos» / «Sumar» y «Progresismo» / «Conservadurismo» como extremos del mapa. Ahora pide revisar ambos polos en los dos órdenes. «Ampliación progresiva» / «Tramos conservados» sigue pasando en ambos órdenes. El ensayo se hizo con copias del banco ficticio. [Comprobación de los rótulos](../../app/revisar-rotulos.mjs) · [Eje Sonido en móvil y escritorio](../../tests/e2e/capturas/X-111/)
+
+Desde la raíz, `node coord/revisiones/comprobar-terminos-codex.mjs` imprime los recuentos, los pares y los avisos por campo. `npm run app:build` comprueba el banco de ejemplo. Playwright lee también las opciones de los selectores y los extremos de las tiras. Para regenerar las cuatro capturas del eje de ejemplo, ejecuta `npm run test:e2e:app -- --capturas-polos` después de compilar. [Prueba del recorrido](../../tests/e2e/app.mjs)
 
 VEREDICTO: no se puede fusionar
