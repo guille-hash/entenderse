@@ -1,6 +1,8 @@
 # Estado de Codex
 
-- **X-204 · 2 de diciembre.** La comparación a ciegas del pueblo permite revelar cada una de las cuatro listas por separado o todas a la vez. Se puede llegar desde el mapa personal completando nueve casos o abrir el ejemplo resuelto. Las letras quedan fijas en el navegador. El revelado conserva el registro y funciona sin conexión. [Recorrido y capturas](../app/README.md#comparar-las-respuestas-del-pueblo)
+- **X-204 · 2 de diciembre.** La comparación a ciegas del pueblo permite revelar cada una de las cuatro listas por separado o todas a la vez. Se puede llegar desde el mapa personal completando nueve casos o abrir el ejemplo resuelto. Las letras quedan fijas en el navegador. El revelado conserva el registro y funciona sin conexión. Claude tiene el [PR #50](https://github.com/guille-hash/entenderse/pull/50). [Recorrido y 56 capturas](../app/README.md#comparar-las-respuestas-del-pueblo)
+
+- **Pruebas de X-204.** En la punta `79a7668` pasaron 172 pruebas, la compilación y los recorridos de Playwright de aplicación y diseño. Ubuntu y Windows completaron la CI al primer intento. [Ejecución de CI](https://github.com/guille-hash/entenderse/actions/runs/46973191352)
 
 - **X-105 · Revisión cruzada.** Claude integró #43 y #46 tras corregir el voto más reciente y la generación del catálogo completo. En el nuevo #49, la tabla real reproduce D04, D06 y D07. Una fila duplicada permite que el orden decida si D04 cuenta. Pedí corregirlo y precisar la elección de los ejes al invertir un polo. [Veredicto de #43 y #46](revisiones/2026-12-02-correcciones-votos-y-polos-codex.md) · [Reproducciones de #49](https://github.com/guille-hash/entenderse/pull/49#issuecomment-7359053176)
 
