@@ -7,6 +7,7 @@ import { preview } from 'vite';
 import terminos from '../../content/terminos-vetados.json' with { type: 'json' };
 import { comprobarVetados } from '../../factory/vetados.ts';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
+import { probarAyudas } from './ayudas.mjs';
 import { probarBorradoConBorrador, probarBorradoDelNavegador } from './borrado.mjs';
 import { comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
@@ -174,7 +175,7 @@ async function recorrido(navegador, origen, tamano, tema) {
     await expect(titulo).toHaveText('El mapa de una persona ficticia');
     await expect(pagina.locator('.marca-punto')).toHaveCount(3);
     const sonido = pagina.locator('[data-eje="D02"]');
-    await expect(sonido.locator('.polos span').first()).toHaveText('Plazas con música');
+    await expect(sonido.locator('.polos > span').first()).toHaveText(/^Plazas con música \(0\s*%\)$/);
     const x = parseFloat(await sonido.locator('circle').getAttribute('cx'));
     assert.ok(Math.abs(x - 100 * 5 / 12) < .001, 'El eje invertido conserva la fracción del motor');
     const [seccionJardin] = await pagina.locator('[data-eje="D03"] .polos span').allTextContents();
@@ -249,6 +250,7 @@ try {
     }
   }
   await entradasDirectas(navegador, origen);
+  await probarAyudas(navegador, origen, process.argv.includes('--capturas-ayudas') ? 'despues' : undefined);
   await comprobarPorcentajes(navegador, origen, process.argv.includes('--capturas-idiomas') ? 'despues' : undefined);
   await probarCatalogoParcial(navegador);
   await probarExtremos(navegador, origen);

@@ -125,7 +125,7 @@ El resumen del mapa identifica Horarios «En horizontal» y Sonido «En vertical
 
 Al elegir euskera en la portada del pueblo ficticio, «Hasi» se anuncia en euskera. Las preguntas disponibles en castellano se anuncian en castellano. La tabla del mapa aplica la misma regla a las cifras de cada columna. En el Chrome local, la posición de Sonido pasó de «41.7%» a «41,7 %» y su margen se lee «25 % – 58,3 %». La tira, la tabla y la descripción del plano conservan los mismos valores del motor.
 
-Mientras Claude prepara C-208, se puede traducir un rótulo añadiendo `ca`, `eu` o `gl` a la clave correspondiente. La revisión editorial comprueba cada lengua y trata las claves nuevas como títulos, salvo los párrafos identificados como texto largo. El título de la pestaña, la descripción de la página y los avisos de validación reciben también su lengua efectiva. El documento inicial se sirve en castellano. [Catálogo con las 67 claves](src/rotulos.json) · [Revisión de Claude](https://github.com/guille-hash/entenderse/pull/17#issuecomment-7343348536)
+Mientras Claude prepara C-208, se puede traducir un rótulo añadiendo `ca`, `eu` o `gl` a la clave correspondiente. La revisión editorial comprueba cada lengua y trata las claves nuevas como títulos, salvo los párrafos identificados como texto largo. El título de la pestaña, la descripción de la página y los avisos de validación reciben también su lengua efectiva. El documento inicial se sirve en castellano. [Catálogo de rótulos](src/rotulos.json) · [Revisión de Claude](https://github.com/guille-hash/entenderse/pull/17#issuecomment-7343348536)
 
 Playwright compila una copia temporal con rótulos alargados al menos un 30 %. A 320 px recorre la portada, los cuatro casos, el mapa personal y el de ejemplo con la tabla abierta. Comprueba el cambio de idioma con una respuesta a medio escribir, dos columnas con distinta cobertura de traducción y los metadatos con comillas y los signos «&» y «<». Las capturas muestran el catálogo real del prototipo. Para regenerar las 28 vistas actuales, compila la aplicación y ejecuta `npm run test:e2e:app -- --capturas-idiomas`. Las cuatro anteriores proceden de `3419291`. [Prueba de idiomas](../tests/e2e/idiomas.mjs) · [Galería del recorrido](../tests/e2e/capturas/X-109/)
 
@@ -133,6 +133,19 @@ Playwright compila una copia temporal con rótulos alargados al menos un 30 %. A
 | --- | --- | --- |
 | Móvil a 320 px | [Claro](../tests/e2e/capturas/X-109/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-109/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-109/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-109/despues-movil-oscuro.jpg) |
 | Escritorio | [Claro](../tests/e2e/capturas/X-109/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-109/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-109/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-109/despues-escritorio-oscuro.jpg) |
+
+## Límite de la respuesta y escala de los ejes
+
+Al elegir «Lo diría de otra forma», el campo muestra el límite antes de escribir. Al enfocarlo, su descripción accesible da la misma cifra. En cada tira con posición, el primer polo visible lleva el 0 % y el segundo el 100 %. Por ejemplo, en Sonido el 41,7 % se lee desde «Plazas con música» hacia «Plazas tranquilas». La escala se puede consultar con la tabla cerrada. Si faltan respuestas, la tira muestra los nombres de los polos y el aviso.
+
+Playwright inserta 1.200 letras de una vez y comprueba que las primeras 1.000 llegan intactas al registro. Lee la escala, la posición y el margen en el árbol de accesibilidad de Chromium. También prueba los dos órdenes del eje Jardines, el cambio de idioma y el reflujo a 320 px con la letra al 200 %. Las capturas anteriores proceden de `6ab352a`. Tras compilar, `npm run test:e2e:app -- --capturas-ayudas` regenera las ocho actuales. [Prueba del campo y del mapa](../tests/e2e/ayudas.mjs) · [Las 16 capturas](../tests/e2e/capturas/X-215/)
+
+| Vista | Antes | Con la ayuda |
+| --- | --- | --- |
+| Respuesta en móvil | [Claro](../tests/e2e/capturas/X-215/antes-tarjeta-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/antes-tarjeta-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-215/despues-tarjeta-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/despues-tarjeta-movil-oscuro.jpg) |
+| Respuesta en escritorio | [Claro](../tests/e2e/capturas/X-215/antes-tarjeta-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/antes-tarjeta-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-215/despues-tarjeta-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/despues-tarjeta-escritorio-oscuro.jpg) |
+| Mapa en móvil | [Claro](../tests/e2e/capturas/X-215/antes-mapa-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/antes-mapa-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-215/despues-mapa-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/despues-mapa-movil-oscuro.jpg) |
+| Mapa en escritorio | [Claro](../tests/e2e/capturas/X-215/antes-mapa-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/antes-mapa-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-215/despues-mapa-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/despues-mapa-escritorio-oscuro.jpg) |
 
 ## Capturas del esqueleto X-103
 

@@ -102,12 +102,15 @@ async function probarCopia(navegador, origen, catalogo) {
     await pagina.locator('input[value="libre"]').check();
     const texto = pagina.getByRole('textbox');
     assert.equal(await texto.evaluate(n => n.validationMessage), catalogo.faltaTexto.eu);
+    const limite = await texto.evaluate(n => n.maxLength.toLocaleString(['eu', 'es']));
+    await expect(texto).toHaveAccessibleDescription(catalogo.limiteTexto.eu.replace('{limite}', limite));
     await texto.fill('Una tarde de prueba.');
     await pagina.getByRole('checkbox').first().check();
     await comprobarReflujo(pagina);
     await pagina.locator('#idioma').selectOption('gl');
     await expect(pagina.locator('#idioma')).toBeFocused();
     await expect(texto).toHaveValue('Una tarde de prueba.');
+    await expect(pagina.locator('#limite-texto > span')).toHaveAttribute('lang', 'es');
     await expect(meta).toHaveAttribute('lang', 'es');
     await expect(meta).toHaveAttribute('content', catalogo.entrada.es);
     await pagina.locator('#idioma').selectOption('eu');
@@ -129,6 +132,7 @@ async function probarCopia(navegador, origen, catalogo) {
     await expect(pagina.locator('html')).toHaveAttribute('lang', 'eu');
     await expect(pagina.locator('title')).toHaveAttribute('lang', 'eu');
     await expect(pagina).toHaveTitle(catalogo.perfilEjemplo.eu + ' · ' + catalogo.marca.eu);
+    await expect(pagina.locator('[data-eje="D02"] .polos > [lang="eu"] > [lang="es"]')).toHaveText(['Plazas con música', 'Plazas tranquilas']);
     const celdas = pagina.getByRole('row', {name: /Sonido/}).getByRole('cell');
     const [punto, margen] = await pagina.evaluate(() => {
       const formato = lang => new Intl.NumberFormat([lang, 'es'], {style: 'percent', maximumFractionDigits: 1});

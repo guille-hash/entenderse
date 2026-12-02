@@ -2,6 +2,8 @@ import type { Caso, Respuesta } from './contrato';
 import { respuestaDelCaso, type Paso, type SesionCasos } from './datos';
 import { editorial, escapar, rotulo, rotulosHtml, type Idioma } from './idiomas';
 
+const limiteTexto = 1000;
+
 export interface Borrador {
   eleccion: string;
   texto: string;
@@ -47,7 +49,9 @@ export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos, edicion
         <label><input type="radio" value="no-claro" name="eleccion"${marcado('no-claro')}>${editorial('boton.no-claro', idioma)}</label>
       </div></fieldset>
       <fieldset id="detalle-libre" class="detalle-libre" hidden disabled><legend class="solo-lector">${t('otraForma')}</legend>
-        <label class="palabras"><span>${t('tusPalabras')}</span><textarea name="texto" rows="3" maxlength="1000" spellcheck="false" required>${escapar(borrador.texto)}</textarea></label>
+        <div class="palabras"><label for="texto-libre">${t('tusPalabras')}</label>
+          <small id="limite-texto">${t('limiteTexto', { limite: limiteTexto })}</small>
+          <textarea id="texto-libre" name="texto" rows="3" maxlength="${limiteTexto}" aria-describedby="limite-texto" spellcheck="false" required>${escapar(borrador.texto)}</textarea></div>
         <fieldset class="parecidas"><legend>${t('parecidas')}</legend>${parecidas.join('')}</fieldset>
       </fieldset>
       <div class="acciones"><button class="boton" type="submit">${t(numero === total ? 'verMiMapa' : 'continuar')}</button>
@@ -104,7 +108,7 @@ export function confirmar(caso: Caso, borrador: Borrador, saltar: boolean): Resp
   if (borrador.eleccion === 'libre') {
     const texto = borrador.texto.trim();
     const parecidaA = [...new Set(borrador.parecidas)];
-    if (!texto || texto.length > 1000 || parecidaA.length < 1 || parecidaA.length > 2 || !parecidaA.every(delCaso)) return;
+    if (!texto || texto.length > limiteTexto || parecidaA.length < 1 || parecidaA.length > 2 || !parecidaA.every(delCaso)) return;
     return { ...base, tipo: 'libre', texto, parecidaA, propuestaIA: false };
   }
   if (delCaso(borrador.eleccion)) return { ...base, tipo: 'opcion', opcionId: borrador.eleccion };
