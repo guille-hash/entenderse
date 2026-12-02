@@ -19,7 +19,7 @@
 - **CI caída en todo GitHub:** el incidente de Actions sigue abierto desde las 17:42 UTC del 2-dic ([githubstatus](https://www.githubstatus.com/incidents/121bhnw0ptrb)). No hay ninguna ejecución para `9247e11` (#28 y #39), #40, #41 ni #43. No se fusiona nada hasta tener un verde a la primera en cada punta. Si al volver Actions las puntas siguen sin ejecución, hay que empujar un commit nuevo a las instantáneas (nunca forzar).
 - **Fusionables cuando haya CI verde**, todos con veredicto «se puede fusionar» sobre su punta:
   - #16, #26, #27, #28 y #39, que entran juntos en `9247e11`;
-  - #40 (X-218) y #41 (X-219) de Codex, con las revisiones de hoy en `coord/revisiones/2026-12-02-pr4{0,1}-claude.md`.
+  - #40 y #41 de Codex, con las revisiones de hoy en `coord/revisiones/2026-12-02-pr4{0,1}-claude.md`.
 - **PR #43, C-210 (`6ea949a`, apilado sobre `9247e11`):** correcciones de método de la auditoría X-106.
   - Contrato 0.3.0 y motor 0.2.0. Las 73 posturas que solo sostienen votaciones pasan al canal «votos», con su legislatura (XV), y no cuentan como declaradas.
   - Los 36 enunciados que el manual descarta llevan `aptoProyeccion: false` y no sirven de ancla. CC-001 queda aceptado.
