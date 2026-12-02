@@ -23,7 +23,7 @@ export const muestra = {
     escala: 'El 0 % corresponde al primer polo de cada eje y el 100 % al segundo.',
     aviso: 'Este resumen comprime el perfil. Solo muestra economía y energía. Cada barra indica el margen de uno de los dos ejes.',
     formato,
-    orientaciones: ['Horizontal, de izquierda a derecha', 'Vertical, de abajo arriba'],
+    orientaciones: ['En horizontal', 'En vertical'],
     lectura: (punto, margen) => `La posición está al ${punto} del recorrido. Margen de duda (${margen}).`,
     lecturaPlano: (direccion, titulo, polos, rango) => `${direccion}, ${titulo}. De «${polos[0]}» a «${polos[1]}». ${rango}`,
   },
