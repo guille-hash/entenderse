@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARCHIVOS_PERMITIDOS, leerCsv, migrar, sinNombres, validar, type Entrada } from '../../factory/migrar-29n.ts';
+import { aplicarRevision, ARCHIVOS_PERMITIDOS, leerCsv, migrar, sinNombres, validar, type Entrada } from '../../factory/migrar-29n.ts';
 
 // Migración del 29-N (C-103 y C-104) con un paquete inventado: la CI no tiene el repo
 // privado entenderse-fuentes, así que aquí se prueban las reglas, no los datos reales.
@@ -129,6 +129,52 @@ describe('migración del 29-N', () => {
     for (const texto of ['según Eurostat', 'recuperar las ayudas Margarita Inventada', 'Instituto de Salud Carlos III', 'la Carta de Derechos Digitales de 2021', 'el Pilar Europeo de Derechos Sociales']) {
       expect(sinNombres(texto)).toBe(texto);
     }
+  });
+
+  it('reconoce partículas, apellidos sueltos tras «Gobierno de…» y víctimas, y respeta instituciones, lugares y medios (revisión del PR #27)', () => {
+    // Controles positivos, con nombres inventados.
+    expect(sinNombres('Según Aina de la Ribera Ficticia, el presupuesto cambia.')).toBe('Según [nombre omitido], el presupuesto cambia.');
+    expect(sinNombres('los salarios «provocados por el Gobierno de Inventádez» y la legislación laboral de Inventádez')).toBe(
+      'los salarios «provocados por el Gobierno de [nombre omitido]» y la legislación laboral de [nombre omitido]',
+    );
+    expect(sinNombres('la deriva del Gobierno de Ficticiez y la etapa de Inventádez')).toBe('la deriva del Gobierno de [nombre omitido] y la etapa de [nombre omitido]');
+    expect(sinNombres('localizar los restos de Federico Inventado Ficticio y de las demás víctimas')).toBe('localizar los restos de [nombre omitido] y de las demás víctimas');
+    expect(sinNombres('la herencia de la dictadura de Inventadísimo')).toBe('la herencia de la dictadura de [nombre omitido]');
+    // Controles negativos: instituciones, lugares, medios y nombres de programas.
+    for (const texto of [
+      'Según Naciones Unidas, el informe está listo.',
+      'Según Cruz Roja, la demanda crece.',
+      'Según El País, la cifra es menor.',
+      'Según Amnistía Internacional, hay retrasos.',
+      'el Gobierno de Canarias y los gobiernos de Cataluña',
+      'el Gobierno de España y el Gobierno de Castilla y León',
+      'la reforma de Estatuto pendiente y una política de Gobierno estable',
+      'la reforma del Código Penal y el mandato de Naciones Unidas',
+      'cerrar la Fundación Federico Inventado',
+      'las Becas Luisa de Inventada',
+    ]) {
+      expect(sinNombres(texto)).toBe(texto);
+    }
+  });
+
+  it('aplica la revisión privada de nombres por registro y campo, y falla sin dar el nombre si ya no hace falta', () => {
+    const archivos = { 'medidas.json': { medidas: [{ id: 'M-1', resumen: 'Recuperar los bienes de Inventado y su familia' }] } };
+    const revision = { omitir: [{ archivo: 'medidas.json', id: 'M-1', campo: 'resumen', texto: 'Inventado' }] };
+    aplicarRevision(archivos, revision);
+    expect(archivos['medidas.json'].medidas[0]!.resumen).toBe('Recuperar los bienes de [nombre omitido] y su familia');
+    const mensajeDe = (accion: () => void) => {
+      try {
+        accion();
+      } catch (e) {
+        return (e as Error).message;
+      }
+      return '';
+    };
+    const yaAplicada = mensajeDe(() => aplicarRevision(archivos, revision));
+    expect(yaAplicada).toMatch(/ya no contiene/);
+    expect(yaAplicada).not.toContain('Inventado');
+    expect(mensajeDe(() => aplicarRevision(archivos, { omitir: [{ archivo: 'medidas.json', id: 'M-2', campo: 'resumen', texto: 'Otro' }] }))).toMatch(/no encuentro medidas\.json M-2/);
+    aplicarRevision(archivos, undefined);
   });
 
   it('es reproducible: mismas fuentes, mismos archivos', () => {

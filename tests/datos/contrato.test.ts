@@ -144,11 +144,12 @@ describe('contrato de datos: datos reales y contenidos', () => {
   });
 
   it('todo el texto publicado en data/ ya pasó por el filtro de nombres (D-025, C-118)', () => {
+    // Solo se informa de dónde está cada resto (archivo, registro y campo), nunca del texto: la CI es pública.
     const restos: string[] = [];
     const recorrer = (valor: unknown, ruta: string) => {
       if (typeof valor === 'string') {
-        if (sinNombres(valor) !== valor) restos.push(`${ruta}: ${valor.slice(0, 120)}`);
-      } else if (Array.isArray(valor)) valor.forEach((v) => recorrer(v, ruta));
+        if (sinNombres(valor) !== valor) restos.push(ruta);
+      } else if (Array.isArray(valor)) valor.forEach((v, i) => recorrer(v, `${ruta}[${(v as { id?: unknown } | null)?.id ?? i}]`));
       else if (valor && typeof valor === 'object')
         for (const [clave, v] of Object.entries(valor)) if (!['url', 'id', 'fuenteId', 'sha256'].includes(clave)) recorrer(v, `${ruta}.${clave}`);
     };
@@ -156,6 +157,17 @@ describe('contrato de datos: datos reales y contenidos', () => {
       recorrer(JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', archivo), 'utf8')), archivo);
     }
     expect(restos).toEqual([]);
+  });
+
+  it('los registros señalados en las revisiones llevan el nombre omitido, con una comprobación independiente del filtro', () => {
+    // Revisión de Codex del PR #27 y auditoría de Claude con una lista que no se publica. Se comprueba por
+    // identificador y sin imprimir el texto si falla.
+    const registro = (archivo: string, clave: string, id: string) =>
+      (leer(path.join(RAIZ, 'data', archivo)) as Record<string, { id: string }[]>)[clave]?.find((r) => r.id === id) as Record<string, unknown> | undefined;
+    const medidas = ['A-FA-1-147-05', 'A-VOX-1-012-05', 'A-VOX-1-013-01', 'A-VOX-1-056-05', 'A-VOX-1-058-02', 'A-PODEMOS-1-028-07', 'A-BNG-1-031-06'];
+    for (const id of medidas) expect(String(registro('medidas.json', 'medidas', id)?.resumen ?? '').includes('[nombre omitido]'), id).toBe(true);
+    const enContra = (registro('enunciados.json', 'enunciados', 'AF083')?.argumentos as { enContra?: string } | undefined)?.enContra ?? '';
+    expect(enContra.includes('[nombre omitido]'), 'AF083').toBe(true);
   });
 });
 

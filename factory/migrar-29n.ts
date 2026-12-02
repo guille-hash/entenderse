@@ -57,6 +57,16 @@ export interface Entrada {
   /** fuentes/resultados-29n/congreso.csv y generales.csv */
   congreso: string;
   generales: string;
+  /** Revisión manual privada de nombres (manual29n/revision-nombres.json en entenderse-fuentes), si existe. */
+  revisionNombres?: RevisionNombres;
+}
+
+/**
+ * Nombres que la heurística no reconoce, revisados a mano: por archivo, registro y campo. La lista vive en el
+ * repo privado, porque lleva los nombres; aquí solo se aplica, y falla si un registro ya no lo necesita.
+ */
+export interface RevisionNombres {
+  omitir: { archivo: string; id: string; campo: string; texto: string }[];
 }
 
 /** Lector de CSV con comillas, BOM y finales CRLF. */
@@ -98,22 +108,67 @@ const idCandidatura = (id: string) => ID_CANDIDATURA[id] ?? id;
 // ── Nombres de personas (D-025, C-118) ──
 // Al repo público no pasa ningún nombre de persona: ni en los textos propios (localizadores, títulos de fuentes),
 // que pierden la atribución, ni en las citas y los resúmenes, donde el nombre se cambia por «[nombre omitido]».
-// Es una heurística: reconoce tratamientos, cargos, actos atribuidos, «según…», nombres de pila con apellido
-// y párrafos que empiezan por una persona. Las URL de las fuentes se conservan. La prueba de datos exige que
-// todo lo publicado ya haya pasado por aquí.
+// Es una heurística: reconoce tratamientos, cargos, actos atribuidos, «según…», nombres de pila con apellido,
+// apellidos sueltos tras «Gobierno de…» y párrafos que empiezan por una persona, y respeta instituciones, lugares
+// y medios. Lo que no reconoce se omite con la revisión privada (RevisionNombres). Las URL de las fuentes se
+// conservan. La prueba de datos exige que todo lo publicado ya haya pasado por aquí.
 const PALABRA = String.raw`\p{Lu}\p{Ll}[\p{L}'’-]*`;
 const NOMBRE = String.raw`${PALABRA}(?:\s+${PALABRA}){0,2}`;
-/** Nombres de pila frecuentes: seguidos de un apellido señalan a una persona. */
+/** Partículas dentro de un nombre: «de», «del», «de la», «de los», «de las». */
+const PARTICULA = String.raw`(?:de\s+(?:la\s+|los\s+|las\s+)?|del\s+)`;
+/**
+ * Nombres de pila frecuentes: seguidos de un apellido señalan a una persona. Se quedan fuera los que abren
+ * nombres de lugar o de programa («San Vicente del…», «Marina Alta», «Soledad No Deseada», «Pilar Europeo…»).
+ */
 const PILA = [
-  'Ada', 'Adolfo', 'Adrián', 'Agustín', 'Aitor', 'Alberto', 'Alejandro', 'Alfonso', 'Alfredo', 'Álvaro', 'Amaia', 'Ana', 'Ander', 'Andoni', 'Andrés',
-  'Ángel', 'Ángela', 'Antoni', 'Antonio', 'Arantza', 'Arnaldo', 'Beatriz', 'Begoña', 'Carles', 'Carlos', 'Carme', 'Carmen', 'Carolina', 'Cayetana',
-  'Cristina', 'Daniel', 'David', 'Diego', 'Eduardo', 'Elena', 'Elisa', 'Emiliano', 'Enrique', 'Ernest', 'Eva', 'Felipe', 'Fernando', 'Francesc',
-  'Francisco', 'Gabriel', 'Gerardo', 'Germán', 'Gonzalo', 'Guillermo', 'Ignacio', 'Iñaki', 'Íñigo', 'Ione', 'Irene', 'Isabel', 'Itziar', 'Jaume',
-  'Javier', 'Jesús', 'Joan', 'Joaquín', 'Jon', 'Jordi', 'Jorge', 'José', 'Josep', 'Josu', 'Juan', 'Julio', 'Laura', 'Leire', 'Lluís', 'Lorena', 'Luis',
-  'Macarena', 'Manuel', 'Marcos', 'Margarita', 'María', 'Mariano', 'Mario', 'Marta', 'Meritxell', 'Mertxe', 'Miguel', 'Mikel', 'Míriam', 'Mónica',
-  'Nadia', 'Néstor', 'Núria', 'Nuria', 'Óscar', 'Oriol', 'Pablo', 'Patxi', 'Pedro', 'Pepa', 'Pere', 'Rafael', 'Ramón', 'Raquel', 'Ricardo', 'Roberto',
-  'Santiago', 'Sara', 'Sergio', 'Sílvia', 'Silvia', 'Sofía', 'Teresa', 'Tomás', 'Toni', 'Víctor', 'Xavier', 'Xosé', 'Yolanda',
+  'Abel', 'Ada', 'Adela', 'Adolfo', 'Adrián', 'Agustín', 'Aina', 'Ainhoa', 'Aitor', 'Alberto', 'Alejandro', 'Alfonso', 'Alfredo', 'Álvaro', 'Amaia', 'Ana',
+  'Ander', 'Andoni', 'Andrea', 'Andrés', 'Ángel', 'Ángela', 'Antoni', 'Antonia', 'Antonio', 'Arantza', 'Arnaldo', 'Arnau', 'Asier', 'Aurelio', 'Beatriz',
+  'Begoña', 'Borja', 'Bruno', 'Camilo', 'Carles', 'Carlos', 'Carme', 'Carmen', 'Carolina', 'Cayetana', 'Celia', 'Cristina', 'Daniel', 'David', 'Diego',
+  'Eduardo', 'Elena', 'Elisa', 'Emiliano', 'Emilio', 'Enrique', 'Ernest', 'Esther', 'Eugenio', 'Eva', 'Federico', 'Felipe', 'Fernando', 'Francesc',
+  'Francisco', 'Gabriel', 'Gemma', 'Gerardo', 'Germán', 'Gonzalo', 'Guillermo', 'Hugo', 'Ibon', 'Ignacio', 'Iker', 'Iñaki', 'Íñigo', 'Ione', 'Iratxe',
+  'Irene', 'Isabel', 'Itziar', 'Jaime', 'Jaume', 'Javier', 'Jesús', 'Joan', 'Joaquín', 'Jon', 'Jordi', 'Jorge', 'José', 'Josefa', 'Josep', 'Josu', 'Juan',
+  'Juana', 'Julia', 'Julio', 'Laia', 'Laura', 'Leire', 'Leonor', 'Lidia', 'Lluís', 'Lorena', 'Luis', 'Luisa', 'Macarena', 'Manuel', 'Manuela', 'Marcos',
+  'Margarita', 'María', 'Mariano', 'Mario', 'Marta', 'Mateo', 'Matías', 'Meritxell', 'Mertxe', 'Miguel', 'Mikel', 'Mireia', 'Miren', 'Míriam', 'Mónica',
+  'Montserrat', 'Nadia', 'Nerea', 'Néstor', 'Neus', 'Noelia', 'Núria', 'Nuria', 'Olga', 'Óscar', 'Oriol', 'Pablo', 'Patxi', 'Pau', 'Paula', 'Pedro',
+  'Pepa', 'Pere', 'Rafael', 'Ramiro', 'Ramón', 'Raquel', 'Ricardo', 'Roberto', 'Rocío', 'Rodrigo', 'Rubén', 'Samuel', 'Santiago', 'Sara', 'Sergio',
+  'Sílvia', 'Silvia', 'Sofía', 'Susana', 'Teresa', 'Tomás', 'Toni', 'Unai', 'Valentín', 'Víctor', 'Xabier', 'Xavier', 'Ximo', 'Xosé', 'Yolanda',
 ];
+/** Comunidades, provincias, islas, ciudades, países y regiones: tras «Gobierno de…» o en «según…» no son personas. */
+const LUGARES = new Set([
+  'España', 'Andalucía', 'Aragón', 'Asturias', 'Baleares', 'Balears', 'Canarias', 'Cantabria', 'Castilla', 'Cataluña', 'Catalunya', 'Extremadura', 'Galicia',
+  'Galiza', 'Madrid', 'Murcia', 'Navarra', 'Nafarroa', 'Euskadi', 'Rioja', 'Valencia', 'València', 'Ceuta', 'Melilla', 'Álava', 'Araba', 'Albacete', 'Alicante',
+  'Alacant', 'Almería', 'Ávila', 'Badajoz', 'Barcelona', 'Bizkaia', 'Vizcaya', 'Burgos', 'Cáceres', 'Cádiz', 'Castellón', 'Castelló', 'Córdoba', 'Cuenca',
+  'Gipuzkoa', 'Guipúzcoa', 'Girona', 'Gerona', 'Granada', 'Guadalajara', 'Huelva', 'Huesca', 'Jaén', 'León', 'Lleida', 'Lérida', 'Lugo', 'Málaga', 'Ourense',
+  'Orense', 'Palencia', 'Pontevedra', 'Salamanca', 'Segovia', 'Sevilla', 'Soria', 'Tarragona', 'Teruel', 'Toledo', 'Valladolid', 'Zamora', 'Zaragoza', 'Coruña',
+  'Tenerife', 'Mallorca', 'Menorca', 'Ibiza', 'Eivissa', 'Formentera', 'Lanzarote', 'Fuerteventura', 'Bilbao', 'Vitoria', 'Gasteiz', 'Pamplona', 'Iruñea',
+  'Donostia', 'Vigo', 'Gijón', 'Oviedo', 'Santander', 'Logroño', 'Mérida', 'Europa', 'África', 'América', 'Asia', 'Oceanía', 'Iberoamérica', 'Francia',
+  'Portugal', 'Alemania', 'Italia', 'Marruecos', 'Argelia', 'Mauritania', 'Túnez', 'Libia', 'Egipto', 'Israel', 'Palestina', 'Gaza', 'Ucrania', 'Rusia',
+  'China', 'Japón', 'India', 'Irán', 'Irak', 'Siria', 'Turquía', 'Grecia', 'Polonia', 'Hungría', 'Rumanía', 'Suecia', 'Noruega', 'Finlandia', 'Dinamarca',
+  'Irlanda', 'Bélgica', 'Holanda', 'Austria', 'Suiza', 'Venezuela', 'Cuba', 'Argentina', 'Chile', 'Colombia', 'Perú', 'Bolivia', 'Ecuador', 'México',
+  'Brasil', 'Uruguay', 'Paraguay', 'Nicaragua', 'Honduras', 'Guatemala', 'Panamá', 'Canadá', 'Senegal', 'Níger', 'Malí', 'Nigeria', 'Sudán', 'Guinea',
+  'Gibraltar', 'Andorra', 'Sáhara',
+]);
+/** Palabras de instituciones, organismos y medios: una frase que las lleva no es una persona. */
+const INSTITUCION = new Set([
+  'Naciones', 'Unidas', 'Unión', 'Europea', 'Europeo', 'Comisión', 'Consejo', 'Parlamento', 'Tribunal', 'Banco', 'Fondo', 'Organización', 'Agencia',
+  'Oficina', 'Instituto', 'Institut', 'Defensor', 'Defensora', 'Cortes', 'Congreso', 'Senado', 'Gobierno', 'Ministerio', 'Junta', 'Generalitat', 'Xunta',
+  'Diputación', 'Cabildo', 'Ayuntamiento', 'Comunidad', 'Guardia', 'Policía', 'Fiscalía', 'Audiencia', 'Autoridad', 'Observatorio', 'Plataforma',
+  'Asociación', 'Confederación', 'Federación', 'Sindicato', 'Cámara', 'Colegio', 'Academia', 'Universidad', 'Fundación', 'Cruz', 'Roja', 'Cáritas', 'Iglesia',
+  'Conferencia', 'Estado', 'Administración', 'Servicio', 'Sistema', 'Red', 'Grupo', 'Foro', 'Consorcio', 'Corporación', 'Sociedad', 'Centro', 'Programa',
+  'Plan', 'Ley', 'Estrategia', 'Pacto', 'Acuerdo', 'Carta', 'Constitución', 'Estatuto', 'Código', 'Directiva', 'Reglamento', 'Informe', 'Encuesta',
+  'Estudio', 'Barómetro', 'Índice', 'Anuario', 'Memoria', 'Boletín', 'Mundial', 'Internacional', 'Nacional', 'General', 'Central', 'Social', 'Económico',
+  'Seguridad', 'Salud', 'Trabajo', 'Empleo', 'Estadística', 'Hacienda', 'Justicia', 'Defensa', 'Interior', 'Poder', 'Real', 'Formación', 'Garantía',
+  'Participación', 'Fiscal', 'Mar', 'Costas', 'Nación', 'Transición', 'Diario', 'Periódico', 'País', 'Mundo', 'Vanguardia', 'Confidencial', 'Razón',
+  'Público', 'Expansión', 'Cadena', 'Radio', 'Televisión', 'Prensa', 'International', 'Institute', 'Office', 'Agency', 'Bank', 'Fund', 'Council',
+  'Commission', 'Union', 'Organization', 'Foundation', 'University', 'Center', 'Centre', 'Forum', 'Network', 'Watch', 'Rights', 'Statistics', 'Monitor',
+  'Survey', 'Report', 'Times', 'Post', 'News', 'Press', 'Journal',
+]);
+/** Artículos que abren el nombre de un medio o de una institución («según El País»), no el de una persona. */
+const ARTICULOS = new Set(['El', 'La', 'Los', 'Las', 'Els', 'Les', 'O', 'A', 'Os', 'As']);
+const esInstitucion = (frase: string) => {
+  const palabras = frase.split(/[\s-]+/u).filter((p) => /^\p{Lu}/u.test(p));
+  return ARTICULOS.has(palabras[0] ?? '') || palabras.some((p) => INSTITUCION.has(p) || LUGARES.has(p));
+};
 const CARGO = String.raw`(?:[Pp]resident[ae]?|[Mm]inistr[oa]|[Cc]onseller[a]?|[Cc]onsejer[oa]|[Ll]ehendakari|[Aa]lcalde(?:sa)?|[Pp]ortavoz|[Ll]íder|[Ss]ecretari[oa] general|[Cc]andidat[oa]|[Dd]iputad[oa]|[Ss]enador[a]?|[Dd]elegad[oa]|[Oo]positor[a]?)`;
 const ACTO = String.raw`(?:[Rr]ueda de prensa|[Cc]omparecencia|[Cc]omunicado|[Ee]ntrevista(?: propia| de \p{Lu}{2,})?)`;
 /** Instituciones y programas con nombre de persona («ayudas Margarita Salas»): no se tocan. */
@@ -126,8 +181,13 @@ const OMITIDO = '[nombre omitido]';
 const RE_ACTO = new RegExp(String.raw`(?<!\p{L})(${ACTO})\s+(?:de|a)\s+${NOMBRE}`, 'gu');
 const RE_REUNION = new RegExp(String.raw`(?<!\p{L})(reunión|encuentro)\s+con\s+${NOMBRE}`, 'gu');
 const RE_CARGO = new RegExp(String.raw`(?<!\p{L})((?:el|la|del|al|els|les)\s+${CARGO})\s+${NOMBRE}`, 'gu');
-const RE_SEGUN = new RegExp(String.raw`(?<!\p{L})([Ss]egún)\s+${PALABRA}(?:\s+${PALABRA}){1,2}`, 'gu');
-const RE_PILA = new RegExp(String.raw`(?<!(?:${ENTIDAD})\s)(?<!\p{L})(?:${PILA.join('|')})(?!\p{L})(?:\s+(?:de\s+|del\s+)?${PALABRA}){1,3}(?:\s+[IVX]+(?!\p{L}))?`, 'gu');
+const RE_SEGUN = new RegExp(String.raw`(?<!\p{L})([Ss]egún)\s+(${PALABRA}(?:\s+${PARTICULA}?${PALABRA}){1,3})`, 'gu');
+const RE_PILA = new RegExp(String.raw`(?<!(?:${ENTIDAD})\s)(?<!\p{L})(?:${PILA.join('|')})(?!\p{L})(?:\s+${PARTICULA}?${PALABRA}){1,3}(?:\s+[IVX]+(?!\p{L}))?`, 'gu');
+/** Apellido suelto tras un gobierno, una etapa o una ley atribuida a alguien («el Gobierno de Apellido»). */
+const RE_GOBIERNO = new RegExp(
+  String.raw`(?<!\p{L})((?:[Gg]obiernos?|[Ee]jecutivo|[Ll]egislación(?: laboral)?|[Rr]eformas?(?: laborale?s?)?|[Ee]tapa|[Ee]ra|[Mm]andato|[Pp]residencia|[Rr]égimen|[Dd]ictadura)\s+(?:de|del))\s+(${PALABRA})(?![\p{L}'’-])(?!\s+${PARTICULA}?\p{Lu})`,
+  'gu',
+);
 const RE_PARRAFO = new RegExp(String.raw`«(${NOMBRE})(?=\s+(?:ha|han|había)\s+\p{Ll}+(?:do|da|to|cho)(?!\p{L}))`, 'gu');
 
 /** Quita nombres de personas de un texto que va al repo público (D-025). */
@@ -138,9 +198,35 @@ export const sinNombres = (texto: string) =>
     .replace(RE_ACTO, '$1')
     .replace(RE_REUNION, '$1')
     .replace(RE_CARGO, `$1 ${OMITIDO}`)
-    .replace(RE_SEGUN, `$1 ${OMITIDO}`)
+    .replace(RE_SEGUN, (m, segun: string, frase: string) => (esInstitucion(frase) ? m : `${segun} ${OMITIDO}`))
     .replace(RE_PILA, OMITIDO)
+    .replace(RE_GOBIERNO, (m, previo: string, palabra: string) => (LUGARES.has(palabra) || INSTITUCION.has(palabra) ? m : `${previo} ${OMITIDO}`))
     .replace(RE_PARRAFO, (m, n: string) => (COMUNES.has(n.split(/\s+/)[0]!) ? m : `«${OMITIDO}`));
+
+const escaparRegExp = (texto: string) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/**
+ * Aplica la revisión privada de nombres: en cada registro y campo señalado, el texto pasa a «[nombre omitido]».
+ * Falla si el registro no existe o ya no contiene el texto, para que la lista no se quede vieja. Los mensajes
+ * de error dan el archivo, el registro y el campo, nunca el nombre.
+ */
+export function aplicarRevision(archivos: Record<string, unknown>, revision: RevisionNombres | undefined) {
+  for (const r of revision?.omitir ?? []) {
+    const contenido = archivos[r.archivo];
+    const listas = contenido && typeof contenido === 'object' ? Object.values(contenido).filter((v): v is Record<string, unknown>[] => Array.isArray(v)) : [];
+    const registro = listas.flat().find((x) => x && typeof x === 'object' && x.id === r.id);
+    if (!registro) throw new Error(`Revisión de nombres: no encuentro ${r.archivo} ${r.id}.`);
+    const claves = r.campo.split('.');
+    let padre: Record<string, unknown> | undefined = registro;
+    for (const c of claves.slice(0, -1)) padre = padre?.[c] as Record<string, unknown> | undefined;
+    const ultima = claves.at(-1)!;
+    const valor = padre?.[ultima];
+    const patron = new RegExp(`(?<![\\p{L}\\p{N}])${escaparRegExp(r.texto)}(?![\\p{L}\\p{N}])`, 'gu');
+    if (!padre || typeof valor !== 'string' || !patron.test(valor)) {
+      throw new Error(`Revisión de nombres: ${r.archivo} ${r.id} ${r.campo} ya no contiene el texto que hay que omitir.`);
+    }
+    padre[ultima] = valor.replace(patron, OMITIDO);
+  }
+}
 const fechaValida = (f: string) => /^\d{4}-\d{2}-\d{2}$/.test(f);
 const recortar = (texto: string, maximo: number, avisos: { recortes: number }) => {
   if (texto.length <= maximo) return texto;
@@ -364,6 +450,7 @@ export function migrar(entrada: Entrada): Salida {
     'fuentes.json': { meta: meta('fuentes', fechaResultados), fuentes: [...fuentes.values()].sort(porId) },
     'legislatura.json': legislatura,
   };
+  aplicarRevision(archivos, entrada.revisionNombres);
   return { archivos, informe: informe(archivos, avisos) };
 }
 
@@ -445,6 +532,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     opciones,
     congreso: leer(path.join(RAIZ, 'fuentes/resultados-29n/congreso.csv')),
     generales: leer(path.join(RAIZ, 'fuentes/resultados-29n/generales.csv')),
+    ...(fs.existsSync(path.join(paquete, 'revision-nombres.json'))
+      ? { revisionNombres: JSON.parse(leer(path.join(paquete, 'revision-nombres.json'))) as RevisionNombres }
+      : {}),
   });
   validar(salida.archivos);
   const destino = (nombre: string) => path.join(RAIZ, 'data', nombre);
