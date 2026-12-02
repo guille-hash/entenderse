@@ -6,9 +6,11 @@ import {
   aplicarRevision,
   aprobacionDe,
   ARCHIVOS_PERMITIDOS,
+  comprobarResultado,
   comprobarRevision,
   generar,
   huellaPaquete,
+  huellaTexto,
   leerCsv,
   migrar,
   RUTA_APROBADA,
@@ -227,10 +229,15 @@ describe('migración del 29-N', () => {
       seParaSinTocar(/Falta la revisión aprobada/);
       aprobar({ paquete: huella, lugares: 'nada' });
       seParaSinTocar(/aprobada está mal formada/);
-      aprobar({ paquete: 'huella-de-otro-paquete', lugares: [] });
+      // El formato anterior (solo lugares, sin la huella del resultado) ya no vale.
+      aprobar({ paquete: huella, lugares: ['medidas.json M-1 resumen'] });
+      seParaSinTocar(/aprobada está mal formada/);
+      aprobar({ paquete: huella, lugares: { 'medidas.json M-1 resumen': 'no-es-una-huella' } });
+      seParaSinTocar(/aprobada está mal formada/);
+      aprobar({ paquete: 'huella-de-otro-paquete', lugares: {} });
       seParaSinTocar(/aprobada .*otra versión del paquete/);
       fs.rmSync(rutaRevision);
-      aprobar({ paquete: huella, lugares: [] });
+      aprobar({ paquete: huella, lugares: {} });
       seParaSinTocar(/Falta la revisión privada de nombres/);
       fs.writeFileSync(rutaRevision, '{ esto no es JSON');
       seParaSinTocar(/mal formada/);
@@ -248,13 +255,14 @@ describe('migración del 29-N', () => {
         { archivo: 'medidas.json', id: 'M-1', campo: 'resumen', texto: 'Uno' },
         { archivo: 'enunciados.json', id: 'AF001', campo: 'argumentos.enContra', texto: 'Dos' },
       ];
-      aprobar(aprobacionDe({ paquete: huella, omitir: dos }));
+      const conHuella = (omitir: typeof dos) => ({ paquete: huella, lugares: Object.fromEntries(omitir.map((o) => [`${o.archivo} ${o.id} ${o.campo}`, 'a'.repeat(64)])) });
+      aprobar(conHuella(dos));
       fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: dos.slice(0, 1) }));
       seParaSinTocar(/no coincide con la aprobada: 1 supresiones aprobadas que faltan \(enunciados\.json AF001 argumentos\.enContra\)/);
       fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [] }));
       seParaSinTocar(/no coincide con la aprobada: 2 supresiones aprobadas que faltan/);
       // Una supresión sin aprobar o repetida tampoco pasa; los mensajes nunca llevan el texto.
-      aprobar(aprobacionDe({ paquete: huella, omitir: dos.slice(0, 1) }));
+      aprobar(conHuella(dos.slice(0, 1)));
       fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: dos }));
       seParaSinTocar(/1 sin aprobar/);
       fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [dos[0], dos[0]] }));
@@ -264,8 +272,27 @@ describe('migración del 29-N', () => {
       } catch (e) {
         expect((e as Error).message).not.toMatch(/Uno|Dos/);
       }
+      // Cuarta revisión del PR #28: la supresión aprobada se cambia por otra palabra del mismo campo, o se recorta
+      // una expresión de varias palabras. El lugar sigue siendo el aprobado, pero el campo resultante no.
+      const buena = { archivo: 'medidas.json', id: 'M-A-001', campo: 'resumen', texto: 'medida inventada' };
+      const conBuena = migrar({ ...entrada, revisionNombres: { paquete: huella, omitir: [buena] } }).archivos as Record<string, any>;
+      expect(conBuena['medidas.json'].medidas.find((m: { id: string }) => m.id === 'M-A-001').resumen).toBe('Una [nombre omitido].');
+      aprobar(aprobacionDe({ paquete: huella, omitir: [buena] }, conBuena));
+      for (const cambiada of ['Una', 'medida', 'inventada']) {
+        fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [{ ...buena, texto: cambiada }] }));
+        seParaSinTocar(/no coincide con el aprobado en 1 campos \(medidas\.json M-A-001 resumen\)/);
+        expect(() => generar({ raiz, paquete: carpetaPaquete, comprobar: true })).toThrow(/no coincide con el aprobado/);
+      }
+      // Con la revisión aprobada sí genera, y el campo escrito tiene la huella aprobada.
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [buena] }));
+      expect(generar({ raiz, paquete: carpetaPaquete }).escritos).toBeGreaterThan(0);
+      const escrita = JSON.parse(fs.readFileSync(centinela, 'utf8')).medidas.find((m: { id: string }) => m.id === 'M-A-001').resumen;
+      expect(huellaTexto(escrita)).toBe(JSON.parse(fs.readFileSync(path.join(raiz, RUTA_APROBADA), 'utf8')).lugares['medidas.json M-A-001 resumen']);
+      fs.writeFileSync(centinela, 'sin tocar');
+      for (const n of fs.readdirSync(path.join(raiz, 'data'))) if (n !== 'medidas.json') fs.rmSync(path.join(raiz, 'data', n));
+      fs.rmSync(path.join(raiz, 'factory', 'informes'), { recursive: true, force: true });
       // Control positivo: un paquete cuya revisión aprobada está vacía sigue funcionando.
-      aprobar({ paquete: huella, lugares: [] });
+      aprobar({ paquete: huella, lugares: {} });
       fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [] }));
       expect(generar({ raiz, paquete: carpetaPaquete, comprobar: true }).distintos).toContain('medidas.json');
       expect(fs.readFileSync(centinela, 'utf8')).toBe('sin tocar');
@@ -275,6 +302,26 @@ describe('migración del 29-N', () => {
     } finally {
       fs.rmSync(raiz, { recursive: true, force: true });
     }
+  });
+
+  it('el resultado aprobado se compara campo a campo y el error no da textos (cuarta revisión del PR #28)', () => {
+    const archivos = { 'medidas.json': { medidas: [{ id: 'M-1', resumen: 'Ficha Ámbar en el registro' }] } };
+    const revision = { paquete: 'h', omitir: [{ archivo: 'medidas.json', id: 'M-1', campo: 'resumen', texto: 'Ficha Ámbar' }] };
+    const buena = structuredClone(archivos);
+    aplicarRevision(buena, revision);
+    const aprobada = aprobacionDe(revision, buena);
+    expect(aprobada.lugares).toEqual({ 'medidas.json M-1 resumen': huellaTexto('[nombre omitido] en el registro') });
+    comprobarResultado(buena, aprobada);
+    const cambiada = structuredClone(archivos);
+    aplicarRevision(cambiada, { paquete: 'h', omitir: [{ ...revision.omitir[0]!, texto: 'Ficha' }] });
+    expect(cambiada['medidas.json'].medidas[0]!.resumen).toBe('[nombre omitido] Ámbar en el registro');
+    expect(() => comprobarResultado(cambiada, aprobada)).toThrow(/no coincide con el aprobado en 1 campos \(medidas\.json M-1 resumen\)/);
+    try {
+      comprobarResultado(cambiada, aprobada);
+    } catch (e) {
+      expect((e as Error).message).not.toMatch(/Ámbar|Ficha/);
+    }
+    expect(() => comprobarResultado(cambiada, { paquete: 'h', lugares: { 'medidas.json M-9 resumen': 'a'.repeat(64) } })).toThrow(/no encuentro medidas\.json M-9/);
   });
 
   it('la huella cambia con el paquete y la revisión se comprueba antes de usarla', () => {

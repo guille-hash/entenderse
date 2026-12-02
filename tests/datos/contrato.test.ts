@@ -17,7 +17,7 @@ import {
 } from '../../data/schemas/contrato.ts';
 import { esquemasJson } from '../../data/schemas/exportar.ts';
 import { comprobarIntegridad, type Conjunto } from '../../data/schemas/integridad.ts';
-import { sinNombres } from '../../factory/migrar-29n.ts';
+import { huellaCampo, RUTA_APROBADA, sinNombres } from '../../factory/migrar-29n.ts';
 
 // Contrato de datos (C-101): todo archivo de datos valida contra su esquema y cuadra con los demás.
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
@@ -168,6 +168,15 @@ describe('contrato de datos: datos reales y contenidos', () => {
     for (const id of medidas) expect(String(registro('medidas.json', 'medidas', id)?.resumen ?? '').includes('[nombre omitido]'), id).toBe(true);
     const enContra = (registro('enunciados.json', 'enunciados', 'AF083')?.argumentos as { enContra?: string } | undefined)?.enContra ?? '';
     expect(enContra.includes('[nombre omitido]'), 'AF083').toBe(true);
+  });
+
+  it('cada campo de la revisión privada aprobada está en data/ tal como se aprobó (cuarta revisión del PR #28)', () => {
+    // La aprobación pública guarda la huella del campo ya suprimido: se comprueba contra data/ sin el paquete
+    // privado, y una supresión cambiada o recortada no pasa aunque deje el marcador. Sin imprimir textos.
+    const aprobada = leer(path.join(RAIZ, RUTA_APROBADA)) as { lugares: Record<string, string> };
+    const archivos = Object.fromEntries(fs.readdirSync(path.join(RAIZ, 'data')).filter((n) => n.endsWith('.json')).map((n) => [n, leer(path.join(RAIZ, 'data', n))]));
+    expect(Object.keys(aprobada.lugares).length).toBeGreaterThan(0);
+    for (const [lugar, huella] of Object.entries(aprobada.lugares)) expect(huellaCampo(archivos, lugar) === huella, lugar).toBe(true);
   });
 });
 

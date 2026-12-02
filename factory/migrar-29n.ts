@@ -12,13 +12,14 @@
  *   falla si data/ no coincide con lo que se generaría.
  * - Sin la revisión privada de nombres de esta versión del paquete (manual29n/revision-nombres.json,
  *   con su huella) y sin que lleve exactamente las supresiones aprobadas en público
- *   (factory/revision-nombres.aprobada.json: huella y lugares, nunca textos), no genera nada
+ *   (factory/revision-nombres.aprobada.json: huella, lugares y huella de cada campo resultante,
+ *   nunca textos), con cada campo exactamente como se aprobó, no genera nada
  *   y no toca data/ (C-118).
  *
  * Uso: node factory/migrar-29n.ts [--paquete <carpeta manual29n>] [--comprobar | --huella | --aprobar]
  *      (por defecto, ENTENDERSE_FUENTES o ../entenderse-fuentes, y su carpeta manual29n;
  *      --huella escribe la huella del paquete, para la revisión de nombres;
- *      --aprobar, tras revisarla a mano, deja su huella y sus lugares en la aprobación pública)
+ *      --aprobar, tras revisarla a mano, deja su huella, sus lugares y la huella de cada campo resultante en la aprobación pública)
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -212,6 +213,18 @@ export const sinNombres = (texto: string) =>
     .replace(RE_GOBIERNO, (m, previo: string, palabra: string) => (LUGARES.has(palabra) || INSTITUCION.has(palabra) ? m : `${previo} ${OMITIDO}`))
     .replace(RE_PARRAFO, (m, n: string) => (COMUNES.has(n.split(/\s+/)[0]!) ? m : `«${OMITIDO}`));
 
+/** Localiza un campo («a.b») de un registro por archivo e id; falla sin dar textos si el registro no existe. */
+function campoDe(archivos: Record<string, unknown>, lugar: { archivo: string; id: string; campo: string }) {
+  const contenido = archivos[lugar.archivo];
+  const listas = contenido && typeof contenido === 'object' ? Object.values(contenido).filter((v): v is Record<string, unknown>[] => Array.isArray(v)) : [];
+  const registro = listas.flat().find((x) => x && typeof x === 'object' && x.id === lugar.id);
+  if (!registro) throw new Error(`Revisión de nombres: no encuentro ${lugar.archivo} ${lugar.id}.`);
+  const claves = lugar.campo.split('.');
+  let padre: Record<string, unknown> | undefined = registro;
+  for (const c of claves.slice(0, -1)) padre = padre?.[c] as Record<string, unknown> | undefined;
+  const ultima = claves.at(-1)!;
+  return { padre, ultima, valor: padre?.[ultima] };
+}
 const escaparRegExp = (texto: string) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /**
  * Aplica la revisión privada de nombres: en cada registro y campo señalado, el texto pasa a «[nombre omitido]».
@@ -220,15 +233,7 @@ const escaparRegExp = (texto: string) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\
  */
 export function aplicarRevision(archivos: Record<string, unknown>, revision: RevisionNombres | undefined) {
   for (const r of revision?.omitir ?? []) {
-    const contenido = archivos[r.archivo];
-    const listas = contenido && typeof contenido === 'object' ? Object.values(contenido).filter((v): v is Record<string, unknown>[] => Array.isArray(v)) : [];
-    const registro = listas.flat().find((x) => x && typeof x === 'object' && x.id === r.id);
-    if (!registro) throw new Error(`Revisión de nombres: no encuentro ${r.archivo} ${r.id}.`);
-    const claves = r.campo.split('.');
-    let padre: Record<string, unknown> | undefined = registro;
-    for (const c of claves.slice(0, -1)) padre = padre?.[c] as Record<string, unknown> | undefined;
-    const ultima = claves.at(-1)!;
-    const valor = padre?.[ultima];
+    const { padre, ultima, valor } = campoDe(archivos, r);
     const patron = new RegExp(`(?<![\\p{L}\\p{N}])${escaparRegExp(r.texto)}(?![\\p{L}\\p{N}])`, 'gu');
     if (!padre || typeof valor !== 'string' || !patron.test(valor)) {
       throw new Error(`Revisión de nombres: ${r.archivo} ${r.id} ${r.campo} ya no contiene el texto que hay que omitir.`);
@@ -537,20 +542,62 @@ export function huellaPaquete(paquete: Readonly<Record<ArchivoPaquete, string>>)
 
 /**
  * Lo aprobado en público de la revisión privada (factory/revision-nombres.aprobada.json): la huella del paquete
- * revisado y dónde va cada supresión (archivo, registro y campo), nunca el texto. Los lugares ya se ven en data/
- * como «[nombre omitido]», así que no revelan nada; sirven para que una copia truncada de la revisión no pase.
+ * revisado y, por cada supresión, su lugar (archivo, registro y campo) con la huella sha256 del campo público
+ * ya suprimido, nunca el texto omitido. El campo resultante está en data/, así que nada de esto revela nada:
+ * el lugar impide que una copia truncada de la revisión pase, y la huella del resultado, que una supresión
+ * cambiada por otra palabra del mismo campo deje el nombre (cuarta revisión del PR #28). Cualquiera puede
+ * comprobar la huella contra data/ sin el paquete privado (tests/datos/contrato.test.ts).
  */
 export interface RevisionAprobada {
   paquete: string;
-  lugares: string[];
+  /** «archivo id campo» → sha256 del campo tal como queda en data/. */
+  lugares: Record<string, string>;
+}
+
+/** sha256 de un texto, en hexadecimal. */
+export const huellaTexto = (texto: string) => createHash('sha256').update(texto, 'utf8').digest('hex');
+
+/** Lugar «archivo id campo» a sus partes. */
+const partesDe = (lugar: string) => {
+  const [archivo = '', id = '', campo = ''] = lugar.split(' ');
+  return { archivo, id, campo };
+};
+
+/** Huella del campo de un lugar en unos archivos ya generados; undefined si el campo no es un texto. */
+export function huellaCampo(archivos: Record<string, unknown>, lugar: string): string | undefined {
+  const { valor } = campoDe(archivos, partesDe(lugar));
+  return typeof valor === 'string' ? huellaTexto(valor) : undefined;
 }
 
 /** Lugar de una supresión: «archivo id campo». */
 export const lugarDe = (o: { archivo: string; id: string; campo: string }) => `${o.archivo} ${o.id} ${o.campo}`;
 
-/** Lo que se aprueba en público de una revisión privada: su huella y sus lugares, ordenados. */
-export function aprobacionDe(revision: RevisionNombres): RevisionAprobada {
-  return { paquete: revision.paquete, lugares: revision.omitir.map(lugarDe).sort() };
+/**
+ * Lo que se aprueba en público de una revisión privada: su huella y sus lugares, ordenados, con la huella del
+ * campo resultante en los archivos ya generados con esa revisión.
+ */
+export function aprobacionDe(revision: RevisionNombres, archivos: Record<string, unknown>): RevisionAprobada {
+  const lugares: Record<string, string> = {};
+  for (const lugar of revision.omitir.map(lugarDe).sort()) {
+    const huella = huellaCampo(archivos, lugar);
+    if (!huella) throw new Error(`Revisión de nombres: ${lugar} no es un texto.`);
+    lugares[lugar] = huella;
+  }
+  return { paquete: revision.paquete, lugares };
+}
+
+/**
+ * Comprueba, antes de escribir nada, que cada campo aprobado sale exactamente como se aprobó. Una supresión
+ * cambiada por otra palabra del mismo campo, o recortada, da otro texto y para la generación. El mensaje da el
+ * lugar, nunca el texto.
+ */
+export function comprobarResultado(archivos: Record<string, unknown>, aprobada: RevisionAprobada) {
+  const distintos = Object.entries(aprobada.lugares)
+    .filter(([lugar, huella]) => huellaCampo(archivos, lugar) !== huella)
+    .map(([lugar]) => lugar);
+  if (distintos.length) {
+    throw new Error(`El resultado de la revisión de nombres no coincide con el aprobado en ${distintos.length} campos (${distintos.join('; ')}): revisa la privada y apruébala de nuevo (--aprobar).`);
+  }
 }
 
 /**
@@ -568,8 +615,9 @@ export function comprobarRevision(revision: unknown, huella: string, aprobada?: 
   if (aprobada) {
     if (aprobada.paquete !== huella) throw new Error('La revisión aprobada (factory/revision-nombres.aprobada.json) es de otra versión del paquete: revisa la privada y apruébala de nuevo (--aprobar).');
     const tiene = new Set(r.omitir.map(lugarDe));
-    const faltan = aprobada.lugares.filter((l) => !tiene.has(l));
-    const sobran = [...tiene].filter((l) => !aprobada.lugares.includes(l));
+    const aprobados = Object.keys(aprobada.lugares);
+    const faltan = aprobados.filter((l) => !tiene.has(l));
+    const sobran = [...tiene].filter((l) => !aprobados.includes(l));
     if (faltan.length || sobran.length || tiene.size !== r.omitir.length) {
       throw new Error(
         `La revisión privada de nombres no coincide con la aprobada: ${faltan.length} supresiones aprobadas que faltan${faltan.length ? ` (${faltan.join('; ')})` : ''}, ${sobran.length} sin aprobar${sobran.length ? ` (${sobran.join('; ')})` : ''}${tiene.size !== r.omitir.length ? ', y lugares repetidos' : ''}.`,
@@ -589,8 +637,17 @@ export function leerAprobada(raiz: string): RevisionAprobada {
   } catch {
     throw new Error('La revisión aprobada está mal formada: no es un JSON válido.');
   }
-  if (!a || typeof a.paquete !== 'string' || !Array.isArray(a.lugares) || !a.lugares.every((l) => typeof l === 'string' && l !== '')) {
-    throw new Error('La revisión aprobada está mal formada: hace falta {paquete, lugares: ["archivo id campo"]}.');
+  const lugares = a?.lugares;
+  const lugarValido = (l: string) => l.split(' ').length === 3 && !l.split(' ').includes('');
+  if (
+    !a ||
+    typeof a.paquete !== 'string' ||
+    !lugares ||
+    typeof lugares !== 'object' ||
+    Array.isArray(lugares) ||
+    !Object.entries(lugares).every(([l, h]) => lugarValido(l) && typeof h === 'string' && /^[0-9a-f]{64}$/.test(h))
+  ) {
+    throw new Error('La revisión aprobada está mal formada: hace falta {paquete, lugares: {"archivo id campo": "sha256 del campo resultante"}}.');
   }
   return a as RevisionAprobada;
 }
@@ -607,12 +664,8 @@ export interface OpcionesGenerar {
   comprobar?: boolean;
 }
 
-/**
- * Genera data/ desde el paquete privado. Antes de escribir nada exige la revisión privada de nombres de esta
- * versión del paquete, con exactamente las supresiones aprobadas en factory/revision-nombres.aprobada.json: si
- * falta, está mal formada, es de otra versión o le falta o sobra una supresión, se para sin tocar los destinos.
- */
-export function generar({ raiz, paquete, comprobar = false }: OpcionesGenerar): { distintos: string[]; escritos: number } {
+/** Lee la revisión privada, la comprueba (contra la aprobada si se da) y migra el paquete, sin escribir nada. */
+function preparar(raiz: string, paquete: string, aprobada?: RevisionAprobada): { salida: Salida; revision: RevisionNombres } {
   const archivosPaquete = leerPaquete(paquete);
   const rutaRevision = path.join(paquete, 'revision-nombres.json');
   if (!fs.existsSync(rutaRevision)) throw new Error('Falta la revisión privada de nombres (manual29n/revision-nombres.json): sin ella no se genera data/ (C-118).');
@@ -622,7 +675,7 @@ export function generar({ raiz, paquete, comprobar = false }: OpcionesGenerar): 
   } catch {
     throw new Error('La revisión privada de nombres está mal formada: no es un JSON válido.');
   }
-  const revisionNombres = comprobarRevision(bruta, huellaPaquete(archivosPaquete), leerAprobada(raiz));
+  const revision = comprobarRevision(bruta, huellaPaquete(archivosPaquete), aprobada);
   const leer = (ruta: string) => fs.readFileSync(ruta, 'utf8');
   const salida = migrar({
     paquete: archivosPaquete,
@@ -632,9 +685,35 @@ export function generar({ raiz, paquete, comprobar = false }: OpcionesGenerar): 
     },
     congreso: leer(path.join(raiz, 'fuentes/resultados-29n/congreso.csv')),
     generales: leer(path.join(raiz, 'fuentes/resultados-29n/generales.csv')),
-    revisionNombres,
+    revisionNombres: revision,
   });
   validar(salida.archivos);
+  return { salida, revision };
+}
+
+/**
+ * Aprueba en público la revisión privada tal como está: su huella, sus lugares y la huella de cada campo
+ * resultante. Solo tras revisar a mano la lista privada.
+ */
+export function aprobar(raiz: string, paquete: string): RevisionAprobada {
+  const { salida, revision } = preparar(raiz, paquete);
+  const aprobada = aprobacionDe(revision, salida.archivos);
+  fs.mkdirSync(path.join(raiz, path.dirname(RUTA_APROBADA)), { recursive: true });
+  fs.writeFileSync(path.join(raiz, RUTA_APROBADA), `${JSON.stringify(aprobada, null, 2)}\n`);
+  return aprobada;
+}
+
+/**
+ * Genera data/ desde el paquete privado. Antes de escribir nada exige la revisión privada de nombres de esta
+ * versión del paquete, con exactamente las supresiones aprobadas en factory/revision-nombres.aprobada.json: si
+ * falta, está mal formada, es de otra versión o le falta o sobra una supresión, se para sin tocar los destinos.
+ * Tampoco escribe si algún campo aprobado no sale exactamente con la huella aprobada.
+ */
+export function generar({ raiz, paquete, comprobar = false }: OpcionesGenerar): { distintos: string[]; escritos: number } {
+  const aprobada = leerAprobada(raiz);
+  const { salida } = preparar(raiz, paquete, aprobada);
+  comprobarResultado(salida.archivos, aprobada);
+  const leer = (ruta: string) => fs.readFileSync(ruta, 'utf8');
   const destino = (nombre: string) => path.join(raiz, 'data', nombre);
   const texto = (d: unknown) => `${JSON.stringify(d, null, 2)}\n`;
   const rutaInforme = path.join(raiz, 'factory/informes/cobertura-29n.md');
@@ -662,11 +741,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     if (args.includes('--huella')) {
       console.log(huellaPaquete(leerPaquete(paquete)));
     } else if (args.includes('--aprobar')) {
-      // Solo tras revisar a mano la lista privada: deja en público su huella y sus lugares, nunca los textos.
-      const revision = comprobarRevision(JSON.parse(fs.readFileSync(path.join(paquete, 'revision-nombres.json'), 'utf8')), huellaPaquete(leerPaquete(paquete)));
-      fs.writeFileSync(path.join(RAIZ, RUTA_APROBADA), `${JSON.stringify(aprobacionDe(revision), null, 2)}
-`);
-      console.log(`Aprobadas ${revision.omitir.length} supresiones en ${RUTA_APROBADA}.`);
+      // Solo tras revisar a mano la lista privada: deja en público su huella, sus lugares y la huella de cada campo resultante, nunca los textos.
+      const aprobada = aprobar(RAIZ, paquete);
+      console.log(`Aprobadas ${Object.keys(aprobada.lugares).length} supresiones en ${RUTA_APROBADA}.`);
     } else if (args.includes('--comprobar')) {
       const { distintos } = generar({ raiz: RAIZ, paquete, comprobar: true });
       if (distintos.length) {
