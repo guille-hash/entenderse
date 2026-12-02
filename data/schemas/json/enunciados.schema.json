@@ -1,0 +1,352 @@
+{
+  "title": "Entenderse · enunciados",
+  "description": "Contrato de datos 0.2.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano. Este JSON Schema comprueba la forma, pero no las reglas entre campos (un vacío no es un 0, el voto vale como mucho ±1, una respuesta por caso…): esas solo las comprueban el contrato Zod y npm run check.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "meta": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "ejes",
+            "candidaturas",
+            "enunciados",
+            "posiciones",
+            "casos",
+            "situaciones",
+            "textos",
+            "fuentes",
+            "versiones",
+            "legislatura",
+            "terminos-vetados",
+            "medidas",
+            "registro",
+            "resultado"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión de este archivo."
+        },
+        "contrato": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión del contrato con la que valida."
+        },
+        "fecha": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "description": "Fecha AAAA-MM-DD."
+        },
+        "generadoPor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+          "description": "Script de factory/ que lo genera, o «a mano» en content/."
+        },
+        "datosDeEjemplo": {
+          "type": "boolean",
+          "description": "true solo en data/ejemplo/: datos inventados."
+        },
+        "aviso": {
+          "description": "Aviso que la web enseña con estos datos.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        }
+      },
+      "required": [
+        "tipo",
+        "version",
+        "contrato",
+        "fecha",
+        "generadoPor",
+        "datosDeEjemplo"
+      ],
+      "additionalProperties": false
+    },
+    "enunciados": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
+            "description": "Enunciado: AF### y A-Dxx-yy del manual, EN### nuevos y VT#### de votaciones."
+          },
+          "texto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "temaId": {
+            "type": "string",
+            "pattern": "^T\\d{2}$",
+            "description": "Tema: T01…T15."
+          },
+          "ejeId": {
+            "type": "string",
+            "pattern": "^D\\d{2}$",
+            "description": "Eje del codebook: D01…D11."
+          },
+          "direccion": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": -1
+              }
+            ],
+            "description": "+1: estar de acuerdo empuja hacia +2; −1: hacia −2."
+          },
+          "ejeSecundario": {
+            "type": "object",
+            "properties": {
+              "ejeId": {
+                "type": "string",
+                "pattern": "^D\\d{2}$",
+                "description": "Eje del codebook: D01…D11."
+              },
+              "direccion": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "const": 1
+                  },
+                  {
+                    "type": "number",
+                    "const": -1
+                  }
+                ],
+                "description": "+1: estar de acuerdo empuja hacia +2; −1: hacia −2."
+              },
+              "peso": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "ejeId",
+              "direccion",
+              "peso"
+            ],
+            "additionalProperties": false
+          },
+          "origen": {
+            "type": "string",
+            "enum": [
+              "manual29n",
+              "votacion",
+              "nuevo"
+            ]
+          },
+          "fuentes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fuenteId": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
+                  "description": "Fuente: AFI-#### del manual y F-#### nuevas."
+                },
+                "localizador": {
+                  "description": "Página, artículo, votación…",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                "cita": {
+                  "description": "Fragmento literal breve.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                }
+              },
+              "required": [
+                "fuenteId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "explicacion": {
+            "description": "Qué está en juego, en términos neutrales.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "argumentos": {
+            "description": "La mejor razón a favor y en contra, con el mismo molde.",
+            "type": "object",
+            "properties": {
+              "aFavor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              },
+              "enContra": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              }
+            },
+            "required": [
+              "aFavor",
+              "enContra"
+            ],
+            "additionalProperties": false
+          },
+          "contexto": {
+            "description": "Contexto para entender el enunciado (test del 29-N).",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "opcionesRazonadas": {
+            "description": "Respuestas razonadas del test del 29-N, de −2 (muy en contra) a +2 (muy a favor).",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "valor": {
+                  "type": "integer",
+                  "minimum": -2,
+                  "maximum": 2
+                },
+                "texto": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 600,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                }
+              },
+              "required": [
+                "valor",
+                "texto"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "test29n": {
+            "description": "Número en el test de 40 del 29-N.",
+            "type": "object",
+            "properties": {
+              "numero": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40
+              }
+            },
+            "required": [
+              "numero"
+            ],
+            "additionalProperties": false
+          },
+          "procedencia": {
+            "description": "Si lo redactó una IA, su validación humana.",
+            "type": "object",
+            "properties": {
+              "codificacion": {
+                "type": "string",
+                "enum": [
+                  "humana",
+                  "ia"
+                ]
+              },
+              "modelos": {
+                "description": "Qué IA codificó y en qué fase (p. ej., «manual A: Claude»).",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                }
+              },
+              "validacion": {
+                "type": "object",
+                "properties": {
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "pendiente",
+                      "validada",
+                      "corregida",
+                      "rechazada"
+                    ]
+                  },
+                  "rol": {
+                    "description": "Quién valida: una persona, por su rol y nunca por su nombre. Una IA no valida lo que codifica otra IA (D-017).",
+                    "type": "string",
+                    "enum": [
+                      "politologo",
+                      "panel",
+                      "abogado"
+                    ]
+                  },
+                  "fecha": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                    "description": "Fecha AAAA-MM-DD."
+                  },
+                  "nota": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                  }
+                },
+                "required": [
+                  "estado"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "codificacion",
+              "validacion"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "texto",
+          "temaId",
+          "ejeId",
+          "direccion",
+          "origen",
+          "fuentes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "meta",
+    "enunciados"
+  ],
+  "additionalProperties": false
+}

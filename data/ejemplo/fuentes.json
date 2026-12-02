@@ -1,0 +1,55 @@
+{
+  "meta": {
+    "tipo": "fuentes",
+    "version": "0.1.0",
+    "contrato": "0.2.0",
+    "fecha": "2026-12-01",
+    "generadoPor": "a mano (datos de ejemplo de C-101)",
+    "datosDeEjemplo": true,
+    "aviso": "Datos de ejemplo inventados: no se parecen a ninguna candidatura real."
+  },
+  "fuentes": [
+    {
+      "id": "F-0001",
+      "titulo": "Programa de ejemplo de la Lista Alfa",
+      "tipo": "programa",
+      "url": "https://example.org/alfa",
+      "fechaConsulta": "2026-12-01"
+    },
+    {
+      "id": "F-0002",
+      "titulo": "Programa de ejemplo de la Lista Beta",
+      "tipo": "programa",
+      "url": "https://example.org/beta",
+      "fechaConsulta": "2026-12-01"
+    },
+    {
+      "id": "F-0003",
+      "titulo": "Programa de ejemplo de la Lista Gamma",
+      "tipo": "programa",
+      "url": "https://example.org/gamma",
+      "fechaConsulta": "2026-12-01"
+    },
+    {
+      "id": "F-0004",
+      "titulo": "Actas de ejemplo del pleno",
+      "tipo": "votacion",
+      "url": "https://example.org/actas",
+      "fechaConsulta": "2026-12-01"
+    },
+    {
+      "id": "F-0005",
+      "titulo": "Resultados de ejemplo",
+      "tipo": "oficial",
+      "url": "https://example.org/resultados",
+      "fechaConsulta": "2026-12-01"
+    },
+    {
+      "id": "F-0006",
+      "titulo": "Programa de ejemplo de la Lista Delta",
+      "tipo": "programa",
+      "url": "https://example.org/delta",
+      "fechaConsulta": "2026-12-01"
+    }
+  ]
+}

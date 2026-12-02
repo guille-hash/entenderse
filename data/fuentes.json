@@ -1,0 +1,1005 @@
+{
+  "meta": {
+    "tipo": "fuentes",
+    "version": "0.1.0",
+    "contrato": "0.2.0",
+    "fecha": "2026-12-01",
+    "generadoPor": "factory/migrar-29n.ts",
+    "datosDeEjemplo": false
+  },
+  "fuentes": [
+    {
+      "id": "F-BOE-A-2026-16353",
+      "titulo": "Reforma del Reglamento del Congreso (BOE núm. 183, de 28-jul-2026), que entra en vigor «en la XVI legislatura»",
+      "tipo": "oficial",
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-16353",
+      "fechaConsulta": "2026-12-01"
+    },
+    {
+      "id": "F-BOE-A-2026-20742",
+      "titulo": "Real Decreto 806/2026, de 5 de octubre, de disolución y convocatoria (BOE núm. 248), art. 5: sesiones constitutivas",
+      "tipo": "oficial",
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20742",
+      "fechaConsulta": "2026-12-01"
+    },
+    {
+      "id": "F-BOE-A-2026-23103",
+      "titulo": "Candidaturas proclamadas para el Congreso y el Senado (BOE núm. 273, de 3-nov-2026)",
+      "tipo": "oficial",
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+      "fechaConsulta": "2026-12-01"
+    },
+    {
+      "id": "F-DOC-042E8DA39561D200",
+      "titulo": "Programa electoral de Soria ¡Ya!: «Soria ¡Sí!»",
+      "tipo": "programa",
+      "url": "https://soriaya.org/wp-content/uploads/2026/11/ProgramaGenerales_26.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "042e8da39561d2008db48e78a6b72fb9309f334038a1d0af67791ceb983c3e9d"
+    },
+    {
+      "id": "F-DOC-065ABF6720BE2F7B",
+      "titulo": "Programa electoral de VOX: «Es sentido común»",
+      "tipo": "programa",
+      "url": "https://www.voxespana.es/wp-content/uploads/2026/11/Programa-completo-A5-1.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "065abf6720be2f7b19b8e911920c2ee2ce5c2059d0ae8bf09770bc790ed11b65"
+    },
+    {
+      "id": "F-DOC-073425B9522DA776",
+      "titulo": "Programa electoral de SALF: «Contrato electoral»",
+      "tipo": "programa",
+      "url": "https://www.seacabolafiesta.com/SALF_Contrato_Electoral_29N.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "073425b9522da77608a0399923c2e0d3b9153776e8a0436ac8f0aea794b7893b"
+    },
+    {
+      "id": "F-DOC-086211FB272F0EEC",
+      "titulo": "Programa electoral de PODEMOS: «Documento electoral de PODEMOS»",
+      "tipo": "programa",
+      "url": "https://podemos.info/wp-content/uploads/2026/11/29N-programa-Podemos.-Paz-casa-y-trabajo.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "086211fb272f0eeceddfa630796e58e5f4910e81efb0385a43b563a2e3f097fb"
+    },
+    {
+      "id": "F-DOC-1A169621DEC2EB2F",
+      "titulo": "Programa electoral de CHA-FA: «Presentación pública de prioridades de la coalición»",
+      "tipo": "programa",
+      "url": "https://arainfo.org/cha-frente-amplio-vivienda-infraestructuras/",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "1a169621dec2eb2f12c3cbc6b27408021ac17d49f5d848842213b713f057ebd4"
+    },
+    {
+      "id": "F-DOC-1AB47BAE90BD6DE4",
+      "titulo": "Programa electoral de BNG: «Documento electoral de BNG»",
+      "tipo": "programa",
+      "url": "https://xerais2026.bng.gal/wp-content/uploads/2026/11/bng-xerais-2026-programa-electoral.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "1ab47bae90bd6de4be2cd42e1999c635757359ef9789a6c402ba7d64d9530432"
+    },
+    {
+      "id": "F-DOC-315692753647CCCC",
+      "titulo": "Programa electoral de AA: «Adelante Andalucía, resumen Las 29 del 29N»",
+      "tipo": "programa",
+      "url": "https://programa.adelanteandalucia.org/las-29-del-29n-adelante-andalucia.pdf",
+      "fechaConsulta": "2026-11-24",
+      "sha256": "315692753647cccc9585795aff4e24bbe090437f8ad504c45d5ac16b0ab6b11c"
+    },
+    {
+      "id": "F-DOC-36D25B5C6B659A2B",
+      "titulo": "Programa electoral de GBAI: «Documento electoral de GBAI»",
+      "tipo": "programa",
+      "url": "https://geroabai.eus/es/actualidad/geroa-bai-presenta-sus-bases-politicas-para-las-elecciones-generales-con-la-defensa-de-navarra-el-autogobierno-y-el-estado-del-bienestar-como-ejes-centrales",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "36d25b5c6b659a2b0b3581f9d88885b43d485118433e308c6ec41e34343046cd"
+    },
+    {
+      "id": "F-DOC-3C40C0A6E38D8DD8",
+      "titulo": "Programa electoral de CC-1CAN: «Defiende Canarias»",
+      "tipo": "programa",
+      "url": "https://coalicioncanaria.org/wp-content/uploads/2026/11/CCA-26-Programa_Electoral-29NOV.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "3c40c0a6e38d8dd80ae1061d94b614f4e3f1b6492ec8c801834fb497f337044e"
+    },
+    {
+      "id": "F-DOC-407E0AA73EC37AF3",
+      "titulo": "Programa electoral de ARAMÉS-FA: «Viure bé, viure aquí · presentación electoral»",
+      "tipo": "programa",
+      "url": "https://mespermallorca.cat/noticies/aramesfront-ampli-presenta-viure-be-viure-aqui-com-a-lema-de-campanya-per-a-les-eleccions-del-29-de-novembre/",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "407e0aa73ec37af3abc8c94c5b6796e2821d7aa994bdb3c7c0f72d79f0e31953"
+    },
+    {
+      "id": "F-DOC-48E3EEDDFBEEBC8E",
+      "titulo": "Programa electoral de JUNTS: «Per Catalunya · elecciones generales 2023»",
+      "tipo": "programa",
+      "url": "https://junts.cat/wp-content/uploads/2026/10/PROGRAMA-ELECTORAL-1.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "48e3eeddfbeebc8ea0f56327ecd83eb7c67803ed1aa4df8ed84f8b8e98b48119"
+    },
+    {
+      "id": "F-DOC-4A4C7BE0A172F166",
+      "titulo": "Programa electoral de AA: «Adelante Andalucía, 29 medidas en lectura fácil»",
+      "tipo": "programa",
+      "url": "https://programa.adelanteandalucia.org/las-29-lectura-facil-adelante-andalucia.pdf",
+      "fechaConsulta": "2026-11-24",
+      "sha256": "4a4c7be0a172f16631f1d35125826c4988cf31412b7541887b41ff7f7797ac4f"
+    },
+    {
+      "id": "F-DOC-4E011DC660957EBA",
+      "titulo": "Programa electoral de GBAI: «Bases políticas 29-N»",
+      "tipo": "programa",
+      "url": "https://geroabai.eus/files/2026/11/bases-politicas-29n-1.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "4e011dc660957ebac66666844fc65ff2f069633ea5254a524c7aad1c34e20c0c"
+    },
+    {
+      "id": "F-DOC-502CE157BA499FB9",
+      "titulo": "Programa electoral de UPC: «Manifiesto vigente en la URL original»",
+      "tipo": "programa",
+      "url": "https://www.unidadpueblocanario.org/documentos/manifiesto-upc.pdf",
+      "fechaConsulta": "2026-11-22",
+      "sha256": "502ce157ba499fb959e5ed735f593f903c2e5f17c79ee28bf2daad8ca18c941b"
+    },
+    {
+      "id": "F-DOC-516C5C6CAAA04D0B",
+      "titulo": "Programa electoral de FA: «Un Programa como una Casa»",
+      "tipo": "programa",
+      "url": "https://frenteamplio.info/pdf/ProgramaFrenteAmplio.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "516c5c6caaa04d0bd6f28770a49ae312f79ff3ebcf48967db66adc4ce2335424"
+    },
+    {
+      "id": "F-DOC-52565F3D40FDBAC8",
+      "titulo": "Programa electoral de UPN-PP: «UPN-PP · compromisos de la candidatura en la web de campaña»",
+      "tipo": "programa",
+      "url": "https://upn-pp.es/",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "52565f3d40fdbac84a3d7d1a9e201d2bbd5e3ee3f5a7ff8d6e6eb6b9935cf4e8"
+    },
+    {
+      "id": "F-DOC-59135BC98292C5E2",
+      "titulo": "Programa electoral de BNG: «BNG, programa (URL que cita la fila)»",
+      "tipo": "programa",
+      "url": "https://xerais2026.bng.gal/wp-content/uploads/2026/11/bng-xerais-2026-programa-electoral.pdf",
+      "fechaConsulta": "2026-11-22",
+      "sha256": "59135bc98292c5e256380c4cf5c203d4406f5dc61354d6928b950c01d1c5d0b6"
+    },
+    {
+      "id": "F-DOC-593F518765ABA6EA",
+      "titulo": "Programa electoral de COMUNS-FA: «Programa 29N»",
+      "tipo": "programa",
+      "url": "https://comuns.cat/wp-content/uploads/2026/11/Comuns-FA-Programa29N-1.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "593f518765aba6ea600cdef60a781ab4c4c3be1338986c28ad0362d350b3b986"
+    },
+    {
+      "id": "F-DOC-5AF7A5B6F67C26BA",
+      "titulo": "Programa electoral de PNV: «Defendemos Euskadi»",
+      "tipo": "programa",
+      "url": "https://www.eaj-pnv.eus/es/adjuntos-documentos/21765/pdf/programa-electoral-29n",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "5af7a5b6f67c26bad87ef6c3ca01ae38aa1f1d7d9029efb32fc52482de0c1314"
+    },
+    {
+      "id": "F-DOC-6BBF12C4FE8ACC17",
+      "titulo": "Programa electoral de UPN-PP: «UPN · programa para las generales del 23-J de 2023»",
+      "tipo": "programa",
+      "url": "https://www.upn.org/wp-content/uploads/2023/07/Programa-Generales-23J_V2-1.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "6bbf12c4fe8acc17d8deb2ddc68a89cbee9e07ec70472ed7463655e8a59e15d6"
+    },
+    {
+      "id": "F-DOC-75149B3B5DB92D0A",
+      "titulo": "Programa electoral de ARAMÉS-FA: «Ara Més–Front Ampli, programa íntegro de 160 puntos»",
+      "tipo": "programa",
+      "url": "https://media.timtul.com/media/web_mespermallorca/ProgramaElectoral29N_20261116175411.pdf",
+      "fechaConsulta": "2026-11-24",
+      "sha256": "75149b3b5db92d0a8de0332b005c5114f04c63062fa5cda932eacf65c9f8a6f8"
+    },
+    {
+      "id": "F-DOC-9840ADF1CEEBF6F4",
+      "titulo": "Programa electoral de UPN-PP: «Acuerdo para concurrir en coalición»",
+      "tipo": "programa",
+      "url": "https://www.upn.org/el-consejo-politico-de-upn-aprueba-el-acuerdo-para-concurrir-con-el-pp-a-las-elecciones-generales/",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "9840adf1ceebf6f46c42b7bcd9abd6c84a7b6e0d1e22821cbf4e7fec1f4e8eb4"
+    },
+    {
+      "id": "F-DOC-9EDF2C74216C3D68",
+      "titulo": "Programa electoral de AA: «Un programa para frenar a las derechas»",
+      "tipo": "programa",
+      "url": "https://programa.adelanteandalucia.org/programa-29n-adelante-andalucia.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "9edf2c74216c3d68319355de782e979307f2bad8b545ea3cffb53c2113065494"
+    },
+    {
+      "id": "F-DOC-AE0C35D7EF3FAF54",
+      "titulo": "Programa electoral de PP: «Documento electoral de PP»",
+      "tipo": "programa",
+      "url": "https://www.pp.es/wp-content/uploads/2026/11/PROGRAMA-ELECTORAL-PP-2026-RECONSTRUCCION-NACIONAL.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "ae0c35d7ef3faf540acaa79d47abbe3ae2bf56a3a755c4e78a8f5bf3ea49789c"
+    },
+    {
+      "id": "F-DOC-B2BB6FAD0FF1C81C",
+      "titulo": "Programa electoral de GBAI: «Geroa Bai, bases políticas en euskera»",
+      "tipo": "programa",
+      "url": "https://geroabai.eus/files/2026/11/bases-politicas-29n-euskeraz-1.pdf",
+      "fechaConsulta": "2026-11-24",
+      "sha256": "b2bb6fad0ff1c81cbfbccd52c00218d18a2eab15150cda92116cdd70f1cd9b7b"
+    },
+    {
+      "id": "F-DOC-B62B06D43821397F",
+      "titulo": "Programa electoral de COMPROMÍS-FV: «Programa electoral 29N»",
+      "tipo": "programa",
+      "url": "https://frontvalencia.org/programa-compromis-front-valencia.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "b62b06d43821397fbf7d6f65f992e13e44087c9e042808fbbc171b3f83ff212b"
+    },
+    {
+      "id": "F-DOC-BCD079AB7C4FBF67",
+      "titulo": "Programa electoral de D21: «Democracia 21, separata Impuestos justificados y que se entiendan»",
+      "tipo": "programa",
+      "url": "https://mi.democracia21.es/docs/programa/impuestos-justificados-que-se-entiendan-democracia21.pdf",
+      "fechaConsulta": "2026-11-24",
+      "sha256": "bcd079ab7c4fbf6713a7168f931922ab326d865c992756fdd9551653c604b5b6"
+    },
+    {
+      "id": "F-DOC-BEA46DC1F4367655",
+      "titulo": "Programa electoral de JUNTS: «Propostes · Habitatge»",
+      "tipo": "programa",
+      "url": "https://junts.cat/propostes/habitatge-temes/",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "bea46dc1f4367655557ad90c27fb6f07ce806e0545ee835ef41fbaa7ec26957a"
+    },
+    {
+      "id": "F-DOC-C1382ED2A535446E",
+      "titulo": "Programa electoral de JUNTS: «Junts · ponencia El país que volem, congreso de 2024»",
+      "tipo": "programa",
+      "url": "https://junts.cat/wp-content/uploads/2026/10/Ponencia_2.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "c1382ed2a535446e77f604a7fc07d2f26dc85dbe3731ff03ace13dfe0581b20a"
+    },
+    {
+      "id": "F-DOC-C82829D66AF43782",
+      "titulo": "Programa electoral de D21: «La España que merecemos»",
+      "tipo": "programa",
+      "url": "https://mi.democracia21.es/docs/programa/programa-democracia21.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "c82829d66af43782c6c592e1a35248b2bd575e122d7a63cccbd14caf3bd15a85"
+    },
+    {
+      "id": "F-DOC-CDE2C5F3F30B66C7",
+      "titulo": "Programa electoral de JUNTS: «Programa electoral de Junts · eleccions generals del 29 de novembre de 2026»",
+      "tipo": "programa",
+      "url": "https://www.tualcentre.cat/app/uploads/2026/11/PROGRAMA-ELECTORAL_JUNTS_29N.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "cde2c5f3f30b66c72dd4f4bae3d22e9f6bc3e0ee4362da72f9e32e85129374b6"
+    },
+    {
+      "id": "F-DOC-CE35FB3CB8745524",
+      "titulo": "Programa electoral de UPC: «Programa electoral de UPC, diecinueve páginas»",
+      "tipo": "programa",
+      "url": "https://www.unidadpueblocanario.org/documentos/manifiesto-upc.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "ce35fb3cb8745524bee662d067d22773d73fbf3ef64fcf68c077a2bb7b1087e8"
+    },
+    {
+      "id": "F-DOC-CEA8F2A052278E51",
+      "titulo": "Programa electoral de PP: «Reconstrucción Nacional»",
+      "tipo": "programa",
+      "url": "https://www.pp.es/wp-content/uploads/2026/11/LA-RECONSTRUCCION-NACIONAL.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "cea8f2a052278e51ad682d19444eb0e9089997adbde8df76babf7f236bb5ffbe"
+    },
+    {
+      "id": "F-DOC-CEB655C9C8EBB036",
+      "titulo": "Programa electoral de EH BILDU: «Garantía y derechos · programa de EH Bildu»",
+      "tipo": "programa",
+      "url": "https://posibleegin.ehbildu.eus/wp-content/uploads/2026/11/PROGRAMA-CAS.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "ceb655c9c8ebb036a15fa7829865d6e2d178525eb7db92629d702ac5e8d16047"
+    },
+    {
+      "id": "F-DOC-D418BA94C804A0D9",
+      "titulo": "Programa electoral de UPN-PP: «UPN-PP · compromisos de la candidatura en la web de campaña»",
+      "tipo": "programa",
+      "url": "https://upn-pp.es/#compromisos",
+      "fechaConsulta": "2026-11-22",
+      "sha256": "d418ba94c804a0d96737d3534226257d1debef113424a52bd659eb7cbb5c43ff"
+    },
+    {
+      "id": "F-DOC-D7E2C8152A25D0B3",
+      "titulo": "Programa electoral de FA: «Frente Amplio, programa completo ampliado»",
+      "tipo": "programa",
+      "url": "https://frenteamplio.info/pdf/ProgramaFrenteAmplio.pdf",
+      "fechaConsulta": "2026-11-24",
+      "sha256": "d7e2c8152a25d0b3e8ca9f13f15e11c2616389f1e0e2309e573d665fcfff33b9"
+    },
+    {
+      "id": "F-DOC-E9C8341339538B55",
+      "titulo": "Programa electoral de PSOE: «Documento electoral de PSOE»",
+      "tipo": "programa",
+      "url": "https://www.psoe.es/media-content/2026/11/PROGRAMAPSOE29N26.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "e9c8341339538b550641b6ddb1c3fdfeef7fda6a8a1a4be9e8d6a44cbc229bf5"
+    },
+    {
+      "id": "F-DOC-F0B6D8E0BF7FC6A7",
+      "titulo": "Programa electoral de ERC: «Pel país. Per la gent. Pel futur.»",
+      "tipo": "programa",
+      "url": "https://esquerrarepublicana.cat/documents/e2026-programa.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "f0b6d8e0bf7fc6a75206ac4a6b0b7e0e31745b147fae86d341916562d6a433fd"
+    },
+    {
+      "id": "F-DOC-F0E9ACE6F1726AA8",
+      "titulo": "Programa electoral de COMPROMÍS-FV: «Documento electoral de COMPROMÍS-FV»",
+      "tipo": "programa",
+      "url": "https://frontvalencia.org/programa-reduit-front-valencia.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "f0e9ace6f1726aa8b2a93f7b40103b766f6dfe2daed5a7866ac4577d49a513b6"
+    },
+    {
+      "id": "F-DOC-F93342D6C9D0F17E",
+      "titulo": "Programa electoral de Teruel Existe: «Faltaría más.»",
+      "tipo": "programa",
+      "url": "https://teruelexiste.info/wp-content/uploads/2026/11/Programa_Teruel_Existe_Completo_29N.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "f93342d6c9d0f17eaa53fa68ff714bfa0981ca9c10605401b71801cf1870e190"
+    },
+    {
+      "id": "F-DOC-FD5AEF260B9C66D0",
+      "titulo": "Programa electoral de BNG: «Programa electoral»",
+      "tipo": "programa",
+      "url": "https://www.bng.gal/media/bnggaliza/files/2026/11/03/26_bng_xerais_documentos_programa_electoral.pdf",
+      "fechaConsulta": "2026-11-19",
+      "sha256": "fd5aef260b9c66d030b57b7b0e18914c8ad79384e2c46b2346d9fb4f6514a97d"
+    },
+    {
+      "id": "F-MANUAL-29N",
+      "titulo": "Manual del votante 29-N, síntesis 1.2 (paquete de datos, repo privado entenderse-fuentes)",
+      "tipo": "estudio",
+      "editor": "Promotor de Entenderse, con Claude y Codex",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F-RES-29N",
+      "titulo": "Ministerio del Interior: escrutinio provisional del Congreso, elecciones generales del 29-N-2026",
+      "tipo": "oficial",
+      "url": "https://resultados.29neleccionesgenerales.es/escrutinio/congreso",
+      "fechaConsulta": "2026-12-01"
+    },
+    {
+      "id": "F0006",
+      "titulo": "frenteamplio.info",
+      "tipo": "otra",
+      "url": "https://frenteamplio.info/pdf/ProgramaFrenteAmplio.pdf",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0008",
+      "titulo": "tualcentre.cat",
+      "tipo": "otra",
+      "url": "https://www.tualcentre.cat/app/uploads/2026/11/PROGRAMA-ELECTORAL_JUNTS_29N.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0010",
+      "titulo": "unidadpueblocanario.org",
+      "tipo": "otra",
+      "url": "https://www.unidadpueblocanario.org/programa-20261120/programa-electoral-upc.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0028",
+      "titulo": "eaj-pnv.eus",
+      "tipo": "otra",
+      "url": "https://www.eaj-pnv.eus/es/adjuntos-documentos/21765/pdf/programa-electoral-29n",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0029",
+      "titulo": "iuaragon.com",
+      "tipo": "otra",
+      "url": "https://www.iuaragon.com/cha-frente-amplio-aragon-presenta-en-rosales-del-canal-sus-propuestas-para-garantizar-el-derecho-a-una-vivienda-digna/",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0039",
+      "titulo": "pp.es",
+      "tipo": "otra",
+      "url": "https://www.pp.es/wp-content/uploads/2026/11/LA-RECONSTRUCCION-NACIONAL.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0040",
+      "titulo": "upn-pp.es",
+      "tipo": "otra",
+      "url": "https://upn-pp.es/",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0044",
+      "titulo": "esquerrarepublicana.cat",
+      "tipo": "otra",
+      "url": "https://esquerrarepublicana.cat/documents/e2026-programa.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0045",
+      "titulo": "voxespana.es",
+      "tipo": "otra",
+      "url": "https://www.voxespana.es/wp-content/uploads/2026/11/Programa-completo-A5-1.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0051",
+      "titulo": "programa.adelanteandalucia.org",
+      "tipo": "otra",
+      "url": "https://programa.adelanteandalucia.org/programa-29n-adelante-andalucia.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0052",
+      "titulo": "geroabai.eus",
+      "tipo": "otra",
+      "url": "https://geroabai.eus/es/actualidad/geroa-bai-reivindica-la-defensa-del-sistema-publico-de-pensiones-y-exige-al-estado-mayor-financiacion-para-la-dependencia",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0059",
+      "titulo": "pp.es",
+      "tipo": "otra",
+      "url": "https://www.pp.es/wp-content/uploads/2026/11/PROGRAMA-ELECTORAL-PP-2026-RECONSTRUCCION-NACIONAL.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0060",
+      "titulo": "bng.gal",
+      "tipo": "otra",
+      "url": "https://www.bng.gal/media/bnggaliza/files/2026/11/03/26_bng_xerais_documentos_programa_electoral.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0066",
+      "titulo": "comuns.cat",
+      "tipo": "otra",
+      "url": "https://comuns.cat/wp-content/uploads/2026/11/Comuns-FA-Programa29N-1.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0072",
+      "titulo": "mi.democracia21.es",
+      "tipo": "otra",
+      "url": "https://mi.democracia21.es/docs/programa/programa-democracia21.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0073",
+      "titulo": "posibleegin.ehbildu.eus",
+      "tipo": "otra",
+      "url": "https://posibleegin.ehbildu.eus/wp-content/uploads/2026/11/PROGRAMA-CAS.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0079",
+      "titulo": "podemos.info",
+      "tipo": "otra",
+      "url": "https://podemos.info/wp-content/uploads/2026/11/29N-programa-Podemos.-Paz-casa-y-trabajo.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0080",
+      "titulo": "psoe.es",
+      "tipo": "otra",
+      "url": "https://www.psoe.es/media-content/2026/11/PROGRAMAPSOE29N26.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0094",
+      "titulo": "coalicioncanaria.org",
+      "tipo": "otra",
+      "url": "https://coalicioncanaria.org/wp-content/uploads/2026/11/CCA-26-Programa_Electoral-29NOV.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0097",
+      "titulo": "frontvalencia.org",
+      "tipo": "otra",
+      "url": "https://frontvalencia.org/programa-compromis-front-valencia.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0106",
+      "titulo": "pazcasaytrabajo.es",
+      "tipo": "otra",
+      "url": "https://pazcasaytrabajo.es/programa-electoral/programa-electoral-paz-casa-y-trabajo.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0136",
+      "titulo": "unidadpueblocanario.org",
+      "tipo": "otra",
+      "url": "https://www.unidadpueblocanario.org/documentos/manifiesto-upc.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0137",
+      "titulo": "geroabai.eus",
+      "tipo": "otra",
+      "url": "https://geroabai.eus/files/2026/11/bases-politicas-29n-1.pdf",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0138",
+      "titulo": "iuaragon.com",
+      "tipo": "otra",
+      "url": "https://www.iuaragon.com/cha-frente-amplio-aragon-propone-intervenir-los-precios-de-los-alimentos-y-frenar-los-beneficios-abusivos-de-la-gran-distribucion/",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0139",
+      "titulo": "arainfo.org",
+      "tipo": "otra",
+      "url": "https://arainfo.org/cha-frente-amplio-vivienda-infraestructuras/",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0140",
+      "titulo": "media.timtul.com",
+      "tipo": "otra",
+      "url": "https://media.timtul.com/media/web_mespermallorca/ProgramaElectoral29N_20261116175411.pdf",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0141",
+      "titulo": "mespermallorca.cat",
+      "tipo": "otra",
+      "url": "https://mespermallorca.cat/noticies/aramesfront-ampli-presenta-viure-be-viure-aqui-com-a-lema-de-campanya-per-a-les-eleccions-del-29-de-novembre/",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0142",
+      "titulo": "Fuente primaria",
+      "tipo": "otra",
+      "url": "https://www.iuaragon.com/cha-frente-amplio-aragon-presenta-en-calatayud-sus-propuestas-en-defensa-de-una-sanidad-100-publica-universal-y-de-calidad/",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0143",
+      "titulo": "Fuente primaria",
+      "tipo": "otra",
+      "url": "https://pontevedra.bng.gal/articulo/novas/bng-fara-valer-seu-peso-madrid-29n-que-car-xeve-tena-reconecemento-oficial-garantias-maximo-nivel/20261123111135008461.html",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0144",
+      "titulo": "Fuente primaria",
+      "tipo": "otra",
+      "url": "https://geroabai.eus/es/actualidad/geroa-bai-reivindica-voz-propia-en-madrid-para-defender-una-pac-adaptada-a-las-necesidades-del-sector-primario-navarro",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0145",
+      "titulo": "Fuente primaria",
+      "tipo": "otra",
+      "url": "https://upn-pp.es/leticia-san-martin-el-psoe-de-chivite-y-sanchez-nos-ha-arrebatado-el-derecho-a-que-nos-atiendan-a-tiempo-en-el-sistema-sanitario/",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0146",
+      "titulo": "Fuente primaria",
+      "tipo": "otra",
+      "url": "https://adelanteandalucia.org/acercaremos-el-tren-a-coin-y-a-todos-los-pueblos-de-20-000-habitantes-la-gente-tiene-que-poder-trabajar-en-las-zonas-rurales/",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0147",
+      "titulo": "Fuente primaria",
+      "tipo": "otra",
+      "url": "https://www.esquerra.cat/junqueras-celebra-lamnistia-reclama-solidaritat-jove-i-salvado/",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0153",
+      "titulo": "iuaragon.com",
+      "tipo": "otra",
+      "url": "https://www.iuaragon.com/cha-frente-amplio-aragon-presenta-en-zaragoza-sus-propuestas-para-defender-los-derechos-de-las-personas-trabajadoras/",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0161",
+      "titulo": "upn.org",
+      "tipo": "otra",
+      "url": "https://www.upn.org/el-consejo-politico-de-upn-aprueba-el-acuerdo-para-concurrir-con-el-pp-a-las-elecciones-generales/",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0290",
+      "titulo": "geroabai.eus",
+      "tipo": "otra",
+      "url": "https://geroabai.eus/es/actualidad/geroa-bai-presenta-sus-bases-politicas-para-las-elecciones-generales-con-la-defensa-de-navarra-el-autogobierno-y-el-estado-del-bienestar-como-ejes-centrales",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0298",
+      "titulo": "iuaragon.com",
+      "tipo": "otra",
+      "url": "https://www.iuaragon.com/la-reclamacion-de-infraestructuras-y-el-derecho-a-una-vivienda-digna-principales-medidas-del-programa-electoral-de-cha-frente-amplio/",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0306",
+      "titulo": "mespermallorca.cat",
+      "tipo": "otra",
+      "url": "https://mespermallorca.cat/noticies/topallalimentssoller/",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0499",
+      "titulo": "junts.cat",
+      "tipo": "otra",
+      "url": "https://junts.cat/wp-content/uploads/2026/10/PROGRAMA-ELECTORAL-1.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "F0602",
+      "titulo": "upn-pp.es",
+      "tipo": "otra",
+      "url": "https://upn-pp.es/upn-pp-defiende-iva-cero-para-los-alimentos-basicos-y-rebajar-del-10-al-4-el-de-la-primera-vivienda/",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0686",
+      "titulo": "adelanteandalucia.org",
+      "tipo": "otra",
+      "url": "https://adelanteandalucia.org/defender-la-costa-no-es-expulsar-a-sus-vecinos-y-borrar-su-memoria-el-palo-y-pedregalejo-no-deben-convertirse-en-mas-escaparates/",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0687",
+      "titulo": "upn-pp.es",
+      "tipo": "otra",
+      "url": "https://upn-pp.es/esparza-que-bildu-sepa-que-vamos-a-cerrar-la-ventana-de-la-transitoria-cuarta-para-siempre/",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0689",
+      "titulo": "programa.adelanteandalucia.org",
+      "tipo": "otra",
+      "url": "https://programa.adelanteandalucia.org/las-29-lectura-facil-adelante-andalucia.pdf",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0690",
+      "titulo": "programa.adelanteandalucia.org",
+      "tipo": "otra",
+      "url": "https://programa.adelanteandalucia.org/las-29-del-29n-adelante-andalucia.pdf",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0691",
+      "titulo": "geroabai.eus",
+      "tipo": "otra",
+      "url": "https://geroabai.eus/files/2026/11/bases-politicas-29n-euskeraz-1.pdf",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0692",
+      "titulo": "upn-pp.es",
+      "tipo": "otra",
+      "url": "https://upn-pp.es/upn-pp-apuesta-por-reducir-los-plazos-para-resolver-las-ayudas-a-la-dependencia-y-acabar-con-las-listas-de-espera/",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0696",
+      "titulo": "mi.democracia21.es",
+      "tipo": "otra",
+      "url": "https://mi.democracia21.es/docs/programa/impuestos-justificados-que-se-entiendan-democracia21.pdf",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "F0698",
+      "titulo": "eldiario.es",
+      "tipo": "otra",
+      "url": "https://www.eldiario.es/canariasahora/politica/upc-propone-pacto-pobreza-luchar-desigualdad_1_13686577.html",
+      "fechaConsulta": "2026-11-24"
+    },
+    {
+      "id": "H23-UPN",
+      "titulo": "Programa de elecciones generales del 23-J de 2023 · UPN",
+      "tipo": "programa",
+      "url": "https://www.upn.org/wp-content/uploads/2023/07/Programa-Generales-23J_V2-1.pdf",
+      "fechaConsulta": "2026-11-20"
+    },
+    {
+      "id": "PROG-11-COPIA",
+      "titulo": "PSOE · copia archivada",
+      "tipo": "otra",
+      "url": "https://raw.githubusercontent.com/jynus/programas-electorales-29n-generales-2026/main/documentos_originales/PROGRAMAPSOE29N26.pdf",
+      "fechaConsulta": "2026-11-19"
+    },
+    {
+      "id": "PROG-12",
+      "titulo": "SALF · Contrato electoral",
+      "tipo": "programa",
+      "url": "https://www.seacabolafiesta.com/SALF_Contrato_Electoral_29N.pdf",
+      "fechaConsulta": "2026-11-19"
+    },
+    {
+      "id": "PROG-13",
+      "titulo": "Soria ¡Ya! · Soria ¡Sí!",
+      "tipo": "programa",
+      "url": "https://soriaya.org/wp-content/uploads/2026/11/ProgramaGenerales_26.pdf",
+      "fechaConsulta": "2026-11-19"
+    },
+    {
+      "id": "PROG-14",
+      "titulo": "Teruel Existe · Faltaría más.",
+      "tipo": "programa",
+      "url": "https://teruelexiste.info/wp-content/uploads/2026/11/Programa_Teruel_Existe_Completo_29N.pdf",
+      "fechaConsulta": "2026-11-19"
+    },
+    {
+      "id": "PROG-22",
+      "titulo": "Junts · Propostes · Habitatge",
+      "tipo": "otra",
+      "url": "https://junts.cat/propostes/habitatge-temes/",
+      "fechaConsulta": "2026-11-19"
+    },
+    {
+      "id": "SIN-ERC-DEF",
+      "titulo": "ERC · declaración o intervención, 2025-03-13 · Rueda de prensa de Gabriel Rufián después de su reunión con Sánchez, primer párrafo",
+      "tipo": "otra",
+      "url": "https://www.servimedia.es/noticias/rufian-adelanta-sanchez-no-cuente-erc-para-aumentar-gasto-defensa/1411513002",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-PNV-AP",
+      "titulo": "PNV · declaración o intervención, 2025-01-16 · Comparecencia de Aitor Esteban, titular y párrafo sobre procesos en curso",
+      "tipo": "otra",
+      "url": "https://www.eaj-pnv.eus/es/noticias/56303/eaj-pnv-muestra-su-disposicion-a-acotar-el-abuso-d/",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-07D1AACABF31",
+      "titulo": "Congreso XV, expediente 173/000020, sesión 34, votación 15, 2024-04-09. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion034/20240409/Votacion015/VOT_20240409210645.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-1076C277FCB8",
+      "titulo": "Congreso XV, expediente 162/000073, sesión 34, votación 12, 2024-04-09. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion034/20240409/Votacion012/VOT_20240409210642.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-13CCC9D5EB74",
+      "titulo": "Congreso XV, expediente 173/000076, sesión 93, votación 8, 2025-02-19. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion093/20250219/Votacion008/VOT_20250219135542.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-1BC166535BA5",
+      "titulo": "Congreso XV, expediente 162/000253, sesión 132, votación 3, 2025-09-17. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion132/20250917/Votacion003/VOT_20250917194022.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-2831DFE99D8A",
+      "titulo": "Congreso XV, expediente 173/000152, sesión 164, votación 11, 2026-02-26. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion164/20260226/Votacion011/VOT_20260226153412.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-53D73EE8D9D1",
+      "titulo": "Congreso XV, expediente 173/000022, sesión 36, votación 24, 2024-04-23. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion036/20240423/Votacion024/VOT_20240423213534.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-55D59CC3DDAB",
+      "titulo": "Congreso XV, expediente 162/000727, sesión 169, votación 19, 2026-03-26. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion169/20260326/Votacion019/VOT_20260326165049.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-5C3A183CD175",
+      "titulo": "UPN-PP · documento de la campaña del 29-N",
+      "tipo": "otra",
+      "url": "https://upn-pp.es/#compromisos",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-5C556013063C",
+      "titulo": "Congreso XV, expediente 173/000175, sesión 185, votación 30, 2026-06-11. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion185/20260611/Votacion030/VOT_20260611145738.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-74EF9B6417C6",
+      "titulo": "Congreso XV, expediente 162/000359, sesión 91, votación 1, 2025-02-12. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion091/20250212/Votacion001/VOT_20250212154036.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-837B06FAC50D",
+      "titulo": "Congreso XV, expediente 173/000083, sesión 98, votación 10, 2025-03-13. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion098/20250313/Votacion010/VOT_20250313133902.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-9209DE3E0D06",
+      "titulo": "Congreso XV, expediente 162/000117, sesión 36, votación 4, 2024-04-23. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion036/20240423/Votacion004/VOT_20240423213515.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-9E6BEFD0EEF0",
+      "titulo": "UPC · declaración o intervención, Entrevista de EFE a Luis Campos, 13-11-2026, párrafo «Frente a ello, reclama vías legales de asilo en origen»",
+      "tipo": "otra",
+      "url": "https://efe.com/canarias/2026-11-13/campos-upc-el-29n-no-va-de-alternancia-sino-de-perder-todo-lo-conquistado-en-70-anos/",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-ADDC6948BEA3",
+      "titulo": "Congreso XV, expediente 173/000076, sesión 93, votación 9, 2025-02-19. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion093/20250219/Votacion009/VOT_20250219135543.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-BC51731D4D46",
+      "titulo": "PODEMOS · declaración o intervención, 16-XI-2026",
+      "tipo": "otra",
+      "url": "https://cadenaser.com/nacional/2026/11/16/irene-montero-propone-un-gran-impuesto-a-la-vivienda-vacia-y-eliminar-regalos-fiscales-a-los-caseros-cadena-ser/",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-BF6D8FAD89E2",
+      "titulo": "Congreso XV, expediente 162/000814, sesión 202, votación 1, 2026-09-30. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion202/20260930/Votacion001/VOT_20260930153547.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-C0BB469D075E",
+      "titulo": "Congreso XV, expediente 162/000117, sesión 36, votación 9, 2024-04-23. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion036/20240423/Votacion009/VOT_20240423213520.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-CA7B648DF418",
+      "titulo": "Congreso XV, expediente 173/000040, sesión 58, votación 4, 2024-09-11. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion058/20240911/Votacion004/VOT_20240911151648.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-E0AEBDD84E85",
+      "titulo": "Congreso XV, expediente 173/000004, sesión 19, votación 5, 2024-02-06. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion019/20240206/Votacion005/VOT_20240206213127.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-E83881775AFA",
+      "titulo": "FA · declaración o intervención, 10-XI-2026",
+      "tipo": "otra",
+      "url": "https://www.rtve.es/noticias/20261110/vivienda-impuestos-inmigracion-grandes-temas-entrevista-ada-colau-revuelta/17308762.shtml",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-EC1034960211",
+      "titulo": "BNG · documento de la campaña del 29-N",
+      "tipo": "otra",
+      "url": "https://xerais2026.bng.gal/wp-content/uploads/2026/11/bng-xerais-2026-programa-electoral.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-ECBDF823C391",
+      "titulo": "Congreso XV, expediente 162/000727, sesión 169, votación 22, 2026-03-26. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion169/20260326/Votacion022/VOT_20260326165053.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-F1C768C85DD5",
+      "titulo": "Congreso XV, expediente 173/000083, sesión 98, votación 12, 2025-03-13. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion098/20250313/Votacion012/VOT_20250313133904.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-F22F4B1431E8",
+      "titulo": "Congreso XV, expediente 121/000004, sesión 101, votación 48, 2025-03-20. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion101/20250320/Votacion048/VOT_20250320125755.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-POS-F83BBBCE1921",
+      "titulo": "Congreso XV, expediente 162/000296, sesión 95, votación 7, 2025-02-26. · acta nominal del Congreso",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion095/20250226/Votacion007/VOT_20250226151629.json",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-PP-AP",
+      "titulo": "PP · declaración o intervención, 2025-01-13 · Resumen oficial de la entrevista a Feijóo, PDF p. 2",
+      "tipo": "otra",
+      "url": "https://www.pp.es/storage/2025/01/25.01.13-Feijoo-entrevista-Onda-Cero.pdf",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-PP-AUTO",
+      "titulo": "PP · declaración o intervención, 2026-09-06 · Comunicado de Alberto Nadal, apartado de regulación europea",
+      "tipo": "otra",
+      "url": "https://www.pp.es/actualidad/articulos/el-pp-exige-un-giro-total-en-la-politica-del-automovil-seat-es-una-nueva-advertencia-de-los-obstaculos-que-pone-el-gobierno-a-una-industria-estrategica/",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-PSOE-AP",
+      "titulo": "PSOE · declaración o intervención, 2025-01-10 · Rueda de prensa de Patxi López, párrafo sobre la fase del proceso",
+      "tipo": "otra",
+      "url": "https://www.psoe.es/congreso/noticias-congreso/patxi-lopez-buscamos-garantizar-derechos-y-libertades-proteger-a-la-ciudadania-del-acoso-y-prestigiar-mas-nuestro-sistema-judicial/",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-PSOE-AUTO",
+      "titulo": "PSOE · declaración o intervención, 2025-12-19 · Transcripción de la rueda de prensa tras el Consejo Europeo, párrafo sobre competitividad y sostenibilidad",
+      "tipo": "oficial",
+      "url": "https://www.lamoncloa.gob.es/presidente/intervenciones/paginas/2025/20251219-rueda-prensa-sanchez-salida-euco.aspx",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-PSOE-REG",
+      "titulo": "PSOE · declaración o intervención, 4-V-2026, Grupo Socialista del Senado, declaración previa a la Comisión General de Comunidades Autónomas",
+      "tipo": "otra",
+      "url": "https://www.psoe.es/senado/notas-de-prensa/el-psoe-obligara-al-pp-a-elegir-entre-la-regularizacion-legal-de-personas-migrantes-o-seguir-alimentando-bulos-de-la-extrema-derecha/",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "SIN-VOX-AP",
+      "titulo": "VOX · declaración o intervención, 2025-01-18 · Entrevista propia a Pepa Millán, pasaje sobre la iniciativa socialista",
+      "tipo": "otra",
+      "url": "https://theobjective.com/espana/politica/2025-01-18/pepa-millan-entrevista-vox-pp-mocion-censura-maree/",
+      "fechaConsulta": "2026-11-22"
+    },
+    {
+      "id": "VER-V2-0039-2",
+      "titulo": "Congreso de los Diputados, datos abiertos de votaciones: toma en consideración de la PL de Junts 122/000083 (17-sep-2024) y votación de conjunto (26-mar-2026); posiciones por grupo en etapa1/votaciones/posiciones_actor_votacion.csv · documento 2",
+      "tipo": "oficial",
+      "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion169/20260326/Votacion056/VOT_20260326165143.json",
+      "fechaConsulta": "2026-11-20"
+    },
+    {
+      "id": "VIA-B-0011",
+      "titulo": "Junts per Catalunya, ponència «El país que volem» (congreso de Junts de 2024; PDF en catalán, 200 págs.; PROVISIONAL: sustituto de orden 1 del apdo. 3.2, no es el programa de 2026; PDF creado el 5-nov-2024 y subido de nuevo a junts.cat en octubre de 2026; registrado en fase 0 como F0-0080). Pp. 1-100 leídas el 20-nov-2026 desde claude/etapa3/textos/programas_texto/JUNTS__1.jsonl y cotejadas con código con la copia local claude/datos/raw/fase0/programas/JUNTS/Ponencia_2_El_pais_que_volem_2024.pdf (sha256 c1382ed2a535446e77f604a7fc07d2f26dc85dbe3731ff03ace13dfe0581b20a; 1.180.323 bytes), extraída con PyMuPDF: las 100 páginas coinciden salvo espacios, guiones y comillas, y las citas de las 301 filas figuran literalmente en el PDF [registrada como MED-JUNTS-0001 en etapa3/medidas/fuentes_JUNTS_p1-100.csv; no consultada de nuevo]",
+      "tipo": "otra",
+      "url": "https://junts.cat/wp-content/uploads/2026/10/Ponencia_2.pdf",
+      "fechaConsulta": "2026-11-20"
+    },
+    {
+      "id": "VIA-B-0061",
+      "titulo": "Compromís–Front Valencià. Programa reduït 29N (PDF, creado el 19-nov-2026; 12 págs.) [registrada como CH-0028 en etapa1/cierre_huecos/fuentes.csv; no consultada de nuevo]",
+      "tipo": "otra",
+      "url": "https://frontvalencia.org/programa-reduit-front-valencia.pdf",
+      "fechaConsulta": "2026-11-20"
+    }
+  ]
+}

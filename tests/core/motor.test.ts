@@ -1,0 +1,322 @@
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { generador } from '../../core/src/azar.ts';
+import {
+  calcular,
+  CANALES_VOTADO,
+  VERSION_CONTRATO_MOTOR,
+  type Caso,
+  type EntradaMotor,
+  type Registro,
+  type Respuesta,
+} from '../../core/src/index.ts';
+import {
+  ArchivoCandidaturas,
+  ArchivoCasos,
+  ArchivoEjes,
+  ArchivoEnunciados,
+  ArchivoPosiciones,
+  Registro as EsquemaRegistro,
+  Resultado as EsquemaResultado,
+  VERSION_CONTRATO,
+} from '../../data/schemas/contrato.ts';
+import { valoresPorCaso } from '../../core/src/comparacion.ts';
+import { CANALES_DECLARADO } from '../../core/src/motor.ts';
+import { resultadoDeEjemplo } from '../../scripts/ejemplo-resultado.ts';
+
+// Motor v0 (C-102): cálculos a mano y pruebas de control F7 sobre data/ejemplo/.
+const leer = (archivo: string) => JSON.parse(fs.readFileSync(fileURLToPath(new URL(`../../data/ejemplo/${archivo}`, import.meta.url)), 'utf8'));
+const ejes = ArchivoEjes.parse(leer('ejes.json'));
+const casos = ArchivoCasos.parse(leer('casos.json'));
+const candidaturas = ArchivoCandidaturas.parse(leer('candidaturas.json'));
+const enunciados = ArchivoEnunciados.parse(leer('enunciados.json'));
+const posiciones = ArchivoPosiciones.parse(leer('posiciones.json'));
+const registroEjemplo = EsquemaRegistro.parse(leer('registro.json'));
+const datos = { candidaturas, enunciados, posiciones };
+
+const registro = (respuestas: Respuesta[], importancias: Record<string, number> = { B01: 1, B02: 1, B03: 1 }): Registro => ({
+  ...registroEjemplo,
+  respuestas,
+  importancias,
+});
+const elegir = (opciones: string[]): Respuesta[] => opciones.map((opcionId) => ({ tipo: 'opcion', casoId: opcionId.slice(0, 6), casoVersion: 1, opcionId }));
+const entrada = (r: Registro): EntradaMotor => ({ ejes, casos, registro: r, candidaturas: datos });
+const comparacionDe = (res: ReturnType<typeof calcular>, id: string) => res.comparacion!.candidaturas.find((c) => c.candidaturaId === id)!;
+
+// La persona de las cuentas a mano: −1, +1, −2 en D01; −1, +1, 0 en D02; −2, +2, −1 en D03.
+const MANO = elegir(['CA-001-b', 'CA-002-c', 'CA-003-a', 'CA-004-b', 'CA-005-c', 'CA-006-c', 'CA-007-a', 'CA-008-d', 'CA-009-b']);
+
+describe('motor: cálculos a mano', () => {
+  const res = calcular(entrada(registro(MANO, { B01: 2, B02: 1, B03: 1 })), { remuestreos: 0 });
+
+  it('posición por eje: media de las respuestas; con menos de dos, no se informa', () => {
+    const eje = (id: string) => res.ejes.find((e) => e.ejeId === id)!;
+    expect(eje('D01').valor).toBeCloseTo(-2 / 3, 12);
+    expect(eje('D02').valor).toBeCloseTo(0, 12);
+    expect(eje('D03').valor).toBeCloseTo(-1 / 3, 12);
+    expect(eje('D04')).toMatchObject({ informable: false, valor: null, respuestas: 0 });
+  });
+
+  it('valor de cada lista en cada caso: media de sus anclas en la dirección del eje', () => {
+    const v = valoresPorCaso(casos.casos, enunciados.enunciados, posiciones.posiciones, { canales: CANALES_DECLARADO, soloValidadas: false });
+    // CA-004 ancla EN004 (dirección −1) y EN005 (+1). Gamma: −1 → +1 y 2 → +2; media 1,5.
+    expect(v.get('GAMMA')!.get('CA-004')).toBe(1.5);
+    // Alfa no documenta EN009: en CA-008 solo cuenta EN008 (−1 → −1). Un vacío no es un 0.
+    expect(v.get('ALFA')!.get('CA-008')).toBe(-1);
+    // Delta solo documenta EN001 y EN004.
+    expect([...v.get('DELTA')!.keys()].sort()).toEqual(['CA-001', 'CA-004']);
+  });
+
+  it('coincidencia: distancia por tema ponderada por el bloque (Beta 70,83 %, Alfa 59,72 %, Gamma 38,19 %)', () => {
+    // Beta: T01 (2+0+1)/3 = 1, T02 (1+2+0)/3 = 1, T03 (3+1+2)/3 = 2. Pesos: T01 2; T02 y T03 0,5 (B02 se reparte).
+    // D = (2·1 + 0,5·1 + 0,5·2) / 3 = 7/6; coincidencia = 100·(1 − D/4).
+    expect(comparacionDe(res, 'BETA').coincidencia).toBeCloseTo(100 * (1 - 7 / 6 / 4), 9);
+    // Alfa: T01 5/3, T02 5/3, T03 4/3 → D = (2·5/3 + 0,5·5/3 + 0,5·4/3) / 3 = 14,5/9.
+    expect(comparacionDe(res, 'ALFA').coincidencia).toBeCloseTo(100 * (1 - 14.5 / 9 / 4), 9);
+    // Gamma: T01 8/3, T02 5,5/3, T03 7/3 → D = 22,25/9.
+    expect(comparacionDe(res, 'GAMMA').coincidencia).toBeCloseTo(100 * (1 - 22.25 / 9 / 4), 9);
+  });
+
+  it('cobertura mínima: Delta no llega a tres casos en tres ejes y no recibe porcentaje', () => {
+    expect(comparacionDe(res, 'DELTA')).toMatchObject({ apta: false, coincidencia: null, puestos: null, casosComunes: 2, ejesComparables: 0 });
+    expect(comparacionDe(res, 'BETA')).toMatchObject({ apta: true, casosComunes: 9, ejesComparables: 3 });
+  });
+
+  it('contraste: euclídea por ejes y porcentaje de acuerdos; si el primero cambia, hay empate', () => {
+    expect(comparacionDe(res, 'BETA').puestos).toEqual({ principal: 1, euclidea: 1, acuerdos: 1 });
+    // Alfa y Beta coinciden del mismo lado en 5 de 9 casos: comparten el primer puesto de acuerdos.
+    expect(comparacionDe(res, 'ALFA').puestos).toEqual({ principal: 2, euclidea: 2, acuerdos: 1 });
+    expect(comparacionDe(res, 'GAMMA').puestos).toEqual({ principal: 3, euclidea: 3, acuerdos: 3 });
+    expect(res.comparacion).toMatchObject({ empate: true, empatadas: ['ALFA', 'BETA'] });
+  });
+
+  it('criterio propio, coincidencias con la más lejana y puentes', () => {
+    // Frente a Beta, la más cercana, te separas dos puntos o más en CA-007 (3) y en CA-001, CA-005 y CA-009 (2).
+    expect(res.criterioPropio.map((x) => [x.casoId, x.distancia])).toEqual([['CA-007', 3], ['CA-001', 2], ['CA-005', 2], ['CA-009', 2]]);
+    // Con Gamma, la más lejana, coincides (un punto o menos) en CA-002, CA-005 y CA-008.
+    expect(res.coincidenciasLejanas).toEqual([
+      { casoId: 'CA-002', candidaturaId: 'GAMMA' },
+      { casoId: 'CA-005', candidaturaId: 'GAMMA' },
+      { casoId: 'CA-008', candidaturaId: 'GAMMA' },
+    ]);
+    expect(res.puentes).toEqual([
+      { temaId: 'T01', casos: ['CA-002'] },
+      { temaId: 'T02', casos: ['CA-005'] },
+      { temaId: 'T03', casos: ['CA-008'] },
+    ]);
+  });
+
+  it('«Lo diría de otra forma» entre dos opciones vale su punto medio; «no lo tengo claro» no mueve la posición', () => {
+    const r = calcular(
+      entrada(
+        registro([
+          { tipo: 'libre', casoId: 'CA-001', casoVersion: 1, texto: 'Depende.', parecidaA: ['CA-001-a', 'CA-001-d'], propuestaIA: false },
+          { tipo: 'opcion', casoId: 'CA-002', casoVersion: 1, opcionId: 'CA-002-d' },
+          { tipo: 'no-claro', casoId: 'CA-003', casoVersion: 1 },
+        ]),
+      ),
+      { remuestreos: 0 },
+    );
+    expect(r.ejes.find((e) => e.ejeId === 'D01')).toMatchObject({ valor: 1, respuestas: 2, noClaro: 1 });
+  });
+
+  it('el eje secundario de una opción aporta con su peso', () => {
+    const r = calcular(entrada(registro(elegir(['CA-006-b', 'CA-007-d']))), { remuestreos: 0 });
+    // D03: CA-006-b aporta −1 con peso 0,5 y CA-007-d aporta +2 con peso 1 → (−0,5 + 2) / 1,5 = 1.
+    expect(r.ejes.find((e) => e.ejeId === 'D03')).toMatchObject({ valor: 1, respuestas: 2 });
+  });
+});
+
+describe('motor: pruebas de control (F7)', () => {
+  it('persona que no tiene nada claro: no recibe comparación', () => {
+    const nada = casos.casos.map((k): Respuesta => ({ tipo: 'no-claro', casoId: k.id, casoVersion: 1 }));
+    const r = calcular(entrada(registro(nada)));
+    expect(r.comparacion).toBeNull();
+    expect(r.sinComparacion).toBe('nada-claro');
+    expect(r.ejes.every((e) => !e.informable)).toBe(true);
+  });
+
+  it('sin respuestas, o solo «saltar»: tampoco hay comparación', () => {
+    expect(calcular(entrada(registro([]))).sinComparacion).toBe('sin-respuestas');
+    expect(calcular(entrada(registro([{ tipo: 'saltar', casoId: 'CA-001', casoVersion: 1 }]))).sinComparacion).toBe('sin-respuestas');
+  });
+
+  it('autoafinidad: cada lista con cobertura sale primera con sus propias respuestas', () => {
+    const v = valoresPorCaso(casos.casos, enunciados.enunciados, posiciones.posiciones, { canales: CANALES_DECLARADO, soloValidadas: false });
+    for (const id of ['ALFA', 'BETA', 'GAMMA']) {
+      const suyos = v.get(id)!;
+      const respuestas: Respuesta[] = [];
+      for (const k of casos.casos) {
+        const valor = suyos.get(k.id);
+        if (valor === undefined) continue;
+        const mejor = [...k.opciones].sort((a, b) => Math.abs(a.valor.principal - valor) - Math.abs(b.valor.principal - valor) || a.id.localeCompare(b.id))[0]!;
+        respuestas.push({ tipo: 'opcion', casoId: k.id, casoVersion: 1, opcionId: mejor.id });
+      }
+      const r = calcular(entrada(registro(respuestas)), { remuestreos: 0 });
+      expect(comparacionDe(r, id).puestos?.principal, id).toBe(1);
+    }
+  });
+
+  it('simetría: invertir las respuestas invierte el perfil y su intervalo', () => {
+    const espejo = (k: Caso, id: string) => {
+      const o = k.opciones.find((x) => x.id === id)!;
+      return k.opciones.find(
+        (x) =>
+          x.valor.principal === -o.valor.principal &&
+          (x.valor.secundario?.ejeId ?? '') === (o.valor.secundario?.ejeId ?? '') &&
+          (x.valor.secundario?.valor ?? 0) === -(o.valor.secundario?.valor ?? 0) &&
+          (x.valor.secundario?.peso ?? 0) === (o.valor.secundario?.peso ?? 0),
+      );
+    };
+    const azar = generador(7);
+    const simetricos = casos.casos.filter((k) => k.opciones.every((o) => espejo(k, o.id)));
+    expect(simetricos.length).toBeGreaterThanOrEqual(8);
+    for (let ronda = 0; ronda < 20; ronda += 1) {
+      const ida = simetricos.map((k) => k.opciones[Math.floor(azar() * k.opciones.length)]!.id);
+      const vuelta = ida.map((id) => espejo(simetricos.find((k) => id.startsWith(k.id))!, id)!.id);
+      const a = calcular(entrada(registro(elegir(ida))), { remuestreos: 300 });
+      const b = calcular(entrada(registro(elegir(vuelta))), { remuestreos: 300 });
+      a.ejes.forEach((e, i) => {
+        const f = b.ejes[i]!;
+        if (e.valor === null) return expect(f.valor).toBeNull();
+        expect(f.valor).toBeCloseTo(-e.valor, 12);
+        expect(f.intervalo![0]).toBeCloseTo(-e.intervalo![1], 12);
+        expect(f.intervalo![1]).toBeCloseTo(-e.intervalo![0], 12);
+      });
+    }
+  });
+
+  it('votante aleatorio: 100.000 perfiles, reparto de primeros puestos publicado en spec/metodo.md', { timeout: 120_000 }, () => {
+    const informe = votanteAleatorio(100_000, 2026);
+    expect(Object.values(informe).reduce((s, n) => s + n, 0)).toBe(100_000);
+    // Determinista: con la misma semilla, el mismo reparto.
+    expect(votanteAleatorio(2_000, 2026)).toEqual(votanteAleatorio(2_000, 2026));
+    // Delta, sin cobertura, nunca sale primera.
+    expect(informe.DELTA ?? 0).toBe(0);
+  });
+});
+
+/** Reparto de primeros puestos (método principal) entre perfiles con respuestas al azar e importancias iguales. */
+export function votanteAleatorio(perfiles: number, semilla: number): Record<string, number> {
+  const azar = generador(semilla);
+  const cuenta: Record<string, number> = {};
+  for (let i = 0; i < perfiles; i += 1) {
+    const respuestas = casos.casos.map((k): Respuesta => ({ tipo: 'opcion', casoId: k.id, casoVersion: 1, opcionId: k.opciones[Math.floor(azar() * k.opciones.length)]!.id }));
+    const r = calcular(entrada(registro(respuestas)), { remuestreos: 0 });
+    const primeras = r.comparacion!.candidaturas.filter((c) => c.puestos?.principal === 1).map((c) => c.candidaturaId);
+    const clave = primeras.length === 1 ? primeras[0]! : 'empate';
+    cuenta[clave] = (cuenta[clave] ?? 0) + 1;
+  }
+  return cuenta;
+}
+
+describe('motor: contrato, determinismo y opciones', () => {
+  it('el resultado cumple el contrato y declara sus versiones', () => {
+    const r = calcular(entrada(registroEjemplo));
+    expect(EsquemaResultado.safeParse(r).success).toBe(true);
+    expect(VERSION_CONTRATO_MOTOR).toBe(VERSION_CONTRATO);
+    expect(r.meta.datosDeEjemplo).toBe(true);
+  });
+
+  it('es determinista: misma entrada y semilla, mismo resultado; otra semilla solo mueve los intervalos', () => {
+    const a = calcular(entrada(registro(MANO)));
+    expect(calcular(entrada(registro(MANO)))).toEqual(a);
+    const b = calcular(entrada(registro(MANO)), { semilla: 1 });
+    expect(b.ejes.map((e) => e.valor)).toEqual(a.ejes.map((e) => e.valor));
+    expect(b.comparacion!.candidaturas.map((c) => c.coincidencia)).toEqual(a.comparacion!.candidaturas.map((c) => c.coincidencia));
+  });
+
+  it('el intervalo contiene la estimación y respeta la escala', () => {
+    const r = calcular(entrada(registro(MANO)));
+    for (const e of r.ejes.filter((x) => x.informable)) {
+      expect(e.intervalo![0]).toBeLessThanOrEqual(e.valor! + 1e-9);
+      expect(e.intervalo![1]).toBeGreaterThanOrEqual(e.valor! - 1e-9);
+      expect(e.intervalo![0]).toBeGreaterThanOrEqual(-2);
+      expect(e.intervalo![1]).toBeLessThanOrEqual(2);
+    }
+    for (const c of r.comparacion!.candidaturas.filter((x) => x.apta)) {
+      expect(c.intervalo![0]).toBeGreaterThanOrEqual(0);
+      expect(c.intervalo![1]).toBeLessThanOrEqual(100);
+    }
+  });
+
+  it('lo votado usa solo el canal de votos: aquí nadie llega a la cobertura', () => {
+    const r = calcular(entrada(registro(MANO)), { canales: CANALES_VOTADO });
+    expect(r.sinComparacion).toBe('cobertura-insuficiente');
+    expect(r.comparacion!.candidaturas.every((c) => !c.apta)).toBe(true);
+  });
+
+  it('solo validadas (lanzamiento, D-017): lo pendiente de validación no cuenta', () => {
+    const r = calcular(entrada(registro(MANO)), { soloValidadas: true });
+    expect(r.comparacion!.candidaturas.every((c) => !c.apta)).toBe(true);
+  });
+
+  it('una respuesta de una versión anterior del caso no cuenta', () => {
+    const vieja: Respuesta[] = [{ tipo: 'opcion', casoId: 'CA-001', casoVersion: 9, opcionId: 'CA-001-a' }];
+    expect(calcular(entrada(registro(vieja))).sinComparacion).toBe('sin-respuestas');
+  });
+
+  it('una respuesta con una opción que no existe no cuenta y no rompe el cálculo', () => {
+    const r = calcular(entrada(registro([{ tipo: 'opcion', casoId: 'CA-001', casoVersion: 1, opcionId: 'CA-001-e' }])));
+    expect(r.sinComparacion).toBe('sin-respuestas');
+  });
+
+  it('solo validadas: cuenta la validación del politólogo, no la del panel ni la del abogado', () => {
+    const conRol = (rol: 'politologo' | 'panel' | 'abogado') => ({
+      ...posiciones,
+      posiciones: posiciones.posiciones.map((p) => ({ ...p, procedencia: { codificacion: 'ia' as const, validacion: { estado: 'validada' as const, rol, fecha: '2026-12-02' } } })),
+    });
+    const con = (rol: 'politologo' | 'panel' | 'abogado') =>
+      calcular({ ejes, casos, registro: registro(MANO), candidaturas: { candidaturas, enunciados, posiciones: conRol(rol) } }, { soloValidadas: true, remuestreos: 0 });
+    expect(con('politologo').comparacion!.candidaturas.some((x) => x.apta)).toBe(true);
+    expect(con('panel').comparacion!.candidaturas.some((x) => x.apta)).toBe(false);
+    expect(con('abogado').comparacion!.candidaturas.some((x) => x.apta)).toBe(false);
+  });
+
+  it('intercambio de etiquetas: cambiar el nombre de dos listas solo intercambia sus resultados (revisión de Codex del PR #14)', () => {
+    const respuestas = elegir(['CA-001-a', 'CA-002-a', 'CA-003-c', 'CA-004-b', 'CA-005-d', 'CA-006-a', 'CA-007-b', 'CA-008-b', 'CA-009-b']);
+    const cambio: Record<string, string> = { ALFA: 'GAMMA', GAMMA: 'ALFA' };
+    const cambiadas = { ...posiciones, posiciones: posiciones.posiciones.map((p) => ({ ...p, candidaturaId: cambio[p.candidaturaId] ?? p.candidaturaId })) };
+    const a = calcular(entrada(registro(respuestas)));
+    const b = calcular({ ejes, casos, registro: registro(respuestas), candidaturas: { candidaturas, enunciados, posiciones: cambiadas } });
+    for (const x of a.comparacion!.candidaturas) {
+      const y = b.comparacion!.candidaturas.find((z) => z.candidaturaId === (cambio[x.candidaturaId] ?? x.candidaturaId))!;
+      expect({ ...y, candidaturaId: x.candidaturaId }).toEqual(x);
+    }
+    expect(b.comparacion!.empate).toBe(a.comparacion!.empate);
+    expect([...b.comparacion!.empatadas].map((id) => cambio[id] ?? id).sort()).toEqual(a.comparacion!.empatadas);
+  });
+
+  it('el orden en que se responde no cambia nada, tampoco los intervalos ni el empate', () => {
+    const a = calcular(entrada(registro(MANO)));
+    const b = calcular(entrada(registro([...MANO].reverse())));
+    expect(b).toEqual(a);
+  });
+
+  it('dos listas idénticas empatadas reciben las mismas lecturas, se llamen como se llamen', () => {
+    const gemela = (id: string) => ({
+      candidaturas: { ...candidaturas, candidaturas: [...candidaturas.candidaturas, { ...candidaturas.candidaturas.find((x) => x.id === 'BETA')!, id, nombre: `Lista ${id}`, siglas: id }] },
+      enunciados,
+      posiciones: { ...posiciones, posiciones: [...posiciones.posiciones, ...posiciones.posiciones.filter((p) => p.candidaturaId === 'BETA').map((p) => ({ ...p, candidaturaId: id }))] },
+    });
+    for (const id of ['AAA', 'ZZZ']) {
+      const r = calcular({ ejes, casos, registro: registro(MANO), candidaturas: gemela(id) }, { remuestreos: 0 });
+      const deBeta = r.criterioPropio.filter((x) => x.candidaturaId === 'BETA').map((x) => x.casoId);
+      const deGemela = r.criterioPropio.filter((x) => x.candidaturaId === id).map((x) => x.casoId);
+      expect(deGemela).toEqual(deBeta);
+      expect(deBeta.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('el contexto personal no mueve nada', () => {
+    const con = calcular(entrada({ ...registro(MANO), situaciones: ['turnos-noche'] }));
+    const sin = calcular(entrada({ ...registro(MANO), situaciones: [] }));
+    expect(con).toEqual(sin);
+  });
+
+  it('data/ejemplo/resultado.json está al día (npm run ejemplo)', () => {
+    const actual = fs.readFileSync(fileURLToPath(new URL('../../data/ejemplo/resultado.json', import.meta.url)), 'utf8');
+    expect(actual).toBe(resultadoDeEjemplo());
+  });
+});

@@ -1,0 +1,457 @@
+{
+  "title": "Entenderse · resultado",
+  "description": "Contrato de datos 0.2.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano. Este JSON Schema comprueba la forma, pero no las reglas entre campos (un vacío no es un 0, el voto vale como mucho ±1, una respuesta por caso…): esas solo las comprueban el contrato Zod y npm run check.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "meta": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "ejes",
+            "candidaturas",
+            "enunciados",
+            "posiciones",
+            "casos",
+            "situaciones",
+            "textos",
+            "fuentes",
+            "versiones",
+            "legislatura",
+            "terminos-vetados",
+            "medidas",
+            "registro",
+            "resultado"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión de este archivo."
+        },
+        "contrato": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión del contrato con la que valida."
+        },
+        "fecha": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "description": "Fecha AAAA-MM-DD."
+        },
+        "generadoPor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+          "description": "Script de factory/ que lo genera, o «a mano» en content/."
+        },
+        "datosDeEjemplo": {
+          "type": "boolean",
+          "description": "true solo en data/ejemplo/: datos inventados."
+        },
+        "aviso": {
+          "description": "Aviso que la web enseña con estos datos.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        }
+      },
+      "required": [
+        "tipo",
+        "version",
+        "contrato",
+        "fecha",
+        "generadoPor",
+        "datosDeEjemplo"
+      ],
+      "additionalProperties": false
+    },
+    "versiones": {
+      "type": "object",
+      "properties": {
+        "motor": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "contrato": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "banco": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "datos": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        }
+      },
+      "required": [
+        "motor",
+        "contrato",
+        "banco",
+        "datos"
+      ],
+      "additionalProperties": false
+    },
+    "semilla": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "ejes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ejeId": {
+            "type": "string",
+            "pattern": "^D\\d{2}$",
+            "description": "Eje del codebook: D01…D11."
+          },
+          "informable": {
+            "type": "boolean",
+            "description": "false con menos de dos respuestas en el eje: no se informa."
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": -2,
+                "maximum": 2,
+                "description": "Valor en un eje, de −2 a +2. El signo es una convención y nunca se muestra."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intervalo": {
+            "anyOf": [
+              {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Intervalo [desde, hasta]."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Intervalo del 90 % por remuestreo de casos con semilla fija."
+          },
+          "respuestas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "noClaro": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "ejeId",
+          "informable",
+          "valor",
+          "intervalo",
+          "respuestas",
+          "noClaro"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "comparacion": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "candidaturas": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "candidaturaId": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
+                    "description": "Candidatura, con el identificador del paquete del 29-N en mayúsculas y con guiones."
+                  },
+                  "apta": {
+                    "type": "boolean",
+                    "description": "false si no llega a la cobertura mínima: no recibe porcentaje y se dice por qué."
+                  },
+                  "coincidencia": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "intervalo": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "description": "Intervalo [desde, hasta]."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "casosComunes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "ejesComparables": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "porTema": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "temaId": {
+                          "type": "string",
+                          "pattern": "^T\\d{2}$",
+                          "description": "Tema: T01…T15."
+                        },
+                        "coincidencia": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 100
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "casos": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "temaId",
+                        "coincidencia",
+                        "casos"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "puestos": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "principal": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "euclidea": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "acuerdos": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "principal",
+                          "euclidea",
+                          "acuerdos"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Puesto con cada uno de los tres métodos de contraste."
+                  }
+                },
+                "required": [
+                  "candidaturaId",
+                  "apta",
+                  "coincidencia",
+                  "intervalo",
+                  "casosComunes",
+                  "ejesComparables",
+                  "porTema",
+                  "puestos"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "empate": {
+              "type": "boolean",
+              "description": "Si hay empate, la web dice que no hay un partido tuyo."
+            },
+            "empatadas": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
+                "description": "Candidatura, con el identificador del paquete del 29-N en mayúsculas y con guiones."
+              }
+            }
+          },
+          "required": [
+            "candidaturas",
+            "empate",
+            "empatadas"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sinComparacion": {
+      "type": "string",
+      "enum": [
+        "nada-claro",
+        "cobertura-insuficiente",
+        "sin-respuestas"
+      ]
+    },
+    "criterioPropio": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "casoId": {
+            "type": "string",
+            "pattern": "^CA-\\d{3}$",
+            "description": "Caso del banco: CA-001…"
+          },
+          "candidaturaId": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
+            "description": "Candidatura, con el identificador del paquete del 29-N en mayúsculas y con guiones."
+          },
+          "distancia": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 4
+          }
+        },
+        "required": [
+          "casoId",
+          "candidaturaId",
+          "distancia"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Dónde te separas de la propuesta más cercana."
+    },
+    "coincidenciasLejanas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "casoId": {
+            "type": "string",
+            "pattern": "^CA-\\d{3}$",
+            "description": "Caso del banco: CA-001…"
+          },
+          "candidaturaId": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
+            "description": "Candidatura, con el identificador del paquete del 29-N en mayúsculas y con guiones."
+          }
+        },
+        "required": [
+          "casoId",
+          "candidaturaId"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Tus coincidencias con las propuestas más lejanas."
+    },
+    "puentes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "temaId": {
+            "type": "string",
+            "pattern": "^T\\d{2}$",
+            "description": "Tema: T01…T15."
+          },
+          "casos": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^CA-\\d{3}$",
+              "description": "Caso del banco: CA-001…"
+            }
+          }
+        },
+        "required": [
+          "temaId",
+          "casos"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Temas en los que coincides con quien está lejos de ti en el mapa."
+    }
+  },
+  "required": [
+    "meta",
+    "versiones",
+    "semilla",
+    "ejes",
+    "comparacion",
+    "criterioPropio",
+    "coincidenciasLejanas",
+    "puentes"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,780 @@
+{
+  "meta": {
+    "tipo": "posiciones",
+    "version": "0.1.0",
+    "contrato": "0.2.0",
+    "fecha": "2026-12-01",
+    "generadoPor": "a mano (datos de ejemplo de C-101)",
+    "datosDeEjemplo": true,
+    "aviso": "Datos de ejemplo inventados: no se parecen a ninguna candidatura real."
+  },
+  "posiciones": [
+    {
+      "candidaturaId": "ALFA",
+      "enunciadoId": "EN001",
+      "canal": "programa",
+      "valor": 2,
+      "margen": 0.5,
+      "confianza": "alta",
+      "cita": {
+        "fuenteId": "F-0001",
+        "localizador": "p. 3"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "validada",
+          "rol": "politologo",
+          "fecha": "2026-12-01"
+        }
+      }
+    },
+    {
+      "candidaturaId": "ALFA",
+      "enunciadoId": "EN002",
+      "canal": "programa",
+      "valor": -2,
+      "margen": 0.5,
+      "confianza": "alta",
+      "cita": {
+        "fuenteId": "F-0001",
+        "localizador": "p. 4"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "validada",
+          "rol": "politologo",
+          "fecha": "2026-12-01"
+        }
+      }
+    },
+    {
+      "candidaturaId": "ALFA",
+      "enunciadoId": "EN003",
+      "canal": "programa",
+      "valor": -1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0001",
+        "localizador": "p. 5"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "validada",
+          "rol": "politologo",
+          "fecha": "2026-12-01"
+        }
+      }
+    },
+    {
+      "candidaturaId": "ALFA",
+      "enunciadoId": "EN004",
+      "canal": "programa",
+      "valor": 2,
+      "margen": 0.5,
+      "confianza": "alta",
+      "cita": {
+        "fuenteId": "F-0001",
+        "localizador": "p. 6"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "ALFA",
+      "enunciadoId": "EN005",
+      "canal": "programa",
+      "valor": -1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0001",
+        "localizador": "p. 7"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "ALFA",
+      "enunciadoId": "EN006",
+      "canal": "programa",
+      "valor": -2,
+      "margen": 0.5,
+      "confianza": "alta",
+      "cita": {
+        "fuenteId": "F-0001",
+        "localizador": "p. 8"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "ALFA",
+      "enunciadoId": "EN007",
+      "canal": "programa",
+      "valor": 1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0001",
+        "localizador": "p. 9"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "ALFA",
+      "enunciadoId": "EN008",
+      "canal": "programa",
+      "valor": -1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0001",
+        "localizador": "p. 10"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "ALFA",
+      "enunciadoId": "EN009",
+      "canal": "programa",
+      "valor": null,
+      "margen": null,
+      "confianza": "sin-evidencia",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "BETA",
+      "enunciadoId": "EN001",
+      "canal": "programa",
+      "valor": -1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0002",
+        "localizador": "p. 3"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "validada",
+          "rol": "politologo",
+          "fecha": "2026-12-01"
+        }
+      }
+    },
+    {
+      "candidaturaId": "BETA",
+      "enunciadoId": "EN002",
+      "canal": "programa",
+      "valor": 1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0002",
+        "localizador": "p. 4"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "validada",
+          "rol": "politologo",
+          "fecha": "2026-12-01"
+        }
+      }
+    },
+    {
+      "candidaturaId": "BETA",
+      "enunciadoId": "EN003",
+      "canal": "programa",
+      "valor": -1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0002",
+        "localizador": "p. 5"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "validada",
+          "rol": "politologo",
+          "fecha": "2026-12-01"
+        }
+      }
+    },
+    {
+      "candidaturaId": "BETA",
+      "enunciadoId": "EN004",
+      "canal": "programa",
+      "valor": 1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0002",
+        "localizador": "p. 6"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "BETA",
+      "enunciadoId": "EN005",
+      "canal": "programa",
+      "valor": 1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0002",
+        "localizador": "p. 7"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "BETA",
+      "enunciadoId": "EN006",
+      "canal": "programa",
+      "valor": -1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0002",
+        "localizador": "p. 8"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "BETA",
+      "enunciadoId": "EN007",
+      "canal": "programa",
+      "valor": -1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0002",
+        "localizador": "p. 9"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "BETA",
+      "enunciadoId": "EN008",
+      "canal": "programa",
+      "valor": 1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0002",
+        "localizador": "p. 10"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "BETA",
+      "enunciadoId": "EN009",
+      "canal": "programa",
+      "valor": 1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0002",
+        "localizador": "p. 11"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "GAMMA",
+      "enunciadoId": "EN001",
+      "canal": "programa",
+      "valor": -2,
+      "margen": 0.5,
+      "confianza": "alta",
+      "cita": {
+        "fuenteId": "F-0003",
+        "localizador": "p. 3"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "validada",
+          "rol": "politologo",
+          "fecha": "2026-12-01"
+        }
+      }
+    },
+    {
+      "candidaturaId": "GAMMA",
+      "enunciadoId": "EN002",
+      "canal": "programa",
+      "valor": 2,
+      "margen": 0.5,
+      "confianza": "alta",
+      "cita": {
+        "fuenteId": "F-0003",
+        "localizador": "p. 4"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "validada",
+          "rol": "politologo",
+          "fecha": "2026-12-01"
+        }
+      }
+    },
+    {
+      "candidaturaId": "GAMMA",
+      "enunciadoId": "EN003",
+      "canal": "programa",
+      "valor": 2,
+      "margen": 0.5,
+      "confianza": "alta",
+      "cita": {
+        "fuenteId": "F-0003",
+        "localizador": "p. 5"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "validada",
+          "rol": "politologo",
+          "fecha": "2026-12-01"
+        }
+      }
+    },
+    {
+      "candidaturaId": "GAMMA",
+      "enunciadoId": "EN004",
+      "canal": "programa",
+      "valor": -1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0003",
+        "localizador": "p. 6"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "GAMMA",
+      "enunciadoId": "EN005",
+      "canal": "programa",
+      "valor": 2,
+      "margen": 0.5,
+      "confianza": "alta",
+      "cita": {
+        "fuenteId": "F-0003",
+        "localizador": "p. 7"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "GAMMA",
+      "enunciadoId": "EN006",
+      "canal": "programa",
+      "valor": 2,
+      "margen": 0.5,
+      "confianza": "alta",
+      "cita": {
+        "fuenteId": "F-0003",
+        "localizador": "p. 8"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "GAMMA",
+      "enunciadoId": "EN007",
+      "canal": "programa",
+      "valor": -2,
+      "margen": 0.5,
+      "confianza": "alta",
+      "cita": {
+        "fuenteId": "F-0003",
+        "localizador": "p. 9"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "GAMMA",
+      "enunciadoId": "EN008",
+      "canal": "programa",
+      "valor": 2,
+      "margen": 0.5,
+      "confianza": "alta",
+      "cita": {
+        "fuenteId": "F-0003",
+        "localizador": "p. 10"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "GAMMA",
+      "enunciadoId": "EN009",
+      "canal": "programa",
+      "valor": 2,
+      "margen": 0.5,
+      "confianza": "alta",
+      "cita": {
+        "fuenteId": "F-0003",
+        "localizador": "p. 11"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN001",
+      "canal": "programa",
+      "valor": 1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0006",
+        "localizador": "p. 3"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "validada",
+          "rol": "politologo",
+          "fecha": "2026-12-01"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN002",
+      "canal": "programa",
+      "valor": null,
+      "margen": null,
+      "confianza": "sin-evidencia",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN003",
+      "canal": "programa",
+      "valor": null,
+      "margen": null,
+      "confianza": "sin-evidencia",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN004",
+      "canal": "programa",
+      "valor": -1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0006",
+        "localizador": "p. 6"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN005",
+      "canal": "programa",
+      "valor": null,
+      "margen": null,
+      "confianza": "sin-evidencia",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN006",
+      "canal": "programa",
+      "valor": null,
+      "margen": null,
+      "confianza": "sin-evidencia",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN007",
+      "canal": "programa",
+      "valor": null,
+      "margen": null,
+      "confianza": "sin-evidencia",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN008",
+      "canal": "programa",
+      "valor": null,
+      "margen": null,
+      "confianza": "sin-evidencia",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "DELTA",
+      "enunciadoId": "EN009",
+      "canal": "programa",
+      "valor": null,
+      "margen": null,
+      "confianza": "sin-evidencia",
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "candidaturaId": "BETA",
+      "enunciadoId": "EN004",
+      "canal": "votos",
+      "valor": 1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0004",
+        "localizador": "pleno 3"
+      },
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "ejemplo"
+        ],
+        "validacion": {
+          "estado": "validada",
+          "rol": "politologo",
+          "fecha": "2026-12-01"
+        }
+      }
+    }
+  ]
+}
