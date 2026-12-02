@@ -14,7 +14,7 @@ import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-amplia
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
 import { capturarAvisoRegistro, probarFechasRegistro, probarRegistroAnterior } from './registro.mjs';
-import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarVersionYOrden } from './tarjeta.mjs';
+import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarSaltoSinSubmitter, probarVersionYOrden } from './tarjeta.mjs';
 
 const capturar = process.argv.includes('--capturas');
 const capturarTarjeta = process.argv.includes('--capturas-tarjeta');
@@ -244,6 +244,7 @@ try {
   for (const tamano of ['movil','escritorio']) {
     for (const tema of ['claro','oscuro']) {
       await recorrido(navegador, origen, tamano, tema);
+      await probarSaltoSinSubmitter(navegador, origen, tamano, tema, process.argv.includes('--capturas-salto') ? 'despues' : undefined);
       await probarBorradoDelNavegador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrado'));
       await probarBorradoConBorrador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrador') ? 'despues' : undefined);
       console.log(`${tamano}, tema ${tema}: portada, dos casos y dos mapas comprobados.`);

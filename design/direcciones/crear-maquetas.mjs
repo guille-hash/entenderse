@@ -19,9 +19,18 @@ function indiceAtlas() {
   return `<nav class="indice" aria-label="${texto.navegacion}"><p>${texto.navegacion}</p>${['portada','caso','mapa'].map((id,i)=>`<a href="#${id}"><span class="paso-indice" aria-hidden="true"></span>${texto.pasos[i]}</a>`).join('')}</nav>`;
 }
 
+function figuraParada(pantalla) {
+  const t = texto.portada;
+  const portada = pantalla === 'portada';
+  const titulo = portada ? `<span>${t.temaEscena}</span><b>${t.tituloEscena}</b>` : '';
+  return `<figure class="${portada ? 'foto' : 'foto-caso'}">
+    <img src="imagen/parada.webp" width="1200" height="800" alt="${t.foto}" data-procedencia="ia" aria-describedby="credito-${pantalla}">
+    <figcaption>${titulo}<small class="credito-foto" id="credito-${pantalla}">${t.creditoFoto}</small></figcaption></figure>`;
+}
+
 function figuraPortada(id) {
   const t = texto.portada;
-  if (id === 'cuaderno') return `<figure class="foto"><img src="imagen/parada.webp" width="1200" height="800" alt="${t.foto}"><figcaption><span>${t.temaEscena}</span><b>${t.tituloEscena}</b></figcaption></figure>`;
+  if (id === 'cuaderno') return figuraParada('portada');
   if (id === 'pregunta') return billete(t);
   return `<figure class="lamina"><figcaption>${t.figura}</figcaption>
     <div class="papel-mapa"><span class="banda-grande"></span><span class="posicion-grande"></span><span class="anotacion punto-grande">${t.punto}</span><span class="anotacion margen-grande">${t.margen}</span></div>
@@ -50,7 +59,7 @@ function tarjeta(id) {
   return `<section class="pantalla" id="caso" aria-labelledby="tit-caso">
     <div class="caso-grid">
       <div class="escena"><p class="sobrelinea"><span>${t.tema}</span><span>${t.paso}</span></p>
-        <h1 id="tit-caso" tabindex="-1">${t.titulo}</h1><p class="presentacion">${t.escena}</p>${id === 'cuaderno' ? '<img class="foto-caso" src="imagen/parada.webp" width="1200" height="800" alt="">' : ''}
+        <h1 id="tit-caso" tabindex="-1">${t.titulo}</h1><p class="presentacion">${t.escena}</p>${id === 'cuaderno' ? figuraParada('caso') : ''}
       </div>
       <div class="respuestas"><fieldset><legend>${t.pregunta}</legend>
         <div id="opciones">${opciones}</div>
@@ -113,8 +122,8 @@ function documento(direccion) {
 function comparacion() {
   const t = texto.comparacion;
   const fichas = direcciones.map(({id,nombre,descripcion}) => `<article>
-    <a class="miniatura" href="${id}.html" aria-label="${t.abrir} ${nombre}"><img width="1366" height="900" src="capturas/${id}-portada-escritorio-claro.jpg" alt=""></a>
-    <h2><a href="${id}.html">${nombre}</a></h2><p>${descripcion}</p>
+    <a class="miniatura" href="${id}.html" aria-label="${t.abrir} ${nombre}" aria-describedby="descripcion-${id}"><img width="1366" height="900" src="capturas/${id}-portada-escritorio-claro.jpg" alt=""></a>
+    <h2><a href="${id}.html">${nombre}</a></h2><p id="descripcion-${id}">${descripcion}</p>
     <nav aria-label="${t.pantallas} ${nombre}">${['portada','caso','mapa'].map((paso,i)=>`<a href="${id}.html#${paso}">${texto.pasos[i]}</a>`).join('')}</nav>
   </article>`).join('\n');
   return `<!doctype html>

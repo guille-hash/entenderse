@@ -200,6 +200,70 @@ async function interrumpirSiguienteGuardado(pagina) {
   });
 }
 
+export async function probarSaltoSinSubmitter(navegador, origen, tamano, tema, etapa) {
+  const movil = tamano === 'movil';
+  const pagina = await navegador.newPage({viewport: movil ? {width: 320, height: 740} : {width: 1366, height: 900},
+    colorScheme: tema === 'claro' ? 'light' : 'dark', hasTouch: movil, isMobile: movil, reducedMotion: 'reduce', locale: 'es'});
+  try {
+    await pagina.addInitScript(esMovil => {
+      if (esMovil) Object.defineProperty(SubmitEvent.prototype, 'submitter', {get: () => null});
+      else delete SubmitEvent.prototype.submitter;
+      Math.random = () => .75;
+    }, movil);
+    await pagina.goto(origen + '/#caso-1');
+    await radio(pagina, 'libre').check();
+    const texto = pagina.getByRole('textbox');
+    await texto.fill(palabras);
+    await casilla(pagina, 'CA-001-a').check();
+    const saltar = pagina.getByRole('button', {name: 'Saltar', exact: true});
+    if (movil) await saltar.tap();
+    else await saltar.press('Space');
+    await radio(pagina, 'CA-002-d').check();
+    await pagina.getByRole('button', {name: 'Ver mi mapa'}).press('Enter');
+    await expect(pagina.getByRole('heading', {level: 1})).toHaveText('Tu mapa');
+    const respuestas = (await leerSesion(pagina)).registro.respuestas;
+    const primera = respuestas.find(r => r.casoId === 'CA-001');
+    assert.equal(respuestas.find(r => r.casoId === 'CA-002').opcionId, 'CA-002-d');
+    const eje = pagina.locator('[data-eje="D01"]');
+    if (etapa === 'antes') {
+      assert.equal(primera.texto, palabras);
+      await expect(eje).toContainText('2 respuestas');
+      await expect(eje.locator('circle')).toHaveAttribute('cx', '50%');
+    } else {
+      assert.equal(primera.tipo, 'saltar');
+      assert.ok(!('texto' in primera) && !('parecidaA' in primera) && !('opcionId' in primera));
+      await expect(eje).toContainText('1 respuesta');
+      await expect(eje.locator('circle')).toHaveCount(0);
+    }
+    if (etapa) {
+      const destino = fileURLToPath(new URL('./capturas/X-216/', import.meta.url));
+      await mkdir(destino, {recursive: true});
+      await comprobarReflujo(pagina);
+      await pagina.locator('.apertura-mapa').evaluate(n => window.scrollTo(0, window.scrollY + n.getBoundingClientRect().top - 12));
+      await pagina.screenshot({path: join(destino, [etapa, tamano, tema].join('-') + '.jpg'),
+        type: 'jpeg', quality: 87, animations: 'disabled'});
+    }
+    await pagina.getByRole('link', {name: 'Volver a los casos de la biblioteca'}).click();
+    if (etapa === 'antes') {
+      await expect(texto).toHaveValue(palabras);
+      return;
+    }
+    await expect(pagina.getByRole('radio', {checked: true})).toHaveCount(0);
+    await radio(pagina, 'libre').check();
+    await expect(texto).toHaveValue('');
+    await texto.fill('Otro borrador de prueba.');
+    await pagina.getByRole('button', {name: 'Continuar', exact: true}).click();
+    await expect(pagina.getByRole('checkbox').first()).toBeFocused();
+    await interrumpirSiguienteGuardado(pagina);
+    await saltar.press('Enter');
+    await expect(pagina.getByRole('alert')).toContainText('no ha podido guardar');
+    await expect(saltar).toBeFocused();
+    await saltar.press('Enter');
+    await expect(radio(pagina, 'CA-002-d')).toBeChecked();
+    assert.equal((await leerSesion(pagina)).registro.respuestas.find(r => r.casoId === 'CA-001').tipo, 'saltar');
+  } finally { await pagina.close(); }
+}
+
 export async function probarFalloDeGuardado(navegador, origen) {
   const contexto = await navegador.newContext();
   try {

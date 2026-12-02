@@ -147,6 +147,19 @@ Playwright inserta 1.200 letras de una vez y comprueba que las primeras 1.000 ll
 | Mapa en móvil | [Claro](../tests/e2e/capturas/X-215/antes-mapa-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/antes-mapa-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-215/despues-mapa-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/despues-mapa-movil-oscuro.jpg) |
 | Mapa en escritorio | [Claro](../tests/e2e/capturas/X-215/antes-mapa-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/antes-mapa-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-215/despues-mapa-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/despues-mapa-escritorio-oscuro.jpg) |
 
+## Saltar un caso con un borrador
+
+«Saltar» registra el salto aunque la persona haya escrito y elegido una opción cercana, o aún le falte completar la tarjeta. «Continuar» valida y guarda la respuesta elegida. Si el guardado falla, el foco vuelve al botón que se pulsó y se puede reintentar con Intro.
+
+En `b886763`, al omitir el navegador el dato del botón que envió el formulario, «Saltar» guardaba el texto libre. Con otra respuesta en el siguiente caso, Horarios contaba dos respuestas y mostraba un punto en el 50 %. En el mismo recorrido corregido queda una respuesta y el mapa indica que aún falta otra para situar el punto.
+
+Playwright reproduce en Chrome el dato ausente y el valor nulo. Prueba «Saltar» por tacto y por teclado, lee el registro en IndexedDB, vuelve a la tarjeta y aborta una escritura para probar el reintento con un borrador incompleto. Tras compilar, `npm run test:e2e:app -- --capturas-salto` regenera las cuatro vistas actuales. [Prueba del salto](../tests/e2e/tarjeta.mjs) · [Ocho capturas](../tests/e2e/capturas/X-216/)
+
+| Mapa al confirmar el segundo caso | Antes | Con el salto registrado |
+| --- | --- | --- |
+| Móvil a 320 px | [Claro](../tests/e2e/capturas/X-216/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-216/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-216/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-216/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-216/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-216/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-216/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-216/despues-escritorio-oscuro.jpg) |
+
 ## Capturas del esqueleto X-103
 
 | Pantalla | Móvil | Escritorio |

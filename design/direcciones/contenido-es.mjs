@@ -1,6 +1,6 @@
 // Textos provisionales para comparar las maquetas. El banco y los textos de producto los mantiene Claude.
 export const direcciones = [
-  { id: 'cuaderno', nombre: 'Cuaderno de campo', descripcion: 'Una escena fotografiada y una pregunta en serif, como un reportaje que empieza en el barrio.' },
+  { id: 'cuaderno', nombre: 'Cuaderno de campo', descripcion: 'Una imagen generada con IA ilustra una escena ficticia de barrio. La pregunta abre el reportaje.' },
   { id: 'pregunta', nombre: 'Una pregunta', descripcion: 'Una pregunta por pantalla. Un billete de autobús sitúa la escena y deja sitio a la decisión.' },
   { id: 'atlas', nombre: 'Atlas de bolsillo', descripcion: 'Un instrumento de lectura. El punto, su margen y la explicación se leen en la misma superficie.' },
 ];
@@ -19,6 +19,7 @@ export const texto = {
     accion: 'Probar un caso', enlace: 'Ver el mapa de ejemplo', duracion: 'Exprés, unos 10 min · Completo, unos 25 min',
     privacidad: 'Tus respuestas se quedan en este dispositivo.', editorial: 'Un proyecto cívico gratuito.',
     temaEscena: 'Movilidad cotidiana', tituloEscena: 'El último autobús', foto: 'Una viajera consulta un plano plegado en la marquesina mientras se acerca un autobús.',
+    creditoFoto: 'Imagen generada con IA · escena ficticia',
     billete: 'Línea de barrio', paradas: ['Barrio', 'Estación'], salida: 'Última salida', hora: '21:00',
     figura: 'Cómo leer tu perfil', punto: 'Tu posición', margen: 'Margen de duda',
   },
