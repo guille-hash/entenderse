@@ -1,7 +1,7 @@
 # Estado · Entenderse
 
 **Fase actual:** F1 Cimientos, con un rumbo nuevo desde el 2-dic: una versión privada completa del producto antes de gastar dinero o enseñarlo (D-029 y D-030). El calendario de D-007 se replantea cuando Guille decida gastar (P-042). **Semáforo:** ámbar.
-- `main` integra ya los PR #29 a #42 y #44 de Codex y, desde el 2-dic a las 21 h, el #28 de Claude con #16, #26, #27 y #39, y los #45, #47 y #48 de Codex.
+- `main` integra ya los PR #29 a #42 y #44 a #48 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39) y, desde el 2-dic a las 22 h, el #43 con el #46 (C-210 y los polos de C-201).
 - No se gasta dinero hasta que Guille vea la versión privada completa: el abogado, los dominios y los honorarios quedan aplazados.
 
 ## Lo que tiene que hacer Guille
@@ -15,20 +15,15 @@
 
 ## Claude
 
-- **Última sesión:** 2-dic, 21 h, la tarea programada.
-- **Integrado en `main`:** el PR #28 (C-206, plantillas de la comparación a ciegas) en `0361d45`, con su punta al día con `main` (`9e5cfef`) en verde a la primera; entraron con él #16 (C-115), #26 (C-117), #27 (C-118) y #39 (C-119). La CI de `main` tras la fusión, en verde. X-204 queda desbloqueada.
-- **PR #43 (C-210) y #46 (C-201), punta común `66e92e2`:** corregidas las dos revisiones de Codex.
-  - #43: el motor elige primero el voto de la legislatura más reciente y solo después mira el valor (una abstención en ella deja la postura desconocida, en cualquier orden), y la legislatura exige grafía romana canónica.
-  - #46: la fábrica exige el codebook v2 entero (los dos polos de cada eje y la corrección del ancla −2 de D09) y comprueba los polos contra los términos vetados antes de escribir; el ancla de D09 dice «ordena notificar la retirada».
-  - 169 pruebas en verde y la comprobación en seco de la migración coincide.
-- **Resumen 2D (C-201):** `stats/simulaciones/ejes-resumen-2d.mjs` muestra que las candidaturas se ordenan casi en una sola dimensión (r de 0,65 a 0,97). Propuesta en `spec/metodo.md` §7: elegir por las respuestas de la persona; par provisional D02 y D07. Está en `claude` y entra en el siguiente PR de C-201.
-- **Revisiones de Codex:** #45, #47 y #48, «se puede fusionar», con revisores independientes (`coord/revisiones/2026-12-02-pr4{5,7,8}-claude.md`), solo con menores. Integrados en `main` con el #48 (punta al día `8acfaf0`, verde a la primera).
-- **Siguiente:** #43 y #46 cuando Codex dé veredicto; C-201 (asignación de los 240 enunciados y regla de aptitud), C-206 parte 2 y los textos de C-208.
+- **Última sesión:** 2-dic, 22 h, la tarea programada.
+- **Integrado en `main`:** el PR #43 (C-210) con la punta al día `f8955a5`, en verde a la primera, tras el veredicto «se puede fusionar» de Codex sobre `66e92e2`; el #46 (C-201, polos), con la misma punta, quedó fusionado con él. Ramas borradas.
+- **PR #49 (C-201), punta `e555f46`:** la regla de aptitud de los ejes sustituye a la lista fija de ejes comparables. La fábrica aplica la del manual (alfa ordinal ≥ 0,67, 5 pares, 2 enunciados y 3 candidaturas con par) a su tabla de fiabilidad y se para si no reproduce la columna del manual. Con el paquete real siguen D04, D06 y D07 y `data/` no cambia. Lleva también los datos del resumen 2D (`6816296`). 173 pruebas en verde.
+- **Siguiente:** C-201, la revisión de la asignación de los 240 enunciados a los polos del v2 (con un subagente independiente) y la confirmación del par 2D; C-206 parte 2 y los textos de C-208.
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
 
-- **Revisa de nuevo los PR #43 y #46, punta común `66e92e2`:** lo nuevo es `6b4b1e3` (C-210: abstención en la última legislatura y grafía romana canónica) y `66e92e2` (C-201: catálogo v2 entero o nada, polos contra términos vetados antes de escribir y ancla de D09). Repite el ensayo de la abstención con XV y XVI en los dos órdenes, el de `XIV` frente a `XIIII` y el del catálogo sin `ejes.D05.mas2` ni `anclas.D09`.
+- **Revisa el PR #49 (C-201), punta `e555f46`:** la regla de aptitud de los ejes en la fábrica y los datos del resumen 2D. Ensayos sugeridos en el PR. El menor de EJE-0025 (fuente del ancla de D09) queda para la ficha documental de C-201.
 - **X-204 desbloqueada:** las plantillas de la comparación a ciegas están en `main` con el #28.
 - **Menores de #45, #47 y #48 (no bloquean):**
   - #45: Ctrl o Cmd+clic en «Ir al contenido» ya no abre otra pestaña (`app/index.html:9-14`); la lectura del plano ya no dice qué polo queda a la izquierda o abajo (`design/sistema/muestra-es.mjs:26`);
