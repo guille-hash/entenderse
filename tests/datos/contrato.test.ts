@@ -241,8 +241,20 @@ describe('contrato de datos: reglas del producto', () => {
 
   it('el voto vale como mucho ±1', () => {
     const cita = { fuenteId: 'F-0004' };
-    expect(Posicion.safeParse({ ...posicion, canal: 'votos', valor: -1, margen: 1, confianza: 'media', cita }).success).toBe(true);
-    expect(Posicion.safeParse({ ...posicion, canal: 'votos', valor: 2, margen: 1, confianza: 'alta', cita }).success).toBe(false);
+    expect(Posicion.safeParse({ ...posicion, canal: 'votos', legislatura: 'XV', valor: -1, margen: 1, confianza: 'media', cita }).success).toBe(true);
+    expect(Posicion.safeParse({ ...posicion, canal: 'votos', legislatura: 'XV', valor: 2, margen: 1, confianza: 'alta', cita }).success).toBe(false);
+  });
+
+  it('un voto lleva su legislatura, y solo el voto la lleva (C-210)', () => {
+    const cita = { fuenteId: 'F-0004' };
+    const voto = { ...posicion, canal: 'votos', valor: 1, margen: 1, confianza: 'media', cita };
+    expect(Posicion.safeParse(voto).success).toBe(false);
+    expect(Posicion.safeParse({ ...voto, legislatura: 'XVI' }).success).toBe(true);
+    expect(Posicion.safeParse({ ...voto, legislatura: '16' }).success).toBe(false);
+    // Solo la grafía romana canónica: XIIII o IIX no son otra forma de escribir una legislatura.
+    for (const valida of ['I', 'IV', 'IX', 'XIV', 'XV', 'XVI', 'XL', 'LXXXIX']) expect(Posicion.safeParse({ ...voto, legislatura: valida }).success).toBe(true);
+    for (const rara of ['XIIII', 'IIX', 'VV', 'XVX', 'IIII', '', 'xv']) expect(Posicion.safeParse({ ...voto, legislatura: rara }).success).toBe(false);
+    expect(Posicion.safeParse({ ...posicion, legislatura: 'XV' }).success).toBe(false);
   });
 
   it('una validación hecha dice qué rol la hizo y cuándo', () => {
@@ -288,5 +300,16 @@ describe('contrato de datos: reglas del producto', () => {
     const sinEjes = structuredClone(base);
     (sinEjes.ejes as ArchivoEjes).temas[0]!.bloqueId = 'B09';
     expect(comprobarIntegridad(sinEjes).join('\n')).toMatch(/no existe el bloque B09/);
+  });
+
+  it('un voto se identifica por su legislatura: votos sucesivos no son duplicados; dos de la misma, sí (C-210)', () => {
+    const base = conjunto(EJEMPLO.map(validar));
+    const voto = base.posiciones!.posiciones.find((p) => p.canal === 'votos' && p.legislatura === 'XVI')!;
+    const sucesivos = structuredClone(base);
+    sucesivos.posiciones!.posiciones.push({ ...structuredClone(voto), legislatura: 'XV', valor: -1 });
+    expect(comprobarIntegridad(sucesivos).join('\n')).not.toMatch(/repetida/);
+    const repetidos = structuredClone(base);
+    repetidos.posiciones!.posiciones.push({ ...structuredClone(voto), valor: -1 });
+    expect(comprobarIntegridad(repetidos).join('\n')).toMatch(/\/votos\/XVI repetida/);
   });
 });

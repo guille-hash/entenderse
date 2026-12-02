@@ -2,7 +2,7 @@
   "meta": {
     "tipo": "candidaturas",
     "version": "0.1.0",
-    "contrato": "0.2.0",
+    "contrato": "0.3.0",
     "fecha": "2026-12-01",
     "generadoPor": "factory/migrar-29n.ts",
     "datosDeEjemplo": false

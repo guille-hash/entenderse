@@ -1,0 +1,54 @@
+{
+  "version": "2.0.0-borrador",
+  "tarea": "C-201",
+  "criterio": "Cada eje tiene sus dos polos con el mismo molde: la misma estructura gramatical, una extensión parecida (la larga no pasa de 1,5 veces la corta), sin palabras de bloque, sin siglas, líderes ni lemas y sin adjetivos valorativos. El polo dice hacia dónde se desplaza la decisión, no quién lo defiende. Las anclas y la definición del eje siguen siendo las del codebook v1 hasta la revisión del politólogo, salvo donde se indica.",
+  "ejes": {
+    "D01": {
+      "menos2": "Más peso del mercado",
+      "mas2": "Más peso del sector público"
+    },
+    "D02": {
+      "menos2": "Menos impuestos y menos redistribución",
+      "mas2": "Más impuestos y más redistribución"
+    },
+    "D03": {
+      "menos2": "Más servicios de gestión concertada",
+      "mas2": "Más servicios de gestión pública"
+    },
+    "D04": {
+      "menos2": "Más requisitos para entrar y quedarse",
+      "mas2": "Menos requisitos para entrar y quedarse"
+    },
+    "D05": {
+      "menos2": "Más peso de la tradición moral en la ley",
+      "mas2": "Más peso de la elección personal en la ley"
+    },
+    "D06": {
+      "menos2": "Más margen para vigilar e investigar",
+      "mas2": "Más límites para vigilar e investigar"
+    },
+    "D07": {
+      "menos2": "Más decisión en el Estado central",
+      "mas2": "Más decisión en los territorios"
+    },
+    "D08": {
+      "menos2": "Más decisión en España",
+      "mas2": "Más decisión en la Unión Europea"
+    },
+    "D09": {
+      "menos2": "Más prioridad al coste de la transición",
+      "mas2": "Más prioridad a la rapidez de la transición"
+    },
+    "D10": {
+      "menos2": "Más poder de la mayoría que gobierna",
+      "mas2": "Más poder de jueces y organismos independientes"
+    }
+  },
+  "anclas": {
+    "D09": {
+      "menos2": "Estados Unidos, orden ejecutiva de 20-ene-2025 que ordena notificar la retirada del país del Acuerdo de París [EJE-0025].",
+      "motivo": "El ancla v1 citaba el título de la orden, que contiene un lema político; se describe su efecto sin el lema."
+    }
+  },
+  "revision": "Ajustado tras la revisión independiente coord/revisiones/2026-12-02-c201-polos-revision.md. Pendiente del politólogo: el ancla −2 de D09 (retirada de un acuerdo) es más extrema que su polo, y las anclas de D02 son solo del impuesto sobre el patrimonio."
+}

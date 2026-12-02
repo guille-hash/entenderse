@@ -2,7 +2,7 @@
   "meta": {
     "tipo": "enunciados",
     "version": "0.1.0",
-    "contrato": "0.2.0",
+    "contrato": "0.3.0",
     "fecha": "2026-11-24",
     "generadoPor": "factory/migrar-29n.ts",
     "datosDeEjemplo": false,
@@ -31,6 +31,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "La suspensión tendría una fecha fija.\nAfectaría a hogares que acrediten vulnerabilidad.",
       "argumentos": {
         "aFavor": "Un plazo conocido protege a familias expuestas a perder su casa mientras se amplía el parque de alquiler.",
@@ -533,6 +534,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "El pago se vincularía al uso de la infraestructura.\nSe puede modular según vehículo o trayecto.",
       "argumentos": {
         "aFavor": "Quien utiliza la autopista contribuye de forma directa al coste de mantenerla.",
@@ -645,6 +647,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "La rebaja fiscal se vincula a una renta estable o menor.\nEl resultado depende de si modifica decisiones ya previstas.",
       "argumentos": {
         "aFavor": "El arrendador puede aceptar cobrar menos si recupera parte de la diferencia en impuestos.",
@@ -673,6 +676,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "La rebaja aumenta la renta disponible del inquilino.\nSu alcance depende de quién paga el impuesto y tiene derecho a deducir.",
       "argumentos": {
         "aFavor": "Quien dedica gran parte del sueldo al alquiler vería un alivio sin esperar una obra nueva.",
@@ -729,6 +733,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Se propone un tipo del cuatro por ciento para la construcción.\nEl traslado efectivo depende del contrato y del precio regulado.",
       "argumentos": {
         "aFavor": "Reducir el coste fiscal facilita que una promoción alcance el precio protegido permitido.",
@@ -757,6 +762,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "La ventaja se restringiría a propietarios pequeños y rentas asequibles.\nHace falta definir ambos umbrales.",
       "argumentos": {
         "aFavor": "Alquilar a menor precio puede resultar viable para un propietario que depende de esa renta.",
@@ -1035,6 +1041,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "El préstamo estatal tendría una cuantía y condiciones determinadas.\nSu efecto depende del acceso posterior a la hipoteca.",
       "argumentos": {
         "aFavor": "Un hogar capaz de pagar cuotas puede carecer del ahorro inicial para la entrada.",
@@ -1173,6 +1180,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "La condición protegida sería la vulnerabilidad acreditada.\nLa afirmación no fija fecha ni compensación.",
       "argumentos": {
         "aFavor": "La pérdida del hogar puede agravar problemas de salud, escolarización y empleo que después son más difíciles de atender.",
@@ -1201,6 +1209,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "La propuesta aumenta los recursos públicos destinados a sanidad.\nImporta cómo llegan a personal, diagnóstico y atención.",
       "argumentos": {
         "aFavor": "Más recursos permiten financiar profesionales y cuidados que el acceso universal exige.",
@@ -1229,6 +1238,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "La medida aumenta los recursos educativos públicos.\nEl destino puede variar entre profesorado, becas e instalaciones.",
       "argumentos": {
         "aFavor": "Refuerzos y apoyo temprano pueden compensar diferencias de origen antes de que se acumulen.",
@@ -1257,6 +1267,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Crecería el gasto público en pensiones.\nLa afirmación no determina beneficiarios ni forma de financiación.",
       "argumentos": {
         "aFavor": "Mejorar las prestaciones protege a quienes ya no pueden recuperar poder adquisitivo trabajando más.",
@@ -1285,6 +1296,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Se incrementaría el gasto para quienes pierden el trabajo.\nPuede hacerse mediante cuantía, duración o cobertura.",
       "argumentos": {
         "aFavor": "Una red más amplia permite buscar un empleo adecuado sin aceptar la primera oferta por necesidad extrema.",
@@ -1507,6 +1519,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "La prueba patrimonial se añade al requisito de renta.\nSu diseño determina cómo se tratan pequeños ahorros y bienes no líquidos.",
       "argumentos": {
         "aFavor": "Reservar recursos para hogares sin medios propios permite priorizar las situaciones más urgentes.",
@@ -1841,6 +1854,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "El traslado redistribuiría tutela y atención.\nHabría que considerar vínculos y necesidades de cada menor.",
       "argumentos": {
         "aFavor": "Ningún niño debería esperar plaza porque llegó por una frontera con centros saturados.",
@@ -2315,6 +2329,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "El presupuesto puede destinarse a plantilla, equipos o prevención.\nLa pregunta no especifica nuevos poderes policiales.",
       "argumentos": {
         "aFavor": "Más recursos permiten atender antes las llamadas y sostener presencia en zonas que sufren delitos.",
@@ -2343,6 +2358,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "La obligación recaería en quien presta la plataforma.\nDeben definirse trámite, prueba y rapidez de retirada.",
       "argumentos": {
         "aFavor": "Una imagen íntima puede replicarse en minutos y causar un daño difícil de reparar posteriormente.",
@@ -3095,6 +3111,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "La UE ha inmovilizado activos rusos.\nEl principal y los rendimientos tienen distinto tratamiento jurídico.",
       "argumentos": {
         "aFavor": "Es razonable que el agresor contribuya a reparar daños en lugar de trasladar toda la factura a los contribuyentes europeos.",
@@ -3207,6 +3224,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "El reconocimiento diplomático corresponde a cada Estado.\nLa iniciativa buscaría una posición concertada en la Unión.",
       "argumentos": {
         "aFavor": "Una posición conjunta da más fuerza diplomática a una solución que reconozca derechos políticos de los dos pueblos.",
@@ -3291,6 +3309,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "La retirada cambiaría el compromiso español de defensa colectiva.\nCooperar en operaciones concretas seguiría siendo una cuestión separada.",
       "argumentos": {
         "aFavor": "España ganaría margen para decidir si participa en conflictos y cómo organiza su defensa.",
@@ -3347,6 +3366,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "La medida recorta fondos públicos destinados a cooperación.\nLos efectos dependen de qué proyectos pierdan financiación.",
       "argumentos": {
         "aFavor": "Los recursos escasos pueden dirigirse primero a necesidades sociales dentro del país.",
@@ -3487,6 +3507,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Un pacto puede fijar preparación, responsabilidades y continuidad.\nLa pregunta no especifica compromisos de gasto.",
       "argumentos": {
         "aFavor": "Mantener planes y coordinación entre mandatos reduce retrasos cuando una emergencia supera fronteras administrativas.",
@@ -3653,6 +3674,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "La extensión exigiría licencia y condiciones de seguridad.\nCambiaría el tiempo disponible para sustituir su generación.",
       "argumentos": {
         "aFavor": "Prolongar una instalación segura garantiza generación estable con bajas emisiones durante la transición.",
@@ -3709,6 +3731,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "El trasvase mueve agua entre sistemas hidrológicos.\nLa decisión depende de disponibilidad, caudales ecológicos e infraestructura.",
       "argumentos": {
         "aFavor": "Asegurar agua a zonas productoras puede sostener cosechas, empleo y estabilidad del abastecimiento.",
@@ -3819,6 +3842,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Una ley fijaría el deber de debatir antes de las elecciones.\nEl diseño determina quién participa y en qué condiciones.",
       "argumentos": {
         "aFavor": "Debatir permite comparar respuestas ante las mismas preguntas, incluso cuando una candidatura prefiere evitar el contraste.",
@@ -4565,6 +4589,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "La disyuntiva es premiar con rebajas fiscales la estabilidad de los alquileres o dedicar esos recursos a otras ayudas y a regular y gravar más la vivienda como inversión.",
       "argumentos": {
         "aFavor": "El propietario particular que renueve a su inquilino el contrato de vivienda habitual por tres años más, subiendo la renta por debajo del IPC, debe tener una deducción en el IRPF o un crédito fiscal que compense ese esfuerzo.",
@@ -4677,6 +4702,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Se trata de elegir entre una indemnización tasada y previsible y otra que repare el daño de cada caso y disuada más de despedir sin causa.",
       "argumentos": {
         "aFavor": "Hay que reformar el despido improcedente para garantizar una reparación efectiva, proporcionada y disuasoria, que tenga en cuenta las circunstancias y los daños, como exige el artículo 24 de la Carta Social Europea.",
@@ -5009,6 +5035,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Se trata de elegir entre aliviar la carga fiscal de los hogares y preservar ingresos cuando hay déficit y reglas fiscales europeas exigentes.",
       "argumentos": {
         "aFavor": "Dejar el IRPF sin deflactar es una subida que nadie votó: la progresividad en frío habría sumado 1,2 puntos de PIB a los ingresos públicos entre 2019 y 2025 (Banco de España). Las rentas medias y bajas deben pagar menos.",
@@ -5863,6 +5890,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Se enfrentan la idea de que la amnistía ayuda a cerrar un conflicto político y la de que vulnera la igualdad ante la ley y la separación de poderes.",
       "argumentos": {
         "aFavor": "La impunidad no puede ser moneda de cambio para gobernar: hay que derogar la ley de amnistía y prohibir que el derecho de gracia se use como contraprestación política para formar o mantener un Gobierno.",
@@ -5891,6 +5919,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Se enfrentan el control ciudadano sobre la persecución de los delitos y el riesgo de usar los tribunales para acosar a adversarios políticos.",
       "argumentos": {
         "aFavor": "Determinados colectivos usan la acusación popular no para aclarar posibles delitos, sino para atacar sistemáticamente a sectores sociales no afines y a adversarios políticos: hay que excluir a los partidos y a sus fundaciones.",
@@ -5975,6 +6004,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "El aforamiento reserva al Tribunal Supremo las causas contra los parlamentarios; suprimirlo refuerza la igualdad ante la ley, pero puede exponerlos a querellas por motivos políticos.",
       "argumentos": {
         "aFavor": "Más de 250.000 cargos y autoridades disfrutan de un fuero especial y ninguna democracia europea consiente semejante red de privilegios: hay que eliminar el aforamiento de diputados y senadores y limitar el de los miembros del Gobierno.",
@@ -6555,6 +6585,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Se enfrentan los compromisos con los aliados y la seguridad ante nuevas amenazas con otras prioridades de gasto. En La Haya (2025) la OTAN acordó llegar al 5 % del PIB, del que el 3,5 % sería defensa.",
       "argumentos": {
         "aFavor": "Hay que rechazar el compromiso de destinar el 5 % del PIB a gasto militar en la OTAN y reducir las partidas militares, reorientando los recursos a la seguridad humana, la protección civil, las emergencias climáticas y la sanidad.",
@@ -6799,6 +6830,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Se debate si agilizaría la justicia o si, con un fiscal general propuesto por el Gobierno, restaría independencia a las investigaciones.",
       "argumentos": {
         "aFavor": "Hay que sustituir por fin la Ley de Enjuiciamiento Criminal de 1882 y atribuir la investigación a la Fiscalía bajo supervisión judicial, con un fiscal general de mandato desvinculado de la legislatura y sin instrucciones del Gobierno.",
@@ -7157,6 +7189,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Se enfrentan las oportunidades de exportación de la industria y los servicios con la competencia para la agricultura y la ganadería europeas.",
       "argumentos": {
         "aFavor": "Hay que rechazar el acuerdo con Mercosur y todo acuerdo comercial que obligue a nuestros productores a competir en desigualdad de condiciones, y exigir «cláusulas espejo».",
@@ -7185,6 +7218,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Se enfrentan la conservación de una especie protegida y los daños que sufren los ganaderos, sobre todo en las zonas de montaña.",
       "argumentos": {
         "aFavor": "Con cerca de una decena de ataques en una semana en Gredos y pérdidas crecientes, hace falta un control poblacional urgente del lobo y seguridad jurídica para que las comunidades puedan aplicarlo.",
@@ -7517,6 +7551,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Se enfrentan el reconocimiento y la reparación de las víctimas de la dictadura y el riesgo de que el Estado imponga una lectura oficial de la historia.",
       "argumentos": {
         "aFavor": "Hay que derogar la Ley de Memoria Democrática y sustituirla por una ley de concordia que proteja la investigación histórica, la reconciliación y el legado constitucional de la Transición, y mantenga la búsqueda de desaparecidos.",
@@ -7653,6 +7688,7 @@
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Se enfrentan la tradición y el valor cultural que muchos atribuyen a la tauromaquia con el rechazo al sufrimiento de los animales.",
       "argumentos": {
         "aFavor": "Hay que recuperar el respeto y la promoción de las expresiones que mejor combinan tradición y futuro, empezando por restituir el Premio Nacional de Tauromaquia.",

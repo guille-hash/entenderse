@@ -2,7 +2,7 @@
   "meta": {
     "tipo": "posiciones",
     "version": "0.1.0",
-    "contrato": "0.2.0",
+    "contrato": "0.3.0",
     "fecha": "2026-11-24",
     "generadoPor": "factory/migrar-29n.ts",
     "datosDeEjemplo": false,
@@ -2052,7 +2052,8 @@
     {
       "candidaturaId": "BNG",
       "enunciadoId": "A-D09-08",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -2328,7 +2329,8 @@
     {
       "candidaturaId": "BNG",
       "enunciadoId": "AF015",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -2810,7 +2812,8 @@
     {
       "candidaturaId": "BNG",
       "enunciadoId": "AF058",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -3085,7 +3088,8 @@
     {
       "candidaturaId": "BNG",
       "enunciadoId": "AF086",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1,
       "confianza": "media",
@@ -3107,7 +3111,8 @@
     {
       "candidaturaId": "BNG",
       "enunciadoId": "AF092",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -3290,7 +3295,8 @@
     {
       "candidaturaId": "BNG",
       "enunciadoId": "AF104",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1,
       "confianza": "media",
@@ -8704,7 +8710,8 @@
     {
       "candidaturaId": "EH",
       "enunciadoId": "A-D02-11",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1,
       "confianza": "media",
@@ -9257,7 +9264,8 @@
     {
       "candidaturaId": "EH",
       "enunciadoId": "AF009",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -9831,7 +9839,8 @@
     {
       "candidaturaId": "EH",
       "enunciadoId": "AF058",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -9876,7 +9885,8 @@
     {
       "candidaturaId": "EH",
       "enunciadoId": "AF067",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -10036,7 +10046,8 @@
     {
       "candidaturaId": "EH",
       "enunciadoId": "AF075",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -10127,7 +10138,8 @@
     {
       "candidaturaId": "EH",
       "enunciadoId": "AF086",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1,
       "confianza": "media",
@@ -10149,7 +10161,8 @@
     {
       "candidaturaId": "EH",
       "enunciadoId": "AF092",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -10539,7 +10552,8 @@
     {
       "candidaturaId": "ERC",
       "enunciadoId": "A-D02-11",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1,
       "confianza": "media",
@@ -10722,7 +10736,8 @@
     {
       "candidaturaId": "ERC",
       "enunciadoId": "A-D04-05",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -10908,7 +10923,8 @@
     {
       "candidaturaId": "ERC",
       "enunciadoId": "A-D08-08",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -11023,7 +11039,8 @@
     {
       "candidaturaId": "ERC",
       "enunciadoId": "AF002",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -11137,7 +11154,8 @@
     {
       "candidaturaId": "ERC",
       "enunciadoId": "AF009",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -12010,7 +12028,8 @@
     {
       "candidaturaId": "ERC",
       "enunciadoId": "AF086",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1,
       "confianza": "media",
@@ -12124,7 +12143,8 @@
     {
       "candidaturaId": "ERC",
       "enunciadoId": "AF100",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -16013,7 +16033,8 @@
     {
       "candidaturaId": "JUNTS",
       "enunciadoId": "AF002",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -16149,7 +16170,8 @@
     {
       "candidaturaId": "JUNTS",
       "enunciadoId": "AF009",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -16306,7 +16328,8 @@
     {
       "candidaturaId": "JUNTS",
       "enunciadoId": "AF040",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -16601,7 +16624,8 @@
     {
       "candidaturaId": "JUNTS",
       "enunciadoId": "AF086",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1,
       "confianza": "media",
@@ -16692,7 +16716,8 @@
     {
       "candidaturaId": "JUNTS",
       "enunciadoId": "AF104",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -16715,7 +16740,8 @@
     {
       "candidaturaId": "JUNTS",
       "enunciadoId": "AF116",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1,
       "confianza": "media",
@@ -16806,7 +16832,8 @@
     {
       "candidaturaId": "PNV",
       "enunciadoId": "A-D02-11",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -16851,7 +16878,8 @@
     {
       "candidaturaId": "PNV",
       "enunciadoId": "A-D03-10",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -17151,7 +17179,8 @@
     {
       "candidaturaId": "PNV",
       "enunciadoId": "A-D08-08",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -17196,7 +17225,8 @@
     {
       "candidaturaId": "PNV",
       "enunciadoId": "A-D09-08",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -17219,7 +17249,8 @@
     {
       "candidaturaId": "PNV",
       "enunciadoId": "AF002",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -17333,7 +17364,8 @@
     {
       "candidaturaId": "PNV",
       "enunciadoId": "AF015",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -17608,7 +17640,8 @@
     {
       "candidaturaId": "PNV",
       "enunciadoId": "AF058",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -17767,7 +17800,8 @@
     {
       "candidaturaId": "PNV",
       "enunciadoId": "AF086",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1,
       "confianza": "media",
@@ -17858,7 +17892,8 @@
     {
       "candidaturaId": "PNV",
       "enunciadoId": "AF100",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -17880,7 +17915,8 @@
     {
       "candidaturaId": "PNV",
       "enunciadoId": "AF104",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1,
       "confianza": "media",
@@ -18293,7 +18329,8 @@
     {
       "candidaturaId": "PODEMOS",
       "enunciadoId": "A-D02-11",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1,
       "confianza": "media",
@@ -18919,7 +18956,8 @@
     {
       "candidaturaId": "PODEMOS",
       "enunciadoId": "A-D07-06",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -19403,7 +19441,8 @@
     {
       "candidaturaId": "PODEMOS",
       "enunciadoId": "AF015",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -20023,7 +20062,8 @@
     {
       "candidaturaId": "PODEMOS",
       "enunciadoId": "AF058",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -20091,7 +20131,8 @@
     {
       "candidaturaId": "PODEMOS",
       "enunciadoId": "AF067",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -20136,7 +20177,8 @@
     {
       "candidaturaId": "PODEMOS",
       "enunciadoId": "AF075",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -20273,7 +20315,8 @@
     {
       "candidaturaId": "PODEMOS",
       "enunciadoId": "AF092",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -20410,7 +20453,8 @@
     {
       "candidaturaId": "PODEMOS",
       "enunciadoId": "AF100",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -21237,7 +21281,8 @@
     {
       "candidaturaId": "PP",
       "enunciadoId": "A-D07-06",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -21445,7 +21490,8 @@
     {
       "candidaturaId": "PP",
       "enunciadoId": "AF002",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -21467,7 +21513,8 @@
     {
       "candidaturaId": "PP",
       "enunciadoId": "AF004",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -21536,7 +21583,8 @@
     {
       "candidaturaId": "PP",
       "enunciadoId": "AF009",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -21627,7 +21675,8 @@
     {
       "candidaturaId": "PP",
       "enunciadoId": "AF015",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -22499,7 +22548,8 @@
     {
       "candidaturaId": "PP",
       "enunciadoId": "AF100",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -22958,7 +23008,8 @@
     {
       "candidaturaId": "PSOE",
       "enunciadoId": "A-D02-11",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1,
       "confianza": "media",
@@ -23464,7 +23515,8 @@
     {
       "candidaturaId": "PSOE",
       "enunciadoId": "A-D07-06",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -24200,7 +24252,8 @@
     {
       "candidaturaId": "PSOE",
       "enunciadoId": "AF028",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -24291,7 +24344,8 @@
     {
       "candidaturaId": "PSOE",
       "enunciadoId": "AF034",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -24451,7 +24505,8 @@
     {
       "candidaturaId": "PSOE",
       "enunciadoId": "AF058",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -24541,7 +24596,8 @@
     {
       "candidaturaId": "PSOE",
       "enunciadoId": "AF067",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -24609,7 +24665,8 @@
     {
       "candidaturaId": "PSOE",
       "enunciadoId": "AF075",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -24722,7 +24779,8 @@
     {
       "candidaturaId": "PSOE",
       "enunciadoId": "AF086",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1,
       "confianza": "media",
@@ -24767,7 +24825,8 @@
     {
       "candidaturaId": "PSOE",
       "enunciadoId": "AF092",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -24858,7 +24917,8 @@
     {
       "candidaturaId": "PSOE",
       "enunciadoId": "AF100",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -24903,7 +24963,8 @@
     {
       "candidaturaId": "PSOE",
       "enunciadoId": "AF104",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1,
       "confianza": "media",
@@ -25752,7 +25813,8 @@
     {
       "candidaturaId": "VOX",
       "enunciadoId": "A-D02-11",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1,
       "confianza": "media",
@@ -26145,7 +26207,8 @@
     {
       "candidaturaId": "VOX",
       "enunciadoId": "A-D07-06",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -26191,7 +26254,8 @@
     {
       "candidaturaId": "VOX",
       "enunciadoId": "A-D08-08",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -26352,7 +26416,8 @@
     {
       "candidaturaId": "VOX",
       "enunciadoId": "AF002",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -26397,7 +26462,8 @@
     {
       "candidaturaId": "VOX",
       "enunciadoId": "AF004",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -26489,7 +26555,8 @@
     {
       "candidaturaId": "VOX",
       "enunciadoId": "AF009",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -26557,7 +26624,8 @@
     {
       "candidaturaId": "VOX",
       "enunciadoId": "AF015",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -26855,7 +26923,8 @@
     {
       "candidaturaId": "VOX",
       "enunciadoId": "AF058",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -26945,7 +27014,8 @@
     {
       "candidaturaId": "VOX",
       "enunciadoId": "AF067",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -27082,7 +27152,8 @@
     {
       "candidaturaId": "VOX",
       "enunciadoId": "AF075",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": 1,
       "margen": 1.5,
       "confianza": "baja",
@@ -27219,7 +27290,8 @@
     {
       "candidaturaId": "VOX",
       "enunciadoId": "AF092",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
@@ -27333,7 +27405,8 @@
     {
       "candidaturaId": "VOX",
       "enunciadoId": "AF100",
-      "canal": "sintesis",
+      "canal": "votos",
+      "legislatura": "XV",
       "valor": -1,
       "margen": 1.5,
       "confianza": "baja",
