@@ -73,22 +73,27 @@ export function leerBorrador(formulario: HTMLFormElement): Borrador {
   };
 }
 
-function validarConAviso(campo: HTMLTextAreaElement | HTMLInputElement, aviso: HTMLElement) {
-  const ayuda = campo.getAttribute('aria-describedby');
+function validarConAviso(campo: HTMLTextAreaElement | HTMLInputElement, aviso: HTMLElement, controles: HTMLElement[] = [campo]) {
+  const ayudas = controles.map(control => ({ control, inicial: control.getAttribute('aria-describedby') ?? '' }));
+  function mostrarAviso(visible: boolean) {
+    aviso.hidden = !visible;
+    for (const { control, inicial } of ayudas) {
+      const descripcion = visible ? (inicial + ' ' + aviso.id).trim() : inicial;
+      if (descripcion) control.setAttribute('aria-describedby', descripcion);
+      else control.removeAttribute('aria-describedby');
+    }
+  }
   campo.addEventListener('invalid', evento => {
     evento.preventDefault();
-    aviso.hidden = false;
+    mostrarAviso(true);
     campo.setAttribute('aria-invalid', 'true');
-    campo.setAttribute('aria-describedby', ayuda ? ayuda + ' ' + aviso.id : aviso.id);
     if (campo === campo.form?.querySelector('input:invalid, textarea:invalid')) campo.focus();
   });
   return (valido: boolean) => {
     campo.setCustomValidity(valido ? '' : aviso.textContent!);
     if (valido && !aviso.hidden) {
-      aviso.hidden = true;
+      mostrarAviso(false);
       campo.removeAttribute('aria-invalid');
-      if (ayuda) campo.setAttribute('aria-describedby', ayuda);
-      else campo.removeAttribute('aria-describedby');
     }
   };
 }
@@ -98,7 +103,7 @@ export function prepararCampos(formulario: HTMLFormElement) {
   const texto = formulario.querySelector('textarea')!;
   const casillas = [...detalle.querySelectorAll<HTMLInputElement>('[name="parecida"]')];
   const validarTexto = validarConAviso(texto, detalle.querySelector('#error-texto')!);
-  const validarParecidas = validarConAviso(casillas[0]!, detalle.querySelector('#error-parecida')!);
+  const validarParecidas = validarConAviso(casillas[0]!, detalle.querySelector('#error-parecida')!, casillas);
   function ajustar() {
     const borrador = leerBorrador(formulario);
     detalle.hidden = detalle.disabled = borrador.eleccion !== 'libre';

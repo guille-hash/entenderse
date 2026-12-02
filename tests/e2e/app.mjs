@@ -282,6 +282,7 @@ try {
   await comprobarPorcentajes(navegador, origen, process.argv.includes('--capturas-idiomas') ? 'despues' : undefined);
   await probarCatalogoParcial(navegador);
   if (process.argv.includes('--capturas-validacion')) await capturarAvisos(navegador, origen, 'despues');
+  if (process.argv.includes('--capturas-casillas')) await capturarAvisos(navegador, origen, 'despues', 'parecidas');
   await probarExtremos(navegador, origen);
   await probarDosPestanas(navegador, origen);
   await probarMapaEntrePestanas(navegador, origen);

@@ -185,7 +185,7 @@ Playwright compila una copia temporal con rótulos alargados al menos un 30 %. A
 
 Si pulsas «Continuar» con una respuesta libre incompleta, la tarjeta indica qué falta junto a las palabras que escribes o las opciones que puedes marcar. El foco vuelve al primer campo pendiente. Al corregirlo, el aviso desaparece y el límite de caracteres sigue disponible. El aviso lleva la lengua de su traducción y las opciones conservan la del banco.
 
-La compilación contrasta los campos de cada traducción con el castellano. Por ejemplo, una traducción de «Caso {actual} de {total}» puede invertir los campos o repetir uno. Si se pierde `{total}` o se escribe `{actuala}`, el diagnóstico identifica la clave, la lengua y el campo que hay que revisar. Vitest comprueba también el alcance editorial en las cuatro lenguas y el intercambio de polos. [Pruebas del catálogo](revisar-rotulos.test.mjs)
+La compilación contrasta los campos de cada traducción con el castellano. Los identificadores entre llaves admiten letras ASCII, dígitos y guion bajo. Por ejemplo, una traducción de «Caso {actual} de {total}» puede invertir los campos o repetir uno. Si se pierde `{total}` o se escribe `{actuala}`, el diagnóstico identifica la clave, la lengua y el campo que hay que revisar. Vitest comprueba también el alcance editorial en las cuatro lenguas y el intercambio de polos. [Pruebas del catálogo](revisar-rotulos.test.mjs)
 
 Las capturas muestran la respuesta libre tras el primer intento de continuar. Las anteriores proceden de `d80d157`. Para regenerar las actuales, compila la aplicación y ejecuta `npm run test:e2e:app -- --capturas-validacion`. [Prueba con catálogo parcial y teclado](../tests/e2e/idiomas.mjs)
 
@@ -193,6 +193,12 @@ Las capturas muestran la respuesta libre tras el primer intento de continuar. La
 | --- | --- | --- |
 | Móvil a 320 px | [Claro](../tests/e2e/capturas/X-113/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-113/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-113/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-113/despues-movil-oscuro.jpg) |
 | Escritorio | [Claro](../tests/e2e/capturas/X-113/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-113/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-113/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-113/despues-escritorio-oscuro.jpg) |
+
+### Leer el aviso desde cualquier casilla
+
+Si intentas continuar sin marcar una opción parecida, cada casilla expone «Elige al menos una opción parecida» al recorrerla con Tab. Al marcar una con Espacio o elegir otro tipo de respuesta, el aviso se retira de las cuatro. En el árbol de accesibilidad de Chrome, la versión anterior identificaba el aviso solo en la primera casilla. [Lectura anterior](../tests/e2e/capturas/X-115/antes-descripciones.json) · [Lectura actual](../tests/e2e/capturas/X-115/despues-descripciones.json)
+
+Las imágenes muestran el foco en la segunda casilla. Con la web compilada, `npm run test:e2e:app -- --capturas-casillas` regenera las cuatro vistas actuales y sus descripciones. [Capturas en móvil y escritorio, en claro y oscuro](../tests/e2e/capturas/X-115/)
 
 ## Límite de la respuesta y escala de los ejes
 
