@@ -8,7 +8,7 @@ Revisión independiente · C-201 · asignación de los 240 enunciados a los polo
 - **Doble carga:** 6 enunciados (2 importantes y 4 menores).
 - **Neutralidad:** 6 enunciados con un término cargado o identificativo.
 - **No ordenan bien o tienen apoyo transversal:** 8 enunciados.
-- **Hallazgos:** 56 filas en total: 3 bloquean, 25 importantes y 28 menores. Una fila menor agrupa A-D03-06 a A-D03-09 y otra reúne 6 parejas de duplicados.
+- **Hallazgos:** 54 filas en total: 3 bloquean, 25 importantes y 26 menores. (Corregido el 3-dic tras la revisión de Codex del PR #49: el resumen original decía 56 filas y 28 menores, pero la tabla tiene 54; ninguna fila se ha añadido ni quitado.) Una fila menor agrupa A-D03-06 a A-D03-09 y otra reúne 6 parejas de duplicados.
 - Ningún polo se queda sin enunciados aptos. El desequilibrio más claro está en D02 (15 aptos +1 frente a 8 aptos −1).
 
 ## Recuentos por eje
@@ -55,7 +55,7 @@ Revisión independiente · C-201 · asignación de los 240 enunciados a los polo
 | AF094 | importante | **Eje:** dureza penitenciaria, como A-D06-09. | Igual que A-D06-09. |
 | AF096 | importante | **Eje:** dureza penal, como A-D06-09. | Igual que A-D06-09. |
 | AF028 | importante | **No ordena:** bajar el IVA de los productos básicos lo apoyan también quienes buscan redistribuir, porque es un impuesto regresivo. Es apto. | Marcar como no apto o sustituirlo por una rebaja general de impuestos indirectos. |
-| AF029 | importante | **No ordena:** revalorizar las pensiones con el IPC tiene un apoyo casi unánime. Además, es gasto en pensiones (cercano a D03) más que impuestos. | Marcar como no apto. |
+| AF029 | importante | **No ordena:** revalorizar las pensiones con el IPC lo apoyan las 10 candidaturas con posición declarada en `data/posiciones.json` (canal síntesis, todas a favor; consultado el 3-dic); de las demás no hay posición, así que no se puede afirmar nada de ellas ni del electorado. (Precisión del 3-dic tras la revisión de Codex del PR #49; el original decía «apoyo casi unánime», sin fuente.) Además, es gasto en pensiones (cercano a D03) más que impuestos. | Marcar como no apto. |
 | AF097 | importante | **No ordena:** una prestación universal por hijo, sin depender de la renta, la apoyan también las posturas natalistas y no es redistribución focalizada. | Marcar como no apto o hacerla dependiente de la renta. |
 | AF058 | importante | **Neutralidad:** nombra una ley de 2024 muy identificada con bloques de partidos, así que funciona como marcador partidista. La dirección +1 (más contrapesos) tampoco es evidente. | Eliminarlo del banco; ya es no apto. |
 | AF070 | importante | **Neutralidad:** «plurinacional» es un término muy identificado con programas concretos. | Mantenerlo solo si el politólogo lo acepta como término técnico. Alternativa: «La Constitución debería reconocer que en España hay varias naciones». |
