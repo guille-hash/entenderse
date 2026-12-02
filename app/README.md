@@ -14,6 +14,20 @@ El catálogo de C-101 aporta los textos editoriales disponibles en cada lengua. 
 
 Después de compilar, `npm run test:e2e:app` recorre la aplicación con Chromium. La variable opcional `ENTENDERSE_CANAL_CHROMIUM=chrome` permite usar un Chrome local.
 
+## Comprobar la vista privada de Pages
+
+A-004 autoriza una vista por invitación. Antes de subir la aplicación, Access debe proteger el dominio asignado por Pages y el comodín de sus vistas previas. Cloudflare documenta cómo activar la política de las vistas previas, cambiar su dominio al principal y volver a activar la política para el comodín. En las dos aplicaciones de Access hay que revisar quién tiene permiso para entrar. [Configuración oficial de los dos dominios](https://developers.cloudflare.com/pages/platform/known-issues/#enable-access-on-your-pagesdev-domain)
+
+Cuando existan las direcciones, se puede ejecutar esta orden desde la raíz.
+
+```sh
+node app/comprobar-access.mjs EQUIPO PROYECTO ALIAS HASH
+```
+
+`EQUIPO` es la etiqueta que precede a `.cloudflareaccess.com`. `PROYECTO` es la que precede a `.pages.dev` en la dirección principal asignada. `ALIAS` y `HASH` se copian de las dos direcciones del despliegue de prueba. Si solo existe el dominio principal, se pueden omitir las dos últimas etiquetas para comprobarlo por separado. [Direcciones de un despliegue de prueba](https://developers.cloudflare.com/pages/configuration/preview-deployments/)
+
+La orden pide la portada y el icono en cada dirección sin cookies y se detiene en la primera respuesta HTTP. Comprueba el 302 a la entrada de Access del equipo y del dominio consultado. Un 200, un 404 o un fallo de red dejan esa ruta sin verificar. La salida contiene el resultado por ruta y omite las cabeceras y los parámetros de autenticación. La prueba de incógnito se completa revisando la lista de invitados y abriendo la web con una cuenta invitada. [Ejemplo del 302 en Cloudflare](https://developers.cloudflare.com/pages/configuration/debugging-pages/#blocked-http-validation) · [Pruebas con respuestas simuladas](comprobar-access.test.mjs)
+
 ## Ir al contenido mientras se abre el registro local
 
 «Ir al contenido» está disponible con la primera pulsación de Tab, incluso mientras el navegador abre IndexedDB. Si ya tiene el foco al terminar la carga, lo conserva. Si la persona ha pulsado Intro, el foco pasa del título provisional al del caso solicitado. Con JavaScript desactivado, el enlace lleva al contenido del documento inicial.
