@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
 
+// Estas pruebas verifican el guion inicial de app/index.html. Necesita a.salto y #titulo en el HTML estático.
 const capturas = fileURLToPath(new URL('./capturas/X-217/', import.meta.url));
 
 export async function probarFocoInicial(navegador, origen, tamano, tema, etapa) {

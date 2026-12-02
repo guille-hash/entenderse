@@ -281,3 +281,9 @@ El motor calcula las coincidencias, los márgenes y la cobertura. Las plantillas
 Las cuatro listas reveladas conservan el orden y los márgenes que tenían a ciegas. [Las cuatro en móvil](../tests/e2e/capturas/X-204/todas-las-siglas-movil-claro.jpg) · [Las cuatro en escritorio](../tests/e2e/capturas/X-204/todas-las-siglas-escritorio-oscuro.jpg)
 
 `npm run test:e2e:app -- --capturas-comparacion` reproduce las capturas. Playwright recorre los casos por sus controles, lee el registro antes y después del revelado y abre las siglas por separado y en conjunto sin conexión. Comprueba los textos del árbol de accesibilidad y del DOM, el intercambio de letras, los tres motivos de comparación insuficiente y el cambio de respuestas desde otra pestaña. [Prueba del recorrido](../tests/e2e/comparacion.mjs)
+
+### Letra de una propuesta nueva
+
+Al recuperar una comparación, las candidaturas que siguen en ella conservan su letra. Cada incorporación recibe por sorteo una de las letras que quedan libres de la A a la Z. El navegador guarda ese reparto para la siguiente visita.
+
+Playwright abre un registro ficticio con A, B y C ya asignadas. Antes, dos sorteos de control daban D a la cuarta propuesta. Con el cambio dan D y Z. La prueba comprueba las cuatro tarjetas, la persistencia tras recargar y la ocultación de las siglas. Las imágenes muestran el segundo sorteo. Para regenerar las cuatro capturas posteriores al cambio, ejecuta `npm run test:e2e:app -- --capturas-letra` con la aplicación compilada. [Antes y después en móvil y escritorio](../tests/e2e/capturas/X-223/)

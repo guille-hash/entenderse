@@ -65,9 +65,14 @@ function letrasPersonales(anteriores: Registro['ciegas']): NonNullable<Registro[
   if (anteriores && usadas.size === referencia.length && Object.keys(previas).length === referencia.length) return anteriores;
   const sorteo = asignarLetras(referencia, crypto.getRandomValues(new Uint32Array(1))[0]!);
   if (!usadas.size) return { letras: sorteo };
-  // Una nueva candidatura recibe una letra libre. Quien ya vio las demás conserva su correspondencia.
+  // Las letras ya vistas se conservan. Cada incorporación sortea la suya entre las que aún quedan.
   const libres = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(letra => !usadas.has(letra));
-  for (const id of Object.keys(sorteo)) if (!letras[id]) letras[id] = libres.shift()!;
+  for (const id of Object.keys(sorteo)) {
+    if (letras[id]) continue;
+    const azar = crypto.getRandomValues(new Uint32Array(1))[0]! / 2 ** 32;
+    const indice = Math.floor(azar * libres.length);
+    letras[id] = libres.splice(indice, 1)[0]!;
+  }
   return { letras };
 }
 
