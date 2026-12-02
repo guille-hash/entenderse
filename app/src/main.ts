@@ -157,7 +157,26 @@ salto.addEventListener('click', evento => {
   evento.preventDefault();
   document.getElementById('titulo')!.focus();
 });
+
+async function recuperarRutaDelSalto() {
+  const navegacion = window.navigation;
+  const indice = navegacion?.currentEntry?.index ?? 0;
+  const anterior = indice > 0 ? navegacion.entries()[indice - 1] : undefined;
+  const entrada = anterior?.sameDocument ? anterior.url : performance.getEntriesByType('navigation')[0]?.name;
+  const fragmento = entrada ? new URL(entrada).hash : '';
+  const destino = new URL(url);
+  destino.hash = fragmento === '#contenido' ? '' : fragmento;
+  history.replaceState(history.state, '', destino);
+  // El salto nativo pudo añadir una entrada. Atrás debe volver a la página desde la que se abrió el caso.
+  if (anterior?.sameDocument && anterior.url === destino.href) {
+    try { await navegacion.traverseTo(anterior.key).finished; }
+    catch { /* La ruta ya está recuperada si otra navegación interrumpe el recorrido del historial. */ }
+  }
+}
+
 async function iniciar() {
+  const saltoInicial = url.hash === '#contenido';
+  if (saltoInicial) await recuperarRutaDelSalto();
   try { sesion = await actualizarSesion(prepararSesion); }
   catch {
     sesion = prepararSesion();
@@ -169,7 +188,7 @@ async function iniciar() {
     void leerCambios();
   });
   // Si la persona ya saltó al contenido inicial, lleva el foco al título de la pantalla solicitada.
-  pintar(aplicacion.contains(document.activeElement));
+  pintar(aplicacion.contains(document.activeElement) || (saltoInicial && document.activeElement === document.body));
 }
 const inicio = iniciar();
 const avisarGuardado = observarSesion(leerCambios);
