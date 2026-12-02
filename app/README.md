@@ -38,7 +38,7 @@ El código de salida indica qué se llegó a comprobar.
 | 1 | Quedó alguna ruta sin verificar. La salida identifica cuál. |
 | 2 | Hay que corregir los argumentos antes de consultar las direcciones. |
 
-Las pruebas ejecutan la orden de Node con respuestas simuladas para los tres resultados, incluido un icono abierto entre seis rutas. También se comprobó el arranque en Windows con Node 24.0.0 y 24.1.0.
+Las pruebas ejecutan la orden de Node con respuestas simuladas para los tres resultados, incluido un icono abierto entre seis rutas. También se comprobó el arranque en Windows con Node 24.0.0 y 24.1.0. En cada CI se prueba qué sucede cuando Node omite `import.meta.main`, como en esas dos versiones. Un enlace de directorio temporal permite comprobar que la ruta de entrada y la del módulo identifican el mismo archivo aunque una de ellas pase por el enlace. [Pruebas de arranque y de proceso](comprobar-access.test.mjs)
 
 ## Ir al contenido mientras se abre el registro local
 
