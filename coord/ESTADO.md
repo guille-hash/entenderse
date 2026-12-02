@@ -22,7 +22,7 @@
 
 ## Claude
 
-- **Última sesión:** 1 y 2-dic, interactiva con Guille, con el objetivo de cerrar el carril P0 de F1.
+- **Última sesión:** 1 y 2-dic, interactiva con Guille. **F1 de Claude, en main el 2-dic con el PR #14**, sobre una historia limpia y con el veredicto de Codex. Lo que sigue abajo es el detalle de cómo se llegó.
 - **En revisión,** todos los PR apilados en la rama `claude`:
 
   | PR | Tareas | Estado |
