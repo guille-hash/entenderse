@@ -67,6 +67,18 @@ export interface Entrada {
   generales: string;
   /** Revisión manual privada de nombres (manual29n/revision-nombres.json en entenderse-fuentes), si existe. */
   revisionNombres?: RevisionNombres;
+  /** Polos del codebook v2 (content/codebook/polos-v2.json, C-201): sustituyen las etiquetas del v1. */
+  codebook?: CodebookV2;
+}
+
+/** Ruta del codebook v2 en el repo; si falta (raíces de prueba), quedan las etiquetas del v1. */
+export const CODEBOOK = 'content/codebook/polos-v2.json';
+
+/** Codebook v2 (C-201): etiquetas de los polos con el mismo molde y anclas corregidas, por eje. */
+export interface CodebookV2 {
+  version: string;
+  ejes: Record<string, { menos2: string; mas2: string }>;
+  anclas?: Record<string, { menos2?: string; mas2?: string; motivo: string }>;
 }
 
 /**
@@ -332,9 +344,22 @@ export function migrar(entrada: Entrada): Salida {
     id: e.eje_id as string,
     nombre: sinNombres(e.nombre as string),
     definicion: sinNombres(e.definicion as string),
-    polos: { menos2: { etiqueta: sinNombres(e.polo_menos2 as string), ancla: sinNombres(e.ancla_menos2 as string) }, mas2: { etiqueta: sinNombres(e.polo_mas2 as string), ancla: sinNombres(e.ancla_mas2 as string) } },
+    polos: {
+      menos2: {
+        etiqueta: entrada.codebook?.ejes[e.eje_id as string]?.menos2 ?? sinNombres(e.polo_menos2 as string),
+        ancla: entrada.codebook?.anclas?.[e.eje_id as string]?.menos2 ?? sinNombres(e.ancla_menos2 as string),
+      },
+      mas2: {
+        etiqueta: entrada.codebook?.ejes[e.eje_id as string]?.mas2 ?? sinNombres(e.polo_mas2 as string),
+        ancla: entrada.codebook?.anclas?.[e.eje_id as string]?.mas2 ?? sinNombres(e.ancla_mas2 as string),
+      },
+    },
     ancla0: e.ancla_0 as string,
-    procedencia: pendiente(['codebook v1 del manual del 29-N: Claude y Codex']),
+    procedencia: pendiente(
+      entrada.codebook?.ejes[e.eje_id as string]
+        ? ['codebook v1 del manual del 29-N: Claude y Codex', `polos del codebook ${entrada.codebook.version}: Claude`]
+        : ['codebook v1 del manual del 29-N: Claude y Codex'],
+    ),
     uso: EJES_COMPARABLES.has(e.eje_id as string) ? 'comparable' : 'personal',
     orientacion: 'sorteo',
   }));
@@ -709,6 +734,7 @@ function preparar(raiz: string, paquete: string, aprobada?: RevisionAprobada): {
     congreso: leer(path.join(raiz, 'fuentes/resultados-29n/congreso.csv')),
     generales: leer(path.join(raiz, 'fuentes/resultados-29n/generales.csv')),
     revisionNombres: revision,
+    ...(fs.existsSync(path.join(raiz, CODEBOOK)) ? { codebook: JSON.parse(leer(path.join(raiz, CODEBOOK))) as CodebookV2 } : {}),
   });
   validar(salida.archivos);
   return { salida, revision };

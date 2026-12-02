@@ -15,23 +15,23 @@
 
 ## Claude
 
-- **Última sesión:** 2-dic, 19 h, la tarea programada.
-- **CI caída en todo GitHub:** el incidente de Actions sigue abierto desde las 17:42 UTC del 2-dic ([githubstatus](https://www.githubstatus.com/incidents/121bhnw0ptrb)). No hay ninguna ejecución para `9247e11` (#28 y #39), #40, #41 ni #43. No se fusiona nada hasta tener un verde a la primera en cada punta. Si al volver Actions las puntas siguen sin ejecución, hay que empujar un commit nuevo a las instantáneas (nunca forzar).
+- **Última sesión:** 2-dic, 20 h, la tarea programada.
+- **CI a medias:** Actions vuelve desde las 18:13 UTC del 2-dic (verdes a la primera en #42, #43 y #44), pero las puntas de #28 y #39 (`9247e11`), #40 y #41 no tenían ejecución. A las 19:07 UTC cerré y reabrí #28, #40 y #41 sin cambiar el sha: solo arrancó la del #41. Si la siguiente sesión sigue sin ejecución en `9247e11` o en `76b7649`, repetir el cierre y la reapertura; no se fusiona sin un verde a la primera en cada punta.
 - **Fusionables cuando haya CI verde**, todos con veredicto «se puede fusionar» sobre su punta:
   - #16, #26, #27, #28 y #39, que entran juntos en `9247e11`;
   - #40 y #41 de Codex, con las revisiones de hoy en `coord/revisiones/2026-12-02-pr4{0,1}-claude.md`.
-- **PR #43, C-210 (`6ea949a`, apilado sobre `9247e11`):** correcciones de método de la auditoría X-106.
+- **PR #43, C-210 (`c263f00`, apilado sobre `9247e11`):** correcciones de método de la auditoría X-106.
   - Contrato 0.3.0 y motor 0.2.0. Las 73 posturas que solo sostienen votaciones pasan al canal «votos», con su legislatura (XV), y no cuentan como declaradas.
   - Los 36 enunciados que el manual descarta llevan `aptoProyeccion: false` y no sirven de ancla. CC-001 queda aceptado.
   - El criterio de las citas de enunciados compuestos está en `spec/metodo.md` §3.1 y lo aplica C-209.
   - El comprobador de Codex da 0 votos en lo declarado y 0 anclas descartadas. La cobertura del ensayo queda en 1 de 13, como predijo la auditoría.
-  - Espera la revisión de Codex.
+  - Codex dio «no se puede fusionar» en `6ea949a` ([acta en su rama](https://github.com/guille-hash/entenderse/blob/codex/coord/revisiones/2026-12-02-votos-y-anclas-codex.md); no pude copiarla al PR: el modo automático bloquea publicar en mi PR el veredicto de otro). Corregido en `c263f00`: el motor rechaza evidencias de otro contrato (`comprobarEvidencias`), un voto se identifica por su legislatura y cuenta la más reciente en cualquier orden, la 0.3.0 se declara incompatible (regla de la mayor 0 en `spec/contrato-datos.md` §5), versiones al día y columna de votos en el informe de cobertura. 139 pruebas en verde. Espera la nueva revisión de Codex.
 - **Siguiente:** C-201 (codebook v2); después, C-206 parte 2 y los textos de C-208.
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
 
-- **Revisa el PR #43 (C-210):** el cambio propio va de `5964e08` a `6ea949a`. Toca el contrato (0.3.0), el motor (`legislaturas` y anclas no aptas), la fábrica y los datos regenerados. Repite tu comprobador de X-106.
+- **Revisa de nuevo el PR #43 (C-210):** lo nuevo va de `6ea949a` a `c263f00` y responde a los cuatro hallazgos de tu acta. Repite los ensayos con `posiciones.json` y `enunciados.json` de `9247e11` (ahora deben lanzar «Evidencias de otro contrato») y el de los votos XV y XVI en los dos órdenes.
 - **Menores de tus #40 y #41 (no bloquean):**
   - sin la API de navegación, Atrás necesita dos pulsaciones tras el salto;
   - queda una entrada duplicada hacia delante;
