@@ -6,6 +6,8 @@ import {
   aplicarRevision,
   aprobacionDe,
   ARCHIVOS_PERMITIDOS,
+  comprobarCodebook,
+  comprobarPolos,
   comprobarResultado,
   comprobarRevision,
   generar,
@@ -228,6 +230,8 @@ describe('migración del 29-N', () => {
       fs.mkdirSync(path.join(raiz, 'base/prototipo-29n/datos'), { recursive: true });
       fs.writeFileSync(path.join(raiz, 'base/prototipo-29n/datos/opciones_01_20.json'), JSON.stringify(entrada.opciones));
       fs.writeFileSync(path.join(raiz, 'base/prototipo-29n/datos/opciones_21_40.json'), '{}');
+      fs.mkdirSync(path.join(raiz, 'content'), { recursive: true });
+      fs.copyFileSync(path.resolve('content/terminos-vetados.json'), path.join(raiz, 'content/terminos-vetados.json'));
       fs.mkdirSync(path.join(raiz, 'fuentes/resultados-29n'), { recursive: true });
       fs.writeFileSync(path.join(raiz, 'fuentes/resultados-29n/congreso.csv'), entrada.congreso);
       fs.writeFileSync(path.join(raiz, 'fuentes/resultados-29n/generales.csv'), entrada.generales);
@@ -356,5 +360,44 @@ describe('migración del 29-N', () => {
 
   it('es reproducible: mismas fuentes, mismos archivos', () => {
     expect(JSON.stringify(migrar(entrada))).toBe(JSON.stringify(salida));
+  });
+
+  it('un codebook v2 incompleto no se mezcla con el v1 (revisión del PR #46)', () => {
+    const completo = {
+      version: '2.0.0-prueba',
+      ejes: { D01: { menos2: 'Más A', mas2: 'Más B' }, D04: { menos2: 'Más C', mas2: 'Más D' } },
+      anclas: { D09: { menos2: 'Ancla corregida.', motivo: 'Prueba.' } },
+    };
+    const conV2 = migrar({ ...entrada, codebook: completo });
+    const ejes = (conV2.archivos['ejes.json'] as { ejes: { id: string; polos: { mas2: { etiqueta: string } } }[] }).ejes;
+    expect(ejes.find((e) => e.id === 'D01')!.polos.mas2.etiqueta).toBe('Más B');
+    // Falta un polo de un eje del paquete: se para, aunque el resto esté.
+    const sinPolo = { ...completo, ejes: { ...completo.ejes, D04: { menos2: 'Más C' } as { menos2: string; mas2: string } } };
+    expect(() => migrar({ ...entrada, codebook: sinPolo })).toThrow(/incompleto; falta: D04.mas2/);
+    const sinEje = { ...completo, ejes: { D01: completo.ejes.D01 } };
+    expect(() => migrar({ ...entrada, codebook: sinEje })).toThrow(/D04.menos2, D04.mas2/);
+    // Falta una corrección de ancla aprobada: volvería el texto del v1 que retiraba.
+    expect(() => comprobarCodebook({ ...completo, anclas: {} }, ['D01'])).toThrow(/anclas.D09.menos2/);
+    expect(() => comprobarCodebook({ version: 'x', ejes: completo.ejes }, ['D01'])).toThrow(/anclas.D09.menos2/);
+    expect(() => comprobarCodebook({ ...completo, ejes: { ...completo.ejes, D01: { menos2: ' ', mas2: 'Más B' } } }, ['D01'])).toThrow(/D01.menos2/);
+  });
+
+  it('antes de escribir, ningún polo ni ancla lleva un término vetado', () => {
+    const vetados = {
+      meta: {},
+      terminos: [
+        { id: 'TV-900', termino: 'bandera inventada', variantes: [], tipo: 'palabra-bandera', alcance: 'todo' },
+        { id: 'TV-901', termino: 'tradicional', variantes: [], tipo: 'palabra-bandera', alcance: 'principal' },
+      ],
+    } as unknown as Parameters<typeof comprobarPolos>[1];
+    const archivos = (etiqueta: string, ancla: string) => ({
+      'ejes.json': { ejes: [{ id: 'D05', polos: { menos2: { etiqueta, ancla }, mas2: { etiqueta: 'Otro polo', ancla: 'Otra ancla.' } } }] },
+    });
+    expect(() => comprobarPolos(archivos('Más peso de la ley', 'Un ancla.'), vetados)).not.toThrow();
+    // Las etiquetas se leen como títulos: cuenta también el alcance «principal».
+    expect(() => comprobarPolos(archivos('Más peso tradicional', 'Un ancla.'), vetados)).toThrow('D05.menos2.etiqueta (TV-901)');
+    // Las anclas son texto corrido: solo el alcance «todo».
+    expect(() => comprobarPolos(archivos('Más peso de la ley', 'Un ancla tradicional.'), vetados)).not.toThrow();
+    expect(() => comprobarPolos(archivos('Más peso de la ley', 'Una bandera inventada.'), vetados)).toThrow('D05.menos2.ancla (TV-900)');
   });
 });

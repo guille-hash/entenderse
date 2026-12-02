@@ -25,8 +25,9 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ESQUEMA_POR_TIPO, type ArchivoCandidaturas, type Candidatura, type Cita, type Enunciado, type Fuente, type Medida, type Posicion } from '../data/schemas/contrato.ts';
+import { ESQUEMA_POR_TIPO, type ArchivoCandidaturas, type ArchivoTerminosVetados, type Candidatura, type Cita, type Enunciado, type Fuente, type Medida, type Posicion } from '../data/schemas/contrato.ts';
 import { comprobarIntegridad } from '../data/schemas/integridad.ts';
+import { comprobarVetados } from './vetados.ts';
 
 export const VERSION_CONTRATO_MIGRACION = '0.3.0';
 
@@ -79,6 +80,32 @@ export interface CodebookV2 {
   version: string;
   ejes: Record<string, { menos2: string; mas2: string }>;
   anclas?: Record<string, { menos2?: string; mas2?: string; motivo: string }>;
+}
+
+/**
+ * Correcciones editoriales de anclas aprobadas en el codebook v2 (C-201): forman parte obligatoria del catálogo.
+ * Si faltan, la fábrica volvería a producir el texto del v1 que retiraban (el ancla −2 de D09 citaba un lema).
+ */
+export const ANCLAS_V2_OBLIGATORIAS = ['D09.menos2'] as const;
+
+/**
+ * Un codebook v2 vale entero o no vale: los dos polos de cada eje del paquete y las correcciones de anclas
+ * obligatorias. Así un catálogo parcial no mezcla etiquetas del v1 con una procedencia que dice v2.
+ */
+export function comprobarCodebook(codebook: CodebookV2, ejes: readonly string[]): void {
+  const faltan: string[] = [];
+  for (const eje of ejes) {
+    for (const polo of ['menos2', 'mas2'] as const) {
+      const etiqueta = codebook.ejes[eje]?.[polo];
+      if (typeof etiqueta !== 'string' || etiqueta.trim() === '') faltan.push(`${eje}.${polo}`);
+    }
+  }
+  for (const lugar of ANCLAS_V2_OBLIGATORIAS) {
+    const [eje, polo] = lugar.split('.') as [string, 'menos2' | 'mas2'];
+    const ancla = codebook.anclas?.[eje]?.[polo];
+    if (typeof ancla !== 'string' || ancla.trim() === '') faltan.push(`anclas.${lugar}`);
+  }
+  if (faltan.length) throw new Error(`El codebook ${codebook.version} está incompleto; falta: ${faltan.join(', ')}. No se mezcla con el v1.`);
 }
 
 /**
@@ -340,7 +367,9 @@ export function migrar(entrada: Entrada): Salida {
 
   // ── Ejes, bloques y temas ──
   const afirmaciones = csv('afirmaciones.csv');
-  const ejes = csv('ejes.csv').map((e) => ({
+  const ejesCsv = csv('ejes.csv');
+  if (entrada.codebook) comprobarCodebook(entrada.codebook, ejesCsv.map((e) => e.eje_id as string));
+  const ejes = ejesCsv.map((e) => ({
     id: e.eje_id as string,
     nombre: sinNombres(e.nombre as string),
     definicion: sinNombres(e.definicion as string),
@@ -559,6 +588,22 @@ function informe(archivos: Record<string, unknown>, avisos: Record<string, numbe
   return lineas.join('\n');
 }
 
+/**
+ * Los rótulos de los polos se leen como títulos y sus anclas como texto corrido: ninguno puede llevar un término
+ * vetado (C-108). Se comprueba antes de escribir, sobre lo que se va a escribir.
+ */
+export function comprobarPolos(archivos: Record<string, unknown>, vetados: ArchivoTerminosVetados): void {
+  const { ejes } = archivos['ejes.json'] as { ejes: { id: string; polos: Record<'menos2' | 'mas2', { etiqueta: string; ancla: string }> }[] };
+  const textos = ejes.flatMap((e) =>
+    (['menos2', 'mas2'] as const).flatMap((p) => [
+      { donde: `${e.id}.${p}.etiqueta`, tipo: 'titulo', texto: e.polos[p].etiqueta },
+      { donde: `${e.id}.${p}.ancla`, tipo: 'texto', texto: e.polos[p].ancla },
+    ]),
+  );
+  const hallazgos = comprobarVetados(vetados, textos);
+  if (hallazgos.length) throw new Error(`Los polos llevan términos vetados: ${hallazgos.map((h) => `${h.donde} (${h.terminoId})`).join(', ')}`);
+}
+
 /** Valida cada archivo contra su esquema y la integridad del conjunto; lanza si algo falla. */
 export function validar(archivos: Record<string, unknown>): void {
   const problemas: string[] = [];
@@ -737,6 +782,7 @@ function preparar(raiz: string, paquete: string, aprobada?: RevisionAprobada): {
     ...(fs.existsSync(path.join(raiz, CODEBOOK)) ? { codebook: JSON.parse(leer(path.join(raiz, CODEBOOK))) as CodebookV2 } : {}),
   });
   validar(salida.archivos);
+  comprobarPolos(salida.archivos, JSON.parse(leer(path.join(raiz, 'content/terminos-vetados.json'))) as ArchivoTerminosVetados);
   return { salida, revision };
 }
 
