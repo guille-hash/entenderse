@@ -55,6 +55,18 @@ Estas comparaciones del 2 de diciembre muestran el pie anterior y el actual al a
 | Portada en escritorio | [Antes y después](../../tests/e2e/capturas/X-110/portada-escritorio-claro.jpg) | [Antes y después](../../tests/e2e/capturas/X-110/portada-escritorio-oscuro.jpg) |
 | Caso en escritorio | [Antes y después](../../tests/e2e/capturas/X-110/caso-escritorio-claro.jpg) | [Antes y después](../../tests/e2e/capturas/X-110/caso-escritorio-oscuro.jpg) |
 
+### Leer las láminas en el móvil
+
+Al ajustar el JPG entero al ancho de un móvil de 390 px, el crédito anterior quedaba en 7 px para las láminas de móvil y en 4,4 px para las de escritorio. Las cinco llevan ahora una banda que identifica Cuaderno de campo y dice «Imagen generada con IA · escena ficticia». La letra equivale a 16 px en una pantalla de 320 px y a 19,5 px en una de 390 px. El recorrido de diseño comprueba el tamaño y que el aviso cabe entero, también cuando se ejecuta sin guardar capturas. [Revisión de Claude](https://github.com/guille-hash/entenderse/pull/36#issuecomment-7350651725)
+
+Las imágenes siguientes muestran el mismo recorte de la cabecera antes y después, con la lámina entera ajustada a 390 px de ancho.
+
+| Lámina | Tema claro | Tema oscuro |
+| --- | --- | --- |
+| Tres portadas | [Comparación](../../tests/e2e/capturas/X-112/eleccion-movil.jpg) | — |
+| Móvil | [Comparación](../../tests/e2e/capturas/X-112/movil-claro.jpg) | [Comparación](../../tests/e2e/capturas/X-112/movil-oscuro.jpg) |
+| Escritorio | [Comparación](../../tests/e2e/capturas/X-112/escritorio-claro.jpg) | [Comparación](../../tests/e2e/capturas/X-112/escritorio-oscuro.jpg) |
+
 ### Fuentes a 320 px
 
 `npm run test:e2e:diseno` recorre la portada, el caso y el mapa de las tres direcciones con JavaScript desactivado. Repite esas nueve pantallas con las fuentes web cargadas, con las fuentes bloqueadas y la sustituta del sistema, y con una sustituta ancha (Verdana en Windows o DejaVu Sans en Ubuntu). Espera a que el navegador resuelva las fuentes de cada pantalla y comprueba cuáles llegaron a cargarse. También mide el ancho que necesita el selector para leer «Sistema» entero.

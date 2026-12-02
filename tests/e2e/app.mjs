@@ -9,6 +9,7 @@ import { comprobarVetados } from '../../factory/vetados.ts';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
 import { probarAyudas } from './ayudas.mjs';
 import { probarBorradoConBorrador, probarBorradoDelNavegador } from './borrado.mjs';
+import { probarFocoInicial } from './foco-inicial.mjs';
 import { comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
@@ -19,21 +20,24 @@ import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarS
 const capturar = process.argv.includes('--capturas');
 const capturarTarjeta = process.argv.includes('--capturas-tarjeta');
 const capturarMapa = process.argv.includes('--capturas-mapa');
+const capturarPolos = process.argv.includes('--capturas-polos');
 const carpeta = fileURLToPath(new URL('./capturas/X-103/', import.meta.url));
 const carpetaMapa = fileURLToPath(new URL('./capturas/X-203/', import.meta.url));
+const carpetaPolos = fileURLToPath(new URL('./capturas/X-111/', import.meta.url));
 const configFile = fileURLToPath(new URL('../../app/vite.config.mjs', import.meta.url));
 const problemas = [];
 const aviso = 'Datos de ejemplo: nada de esto es real.';
 
-async function comprobarRotulosVisibles(pagina) {
+async function comprobarRotulosVisibles(pagina, esperados = []) {
   const rotulos = pagina.getByRole('heading').or(pagina.getByRole('button'))
-    .or(pagina.getByRole('link')).or(pagina.locator('summary:visible'));
+    .or(pagina.getByRole('link')).or(pagina.locator('summary:visible, select:visible option, .eje .polos > span'));
   const textos = await rotulos.evaluateAll(nodos => nodos.map(nodo => ({
     donde: location.hash + '/' + nodo.localName,
-    tipo: nodo.matches('h1,h2,h3,h4,h5,h6,[role="heading"]') ? 'titulo' : 'boton',
-    texto: nodo.innerText,
+    tipo: nodo.matches('h1,h2,h3,h4,h5,h6,[role="heading"], .eje .polos > span') ? 'titulo' : 'boton',
+    texto: nodo instanceof HTMLOptionElement ? nodo.label : nodo.innerText,
   })));
-  assert.deepEqual(comprobarVetados(terminos, textos), [], 'Términos vetados en títulos o acciones del pueblo de ejemplo');
+  const hallazgos = comprobarVetados(terminos, textos).map(h => [h.donde, h.terminoId]);
+  assert.deepEqual(hallazgos, esperados, 'Revisión de los rótulos del pueblo de ejemplo');
 }
 
 async function pantalla(pagina, nombre, tamano, tema) {
@@ -180,6 +184,10 @@ async function recorrido(navegador, origen, tamano, tema) {
     assert.ok(Math.abs(x - 100 * 5 / 12) < .001, 'El eje invertido conserva la fracción del motor');
     const [seccionJardin] = await pagina.locator('[data-eje="D03"] .polos span').allTextContents();
     await pantalla(pagina, 'ejemplo', tamano, tema);
+    if (capturarPolos) {
+      await mkdir(carpetaPolos, {recursive: true});
+      await sonido.screenshot({path: join(carpetaPolos, `polos-${tamano}-${tema}.jpg`), type: 'jpeg', quality: 87, animations: 'disabled'});
+    }
     await probarPlanoEjemplo(pagina, capturaMapa);
     await pagina.goBack();
     await expect(titulo).toHaveText('Pueblo de ejemplo');
@@ -207,6 +215,10 @@ async function entradasDirectas(navegador, origen) {
     await expect(pagina.locator('.marca-punto')).toHaveCount(0);
     await pagina.locator('summary').click();
     await comprobarReflujo(pagina);
+    // Control de la prueba en pantalla, con el selector cerrado y una opción sin seleccionar.
+    await pagina.locator('#tema option[value="oscuro"]').evaluate(opcion => { opcion.label = 'Juntos'; });
+    await pagina.locator('[data-eje="D01"] .polos > span').first().evaluate(polo => { polo.textContent = 'Sumar'; });
+    await comprobarRotulosVisibles(pagina, [['#mapa/option', 'TV-046'], ['#mapa/span', 'TV-030']]);
     await pagina.goto(origen + '/#caso-2');
     await expect(pagina.getByText(aviso)).toBeVisible();
     await comprobarReflujo(pagina);
@@ -230,6 +242,10 @@ async function entradasDirectas(navegador, origen) {
     const estatica = await sinJs.newPage();
     await estatica.goto(origen);
     await expect(estatica.getByText(/Datos de ejemplo. Activa JavaScript/)).toBeVisible();
+    await estatica.keyboard.press('Tab');
+    await expect(estatica.getByRole('link', {name: 'Ir al contenido'})).toBeFocused();
+    await estatica.keyboard.press('Enter');
+    await expect(estatica.getByRole('main')).toBeFocused();
     await comprobarReflujo(estatica);
   } finally { await sinJs.close(); }
 }
@@ -244,6 +260,7 @@ try {
   for (const tamano of ['movil','escritorio']) {
     for (const tema of ['claro','oscuro']) {
       await recorrido(navegador, origen, tamano, tema);
+      await probarFocoInicial(navegador, origen, tamano, tema, process.argv.includes('--capturas-foco') ? 'despues' : undefined);
       await probarSaltoSinSubmitter(navegador, origen, tamano, tema, process.argv.includes('--capturas-salto') ? 'despues' : undefined);
       await probarBorradoDelNavegador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrado'));
       await probarBorradoConBorrador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrador') ? 'despues' : undefined);

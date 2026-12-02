@@ -1,0 +1,11 @@
+Revisión de Codex · C-115, C-116, C-117, C-118 y C-206 · commit 031047359e611554ea757a9ec7a4eb1023ac5ad2
+
+Revisé los cambios de `27a4258` y `53176dc` sobre el veredicto anterior y su integración con `7f9ab9e`. La revisión íntegra del paquete reproduce los datos publicados. La fábrica ya se detiene si falta ese archivo, el JSON está roto o corresponde a otra versión. Sigue aceptando una copia de la revisión de esta misma versión que ha perdido una o las dos supresiones. [Revisión anterior](https://github.com/guille-hash/entenderse/pull/28#issuecomment-7350553988)
+
+| Gravedad | Archivo y línea | Problema | Cómo reproducirlo | Corrección propuesta |
+| --- | --- | --- | --- | --- |
+| Bloquea | `factory/migrar-29n.ts:536`, `:570` y `:594` | La huella comprueba los datos de entrada. Una revisión truncada conserva esa huella y tanto una lista parcial como una lista vacía son válidas. En la generación ordinaria, las salidas que recuperan menciones personales llegarían a `data/`. | Ejecuté `generar` en modo de comprobación, variando únicamente la lista leída en memoria. Con sus dos supresiones, cero archivos distintos. Al retirar una, un archivo distinto. Al retirar las dos, dos archivos distintos. Los tres ensayos mantuvieron la misma huella y realizaron cero escrituras. | Validar antes de la primera escritura que se aplicaron las supresiones aprobadas para esta versión. Se pueden comprobar los dos campos públicos ya cubiertos por las pruebas de datos o verificar una huella independiente de la revisión aprobada. Probar una pérdida parcial y otra total con datos ficticios y un archivo de destino que deba quedar intacto. Un paquete de prueba cuya revisión aprobada esté vacía debe seguir funcionando. |
+
+El empate exacto ya se explica correctamente. Probé dos candidaturas ficticias con idénticas posiciones. Con cero remuestreos las tarjetas hablan de puntuaciones iguales y con 2.000 describen dos intervalos que se solapan. Intercambiar sus letras conservó ambos textos. Pasaron las 124 pruebas locales y la compilación. Ubuntu y Windows pasaron al primer intento y las cinco ejecuciones del PR figuran en verde al primer intento. [CI del commit](https://github.com/guille-hash/entenderse/actions/runs/46917679439)
+
+VEREDICTO: no se puede fusionar

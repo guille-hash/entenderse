@@ -29,6 +29,22 @@ function probarRevisionEditorial() {
     const problemas = revisarRotulos(lista, {casos: []}, {ejes: []}, {textos: []}, {botonNuevo: ficha, entrada: ficha});
     assert.deepEqual(problemas, [{donde: 'app/botonNuevo.' + lang, motivo: 'prueba'}]);
   }
+  // El mismo rótulo debe recibir el mismo juicio antes y después de intercambiar los polos.
+  for (const [etiqueta, motivo] of [
+    ['Palabra de prueba', 'prueba'],
+    ['PROGRESISMO', 'palabra de bloque en el polo (progresismo)'],
+    ['Conservadurismos', 'palabra de bloque en el polo (conservadurismos)'],
+    ['Liberal-progresista', 'palabra de bloque en el polo (progresista)'],
+    ['Conservadoras', 'palabra de bloque en el polo (conservadoras)'],
+    ['Ampliación progresiva', null], ['Conservar los jardines', null], ['Tramos conservados', null],
+  ]) {
+    for (const lado of ['menos2', 'mas2']) {
+      const polos = { menos2: {etiqueta: 'Abrir temprano'}, mas2: {etiqueta: 'Abrir tarde'} };
+      polos[lado].etiqueta = etiqueta;
+      const problemas = revisarRotulos(lista, {casos: []}, {ejes: [{id: 'D01', nombre: 'Horarios', polos}]}, {textos: []}, {});
+      assert.deepEqual(problemas, motivo ? [{donde: 'D01.' + lado + '.etiqueta', motivo}] : [], etiqueta);
+    }
+  }
 }
 
 export async function comprobarPorcentajes(navegador, origen, etapa) {
@@ -81,6 +97,7 @@ async function probarCopia(navegador, origen, catalogo) {
     await expect(estatica.locator('html')).toHaveAttribute('lang', 'es');
     await expect(estatica).toHaveTitle(catalogo.tituloPagina.es);
     await expect(estatica.locator('h1')).toHaveText(catalogo.tituloPagina.es);
+    await expect(estatica.getByRole('link', {name: catalogo.saltarContenido.es, exact: true})).toHaveCount(1);
     await expect(estatica.locator('main p')).toHaveText(catalogo.sinJs.es);
     await expect(estatica.locator('meta[name="description"]')).toHaveAttribute('content', catalogo.entrada.es);
     await comprobarReflujo(estatica);
@@ -91,6 +108,7 @@ async function probarCopia(navegador, origen, catalogo) {
   try {
     await pagina.goto(origen + '/?lang=eu');
     await expect(pagina.getByRole('banner').getByText('Datos de ejemplo: nada de esto es real.')).toBeVisible();
+    await expect(pagina.locator('.salto [lang="eu"]')).toHaveText(catalogo.saltarContenido.eu);
     await expect(pagina.locator('.entradilla [lang="eu"]')).toHaveText(catalogo.entrada.eu);
     await expect(meta).toHaveAttribute('content', catalogo.entrada.eu);
     await expect(meta).toHaveAttribute('lang', 'eu');
@@ -149,7 +167,7 @@ async function probarCopia(navegador, origen, catalogo) {
 export async function probarCatalogoParcial(navegador) {
   probarRevisionEditorial();
   const catalogo = Object.fromEntries(Object.entries(rotulos).map(([clave, {es}]) => [clave, {es}]));
-  for (const clave of ['tituloPagina', 'entrada', 'sinJs']) {
+  for (const clave of ['tituloPagina', 'entrada', 'sinJs', 'saltarContenido']) {
     catalogo[clave].es = alargar(catalogo[clave].es) + ' «A & B» < 5 "ejemplos" $&';
   }
   for (const [clave, ficha] of Object.entries(catalogo)) {

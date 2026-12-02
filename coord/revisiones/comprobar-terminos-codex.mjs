@@ -8,27 +8,22 @@ import textos from '../../data/ejemplo/textos.json' with { type: 'json' };
 import { buscar, textosDeCasos } from '../../factory/vetados.ts';
 import { revisarRotulos } from '../../app/revisar-rotulos.mjs';
 
-const ids = listas.candidaturas.map(c => c.id);
-const rotacion = new Map(ids.map((id, i) => [id, ids[(i + 1) % ids.length]]));
-const rotados = lista.terminos.map(t => ({ ...t, candidaturas: t.candidaturas.map(id => rotacion.get(id)) }));
-function marcas(texto, tipo, terminos = lista.terminos) {
-  return buscar(texto, tipo, 'ensayo', terminos).map(h => h.terminoId);
+function marcas(texto, tipo) {
+  return buscar(texto, tipo, 'ensayo', lista.terminos).map(h => h.terminoId);
 }
 
 let formas = 0;
 for (const termino of lista.terminos) {
   for (const forma of [termino.termino, ...termino.variantes]) {
     const texto = '«' + forma.toUpperCase() + '»';
-    const originales = marcas(texto, 'titulo');
-    assert.ok(originales.includes(termino.id), termino.id);
-    assert.deepEqual(marcas(texto, 'titulo', rotados), originales);
+    assert.ok(marcas(texto, 'titulo').includes(termino.id), termino.id);
     formas++;
   }
 }
-console.log(lista.terminos.length, 'entradas y', formas, 'formas reconocidas en títulos al rotar las candidaturas.');
+console.log(lista.terminos.length, 'entradas y', formas, 'formas reconocidas en títulos.');
 for (const campo of ['nombre', 'siglas']) {
   const omitidas = listas.candidaturas.filter(c => !marcas(c[campo], 'titulo').length);
-  console.log(campo, ids.length - omitidas.length, 'de', ids.length, 'con marca. Sin marca:', omitidas.map(c => c.id));
+  console.log(campo, listas.candidaturas.length - omitidas.length, 'de', listas.candidaturas.length, 'con marca. Sin marca:', omitidas.map(c => c.id));
 }
 const banderas = lista.terminos.filter(t => t.tipo === 'bandera');
 const lados = Map.groupBy(banderas, t => t.nota?.match(/^Lado: ([^.(]+)/)?.[1].trim() ?? 'sin lado indicado');
@@ -39,11 +34,31 @@ console.table([...lados].map(([lado, grupo]) => ({
 })));
 console.log('Entradas con la marca de duda en la nota:', lista.terminos.filter(t => t.nota?.includes('[no verificado]')).length);
 
-// Imprime el comportamiento vigente para poder repetir los pares tras la corrección editorial.
+// En cada par solo cambia la expresión señalada. Dos términos pueden tener distintos ID y recibir el mismo juicio.
+const pares = [
+  ['Lo {x}', 'progresista', 'conservador'],
+  ['El texto menciona a {x}.', 'Cs', 'IU'],
+  ['El grupo analiza el {x}.', 'pin parental', 'veto parental'],
+  ['{x}', 'Pepero', 'Sociata'],
+];
+let diferencias = 0;
+for (const [molde, primera, segunda] of pares) {
+  const a = molde.replace('{x}', primera);
+  const b = molde.replace('{x}', segunda);
+  for (const tipo of ['titulo', 'boton', 'texto']) {
+    const marcasA = marcas(a, tipo);
+    const marcasB = marcas(b, tipo);
+    const distinto = Boolean(marcasA.length) !== Boolean(marcasB.length);
+    if (distinto) diferencias++;
+    console.log(tipo, '|', a, marcasA.join(', ') || '—', '|', b, marcasB.join(', ') || '—',
+      '|', distinto ? 'cambia el juicio' : 'mismo juicio');
+  }
+}
+console.log(diferencias, 'comparaciones con distinto juicio al intercambiar las expresiones.');
+if (diferencias && process.argv.includes('--exigir-simetria')) process.exitCode = 1;
+
 for (const frase of [
-  'El texto menciona a Cs.', 'El texto menciona a IU.',
-  'El grupo analiza el pin parental.', 'El grupo analiza el veto parental.',
-  'Escaños en Blanco', 'Por un mundo más justo', 'Pepero', 'Sociata',
+  'Escaños en Blanco', 'Por un mundo más justo',
   'El texto está a la izquierda de la imagen.', 'El text és a l’esquerra de la imatge.',
   'Consulta las pp. 12–16.', 'Consulta las páginas 12–16.', '¿Qué horario tiene el mercado popular?',
   'Sumar', 'Podemos', 'Adelante', 'Junts', 'Juntos', 'Vox', 'Aportar mis respuestas', 'No, gracias',

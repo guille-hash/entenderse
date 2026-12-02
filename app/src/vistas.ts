@@ -7,8 +7,7 @@ export function cabecera(idioma: Idioma, tema: string): string {
   const opcion = (id: string, { texto, lang }: TextoLocalizado, actual: string) =>
     `<option lang="${lang}" value="${id}"${actual === id ? ' selected' : ''}>${escapar(texto)}</option>`;
   const temas = ['sistema', 'claro', 'oscuro'] as const;
-  return `<a class="salto" href="#contenido">${t('saltarContenido')}</a>
-    <header class="cabecera"><div class="limite barra">
+  return `<header class="cabecera"><div class="limite barra">
       <a class="marca" href="#inicio"><i aria-hidden="true"></i>${t('marca')}</a>
       <div class="preferencias"><label class="tema">${t('idioma')}<select id="idioma">
         ${(Object.keys(lenguas) as Idioma[]).map(id => opcion(id, { texto: lenguas[id], lang: id }, idioma)).join('')}</select></label>
