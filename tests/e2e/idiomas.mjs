@@ -9,8 +9,9 @@ import { comprobarAnchoSelector, comprobarReflujo } from './accesibilidad.mjs';
 
 const capturas = fileURLToPath(new URL('./capturas/X-109/', import.meta.url));
 
-export async function capturarAvisos(navegador, origen, etapa) {
-  const carpeta = fileURLToPath(new URL('./capturas/X-113/', import.meta.url));
+export async function capturarAvisos(navegador, origen, etapa, campo = 'texto') {
+  const enCasillas = campo === 'parecidas';
+  const carpeta = fileURLToPath(new URL(enCasillas ? './capturas/X-115/' : './capturas/X-113/', import.meta.url));
   await mkdir(carpeta, {recursive: true});
   for (const [tamano, width, height] of [['movil', 320, 740], ['escritorio', 1366, 900]]) {
     for (const [tema, colorScheme] of [['claro', 'light'], ['oscuro', 'dark']]) {
@@ -19,11 +20,28 @@ export async function capturarAvisos(navegador, origen, etapa) {
         await pagina.addInitScript(() => { Math.random = () => .75; });
         await pagina.goto(origen + '/#caso-1');
         await pagina.locator('input[value="libre"]').check();
+        if (enCasillas) await pagina.getByRole('textbox').fill('Una tarde de prueba.');
         await pagina.getByRole('button', {name: 'Continuar'}).click();
-        await expect(pagina.getByRole('textbox')).toBeFocused();
+        if (enCasillas) {
+          const casillas = pagina.getByRole('checkbox');
+          await expect(casillas.first()).toBeFocused();
+          await pagina.keyboard.press('Tab');
+          await expect(casillas.nth(1)).toBeFocused();
+          if (tamano === 'movil' && tema === 'claro') {
+            const sesion = await pagina.context().newCDPSession(pagina);
+            const {nodes} = await sesion.send('Accessibility.getFullAXTree');
+            const lecturas = nodes.filter(n => n.role.value === 'checkbox').map(n => ({
+              opcion: n.name.value, descripcion: n.description?.value ?? '',
+            }));
+            assert.equal(lecturas.length, await casillas.count());
+            await writeFile(join(carpeta, etapa + '-descripciones.json'), JSON.stringify(lecturas, null, 2) + '\n');
+          }
+        } else {
+          await expect(pagina.getByRole('textbox')).toBeFocused();
+        }
         await comprobarReflujo(pagina);
         await pagina.evaluate(() => document.fonts.ready);
-        await pagina.locator('.palabras').evaluate(n => n.scrollIntoView({block: 'start'}));
+        await pagina.locator(enCasillas ? '.parecidas' : '.palabras').evaluate(n => n.scrollIntoView({block: 'start'}));
         await pagina.screenshot({path: join(carpeta, [etapa, tamano, tema].join('-') + '.jpg'),
           type: 'jpeg', quality: 87, animations: 'disabled'});
       } finally { await pagina.close(); }
@@ -137,10 +155,19 @@ async function probarCopia(navegador, origen, catalogo) {
     await expect(pagina.locator('#error-texto')).toBeHidden();
     await continuar.click();
     await expect(casillas.first()).toBeFocused();
-    await expect(casillas.first()).toHaveAccessibleDescription(catalogo.faltaParecida.eu);
+    await pagina.locator('input[value="no-claro"]').check();
+    await pagina.locator('input[value="libre"]').check();
+    await expect(pagina.locator('#error-parecida')).toBeHidden();
+    for (const casilla of await casillas.all()) await expect(casilla).toHaveAccessibleDescription('');
+    await continuar.click();
+    for (const [indice, casilla] of (await casillas.all()).entries()) {
+      if (indice > 0) await pagina.keyboard.press('Tab');
+      await expect(casilla).toBeFocused();
+      await expect(casilla).toHaveAccessibleDescription(catalogo.faltaParecida.eu);
+    }
     await pagina.keyboard.press('Space');
     await expect(pagina.locator('#error-parecida')).toBeHidden();
-    await expect(casillas.first()).toHaveAccessibleDescription('');
+    for (const casilla of await casillas.all()) await expect(casilla).toHaveAccessibleDescription('');
     await comprobarReflujo(pagina);
     await pagina.locator('#idioma').selectOption('gl');
     await expect(pagina.locator('#idioma')).toBeFocused();

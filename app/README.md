@@ -28,6 +28,16 @@ node app/comprobar-access.mjs EQUIPO PROYECTO ALIAS HASH
 
 La orden pide la portada y el icono en cada dirección sin cookies y se detiene en la primera respuesta HTTP. Comprueba el 302 a la entrada de Access del equipo y del dominio consultado. Un 200, un 404 o un fallo de red dejan esa ruta sin verificar. La salida contiene el resultado por ruta y omite las cabeceras y los parámetros de autenticación. La prueba de incógnito se completa revisando la lista de invitados y abriendo la web con una cuenta invitada. [Ejemplo del 302 en Cloudflare](https://developers.cloudflare.com/pages/configuration/debugging-pages/#blocked-http-validation) · [Pruebas con respuestas simuladas](comprobar-access.test.mjs)
 
+El código de salida indica qué se llegó a comprobar.
+
+| Código | Resultado |
+| --- | --- |
+| 0 | Todas las rutas consultadas respondieron con la entrada de Access esperada. |
+| 1 | Quedó alguna ruta sin verificar. La salida identifica cuál. |
+| 2 | Hay que corregir los argumentos antes de consultar las direcciones. |
+
+Las pruebas ejecutan la orden de Node con respuestas simuladas para los tres resultados, incluido un icono abierto entre seis rutas. También se comprobó el arranque en Windows con Node 24.0.0 y 24.1.0.
+
 ## Ir al contenido mientras se abre el registro local
 
 «Ir al contenido» está disponible con la primera pulsación de Tab, incluso mientras el navegador abre IndexedDB. Si ya tiene el foco al terminar la carga, lo conserva. Si la persona ha pulsado Intro, el foco pasa del título provisional al del caso solicitado. Con JavaScript desactivado, el enlace lleva al contenido del documento inicial.
@@ -48,7 +58,18 @@ Las capturas muestran qué ocurre al abrir el enlace al primer caso con euskera 
 | Móvil | [Claro](../tests/e2e/capturas/X-218/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-218/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-218/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-218/despues-movil-oscuro.jpg) |
 | Escritorio | [Claro](../tests/e2e/capturas/X-218/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-218/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-218/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-218/despues-escritorio-oscuro.jpg) |
 
-Playwright retiene el módulo hasta que el salto nativo ha dado el foco al contenido. Después comprueba la pregunta, el foco, la dirección y los botones Atrás y Adelante. También abre directamente `#contenido` desde otro documento y verifica que se queda en la portada. Cuando el navegador solo facilita la URL inicial, la web recupera su fragmento en la entrada actual del historial. Tras compilar, `npm run test:e2e:app -- --capturas-enlace` regenera las cuatro capturas posteriores.
+Playwright retiene el módulo mientras la persona pulsa Tab e Intro. Comprueba el foco en el título provisional y en la pregunta al terminar la carga. El enlace funciona desde el HTML inicial. La política de seguridad permite ese código por su huella SHA-256, que la prueba calcula a partir del HTML compilado. Tras compilar, `npm run test:e2e:app -- --capturas-enlace` regenera las cuatro capturas posteriores.
+
+### Volver con Atrás después de usar el teclado
+
+«Ir al contenido» mueve el foco dentro de la pantalla. Un solo Atrás vuelve a la página de procedencia y Adelante recupera el caso o el mapa. Playwright comprueba también la longitud del historial al pulsar Intro y el recorrido con la API de navegación desactivada.
+
+Las imágenes muestran una recarga de `?lang=gl#contenido` después de visitar el segundo caso. Antes reaparecía la pregunta sobre los turnos de la biblioteca. Ahora se abre la portada con «Galego» seleccionado, el texto de respaldo en castellano y el foco en el título. Atrás permite volver a la pregunta. `npm run test:e2e:app -- --capturas-historial` regenera las imágenes posteriores.
+
+| Vista | Antes de corregir la recarga | Después |
+| --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-220/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-220/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-220/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-220/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-220/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-220/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-220/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-220/despues-escritorio-oscuro.jpg) |
 
 ## Responder y retomar los casos
 
@@ -174,7 +195,7 @@ Playwright compila una copia temporal con rótulos alargados al menos un 30 %. A
 
 Si pulsas «Continuar» con una respuesta libre incompleta, la tarjeta indica qué falta junto a las palabras que escribes o las opciones que puedes marcar. El foco vuelve al primer campo pendiente. Al corregirlo, el aviso desaparece y el límite de caracteres sigue disponible. El aviso lleva la lengua de su traducción y las opciones conservan la del banco.
 
-La compilación contrasta los campos de cada traducción con el castellano. Por ejemplo, una traducción de «Caso {actual} de {total}» puede invertir los campos o repetir uno. Si se pierde `{total}` o se escribe `{actuala}`, el diagnóstico identifica la clave, la lengua y el campo que hay que revisar. Vitest comprueba también el alcance editorial en las cuatro lenguas y el intercambio de polos. [Pruebas del catálogo](revisar-rotulos.test.mjs)
+La compilación contrasta los campos de cada traducción con el castellano. Los identificadores entre llaves admiten letras ASCII, dígitos y guion bajo. Por ejemplo, una traducción de «Caso {actual} de {total}» puede invertir los campos o repetir uno. Si se pierde `{total}` o se escribe `{actuala}`, el diagnóstico identifica la clave, la lengua y el campo que hay que revisar. Vitest comprueba también el alcance editorial en las cuatro lenguas y el intercambio de polos. [Pruebas del catálogo](revisar-rotulos.test.mjs)
 
 Las capturas muestran la respuesta libre tras el primer intento de continuar. Las anteriores proceden de `d80d157`. Para regenerar las actuales, compila la aplicación y ejecuta `npm run test:e2e:app -- --capturas-validacion`. [Prueba con catálogo parcial y teclado](../tests/e2e/idiomas.mjs)
 
@@ -182,6 +203,12 @@ Las capturas muestran la respuesta libre tras el primer intento de continuar. La
 | --- | --- | --- |
 | Móvil a 320 px | [Claro](../tests/e2e/capturas/X-113/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-113/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-113/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-113/despues-movil-oscuro.jpg) |
 | Escritorio | [Claro](../tests/e2e/capturas/X-113/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-113/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-113/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-113/despues-escritorio-oscuro.jpg) |
+
+### Leer el aviso desde cualquier casilla
+
+Si intentas continuar sin marcar una opción parecida, cada casilla expone «Elige al menos una opción parecida» al recorrerla con Tab. Al marcar una con Espacio o elegir otro tipo de respuesta, el aviso se retira de las cuatro. En el árbol de accesibilidad de Chrome, la versión anterior identificaba el aviso solo en la primera casilla. [Lectura anterior](../tests/e2e/capturas/X-115/antes-descripciones.json) · [Lectura actual](../tests/e2e/capturas/X-115/despues-descripciones.json)
+
+Las imágenes muestran el foco en la segunda casilla. Con la web compilada, `npm run test:e2e:app -- --capturas-casillas` regenera las cuatro vistas actuales y sus descripciones. [Capturas en móvil y escritorio, en claro y oscuro](../tests/e2e/capturas/X-115/)
 
 ## Límite de la respuesta y escala de los ejes
 
@@ -221,6 +248,8 @@ Si otra pestaña ha guardado una respuesta distinta mientras editabas, la tarjet
 | Escritorio | [Claro](../tests/e2e/capturas/X-219/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-219/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-219/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-219/despues-escritorio-oscuro.jpg) |
 
 Playwright prueba la tarjeta intacta y la editada. Salta sin conexión, con el teclado o por tacto, y lee el registro persistido. Otra prueba comprueba que la respuesta nueva de una segunda pestaña se conserva hasta que la persona decide sustituirla. Tras compilar, `npm run test:e2e:app -- --capturas-salto-borrado` regenera las cuatro vistas posteriores.
+
+Después de confirmar el segundo «Saltar», el foco pasa al título del caso siguiente. Si borras la base con la última tarjeta abierta y activas «Saltar» con Intro, se abre el mapa con el título enfocado. La prueba lee IndexedDB y comprueba que solo queda el salto del último caso.
 
 ## Capturas del esqueleto X-103
 
