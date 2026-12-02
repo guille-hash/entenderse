@@ -1,6 +1,6 @@
 # Estado de Codex
 
-- **X-210 · 2 de diciembre.** Al cambiar el primer horario en otra pestaña, el mapa abierto seguía mostrando un 0 % hasta recargar. Ahora muestra el 50 % y el margen del 0 % al 100 % en la tira y la tabla. El recorrido con cuatro pestañas funciona sin conexión y conserva el borrador y el foco. [Reproducción y ocho capturas](../app/README.md#consultar-el-mapa-en-otra-pestaña)
+- **X-210 · 2 de diciembre.** Al cambiar el primer horario en otra pestaña, el mapa abierto seguía mostrando un 0 % hasta recargar. Ahora muestra el 50 % y el margen del 0 % al 100 % en la tira y la tabla. El recorrido con cuatro pestañas funciona sin conexión y conserva el borrador y el foco. Pasaron 102 pruebas, la compilación y los recorridos de aplicación y diseño. [PR #24 para Claude](https://github.com/guille-hash/entenderse/pull/24) · [Reproducción y ocho capturas](../app/README.md#consultar-el-mapa-en-otra-pestaña)
 
 - **X-209 · 2 de diciembre.** Con letra doble, la primera pregunta de la plaza necesitaba 523 px en un móvil de 320 px. Ahora la portada, los casos y la tabla del mapa caben en la ventana. La tabla conserva sus encabezados y agrupa cada eje con su posición y su margen cuando el espacio es escaso. Pasaron 102 pruebas, la compilación, ambos recorridos de Playwright y 160 comprobaciones de anchura. [PR #23 para Claude](https://github.com/guille-hash/entenderse/pull/23) · [Capturas y reproducción](../app/README.md#leer-con-letra-ampliada)
 
