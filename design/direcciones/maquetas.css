@@ -168,9 +168,12 @@ th small { display: block; font-weight: 400; color: var(--suave); }
 .cuaderno .principal { border-radius: .2rem; }
 .foto { border-top: 1px solid var(--tinta); padding-top: .55rem; }
 .foto img { display: block; width: 100%; height: auto; aspect-ratio: 1.36; object-fit: cover; }
-.foto-caso { display: block; margin-top: 1.5rem; width: 100%; height: auto; aspect-ratio: 2.8; object-fit: cover; object-position: center 62%; }
-.foto figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; border-bottom: 1px solid var(--tinta); padding-block: .7rem; }
-.foto span { color: var(--suave); font-size: .94rem; }
+.foto-caso { margin-top: 1.5rem; }
+.foto-caso img { display: block; width: 100%; height: auto; aspect-ratio: 2.8; object-fit: cover; object-position: center 62%; }
+.foto-caso figcaption { padding-block-start: .45rem; }
+.foto figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .15rem .8rem; border-bottom: 1px solid var(--tinta); padding-block: .7rem; }
+.foto span, .credito-foto { color: var(--suave); font-size: .94rem; }
+.foto .credito-foto { flex-basis: 100%; }
 .foto b { font-size: 1.25rem; font-weight: 470; }
 .cuaderno .escena { border-top: 3px double var(--trazo); padding-top: 1.15rem; }
 .cuaderno .opcion { border-width: 0 0 1px; padding-inline: .3rem; }
