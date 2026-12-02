@@ -77,9 +77,12 @@ export async function probarBorradoDelNavegador(navegador, origen, tamano, tema,
     await captura('aviso', '.columna-caso');
     await pagina.keyboard.press('Tab');
     await expect(pagina.getByRole('radio').first()).toBeFocused();
-    await pagina.getByRole('radio', { name: 'No lo tengo claro' }).check();
+    await pagina.keyboard.press('ArrowLeft');
+    await expect(pagina.getByRole('radio', { name: 'No lo tengo claro' })).toBeChecked();
     await expect(aviso).toBeHidden();
-    await pagina.getByRole('button', { name: 'Continuar', exact: true }).click();
+    await pagina.keyboard.press('Tab');
+    await expect(pagina.getByRole('button', { name: 'Continuar', exact: true })).toBeFocused();
+    await pagina.keyboard.press('Enter');
     await expect(pagina.getByRole('heading', { level: 1 })).toHaveText('¿Qué turno pedirías para el equipo?');
     assert.deepEqual((await leerSesion(pagina)).registro.respuestas.map(r => [r.casoId, r.tipo]), [['CA-001', 'no-claro']]);
   } finally { await pagina.close(); }

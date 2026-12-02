@@ -40,6 +40,7 @@
 .progreso .activo { background: var(--trazo); }
 .escena { margin-bottom: .55rem; color: var(--tinta-secundaria); font-size: var(--tipo-entrada); }
 .caso-app h1, .atlas h1 { max-inline-size: 15ch; font-size: var(--tipo-titulo); line-height: 1; }
+.caso-app .aviso-almacen { margin-block-start: var(--espacio-4); }
 .caso-app .respuestas { margin-top: 1.55rem; }
 .caso-app legend { color: var(--tinta-secundaria); font: inherit; margin-bottom: .75rem; }
 .caso-app .acciones { margin-top: .65rem; }
