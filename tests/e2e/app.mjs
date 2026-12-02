@@ -9,6 +9,7 @@ import { comprobarVetados } from '../../factory/vetados.ts';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
+import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
 import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarVersionYOrden } from './tarjeta.mjs';
 
 const capturar = process.argv.includes('--capturas');
@@ -245,10 +246,13 @@ try {
   await entradasDirectas(navegador, origen);
   await probarExtremos(navegador, origen);
   await probarDosPestanas(navegador, origen);
+  await probarMapaEntrePestanas(navegador, origen);
+  await probarVueltaSinCanal(navegador, origen);
   await probarVersionYOrden(navegador, origen);
   await probarFalloDeGuardado(navegador, origen);
   await probarLecturaAmpliada(navegador, origen);
   if (process.argv.includes('--capturas-lectura')) await capturarLecturaAmpliada(navegador, origen);
+  if (process.argv.includes('--capturas-pestanas')) await capturarMapaEntrePestanas(navegador, origen);
   assert.deepEqual(problemas, []);
   console.log('Correctos CSP, red local, teclado y toque, temas, idiomas, entradas directas y reflujo a 320 px.');
   console.log('Guardado comprobado al reabrir, entre pestañas, al cambiar la versión del caso y al interrumpir una escritura.');

@@ -1,5 +1,23 @@
 import type { SesionCasos } from './datos';
 
+// Solo se comunica la confirmación de la escritura. Cada pestaña lee los datos de IndexedDB.
+export function observarSesion(alCambiar: () => void) {
+  let canal: BroadcastChannel | undefined;
+  try {
+    canal = new BroadcastChannel('entenderse-ejemplo');
+    canal.onmessage = alCambiar;
+  } catch { /* El foco y la navegación también permiten recuperar los cambios. */ }
+  addEventListener('focus', alCambiar);
+  addEventListener('pageshow', evento => { if (evento.persisted) alCambiar(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') alCambiar();
+  });
+  return () => {
+    try { canal?.postMessage(null); }
+    catch { /* La respuesta ya está confirmada aunque el canal haya dejado de estar disponible. */ }
+  };
+}
+
 function abrir(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const solicitud = indexedDB.open('entenderse-ejemplo', 1);

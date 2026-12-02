@@ -200,8 +200,11 @@ async function interrumpirSiguienteGuardado(pagina) {
 }
 
 export async function probarFalloDeGuardado(navegador, origen) {
-  const pagina = await navegador.newPage();
+  const contexto = await navegador.newContext();
   try {
+    const pagina = await contexto.newPage();
+    const otra = await contexto.newPage();
+    await otra.goto(origen);
     await pagina.goto(origen + '/#caso-1');
     await radio(pagina,'no-claro').check();
     await interrumpirSiguienteGuardado(pagina);
@@ -211,6 +214,7 @@ export async function probarFalloDeGuardado(navegador, origen) {
     await expect(radio(pagina,'no-claro')).toBeChecked();
     await expect(continuar).toBeFocused();
     assert.deepEqual((await leerSesion(pagina)).registro.respuestas, []);
+    await expect(otra.getByRole('link',{name:'Empezar'})).toBeVisible();
     await continuar.click();
     await pagina.waitForURL('**/#caso-2');
     await interrumpirSiguienteGuardado(pagina);
@@ -218,10 +222,16 @@ export async function probarFalloDeGuardado(navegador, origen) {
     await pagina.getByRole('button',{name:'Continuar solo en esta pestaña'}).click();
     await expect(pagina.getByRole('status')).toContainText('hasta que cierres o recargues');
     await expect(pagina.locator('[data-eje="D01"]')).toContainText('0 respuestas · 1 duda');
+    await otra.getByRole('link',{name:'Retomar en el caso 2'}).click();
+    await radio(otra,'CA-002-a').check();
+    await otra.getByRole('button',{name:'Ver mi mapa'}).click();
+    await expect(otra.locator('[data-eje="D01"]')).toContainText('1 respuesta · 1 duda');
+    await pagina.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(pagina.locator('[data-eje="D01"]')).toContainText('0 respuestas · 1 duda');
     await pagina.goto(origen);
-    await expect(pagina.getByRole('link',{name:'Retomar en el caso 2'})).toBeVisible();
+    await expect(pagina.getByRole('link',{name:'Ver mi mapa',exact:true})).toBeVisible();
     assert.equal((await leerSesion(pagina)).registro.respuestas[0].tipo,'no-claro');
-  } finally { await pagina.close(); }
+  } finally { await contexto.close(); }
 
   const sinAlmacen = await navegador.newPage();
   try {

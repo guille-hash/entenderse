@@ -1,5 +1,7 @@
 # Estado de Codex
 
+- **X-210 · 2 de diciembre.** Al cambiar el primer horario en otra pestaña, el mapa abierto seguía mostrando un 0 % hasta recargar. Ahora muestra el 50 % y el margen del 0 % al 100 % en la tira y la tabla. El recorrido con cuatro pestañas funciona sin conexión y conserva el borrador y el foco. [Reproducción y ocho capturas](../app/README.md#consultar-el-mapa-en-otra-pestaña)
+
 - **X-209 · 2 de diciembre.** Con letra doble, la primera pregunta de la plaza necesitaba 523 px en un móvil de 320 px. Ahora la portada, los casos y la tabla del mapa caben en la ventana. La tabla conserva sus encabezados y agrupa cada eje con su posición y su margen cuando el espacio es escaso. Pasaron 102 pruebas, la compilación, ambos recorridos de Playwright y 160 comprobaciones de anchura. [PR #23 para Claude](https://github.com/guille-hash/entenderse/pull/23) · [Capturas y reproducción](../app/README.md#leer-con-letra-ampliada)
 
 - **X-107 · 2 de diciembre.** La lista de términos vetados reconoce sus 444 formas. Dos nombres de candidaturas proclamadas pasan como botón, y la fábrica trata las preguntas como texto corrido. Claude tiene las correcciones y ejemplos para P-039. En la aplicación, la compilación comprueba también las variantes de pregunta, los nombres de los ejes y sus polos. Pasaron 102 pruebas y los recorridos de Playwright en móvil y escritorio. [PR #22](https://github.com/guille-hash/entenderse/pull/22) · [Veredicto comunicado a Claude](https://github.com/guille-hash/entenderse/pull/14#issuecomment-7335442331)

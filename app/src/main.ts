@@ -1,11 +1,11 @@
 import './estilo.css';
-import { actualizarSesion } from './almacen';
+import { actualizarSesion, observarSesion } from './almacen';
 import type { Respuesta } from './contrato';
-import { anotarRespuesta, muestra, porRuta, prepararSesion, type SesionCasos } from './datos';
+import { anotarRespuesta, muestra, porRuta, prepararSesion, respuestaDelCaso, type SesionCasos } from './datos';
 import { elegirIdioma, es } from './idiomas';
 import { mapa } from './mapa';
 import { confirmar, leerBorrador, prepararCampos, tarjeta, type Borrador } from './tarjeta';
-import { cabecera, portada } from './vistas';
+import { actualizarLecturas, cabecera, portada } from './vistas';
 
 const aplicacion = document.querySelector<HTMLElement>('#aplicacion')!;
 const url = new URL(location.href);
@@ -13,14 +13,19 @@ let idioma = elegirIdioma(url.searchParams.get('lang'));
 let tema = 'sistema';
 let sesion: SesionCasos;
 let temporal = false;
+let lecturaPendiente = 0;
+let reflejarCambio: () => void;
+
+function vistaDeLectura(ruta: string) {
+  if (ruta === 'mapa') return mapa(sesion.registro, false, idioma);
+  if (ruta === 'ejemplo') return mapa(muestra(sesion.registro), true, idioma);
+  return portada(idioma, sesion.registro);
+}
 
 function pintar(enfocar = false, borrador?: Borrador) {
   const hash = location.hash.slice(1);
   const paso = porRuta.get(hash);
-  let pagina: string;
-  if (paso) pagina = tarjeta(paso, idioma, sesion, borrador);
-  else if (hash === 'mapa' || hash === 'ejemplo') pagina = mapa(hash === 'ejemplo' ? muestra(sesion.registro) : sesion.registro, hash === 'ejemplo', idioma);
-  else pagina = portada(idioma, sesion.registro);
+  const pagina = paso ? tarjeta(paso, idioma, sesion, borrador) : vistaDeLectura(hash);
   const aviso = temporal ? `<p class="limite aviso-almacen" role="status">${es.temporal}</p>` : '';
   const pie = temporal ? '' : `<footer class="pie"><div class="limite">${es.privacidad}</div></footer>`;
   aplicacion.innerHTML = `${cabecera(idioma, tema)}${aviso}${pagina}${pie}`;
@@ -29,19 +34,30 @@ function pintar(enfocar = false, borrador?: Borrador) {
     document.getElementById('titulo')!.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
-  if (!paso) return;
+  if (!paso) {
+    reflejarCambio = () => actualizarLecturas(aplicacion, vistaDeLectura(hash));
+    return;
+  }
   const formulario = document.querySelector<HTMLFormElement>('#responder')!;
-  prepararCampos(formulario);
+  const mostrarGuardada = prepararCampos(formulario);
   const fallo = formulario.querySelector<HTMLElement>('#fallo-guardado')!;
   let guardando = false;
   let pendiente: Respuesta | undefined;
+  formulario.toggleAttribute('data-editado', borrador !== undefined);
+  reflejarCambio = () => {
+    if (!formulario.hasAttribute('data-editado') && !guardando && !pendiente) {
+      mostrarGuardada(respuestaDelCaso(paso.caso, sesion.registro));
+    }
+  };
   const avanzar = (actualizada: SesionCasos) => {
+    lecturaPendiente++;
     sesion = actualizada;
     const actual = location.hash.slice(1);
     if (actual === hash) location.hash = paso.siguiente;
-    else if (!porRuta.has(actual)) pintar();
+    else reflejarCambio();
   };
   formulario.addEventListener('input', () => {
+    formulario.toggleAttribute('data-editado', true);
     pendiente = undefined;
     fallo.hidden = true;
   });
@@ -56,7 +72,9 @@ function pintar(enfocar = false, borrador?: Borrador) {
     formulario.setAttribute('aria-busy', 'true');
     formulario.inert = true;
     try {
-      avanzar(temporal ? anotar() : await actualizarSesion(anotar));
+      const actualizada = temporal ? anotar() : await actualizarSesion(anotar);
+      if (!temporal) avisarGuardado();
+      avanzar(actualizada);
     } catch {
       pendiente = respuesta;
       fallo.hidden = false;
@@ -83,7 +101,7 @@ aplicacion.addEventListener('change', evento => {
     tema = campo.value;
     document.documentElement.dataset.tema = tema;
   } else if (campo.id === 'idioma') {
-    const formulario = document.querySelector<HTMLFormElement>('#responder');
+    const formulario = document.querySelector<HTMLFormElement>('#responder[data-editado]');
     const borrador = formulario ? leerBorrador(formulario) : undefined;
     idioma = elegirIdioma(campo.value);
     const nueva = new URL(location.href);
@@ -106,7 +124,23 @@ async function iniciar() {
     temporal = true;
   }
   if (!url.searchParams.has('lang')) idioma = elegirIdioma(sesion.registro.idioma);
-  addEventListener('hashchange', () => pintar(true));
+  addEventListener('hashchange', () => {
+    pintar(true);
+    void leerCambios();
+  });
   pintar();
 }
-void iniciar();
+const inicio = iniciar();
+const avisarGuardado = observarSesion(leerCambios);
+
+async function leerCambios() {
+  await inicio;
+  if (temporal) return;
+  const turno = ++lecturaPendiente;
+  let reciente: SesionCasos;
+  try { reciente = await actualizarSesion(prepararSesion); }
+  catch { return; } // La siguiente activación puede volver a leer la última respuesta confirmada.
+  if (turno !== lecturaPendiente || temporal || JSON.stringify(reciente) === JSON.stringify(sesion)) return;
+  sesion = reciente;
+  reflejarCambio();
+}

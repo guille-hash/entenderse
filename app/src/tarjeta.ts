@@ -71,6 +71,16 @@ export function prepararCampos(formulario: HTMLFormElement) {
   }
   formulario.addEventListener('input', ajustar);
   ajustar();
+  // Solo se llama mientras la persona aún no ha editado esta tarjeta.
+  return (respuesta?: Respuesta) => {
+    const borrador = desdeRespuesta(respuesta);
+    for (const campo of formulario.querySelectorAll<HTMLInputElement>('[name="eleccion"]')) {
+      campo.checked = campo.value === borrador.eleccion;
+    }
+    if (texto.value !== borrador.texto) texto.value = borrador.texto;
+    for (const casilla of casillas) casilla.checked = borrador.parecidas.includes(casilla.value);
+    ajustar();
+  };
 }
 
 export function confirmar(caso: Caso, borrador: Borrador, saltar: boolean): Respuesta | undefined {

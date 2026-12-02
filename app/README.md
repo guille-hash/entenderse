@@ -27,6 +27,19 @@ Si una escritura falla, la tarjeta conserva la respuesta para reintentar. Tambi�
 | Segundo caso | [claro](../tests/e2e/capturas/X-202/segundo-caso-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/segundo-caso-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-202/segundo-caso-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/segundo-caso-escritorio-oscuro.jpg) |
 | Portada al volver | [claro](../tests/e2e/capturas/X-202/retomar-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/retomar-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-202/retomar-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/retomar-escritorio-oscuro.jpg) |
 
+## Consultar el mapa en otra pestaña
+
+Puedes dejar el mapa abierto mientras revisas un caso en otra pestaña del mismo navegador. Al confirmar una respuesta, la tira, la tabla y el plano recogen el nuevo cálculo. La portada también actualiza el enlace al siguiente caso. La tabla abierta conserva el foco y una tarjeta en la que ya escribes conserva el texto y la selección.
+
+El aviso entre pestañas lleva un valor nulo. Cada una lee las respuestas de IndexedDB. Si el navegador bloquea ese aviso, la aplicación relee el registro al volver a la pestaña o al cambiar de pantalla. La opción «Continuar solo en esta pestaña» mantiene las respuestas temporales en ella.
+
+En el pueblo de ejemplo, elegir los dos horarios más tempranos sitúa el punto en el 0 %. Al cambiar la primera respuesta al horario más tardío, la posición pasa al 50 % y el margen abarca del 0 % al 100 %. Las capturas muestran la pestaña que ya tenía el mapa abierto. La versión anterior, `3e0eb8d`, seguía en el 0 % hasta recargar. Para regenerar las vistas actuales, ejecuta `npm run test:e2e:app -- --capturas-pestanas` después de compilar.
+
+| Vista | Antes | Después |
+| --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-210/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-210/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-210/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-210/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-210/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-210/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-210/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-210/despues-escritorio-oscuro.jpg) |
+
 ## Leer el mapa personal
 
 Las tiras muestran los polos y el uso de cada eje, también cuando faltan respuestas. Una posición necesita al menos dos respuestas válidas en el eje. La banda representa el intervalo del motor. El texto «Comparable con candidaturas», «Solo para conocerte» o «Eje en pruebas, solo para conocerte» procede del campo `uso` del contrato. La tabla recoge los polos en el orden de lectura, la posición, el margen, el uso y los recuentos.

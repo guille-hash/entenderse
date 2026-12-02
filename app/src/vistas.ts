@@ -35,7 +35,21 @@ export function portada(idioma: Idioma, registro: Registro): string {
     : siguiente ? escapar(interpolar(es.retomar, { actual: siguiente.numero })) : es.verMiMapa;
   return `<main id="contenido" class="limite apertura"><div class="entrada">
     <h1 id="titulo" tabindex="-1">${editorial('llegada.titulo', idioma)}</h1><p class="entradilla">${es.entrada}</p>
-    <div class="acciones"><a class="boton" href="#${siguiente?.ruta ?? 'mapa'}">${accion}</a>
+    <div class="acciones"><a class="boton" data-lectura="retomar" href="#${siguiente?.ruta ?? 'mapa'}">${accion}</a>
       <a class="enlace" href="#ejemplo">${es.verEjemplo}</a></div>
     </div>${ficha()}</main>`;
+}
+
+// Al actualizar los resultados, los enlaces conservan el foco y la tabla conserva su apertura.
+export function actualizarLecturas(raiz: HTMLElement, html: string) {
+  const plantilla = document.createElement('template');
+  plantilla.innerHTML = html;
+  for (const nueva of plantilla.content.querySelectorAll<HTMLElement>('[data-lectura]')) {
+    const anterior = raiz.querySelector<HTMLElement>(`[data-lectura="${nueva.dataset.lectura}"]`);
+    if (!anterior || anterior.isEqualNode(nueva)) continue;
+    if (anterior instanceof HTMLAnchorElement && nueva instanceof HTMLAnchorElement) {
+      anterior.setAttribute('href', nueva.getAttribute('href')!);
+      anterior.replaceChildren(...nueva.childNodes);
+    } else anterior.replaceWith(nueva);
+  }
 }
