@@ -33,6 +33,20 @@ export {
   type Canal,
 } from './comparacion.ts';
 export { MINIMO_RESPUESTAS_EJE } from './posicion.ts';
+export {
+  asignarLetras,
+  causaDelEmpate,
+  redactarComparacion,
+  rellenar,
+  TEXTOS_COMPARACION,
+  textosPorId,
+  type Apartado,
+  type ComparacionRedactada,
+  type EntradaRedaccion,
+  type LineaTexto,
+  type Lengua,
+  type TarjetaCiega,
+} from './plantillas.ts';
 
 export type {
   ArchivoCandidaturas,

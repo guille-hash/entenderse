@@ -4253,7 +4253,7 @@
       "cita": {
         "fuenteId": "F0142",
         "localizador": "HTML, párrafo 5 del cuerpo extraído [SHA-256 dd1605d1ff64]",
-        "cita": "Para el candidato Jesús García, “la sanidad debe volver a ser un derecho garantizado y no un negocio"
+        "cita": "Para el candidato [nombre omitido], “la sanidad debe volver a ser un derecho garantizado y no un negocio"
       },
       "procedencia": {
         "codificacion": "ia",
@@ -4407,7 +4407,7 @@
       "cita": {
         "fuenteId": "F0142",
         "localizador": "HTML, párrafo 5 del cuerpo extraído [SHA-256 dd1605d1ff64]",
-        "cita": "Para el candidato Jesús García, “la sanidad debe volver a ser un derecho garantizado y no un negocio"
+        "cita": "Para el candidato [nombre omitido], “la sanidad debe volver a ser un derecho garantizado y no un negocio"
       },
       "procedencia": {
         "codificacion": "ia",
@@ -11695,7 +11695,7 @@
       "cita": {
         "fuenteId": "F0147",
         "localizador": "HTML, párrafo 2 del cuerpo extraído [SHA-256 600b62f0d172]",
-        "cita": "l’amnistia als polítics catalans exiliats, entre ells el President Puigdemont, i ha reivindicat el paper d’Esquerra per tal"
+        "cita": "l’amnistia als polítics catalans exiliats, entre ells el President [nombre omitido], i ha reivindicat el paper d’Esquerra per tal"
       },
       "procedencia": {
         "codificacion": "ia",
@@ -11970,7 +11970,7 @@
       "confianza": "baja",
       "cita": {
         "fuenteId": "SIN-ERC-DEF",
-        "localizador": "2025-03-13 · Rueda de prensa de Gabriel Rufián después de su reunión con Sánchez, primer párrafo",
+        "localizador": "2025-03-13 · Rueda de prensa después de su reunión, primer párrafo",
         "cita": "la vía es gastar mejor"
       },
       "procedencia": {
@@ -12612,7 +12612,7 @@
       "confianza": "baja",
       "cita": {
         "fuenteId": "SIN-POS-E83881775AFA",
-        "localizador": "10-11-2026, párrafo que comienza «Colau ha defendido una subida de impuestos»",
+        "localizador": "10-11-2026, párrafo que comienza «[nombre omitido] ha defendido una subida de impuestos»",
         "cita": "una subida de impuestos a las grandes fortunas para combatir la desigualdad y reforzar los servicios públicos"
       },
       "procedencia": {
@@ -17636,7 +17636,7 @@
       "confianza": "baja",
       "cita": {
         "fuenteId": "SIN-PNV-AP",
-        "localizador": "2025-01-16 · Comparecencia de Aitor Esteban, titular y párrafo sobre procesos en curso",
+        "localizador": "2025-01-16 · Comparecencia, titular y párrafo sobre procesos en curso",
         "cita": "para los casos judiciales que no estén en curso"
       },
       "procedencia": {
@@ -22000,7 +22000,7 @@
       "confianza": "baja",
       "cita": {
         "fuenteId": "SIN-PP-AP",
-        "localizador": "2025-01-13 · Resumen oficial de la entrevista a Feijóo, PDF p. 2",
+        "localizador": "2025-01-13 · Resumen oficial de la entrevista, PDF p. 2",
         "cita": "una ley limitando la acusación popular"
       },
       "procedencia": {
@@ -22275,7 +22275,7 @@
       "confianza": "baja",
       "cita": {
         "fuenteId": "SIN-PP-AUTO",
-        "localizador": "2026-09-06 · Comunicado de Alberto Nadal, apartado de regulación europea",
+        "localizador": "2026-09-06 · Comunicado, apartado de regulación europea",
         "cita": "se necesita flexibilidad y un horizonte temporal realista"
       },
       "procedencia": {
@@ -24479,7 +24479,7 @@
       "confianza": "baja",
       "cita": {
         "fuenteId": "SIN-PSOE-AP",
-        "localizador": "2025-01-10 · Rueda de prensa de Patxi López, párrafo sobre la fase del proceso",
+        "localizador": "2025-01-10 · Rueda de prensa, párrafo sobre la fase del proceso",
         "cita": "defendemos que la acusación popular quede adscrita a la fase de juicio oral y a la formulación inicial de la querella"
       },
       "procedencia": {
@@ -25345,7 +25345,7 @@
       "confianza": "baja",
       "cita": {
         "fuenteId": "SIN-POS-9E6BEFD0EEF0",
-        "localizador": "Entrevista de EFE a Luis Campos, 13-11-2026, párrafo «Frente a ello, reclama vías legales de asilo en origen»",
+        "localizador": "Entrevista de EFE, 13-11-2026, párrafo «Frente a ello, reclama vías legales de asilo en origen»",
         "cita": "un reparto solidario y vinculante en el seno de la UE"
       },
       "procedencia": {
@@ -26883,7 +26883,7 @@
       "confianza": "baja",
       "cita": {
         "fuenteId": "SIN-VOX-AP",
-        "localizador": "2025-01-18 · Entrevista propia a Pepa Millán, pasaje sobre la iniciativa socialista",
+        "localizador": "2025-01-18 · Entrevista propia, pasaje sobre la iniciativa socialista",
         "cita": "propuesta de supresión de la acusación popular"
       },
       "procedencia": {

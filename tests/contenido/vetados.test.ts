@@ -63,6 +63,53 @@ describe.runIf(fs.existsSync(path.join(RAIZ, LISTA_REAL)))('banco, textos y ejem
     expect(comprobarVetados(lista(), textos)).toEqual([]);
   });
 
+  it('intercambiar expresiones de lados opuestos no cambia el juicio en ningún uso (C-119, auditoría X-107)', () => {
+    const pares: [string, string][] = [
+      ['Lo progresista', 'Lo conservador'],
+      ['Las progresistas', 'Las conservadoras'],
+      ['El texto menciona a Cs.', 'El texto menciona a IU.'],
+      ['El grupo analiza el pin parental.', 'El grupo analiza el veto parental.'],
+    ];
+    for (const tipo of ['titulo', 'boton', 'texto']) {
+      for (const [a, b] of pares) {
+        expect(buscar(a, tipo, 'x', lista().terminos).length > 0, `${tipo}: ${a} / ${b}`).toBe(buscar(b, tipo, 'x', lista().terminos).length > 0);
+      }
+    }
+  });
+
+  it('las candidaturas proclamadas sin ficha se vetan como botón, y los controles corrientes no (C-119)', () => {
+    const t = lista().terminos;
+    for (const boton of ['Por un mundo más justo', 'Escaños en Blanco', 'Teruel Existe', 'Soria ¡Ya!', 'Alhora', 'Puede', 'Frente Obrero', 'PACMA']) {
+      expect(buscar(boton, 'boton', 'x', t).length, boton).toBeGreaterThan(0);
+    }
+    for (const boton of ['No, gracias', 'Aportar mis respuestas', 'Siguiente caso']) expect(buscar(boton, 'boton', 'x', t), boton).toEqual([]);
+    // En la prosa, las expresiones corrientes siguen permitidas; los nombres propios, no.
+    expect(buscar('Quieren un mundo más justo para sus hijos.', 'texto', 'x', t)).toEqual([]);
+    expect(buscar('Mide el pH del agua.', 'texto', 'x', t)).toEqual([]);
+    expect(buscar('Lo apoya Frente Obrero.', 'texto', 'x', t).length).toBeGreaterThan(0);
+  });
+
+  it('la sigla oficial sola también da aviso como botón; las que chocan con palabras, solo ahí (C-119, revisión de Codex del PR #39)', () => {
+    const t = lista().terminos;
+    // Grafías exactas de las cabeceras de proclamación del BOE-A-2026-23103 (consulta del 2-dic-2026).
+    for (const sigla of ['FIA', 'F.I.A.', 'P. ALANTRE', 'LIB', 'D.R.G', 'A.H.I.', 'SY', 'CNV', 'VLC', 'RRB', '3e', 'SA UNIÓ']) {
+      expect(buscar(sigla, 'boton', 'x', t).length, sigla).toBeGreaterThan(0);
+    }
+    // Uso corriente junto al uso como rótulo: en la prosa no se paran.
+    for (const frase of ['No se fía de nadie.', 'Está ahí al lado.', 'Vuelo a VLC el lunes.', 'Sa unió és forta.', 'Lib. 2, cap. 4.']) {
+      expect(buscar(frase, 'texto', 'x', t), frase).toEqual([]);
+    }
+    // Las que no chocan con nada se vetan en cualquier texto.
+    for (const frase of ['Lo apoya CNV.', 'Lo apoya RRB.', 'Lo apoya D.R.G.']) expect(buscar(frase, 'texto', 'x', t).length, frase).toBeGreaterThan(0);
+    // Decisión explícita: la cifra «29» no se veta, para no parar fechas ni recuentos; el nombre sí.
+    for (const tipo of ['boton', 'titulo', 'texto']) expect(buscar('29', tipo, 'x', t), tipo).toEqual([]);
+    expect(buscar('Las elecciones del 29 de noviembre', 'titulo', 'x', t)).toEqual([]);
+    expect(buscar('Alternativa Malagueña', 'boton', 'x', t).length).toBeGreaterThan(0);
+    // Excepción de §2, explícita: las siglas que son palabras de la interfaz traducida no se vetan; sus nombres, sí.
+    for (const sigla of ['FA', 'EU', 'Més']) expect(buscar(sigla, 'boton', 'x', t), sigla).toEqual([]);
+    expect(buscar('Frente Amplio', 'boton', 'x', t).length).toBeGreaterThan(0);
+  });
+
   it('los datos de ejemplo no nombran nada real', () => {
     const textos = [...textosDeCasos(ArchivoCasos.parse(leer('data/ejemplo/casos.json'))), ...textosDeInterfaz(ArchivoTextos.parse(leer('data/ejemplo/textos.json')))];
     expect(comprobarVetados(lista(), textos)).toEqual([]);

@@ -17,6 +17,7 @@ import {
 } from '../../data/schemas/contrato.ts';
 import { esquemasJson } from '../../data/schemas/exportar.ts';
 import { comprobarIntegridad, type Conjunto } from '../../data/schemas/integridad.ts';
+import { huellaCampo, RUTA_APROBADA, sinNombres } from '../../factory/migrar-29n.ts';
 
 // Contrato de datos (C-101): todo archivo de datos valida contra su esquema y cuadra con los demás.
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
@@ -140,6 +141,42 @@ describe('contrato de datos: datos reales y contenidos', () => {
       // Ningún nombre de persona tras un tratamiento (D-025): las fuentes se citan sin nombres.
       expect(texto.match(/\b(?:Sr|Sra|Señor|Señora)\.?\s+[A-ZÁÉÍÓÚÑ]/u)?.[0] ?? null, ruta).toBeNull();
     }
+  });
+
+  it('todo el texto publicado en data/ ya pasó por el filtro de nombres (D-025, C-118)', () => {
+    // Solo se informa de dónde está cada resto (archivo, registro y campo), nunca del texto: la CI es pública.
+    const restos: string[] = [];
+    const recorrer = (valor: unknown, ruta: string) => {
+      if (typeof valor === 'string') {
+        if (sinNombres(valor) !== valor) restos.push(ruta);
+      } else if (Array.isArray(valor)) valor.forEach((v, i) => recorrer(v, `${ruta}[${(v as { id?: unknown } | null)?.id ?? i}]`));
+      else if (valor && typeof valor === 'object')
+        for (const [clave, v] of Object.entries(valor)) if (!['url', 'id', 'fuenteId', 'sha256'].includes(clave)) recorrer(v, `${ruta}.${clave}`);
+    };
+    for (const archivo of fs.readdirSync(path.join(RAIZ, 'data')).filter((n) => n.endsWith('.json'))) {
+      recorrer(JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', archivo), 'utf8')), archivo);
+    }
+    expect(restos).toEqual([]);
+  });
+
+  it('los registros señalados en las revisiones llevan el nombre omitido, con una comprobación independiente del filtro', () => {
+    // Revisión de Codex del PR #27 y auditoría de Claude con una lista que no se publica. Se comprueba por
+    // identificador y sin imprimir el texto si falla.
+    const registro = (archivo: string, clave: string, id: string) =>
+      (leer(path.join(RAIZ, 'data', archivo)) as Record<string, { id: string }[]>)[clave]?.find((r) => r.id === id) as Record<string, unknown> | undefined;
+    const medidas = ['A-FA-1-147-05', 'A-VOX-1-012-05', 'A-VOX-1-013-01', 'A-VOX-1-056-05', 'A-VOX-1-058-02', 'A-PODEMOS-1-028-07', 'A-BNG-1-031-06'];
+    for (const id of medidas) expect(String(registro('medidas.json', 'medidas', id)?.resumen ?? '').includes('[nombre omitido]'), id).toBe(true);
+    const enContra = (registro('enunciados.json', 'enunciados', 'AF083')?.argumentos as { enContra?: string } | undefined)?.enContra ?? '';
+    expect(enContra.includes('[nombre omitido]'), 'AF083').toBe(true);
+  });
+
+  it('cada campo de la revisión privada aprobada está en data/ tal como se aprobó (cuarta revisión del PR #28)', () => {
+    // La aprobación pública guarda la huella del campo ya suprimido: se comprueba contra data/ sin el paquete
+    // privado, y una supresión cambiada o recortada no pasa aunque deje el marcador. Sin imprimir textos.
+    const aprobada = leer(path.join(RAIZ, RUTA_APROBADA)) as { lugares: Record<string, string> };
+    const archivos = Object.fromEntries(fs.readdirSync(path.join(RAIZ, 'data')).filter((n) => n.endsWith('.json')).map((n) => [n, leer(path.join(RAIZ, 'data', n))]));
+    expect(Object.keys(aprobada.lugares).length).toBeGreaterThan(0);
+    for (const [lugar, huella] of Object.entries(aprobada.lugares)) expect(huellaCampo(archivos, lugar) === huella, lugar).toBe(true);
   });
 });
 

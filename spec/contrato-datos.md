@@ -155,6 +155,14 @@ C-102 fija el método en `spec/metodo.md` y puede ajustar este bloque.
    - escaños que no superan el total.
 3. `data/schemas/json/` coincide con lo que genera el contrato.
 4. Las reglas del producto, con pruebas negativas: el vacío no es un 0, el voto vale como mucho ±1, una validación hecha lleva rol y fecha, las opciones son del caso, las variantes no inventan opciones y hay una respuesta por caso.
+5. **Ningún nombre de persona en `data/`** (D-025, C-118):
+   - Todo texto publicado ya ha pasado por el filtro de la fábrica (`sinNombres` en `factory/migrar-29n.ts`).
+   - Los localizadores y los títulos de las fuentes pierden la atribución, y en las citas y las medidas el nombre pasa a «[nombre omitido]».
+   - Las URL se conservan.
+   - Es una heurística: reconoce tratamientos, cargos, actos, «según…», nombres de pila con apellido (también con «de la»), apellidos sueltos tras «Gobierno de…», «legislación de…» o «etapa de…», y párrafos que empiezan por una persona. Respeta instituciones, lugares, medios y programas con nombre de persona («ayudas…», «Fundación…»).
+   - Lo que se le escape se corrige en el filtro, o, si no hay regla general, en la revisión manual del repo privado (`manual29n/revision-nombres.json`, por registro y campo), y se regenera (P-041). La revisión vive fuera del repo público porque lleva los nombres.
+   - La revisión declara la huella del paquete que revisó (`node factory/migrar-29n.ts --huella`). Si falta, está mal formada o es de otra versión del paquete, la fábrica no genera nada y no toca `data/`.
+   - La prueba comprueba, además, por identificador y sin imprimir el texto, los registros que señalaron las revisiones. Sus errores solo dan archivo, registro y campo: la CI es pública.
 
 ## 5. Versiones y cambios
 

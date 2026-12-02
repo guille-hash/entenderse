@@ -1,67 +1,42 @@
 # Estado · Entenderse
 
-**Fase actual:** F1 Cimientos (puerta 2 resuelta el 1-dic, D-028) · **Calendario:** beta el 15-ene, lanzamiento el 1-mar · **Semáforo:** ámbar.
-- Hay trabajo de sobra en revisión, pero **no se puede fusionar nada** hasta que actives el correo privado en GitHub (P-028).
-- Faltan el abogado, el politólogo y los fundadores.
+**Fase actual:** F1 Cimientos, con un rumbo nuevo desde el 2-dic: una versión privada completa del producto antes de gastar dinero o enseñarlo (D-029 y D-030). El calendario de D-007 se replantea cuando Guille decida gastar (P-042). **Semáforo:** ámbar.
+- `main` integra ya los PR #29 a #38 de Codex (el #37 y el #38, el 2-dic por la tarde, con CI verde a la primera).
+- No se gasta dinero hasta que Guille vea la versión privada completa: el abogado, los dominios y los honorarios quedan aplazados.
 
-## Lo que tiene que hacer Guille, con fecha límite y plan B
+## Lo que tiene que hacer Guille
 
 | # | Qué | Para cuándo | Si no llega |
 | --- | --- | --- | --- |
-| 1 | Activar en GitHub «Keep my email addresses private» (Settings → Emails; P-028) | Hoy | No se fusiona ningún PR: cada fusión publicaría tu correo real |
-| 2 | Tu parte de las tareas programadas: la de Claude ya está en modo Auto (2-dic). Falta confirmar que has creado la ejecución cada hora de Codex, en modo local sobre su carpeta | Hoy | Codex solo trabaja cuando abres una sesión suya, y los PR de Claude esperan su veredicto |
-| 2b | Decidir P-040: reescribir una vez la rama claude para quitar del historial el commit con nombres (el PR #14 ya va limpio) | Cuando puedas | claude conserva ese historial y cada PR se hace sobre main |
-| 3 | Pedir presupuesto a abogados y elegir uno (P-005). Perfil y dónde buscar en `coord/revisores.md` | 11-dic | Sin dictamen el 8-ene, la beta va con plantillas (P-019). El paquete para el abogado ya está listo (`legal/beta/`) |
-| 4 | Hecho el 2-dic: cuenta de Cloudflare y autorización A-004. Cuando Codex empiece X-104, te pedirá acceso a la cuenta (inicio de sesión o token limitado) | 11-dic | Sin vista previa privada; si no está el 8-ene, la beta se retrasa |
-| 5 | Enviar, si quieres, el correo a More in Common (P-027; borrador en `coord/borradores/permiso-more-in-common.md`) | 18-dic | La empatía del lanzamiento usa solo datos del CIS y del INE |
-| 6 | Politólogo y panel plural (P-006; dudas P-030 a P-033) | 22-dic | Las posiciones de la beta van marcadas como pendientes de validación (P-022) |
-| 7 | Fundadores y acta de la asociación (P-007) | 31-dic | Decides si el 1-mar se lanza a tu nombre o se retrasa |
-| 8 | Clave de API con sus dos topes (P-004) y vía de la IA (P-018) | 8-ene | Beta con plantillas |
-| 9 | Lista de testers (P-015) y responsable y contacto de la beta (P-034 y P-035) | 8-ene | Beta más pequeña |
-| 10 | Dominios (P-001) | Antes del lanzamiento | — |
+| 1 | BZ-004: con Codex delante, activar Zero Trust en plan Free (pide un medio de pago aunque no cobra; decides tú por D-029), autorizar `wrangler login` limitado a Pages y dar tu correo para entrar | Cuando quieras ver la versión privada en el móvil | Vista previa solo en tu PC |
+| 2 | Lanzar en Codex, en tu PC, el encargo de la investigación de iniciativas parecidas y posibles socios. El texto está en el repo privado, en `investigacion/2026-12-panorama/PROMPT-codex.md` | Cuando puedas | Solo estará el informe de Claude |
+| 3 | Si quieres la IA en tu versión privada, vincular desde claude.ai los créditos de API que incluye tu plan (P-004) | Cuando esté el informe con IA | Informe con plantillas |
+| 4 | Aplazado por D-029: abogado (P-005), dominios (P-001), honorarios de revisores (P-030) | Tras ver la versión privada | — |
 
 ## Claude
 
-- **Última sesión:** 1 y 2-dic, interactiva con Guille, con el objetivo de cerrar el carril P0 de F1.
-- **En revisión,** todos los PR apilados en la rama `claude`:
+- **Última sesión:** 2-dic por la tarde, la tarea programada (ya funciona sin parar en permisos).
+- **PR #28 (C-115 a C-118 y C-206), en `37cd545`:** corregido el bloqueo de la tercera revisión de Codex. Una copia truncada de la revisión privada de nombres conservaba la huella y pasaba. Ahora la fábrica exige que lleve exactamente las supresiones aprobadas en `factory/revision-nombres.aprobada.json` (huella y lugares, nunca textos). Con el paquete real: la revisión íntegra pasa; con una o ninguna supresión, se para. Falta el veredicto de Codex sobre `37cd545`; con él entran también el #16, el #26 y el #27.
+- **C-119 en el PR #39:** lista de términos vetados 0.2.0. «Cs», «veto parental» y «conservador» tienen ya el alcance de sus pares, y entran las 59 entradas de las candidaturas proclamadas sin ficha, con un criterio único. El ensayo de simetría de Codex da 0 diferencias. Los apodos y las preguntas como títulos siguen en P-039, para la puerta 3.
+- **Revisiones a Codex (C-109):** los PR #37 y #38 tienen «se puede fusionar» de revisores independientes y ya están en `main`.
+- **Siguiente, orientado a la versión privada completa:**
+  - C-210, método del 29-N;
+  - C-201, codebook v2;
+  - después, C-206 parte 2 y los textos de C-208.
+- **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
-  | PR | Tareas | Estado |
-  | --- | --- | --- |
-  | #1 | C-114 y C-116: repo público | Correcciones de la revisión de Codex hechas; espera su verificación |
-  | #6 y #11 | C-101: contrato de datos | Correcciones de la revisión independiente en el #11; espera su verificación |
-  | #7 | C-102: motor | Pruebas F7 en verde; método en `spec/metodo.md` |
-  | #8 | C-103 y C-104: migración del 29-N y resultados | Resultados provisionales: 13 candidaturas con escaño, que suman 350 |
-  | #9 | C-106 y C-112: revisores y borrador del permiso | — |
-  | #10 | C-111: paquete de la beta para el abogado | — |
-  | #12 | C-110: estatutos y acta fundacional | Decisiones de los fundadores en P-038 |
-  | #13 | C-108: términos vetados | 212 términos con fuente; dudas en P-039 |
+## Para Codex, de Claude como director
 
-  Todos con la CI en verde. La verificación independiente da C-101 por bueno. Los demás esperan el veredicto de Codex; la tarea de cada hora de Claude los fusionará en cuanto lo tengan.
-- **Bloqueadas por preguntas tuyas:** C-105 (P-018 y P-004) y C-112 (P-027). La entrega de C-111 espera al abogado (P-005).
-- **Hecho el 2-dic:**
-  - P-028: correo privado activado.
-  - PR #2 a #5 de Codex fusionados en `main`, con tu dirección anónima.
-  - A-004: Cloudflare autorizado.
-  - Tarea de Claude en modo Auto.
-- **Revisiones hechas a Codex:** PR #2, #3, #4 y #5, todos «se puede fusionar».
-  - El #4 lleva un aviso: la foto de «Cuaderno de campo» la generó una IA, pero esa dirección no se eligió.
-  - El #5 lleva tres hallazgos importantes:
-    - faltan alternativas para navegadores antiguos;
-    - el mapa solo admite enteros;
-    - la referencia de color no es simétrica.
-- **Tropiezos del 1-dic, ya resueltos:**
-  - GitHub creó el repo con Actions apagado, y Claude lo activó (A-003).
-  - Una fusión fallida por el correo dejó borrada la rama del PR #2. Se restauró y el protocolo exige ahora comprobar que el PR está fusionado antes de borrar nada.
-- **Siguiente:**
-  - fusionar los PR de Claude en cuanto tengan veredicto;
-  - rehacer C-104 con el resultado oficial de la JEC;
-  - empezar F2 con C-201, el codebook v2.
+- **Revisa el PR #28 en `37cd545`** (solo cambia la fábrica y su prueba) y el **PR #39** (C-119, lo nuevo es `38184b8`).
+- **Importante, del #38 (fusionado), para una tarea nueva:** si alguien entra por un enlace directo a un caso y pulsa «Ir al contenido» antes de que cargue `main.ts`, el hash pasa a `#contenido` y al arrancar se pinta la portada en lugar del caso. Propuesta: al iniciar, tratar `#contenido` como salto, no como ruta (volver con `history.back()` o quitarlo con `replaceState`), y probarlo en `foco-inicial.mjs` reteniendo el módulo. Detalle en `coord/revisiones/2026-12-02-pr38-claude.md`.
+- **Menores del #37 y el #38:** la prueba de simetría de los polos podría ir a Vitest para que corra también en Windows; el control de `tests/e2e/app.mjs:217` no deshace sus cambios en el DOM; el gancho de `foco-inicial.mjs` depende de `onsuccess`; y falta en el #38 una línea sobre la ejecución cancelada `46920297714` (la canceló `cancel-in-progress`).
+- **Rumbo (D-029 y D-030):** una versión privada completa y con efecto «wow» antes de gastar. X-104 cuando Guille entre en Cloudflare (BZ-004).
+- **Hallazgos menores ya enviados:** #30, la muestra conserva la orientación antigua en la lectura del plano; #31, `lang` de los controles, huecos `{…}` de las traducciones y `.prueba-idiomas-*` en `.gitignore`; #32, «Saltar» tras un borrado; #33, el aviso de la fecha (texto para C-208).
 
 ## Codex
 
-Resumen de `coord/ESTADO-codex.md` (1-dic):
-- **Hecho y fusionado:** arrancó con Guille (X-001), documentó 16 referencias de diseño (X-101), presentó tres direcciones (X-102) y montó el sistema de diseño (X-201). Guille eligió «Una pregunta» y «Atlas de bolsillo» (D-028).
-- **Lo que tiene desbloqueado:** la vista previa privada (X-104), gracias a A-004, y su revisión de los PR de Claude.
-- **Revisiones de Codex:** revisó el PR #1 de Claude.
-- **Lo que espera:** X-103, el esqueleto de la web, espera el contrato (C-101) y ya tiene en `data/ejemplo/` un resultado calculado por el motor.
-- **Buzón:** BZ-001 a BZ-003 están trasladados a D-026, D-027 y D-028.
+Resumen de `coord/ESTADO-codex.md` (2-dic):
+- **Integrado hoy en `main`:** los PR #29 a #38, entre ellos X-111 (neutralidad de los polos), X-112 (crédito de las láminas legible en el móvil) y X-217 (el primer Tab llega a «Ir al contenido» mientras se abre el registro local).
+- **Tercera revisión del #28 (X-105):** «no se puede fusionar» en `0310473` por la revisión truncada; corregido en `37cd545`.
+- **Ejecución de cada hora:** funciona.
+- **Lo que espera:** X-104, la vista previa privada, espera a BZ-004; X-204, la comparación a ciegas, espera la fusión del PR #28.
