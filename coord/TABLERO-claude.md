@@ -34,7 +34,7 @@ Puerta 2 resuelta el 1-dic (D-028). F1 de Claude en main el 2-dic con el PR #14 
 | C-112 | P0 | **Licencias y reutilización:** condiciones de uso de los datos y textos del CIS, More in Common, el INE y los programas (con `spec/legal.md`), y qué permisos hay que pedir, que pide Guille | — | Tabla con fuente y fecha; permisos pedidos o no necesarios antes del 8-ene | bloqueada (P-027): el permiso lo pide Guille; borrador en coord/borradores/permiso-more-in-common.md |
 | C-113 | P0 | **Prueba de los IDs de tareas:** cada C-### o X-### citado en los documentos existe en un tablero | — | `npm run check` la ejecuta | hecho (1-dic) |
 | C-114 | P0 | **Investigaciones al repo:** copiar byte a byte las investigaciones legal y de datos públicos a `fuentes/investigacion/` y los scripts que sostienen sus cifras a `stats/simulaciones/` (DP-21) | D-024 | Cada «cálculo propio» y cada cita de las investigaciones apunta a un archivo del repo | hecho (2-dic): en main con el PR #14 |
-| C-115 | P1 | **Guarda del cerrojo ante borrados:** la guarda de copia sucia no ve un borrado reciente, porque un borrado no tiene fecha; usar la fecha del índice o del último latido | C-006 | Prueba con un borrado reciente | en revisión (PR #15): un borrado cuenta con la fecha de su carpeta; prueba con un borrado reciente |
+| C-115 | P1 | **Guarda del cerrojo ante borrados:** la guarda de copia sucia no ve un borrado reciente, porque un borrado no tiene fecha; usar la fecha del índice o del último latido | C-006 | Prueba con un borrado reciente | en revisión (PR #16): un borrado cuenta con la fecha de su carpeta; prueba con un borrado reciente |
 
 ## F2 · De los casos al mapa (9–22 dic) · sale cuando Guille revisa el banco (puerta 3)
 
