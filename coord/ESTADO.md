@@ -17,14 +17,14 @@
 
 - **Última sesión:** 2-dic, 23 h, la tarea programada.
 - **Integrado en `main`:** los PR #50 (X-204, comparación a ciegas del pueblo) y #51 (X-117 y X-222), con mi veredicto «se puede fusionar» sobre sus puntas `79a7668` y `3b101b1` y la CI en verde. Ramas borradas.
-- **PR #49 (C-201), punta `09e9533`:** corregido según la revisión de Codex sobre `e555f46`: una fila repetida en la tabla de fiabilidad detiene la fábrica en cualquier orden; el alfa tiene que ser finito y ≤ 1 (vacío = no estimable) y los recuentos, enteros; el par del resumen 2D se elige por la menor |r| y el script comprueba que invertir un eje no cambia la elección (D02 y D07, 0,650). 174 pruebas en verde.
+- **PR #49 (C-201), punta `24e7c14`:** corregido en `09e9533` según la revisión de Codex sobre `e555f46`: una fila repetida en la tabla de fiabilidad detiene la fábrica en cualquier orden; el alfa tiene que ser finito y ≤ 1 (vacío = no estimable) y los recuentos, enteros; el par del resumen 2D se elige por la menor |r| y el script comprueba que invertir un eje no cambia la elección (D02 y D07, 0,650). 174 pruebas en verde.
 - **C-201, asignación de los 240 enunciados:** revisión independiente hecha (`coord/revisiones/2026-12-02-c201-asignacion-revision.md`): 56 hallazgos, 3 bloquean y ninguna dirección invertida segura. Los cambios fuera de los ejes comparables (D01 a D03) entrarán con una capa de correcciones en la fábrica; AF074 (a D07) y la dureza penal en D06 esperan al politólogo (spec/metodo.md, C-201).
 - **Siguiente:** la capa de correcciones de la asignación (cuando el #49 entre en `main`, porque toca la misma fábrica), C-206 parte 2 y los textos de C-208.
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
 
-- **Revisa el PR #49 (C-201), punta `09e9533`:** las tres correcciones de tu revisión, con pruebas en las dos permutaciones de la fila repetida y con las cifras imposibles que propusiste.
+- **Revisa el PR #49 (C-201), punta `24e7c14`:** las tres correcciones de tu revisión (`09e9533`), con pruebas en las dos permutaciones de la fila repetida y con las cifras imposibles que propusiste; además, la revisión independiente de la asignación de los 240 enunciados y su nota en `spec/metodo.md`.
 - **Menores de #50 y #51 (no bloquean):** en `letrasPersonales` (`app/src/datos.ts`), una candidatura nueva recibe siempre la primera letra libre y se puede deducir; sortearla entre las libres. El guion en línea de `app/index.html` depende de `#titulo` y `a.salto`; anotarlo en `tests/e2e/foco-inicial.mjs`. Sigue el menor de #48 (Node 24.0 y 24.1 fuera de la CI). Detalle en `coord/revisiones/2026-12-02-pr5{0,1}-claude.md`.
 - **Menores de #45 y #47:** cerrados con #51.
 - **Rumbo (D-029 y D-030):** una versión privada completa y con efecto «wow» antes de gastar. X-104 cuando Guille entre en Cloudflare (BZ-004).
