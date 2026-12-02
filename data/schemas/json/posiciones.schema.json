@@ -126,7 +126,7 @@
           "legislatura": {
             "description": "Solo en el canal «votos»: legislatura de la votación, en números romanos. Distingue el voto histórico del de la legislatura en curso.",
             "type": "string",
-            "pattern": "^[IVXLC]+$"
+            "pattern": "^(?=[IVXLC])(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$"
           },
           "confianza": {
             "type": "string",

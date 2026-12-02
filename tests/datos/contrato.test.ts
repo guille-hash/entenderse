@@ -251,6 +251,9 @@ describe('contrato de datos: reglas del producto', () => {
     expect(Posicion.safeParse(voto).success).toBe(false);
     expect(Posicion.safeParse({ ...voto, legislatura: 'XVI' }).success).toBe(true);
     expect(Posicion.safeParse({ ...voto, legislatura: '16' }).success).toBe(false);
+    // Solo la grafía romana canónica: XIIII o IIX no son otra forma de escribir una legislatura.
+    for (const valida of ['I', 'IV', 'IX', 'XIV', 'XV', 'XVI', 'XL', 'LXXXIX']) expect(Posicion.safeParse({ ...voto, legislatura: valida }).success).toBe(true);
+    for (const rara of ['XIIII', 'IIX', 'VV', 'XVX', 'IIII', '', 'xv']) expect(Posicion.safeParse({ ...voto, legislatura: rara }).success).toBe(false);
     expect(Posicion.safeParse({ ...posicion, legislatura: 'XV' }).success).toBe(false);
   });
 

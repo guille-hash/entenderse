@@ -83,7 +83,7 @@ Usan el identificador del paquete del 29-N, en mayúsculas y con guiones, con no
   - **Un vacío no es un 0.** Sin posición documentada, `valor` es `null`, sin margen y con confianza `sin-evidencia`. Una abstención también es una postura desconocida.
   - El `valor` es el **acuerdo con el enunciado**, de −2 (muy en contra) a +2 (muy a favor). En el eje cuenta el valor por la dirección del enunciado (método en `spec/metodo.md` §3.1).
   - Con valor lleva `margen`, `confianza` (alta, media o baja) y `cita`.
-  - **El voto vale como mucho ±1** (canal `votos`) y lleva la `legislatura` de la votación. Con votos de varias legislaturas seleccionadas, cuenta el de la más reciente.
+  - **El voto vale como mucho ±1** (canal `votos`) y lleva la `legislatura` de la votación, en grafía romana canónica (XIV, no XIIII). Con votos de varias legislaturas seleccionadas, cuenta el de la más reciente; si en ella hubo abstención, la postura queda desconocida y no hereda el voto anterior.
   - `procedencia`: si la codificó una persona o una IA, y su validación humana. Estados: pendiente, validada, corregida o rechazada. Una validación hecha lleva el rol y la fecha, nunca un nombre. Lo codificado por IA y pendiente se marca en pantalla (D-017 y P-022).
 
 ### Casos, opciones, variantes y situaciones (`tipo: casos` y `tipo: situaciones`)

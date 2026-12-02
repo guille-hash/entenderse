@@ -391,6 +391,21 @@ describe('motor: correcciones de método de la auditoría X-106 (C-210)', () => 
     expect(valoresPorCaso(casos.casos, enunciados.enunciados, [...otras, xvi, xv], { ...opciones, legislaturas: ['XV'] }).get('BETA')!.get('CA-004')).toBe(-soloXvi!);
   });
 
+  it('una abstención en la legislatura más reciente deja la postura desconocida y no hereda el voto anterior', () => {
+    const original = posiciones.posiciones.find((p) => p.candidaturaId === 'BETA' && p.enunciadoId === 'EN004' && p.canal === 'votos')!;
+    const otras = posiciones.posiciones.filter((p) => p !== original);
+    const xv = { ...original, legislatura: 'XV', valor: 1 };
+    const abstencion = { ...original, legislatura: 'XVI', valor: null, margen: null, confianza: 'sin-evidencia' as const };
+    const valor = (filas: typeof posiciones.posiciones, legislaturas: string[]) =>
+      valoresPorCaso(casos.casos, enunciados.enunciados, filas, { canales: CANALES_VOTADO, soloValidadas: false, legislaturas }).get('BETA')?.get('CA-004');
+    for (const orden of [[xv, abstencion], [abstencion, xv]]) {
+      const filas = [...otras, ...orden];
+      expect(valor(filas, ['XVI'])).toBeUndefined();
+      expect(valor(filas, ['XV', 'XVI'])).toBeUndefined();
+      expect(valor(filas, ['XV'])).toBeDefined();
+    }
+  });
+
   it('el motor no compara con evidencias de otro contrato (paquete anterior a C-210)', () => {
     expect(contratoCompatible(VERSION_CONTRATO_MOTOR)).toBe(true);
     expect(contratoCompatible('0.3.7')).toBe(true);

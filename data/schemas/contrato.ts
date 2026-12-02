@@ -224,7 +224,8 @@ export const Posicion = z
     margen: z.number().min(0).max(4).nullable().meta({ description: 'Margen en la escala del eje; null si no hay valor.' }),
     legislatura: z
       .string()
-      .regex(/^[IVXLC]+$/)
+      // Grafía romana canónica (XIV, no XIIII): dos grafías del mismo número serían dos legislaturas distintas (C-210).
+      .regex(/^(?=[IVXLC])(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/)
       .optional()
       .meta({ description: 'Solo en el canal «votos»: legislatura de la votación, en números romanos. Distingue el voto histórico del de la legislatura en curso.' }),
     confianza: z.enum(['alta', 'media', 'baja', 'sin-evidencia']),

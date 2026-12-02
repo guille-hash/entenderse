@@ -58,18 +58,28 @@ export function valoresPorCaso(
     const i = opciones.canales.indexOf(canal);
     return i === -1 ? Number.POSITIVE_INFINITY : i;
   };
-  for (const p of posiciones) {
-    if (p.valor === null || p.procedencia.validacion.estado === 'rechazada') continue;
+  const admitida = (p: Posicion) =>
+    p.procedencia.validacion.estado !== 'rechazada' &&
     // En el lanzamiento solo cuentan las posiciones que validó o corrigió el politólogo (D-017; spec/metodo.md §3.1).
-    if (opciones.soloValidadas && !(['validada', 'corregida'].includes(p.procedencia.validacion.estado) && p.procedencia.validacion.rol === 'politologo')) continue;
-    if (prioridad(p.canal) === Number.POSITIVE_INFINITY) continue;
-    if (p.canal === 'votos' && opciones.legislaturas && !opciones.legislaturas.includes(p.legislatura ?? '')) continue;
+    !(opciones.soloValidadas && !(['validada', 'corregida'].includes(p.procedencia.validacion.estado) && p.procedencia.validacion.rol === 'politologo')) &&
+    prioridad(p.canal) !== Number.POSITIVE_INFINITY &&
+    !(p.canal === 'votos' && opciones.legislaturas && !opciones.legislaturas.includes(p.legislatura ?? ''));
+  // Votos: primero se elige la legislatura más reciente entre los admitidos, sea cual sea el orden de las filas,
+  // y solo después se mira el valor. Una abstención en ella deja la postura desconocida y no hereda el voto
+  // de una legislatura anterior (C-210). Dos votos de la misma legislatura los rechaza la integridad.
+  const ultimoVoto = new Map<string, Posicion>();
+  for (const p of posiciones) {
+    if (p.canal !== 'votos' || !admitida(p)) continue;
     const clave = `${p.candidaturaId}\u0000${p.enunciadoId}`;
+    const previo = ultimoVoto.get(clave);
+    if (!previo || numeroRomano(p.legislatura) > numeroRomano(previo.legislatura)) ultimoVoto.set(clave, p);
+  }
+  for (const p of posiciones) {
+    if (p.valor === null || !admitida(p)) continue;
+    const clave = `${p.candidaturaId}\u0000${p.enunciadoId}`;
+    if (p.canal === 'votos' && ultimoVoto.get(clave) !== p) continue;
     const previa = elegida.get(clave);
     if (!previa || prioridad(p.canal) < prioridad(previa.canal)) elegida.set(clave, p);
-    // Dos votos de la misma candidatura y enunciado en legislaturas distintas: cuenta el de la más reciente,
-    // sea cual sea el orden de las filas (C-210). Dos de la misma legislatura los rechaza la integridad.
-    else if (p.canal === 'votos' && previa.canal === 'votos' && numeroRomano(p.legislatura) > numeroRomano(previa.legislatura)) elegida.set(clave, p);
   }
   const candidaturas = new Set([...elegida.values()].map((p) => p.candidaturaId));
   const salida = new Map<string, Map<string, number>>();
