@@ -56,7 +56,7 @@ function tarjeta(id) {
         <div id="opciones">${opciones}</div>
         <div class="alternativas"><label><input id="otra" type="radio" name="opcion" value="otra">${t.otra}</label>
           <label><input type="radio" name="opcion" value="duda">${t.duda}</label></div>
-        <div class="palabras"><label for="palabras">${t.palabras}</label><textarea id="palabras" rows="3"></textarea></div>
+        <div class="palabras"><label for="palabras">${t.palabras}</label><textarea id="palabras" rows="3" spellcheck="false"></textarea></div>
       </fieldset>
       <div class="acciones"><a class="principal" href="#mapa">${t.mostrar}</a><a class="enlace" href="#mapa">${t.saltar}</a></div></div>
     </div><footer class="pie"><a href="#portada">${t.volver}</a></footer>

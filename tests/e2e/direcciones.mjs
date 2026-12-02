@@ -83,7 +83,9 @@ async function recorrido(contexto, origen, direccion, tamano, tema) {
     await expect(pagina.locator('input:checked')).toHaveCount(0);
     await pagina.getByRole('radio',{name:/Alargar el horario/}).check();
     await pagina.getByRole('radio',{name:'Lo diría de otra forma'}).check();
-    await pagina.getByLabel('Tu respuesta, en tus palabras').fill('Texto de prueba local');
+    const palabras = pagina.getByLabel('Tu respuesta, en tus palabras');
+    await expect(palabras).toHaveJSProperty('spellcheck', false);
+    await palabras.fill('Texto de prueba local');
     await pagina.getByRole('radio',{name:'No lo tengo claro'}).check();
     await expect(pagina.getByLabel('Tu respuesta, en tus palabras')).toBeHidden();
     await pagina.getByRole('link',{name:'Ver el mapa de ejemplo',exact:true}).click();

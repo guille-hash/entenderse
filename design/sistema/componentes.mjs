@@ -28,7 +28,7 @@ function grupoRespuestas(id, t) {
       <label><input type="radio" name="${nombre}" value="otra">${escapar(t.otra)}</label>
       <label><input type="radio" name="${nombre}" value="duda">${escapar(t.duda)}</label>
     </div>
-    <label class="palabras"><span>${escapar(t.palabras)}</span><textarea rows="3"></textarea></label>
+    <label class="palabras"><span>${escapar(t.palabras)}</span><textarea rows="3" spellcheck="false"></textarea></label>
   </fieldset>`;
 }
 

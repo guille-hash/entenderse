@@ -86,6 +86,17 @@ Playwright recorre la portada, los cuatro casos, una respuesta en palabras propi
 | Pregunta de la plaza | [claro](../tests/e2e/capturas/X-209/antes-caso-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/antes-caso-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-209/despues-caso-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/despues-caso-movil-oscuro.jpg) |
 | Tabla del mapa | [claro](../tests/e2e/capturas/X-209/antes-tabla-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/antes-tabla-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-209/despues-tabla-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/despues-tabla-movil-oscuro.jpg) |
 
+## Texto libre y lectura del plano
+
+El campo «Tu respuesta, en tus palabras» desactiva el corrector ortográfico del navegador. La tarjeta, la muestra del sistema y las tres maquetas llevan el mismo atributo. Playwright comprueba la propiedad efectiva del campo al elegir «Lo diría de otra forma». [Revisión del texto libre](https://github.com/guille-hash/entenderse/pull/19#issuecomment-7343463728)
+
+El resumen del mapa identifica Horarios «En horizontal» y Sonido «En vertical». La descripción accesible nombra los dos polos de cada eje, la posición y el margen. `npm run check` y `npm run app:build` ejecutan la misma validación de los cuatro ejemplos, los rótulos y los tipos de la web. [Revisión del mapa](https://github.com/guille-hash/entenderse/pull/20#issuecomment-7343464507) · [Revisión de la compilación](https://github.com/guille-hash/entenderse/pull/17#issuecomment-7343348536)
+
+| Resumen del pueblo ficticio | Antes | Con los rótulos nuevos |
+| --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-212/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-212/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-212/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-212/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-212/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-212/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-212/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-212/despues-escritorio-oscuro.jpg) |
+
 ## Capturas del esqueleto X-103
 
 | Pantalla | Móvil | Escritorio |

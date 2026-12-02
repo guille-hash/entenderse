@@ -46,7 +46,7 @@ export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos,
         <label><input type="radio" value="no-claro" name="eleccion"${marcado('no-claro')}>${editorial('boton.no-claro', idioma)}</label>
       </div></fieldset>
       <fieldset id="detalle-libre" class="detalle-libre" hidden disabled><legend class="solo-lector">${es.otraForma}</legend>
-        <label class="palabras"><span>${es.tusPalabras}</span><textarea name="texto" rows="3" maxlength="1000" required>${escapar(borrador.texto)}</textarea></label>
+        <label class="palabras"><span>${es.tusPalabras}</span><textarea name="texto" rows="3" maxlength="1000" spellcheck="false" required>${escapar(borrador.texto)}</textarea></label>
         <fieldset class="parecidas"><legend>${es.parecidas}</legend>${parecidas.join('')}</fieldset>
       </fieldset>
       <div class="acciones"><button class="boton" type="submit">${numero === total ? es.verMiMapa : es.continuar}</button>
