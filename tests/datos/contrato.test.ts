@@ -17,6 +17,7 @@ import {
 } from '../../data/schemas/contrato.ts';
 import { esquemasJson } from '../../data/schemas/exportar.ts';
 import { comprobarIntegridad, type Conjunto } from '../../data/schemas/integridad.ts';
+import { sinNombres } from '../../factory/migrar-29n.ts';
 
 // Contrato de datos (C-101): todo archivo de datos valida contra su esquema y cuadra con los demás.
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
@@ -140,6 +141,21 @@ describe('contrato de datos: datos reales y contenidos', () => {
       // Ningún nombre de persona tras un tratamiento (D-025): las fuentes se citan sin nombres.
       expect(texto.match(/\b(?:Sr|Sra|Señor|Señora)\.?\s+[A-ZÁÉÍÓÚÑ]/u)?.[0] ?? null, ruta).toBeNull();
     }
+  });
+
+  it('todo el texto publicado en data/ ya pasó por el filtro de nombres (D-025, C-118)', () => {
+    const restos: string[] = [];
+    const recorrer = (valor: unknown, ruta: string) => {
+      if (typeof valor === 'string') {
+        if (sinNombres(valor) !== valor) restos.push(`${ruta}: ${valor.slice(0, 120)}`);
+      } else if (Array.isArray(valor)) valor.forEach((v) => recorrer(v, ruta));
+      else if (valor && typeof valor === 'object')
+        for (const [clave, v] of Object.entries(valor)) if (!['url', 'id', 'fuenteId', 'sha256'].includes(clave)) recorrer(v, `${ruta}.${clave}`);
+    };
+    for (const archivo of fs.readdirSync(path.join(RAIZ, 'data')).filter((n) => n.endsWith('.json'))) {
+      recorrer(JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', archivo), 'utf8')), archivo);
+    }
+    expect(restos).toEqual([]);
   });
 });
 

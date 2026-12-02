@@ -112,6 +112,25 @@ describe('migración del 29-N', () => {
     expect(sinNombres('Sin nombres aquí.')).toBe('Sin nombres aquí.');
   });
 
+  it('quita también los nombres sin tratamiento: actos, cargos, «según…», nombre y apellido, y párrafos (C-118)', () => {
+    // Todos los nombres son inventados.
+    expect(sinNombres('Según Portavoz Inventada la medida se revisará')).toBe('Según [nombre omitido] la medida se revisará');
+    expect(sinNombres('2025-03-13 · Rueda de prensa de Nombre Inventado después de su reunión con Otra Persona, primer párrafo')).toBe(
+      '2025-03-13 · Rueda de prensa después de su reunión, primer párrafo',
+    );
+    expect(sinNombres('Entrevista de AGENCIA a Persona Inventada, 13-11-2026')).toBe('Entrevista de AGENCIA, 13-11-2026');
+    expect(sinNombres('Resumen oficial de la entrevista a Inventado, PDF p. 2')).toBe('Resumen oficial de la entrevista, PDF p. 2');
+    expect(sinNombres('Para el candidato Inventado Apellido, la sanidad es un derecho')).toBe('Para el candidato [nombre omitido], la sanidad es un derecho');
+    expect(sinNombres('entre ells el President Inventat, i ha')).toBe('entre ells el President [nombre omitido], i ha');
+    expect(sinNombres('las muertes de Mikel Inventado y Germán Ficticio')).toBe('las muertes de [nombre omitido] y [nombre omitido]');
+    expect(sinNombres('párrafo que comienza «Inventada ha defendido una subida»')).toBe('párrafo que comienza «[nombre omitido] ha defendido una subida»');
+    // Lo que no es una persona se queda como está.
+    expect(sinNombres('párrafo que comienza «También ha criticado a las comunidades»')).toBe('párrafo que comienza «También ha criticado a las comunidades»');
+    for (const texto of ['según Eurostat', 'recuperar las ayudas Margarita Inventada', 'Instituto de Salud Carlos III', 'la Carta de Derechos Digitales de 2021', 'el Pilar Europeo de Derechos Sociales']) {
+      expect(sinNombres(texto)).toBe(texto);
+    }
+  });
+
   it('es reproducible: mismas fuentes, mismos archivos', () => {
     expect(JSON.stringify(migrar(entrada))).toBe(JSON.stringify(salida));
   });

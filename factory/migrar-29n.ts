@@ -95,17 +95,60 @@ export function leerCsv(texto: string): Record<string, string>[] {
 }
 
 const idCandidatura = (id: string) => ID_CANDIDATURA[id] ?? id;
-/** Quita nombres de personas (p. ej., quien firma una iniciativa: «(Sra. …)»). Al repo público no pasa ningún nombre (D-025). */
+// ── Nombres de personas (D-025, C-118) ──
+// Al repo público no pasa ningún nombre de persona: ni en los textos propios (localizadores, títulos de fuentes),
+// que pierden la atribución, ni en las citas y los resúmenes, donde el nombre se cambia por «[nombre omitido]».
+// Es una heurística: reconoce tratamientos, cargos, actos atribuidos, «según…», nombres de pila con apellido
+// y párrafos que empiezan por una persona. Las URL de las fuentes se conservan. La prueba de datos exige que
+// todo lo publicado ya haya pasado por aquí.
+const PALABRA = String.raw`\p{Lu}\p{Ll}[\p{L}'’-]*`;
+const NOMBRE = String.raw`${PALABRA}(?:\s+${PALABRA}){0,2}`;
+/** Nombres de pila frecuentes: seguidos de un apellido señalan a una persona. */
+const PILA = [
+  'Ada', 'Adolfo', 'Adrián', 'Agustín', 'Aitor', 'Alberto', 'Alejandro', 'Alfonso', 'Alfredo', 'Álvaro', 'Amaia', 'Ana', 'Ander', 'Andoni', 'Andrés',
+  'Ángel', 'Ángela', 'Antoni', 'Antonio', 'Arantza', 'Arnaldo', 'Beatriz', 'Begoña', 'Carles', 'Carlos', 'Carme', 'Carmen', 'Carolina', 'Cayetana',
+  'Cristina', 'Daniel', 'David', 'Diego', 'Eduardo', 'Elena', 'Elisa', 'Emiliano', 'Enrique', 'Ernest', 'Eva', 'Felipe', 'Fernando', 'Francesc',
+  'Francisco', 'Gabriel', 'Gerardo', 'Germán', 'Gonzalo', 'Guillermo', 'Ignacio', 'Iñaki', 'Íñigo', 'Ione', 'Irene', 'Isabel', 'Itziar', 'Jaume',
+  'Javier', 'Jesús', 'Joan', 'Joaquín', 'Jon', 'Jordi', 'Jorge', 'José', 'Josep', 'Josu', 'Juan', 'Julio', 'Laura', 'Leire', 'Lluís', 'Lorena', 'Luis',
+  'Macarena', 'Manuel', 'Marcos', 'Margarita', 'María', 'Mariano', 'Mario', 'Marta', 'Meritxell', 'Mertxe', 'Miguel', 'Mikel', 'Míriam', 'Mónica',
+  'Nadia', 'Néstor', 'Núria', 'Nuria', 'Óscar', 'Oriol', 'Pablo', 'Patxi', 'Pedro', 'Pepa', 'Pere', 'Rafael', 'Ramón', 'Raquel', 'Ricardo', 'Roberto',
+  'Santiago', 'Sara', 'Sergio', 'Sílvia', 'Silvia', 'Sofía', 'Teresa', 'Tomás', 'Toni', 'Víctor', 'Xavier', 'Xosé', 'Yolanda',
+];
+const CARGO = String.raw`(?:[Pp]resident[ae]?|[Mm]inistr[oa]|[Cc]onseller[a]?|[Cc]onsejer[oa]|[Ll]ehendakari|[Aa]lcalde(?:sa)?|[Pp]ortavoz|[Ll]íder|[Ss]ecretari[oa] general|[Cc]andidat[oa]|[Dd]iputad[oa]|[Ss]enador[a]?|[Dd]elegad[oa]|[Oo]positor[a]?)`;
+const ACTO = String.raw`(?:[Rr]ueda de prensa|[Cc]omparecencia|[Cc]omunicado|[Ee]ntrevista(?: propia| de \p{Lu}{2,})?)`;
+/** Instituciones y programas con nombre de persona («ayudas Margarita Salas»): no se tocan. */
+const ENTIDAD = ['Ayudas', 'Becas', 'Beca', 'Premios', 'Premio', 'Programa', 'Plan', 'Ley', 'Fundación', 'Instituto', 'Hospital', 'Colegio', 'Centro', 'Aeropuerto', 'Calle', 'Avenida', 'Plaza', 'Universidad', 'Universitat', 'Biblioteca', 'Teatro', 'Museo', 'Estadio', 'Puerto', 'Parque', 'Cátedra', 'Escuela', 'Residencia', 'Estación', 'Paseo', 'Barrio', 'Contratos', 'Convocatoria']
+  .map((p) => `[${p[0]}${p[0]!.toLowerCase()}]${p.slice(1)}`)
+  .join('|');
+/** Palabras que abren un párrafo sin ser una persona («También ha criticado…»). */
+const COMUNES = new Set(['También', 'Además', 'Ayer', 'Hoy', 'Ahora', 'Este', 'Esta', 'Esto', 'Ese', 'Esa', 'Eso', 'Ello', 'Todo', 'Toda', 'Nadie', 'Nada', 'Cada', 'Quien', 'Nunca', 'Siempre', 'Así', 'Antes', 'Luego', 'Mientras', 'Aunque', 'Pero', 'Por', 'Para', 'Desde', 'Hasta', 'Tras', 'Durante', 'Cuando', 'Donde', 'Como', 'Ella', 'Ellos', 'Ellas', 'Nosotros', 'Usted', 'Ustedes', 'Se', 'Le', 'Lo', 'La', 'El', 'Los', 'Las', 'Un', 'Una', 'Su', 'Sus', 'Ya', 'No', 'Sí', 'Hay', 'Otro', 'Otra', 'Mucho', 'Mucha', 'Muchos', 'Muchas']);
+const OMITIDO = '[nombre omitido]';
+const RE_ACTO = new RegExp(String.raw`(?<!\p{L})(${ACTO})\s+(?:de|a)\s+${NOMBRE}`, 'gu');
+const RE_REUNION = new RegExp(String.raw`(?<!\p{L})(reunión|encuentro)\s+con\s+${NOMBRE}`, 'gu');
+const RE_CARGO = new RegExp(String.raw`(?<!\p{L})((?:el|la|del|al|els|les)\s+${CARGO})\s+${NOMBRE}`, 'gu');
+const RE_SEGUN = new RegExp(String.raw`(?<!\p{L})([Ss]egún)\s+${PALABRA}(?:\s+${PALABRA}){1,2}`, 'gu');
+const RE_PILA = new RegExp(String.raw`(?<!(?:${ENTIDAD})\s)(?<!\p{L})(?:${PILA.join('|')})(?!\p{L})(?:\s+(?:de\s+|del\s+)?${PALABRA}){1,3}(?:\s+[IVX]+(?!\p{L}))?`, 'gu');
+const RE_PARRAFO = new RegExp(String.raw`«(${NOMBRE})(?=\s+(?:ha|han|había)\s+\p{Ll}+(?:do|da|to|cho)(?!\p{L}))`, 'gu');
+
+/** Quita nombres de personas de un texto que va al repo público (D-025). */
 export const sinNombres = (texto: string) =>
   texto
     .replace(/\s*\((?:Sr|Sra|Señor|Señora|D|Dña)\.?\s[^)]*\)/gu, '')
-    .replace(/\b(?:Sr|Sra|Señor|Señora)\.?\s+[A-ZÁÉÍÓÚÑ][\p{L}-]*(?:\s+[A-ZÁÉÍÓÚÑ][\p{L}-]*)*/gu, '[nombre omitido]');
+    .replace(/\b(?:Sr|Sra|Señor|Señora)\.?\s+[A-ZÁÉÍÓÚÑ][\p{L}-]*(?:\s+[A-ZÁÉÍÓÚÑ][\p{L}-]*)*/gu, OMITIDO)
+    .replace(RE_ACTO, '$1')
+    .replace(RE_REUNION, '$1')
+    .replace(RE_CARGO, `$1 ${OMITIDO}`)
+    .replace(RE_SEGUN, `$1 ${OMITIDO}`)
+    .replace(RE_PILA, OMITIDO)
+    .replace(RE_PARRAFO, (m, n: string) => (COMUNES.has(n.split(/\s+/)[0]!) ? m : `«${OMITIDO}`));
 const fechaValida = (f: string) => /^\d{4}-\d{2}-\d{2}$/.test(f);
 const recortar = (texto: string, maximo: number, avisos: { recortes: number }) => {
   if (texto.length <= maximo) return texto;
   avisos.recortes += 1;
   return `${texto.slice(0, maximo - 1).trimEnd()}…`;
 };
+/** Texto libre que va al repo público: sin nombres de personas y dentro del máximo del contrato. */
+const publico = (texto: string, maximo: number, avisos: { recortes: number }) => recortar(sinNombres(texto), maximo, avisos);
 const tipoFuente = (tipo: string): Fuente['tipo'] =>
   tipo.includes('organismo') ? 'oficial' : tipo.includes('candidatura') ? 'programa' : tipo.includes('académico') ? 'estudio' : tipo.includes('medio') ? 'prensa' : 'otra';
 
@@ -146,7 +189,7 @@ export function migrar(entrada: Entrada): Salida {
     if (!p.url || !fechaValida(p.fecha_consulta ?? '') || !p.documento_id) continue;
     const id = `F-${p.documento_id.toUpperCase()}`;
     if (!porUrl.has(p.url)) porUrl.set(p.url, id);
-    fuentes.set(id, { id, titulo: `Programa electoral de ${p.candidatura}: «${p.titulo}»`, tipo: 'programa', url: p.url, fechaConsulta: p.fecha_consulta as string, ...(p.sha256 ? { sha256: p.sha256 } : {}) });
+    fuentes.set(id, { id, titulo: sinNombres(`Programa electoral de ${p.candidatura}: «${p.titulo}»`), tipo: 'programa', url: p.url, fechaConsulta: p.fecha_consulta as string, ...(p.sha256 ? { sha256: p.sha256 } : {}) });
     programasPendientes.push([idCandidatura(p.candidatura as string), p.url, id]);
   }
   const usarFuente = (url: string | undefined): string | undefined => {
@@ -156,7 +199,7 @@ export function migrar(entrada: Entrada): Salida {
     if (!fuentes.has(id)) {
       const f = fuentesCsv.get(id);
       if (!f) return undefined;
-      fuentes.set(id, { id, titulo: recortar(f.titulo as string, 1000, avisos), tipo: tipoFuente(f.tipo ?? ''), url: f.url as string, fechaConsulta: f.fecha_consulta as string });
+      fuentes.set(id, { id, titulo: publico(f.titulo as string, 1000, avisos), tipo: tipoFuente(f.tipo ?? ''), url: f.url as string, fechaConsulta: f.fecha_consulta as string });
     }
     return id;
   };
@@ -168,7 +211,7 @@ export function migrar(entrada: Entrada): Salida {
   }
   for (const r of Object.values(generales)) {
     if (r.fuente_id && r.fuente_url && !fuentes.has(r.fuente_id)) {
-      fuentes.set(r.fuente_id, { id: r.fuente_id, titulo: r.fuente_titulo as string, tipo: 'oficial', url: r.fuente_url, fechaConsulta: r.fecha_consulta as string });
+      fuentes.set(r.fuente_id, { id: r.fuente_id, titulo: sinNombres(r.fuente_titulo as string), tipo: 'oficial', url: r.fuente_url, fechaConsulta: r.fecha_consulta as string });
     }
   }
 
@@ -176,9 +219,9 @@ export function migrar(entrada: Entrada): Salida {
   const afirmaciones = csv('afirmaciones.csv');
   const ejes = csv('ejes.csv').map((e) => ({
     id: e.eje_id as string,
-    nombre: e.nombre as string,
-    definicion: e.definicion as string,
-    polos: { menos2: { etiqueta: e.polo_menos2 as string, ancla: e.ancla_menos2 as string }, mas2: { etiqueta: e.polo_mas2 as string, ancla: e.ancla_mas2 as string } },
+    nombre: sinNombres(e.nombre as string),
+    definicion: sinNombres(e.definicion as string),
+    polos: { menos2: { etiqueta: sinNombres(e.polo_menos2 as string), ancla: sinNombres(e.ancla_menos2 as string) }, mas2: { etiqueta: sinNombres(e.polo_mas2 as string), ancla: sinNombres(e.ancla_mas2 as string) } },
     ancla0: e.ancla_0 as string,
     procedencia: pendiente(['codebook v1 del manual del 29-N: Claude y Codex']),
     uso: EJES_COMPARABLES.has(e.eje_id as string) ? 'comparable' : 'personal',
@@ -186,9 +229,9 @@ export function migrar(entrada: Entrada): Salida {
   }));
   const temasCsv = csv('dimensiones_y_prioridades.csv').filter((t) => /^T\d{2}$/.test(t.dimension ?? ''));
   const ejesDeTema = (tema: string) => [...new Set(afirmaciones.filter((a) => a.dimension_tematica === tema).map((a) => a.eje_id as string))].sort();
-  const temas = temasCsv.map((t) => ({ id: t.dimension as string, nombre: t.nombre as string, bloqueId: `B${(t.dimension as string).slice(1)}`, ejes: ejesDeTema(t.dimension as string) }));
+  const temas = temasCsv.map((t) => ({ id: t.dimension as string, nombre: sinNombres(t.nombre as string), bloqueId: `B${(t.dimension as string).slice(1)}`, ejes: ejesDeTema(t.dimension as string) }));
   // Un bloque por tema: agruparlos es una decisión de diseño que queda para C-201.
-  const bloques = temasCsv.map((t) => ({ id: `B${(t.dimension as string).slice(1)}`, nombre: t.nombre as string }));
+  const bloques = temasCsv.map((t) => ({ id: `B${(t.dimension as string).slice(1)}`, nombre: sinNombres(t.nombre as string) }));
 
   // ── Candidaturas y legislatura ──
   const posicionesCsv = csv('posiciones.csv');
@@ -241,7 +284,7 @@ export function migrar(entrada: Entrada): Salida {
     const razonadas = numero ? entrada.opciones[String(numero)] : undefined;
     const e: Enunciado = {
       id: a.afirmacion_id as string,
-      texto: a.texto as string,
+      texto: sinNombres(a.texto as string),
       temaId: a.dimension_tematica as string,
       ejeId: a.eje_id as string,
       direccion: Number(a.direccion) === -1 ? -1 : 1,
@@ -249,11 +292,11 @@ export function migrar(entrada: Entrada): Salida {
       fuentes: [{ fuenteId: 'F-MANUAL-29N', localizador: 'afirmaciones.csv' }],
       procedencia: pendiente(['manual del 29-N: Claude y Codex']),
     };
-    if (a.explicacion_neutral) e.explicacion = recortar(a.explicacion_neutral, 2000, avisos);
-    if (a.argumento_a_favor && a.argumento_en_contra) e.argumentos = { aFavor: recortar(a.argumento_a_favor, 2000, avisos), enContra: recortar(a.argumento_en_contra, 2000, avisos) };
+    if (a.explicacion_neutral) e.explicacion = publico(a.explicacion_neutral, 2000, avisos);
+    if (a.argumento_a_favor && a.argumento_en_contra) e.argumentos = { aFavor: publico(a.argumento_a_favor, 2000, avisos), enContra: publico(a.argumento_en_contra, 2000, avisos) };
     if (numero) e.test29n = { numero };
-    if (razonadas?.contexto) e.contexto = recortar(razonadas.contexto, 1000, avisos);
-    if (razonadas?.opciones?.length) e.opcionesRazonadas = razonadas.opciones.map((o) => ({ valor: o.v, texto: recortar(o.texto, 600, avisos) }));
+    if (razonadas?.contexto) e.contexto = publico(razonadas.contexto, 1000, avisos);
+    if (razonadas?.opciones?.length) e.opcionesRazonadas = razonadas.opciones.map((o) => ({ valor: o.v, texto: publico(o.texto, 600, avisos) }));
     return e;
   });
 
@@ -274,7 +317,7 @@ export function migrar(entrada: Entrada): Salida {
       valor: Number(p.posicion_final),
       margen: MARGEN[confianza],
       confianza,
-      cita: { fuenteId, ...(p.pagina ? { localizador: recortar(sinNombres(p.pagina), 500, avisos) } : {}), ...(p.cita ? { cita: recortar(sinNombres(p.cita), 1000, avisos) } : {}) },
+      cita: { fuenteId, ...(p.pagina ? { localizador: publico(p.pagina, 500, avisos) } : {}), ...(p.cita ? { cita: publico(p.cita, 1000, avisos) } : {}) },
       procedencia: pendiente(MODELOS[p.modelos_sostienen_final ?? 'ninguno'] ?? MODELOS.ninguno),
     });
   }
@@ -297,14 +340,14 @@ export function migrar(entrada: Entrada): Salida {
       candidaturaId: idCandidatura(m.candidatura as string),
       temaId: m.dimension_sintesis as string,
       tipo: TIPOS[m.tipo ?? ''] ?? 'medida',
-      resumen: recortar(m.resumen as string, 2000, avisos),
+      resumen: publico(m.resumen as string, 2000, avisos),
       cita: { fuenteId, ...(m.pagina ? { localizador: `p. ${m.pagina}` } : {}) },
       procedencia: pendiente(),
     };
-    if (m.instrumento) medida.instrumento = recortar(m.instrumento, 200, avisos);
-    if (m.calendario) medida.calendario = recortar(m.calendario, 500, avisos);
-    if (m.coste_declarado) medida.coste = recortar(m.coste_declarado, 500, avisos);
-    if (m.financiacion_declarada) medida.financiacion = recortar(m.financiacion_declarada, 1000, avisos);
+    if (m.instrumento) medida.instrumento = publico(m.instrumento, 200, avisos);
+    if (m.calendario) medida.calendario = publico(m.calendario, 500, avisos);
+    if (m.coste_declarado) medida.coste = publico(m.coste_declarado, 500, avisos);
+    if (m.financiacion_declarada) medida.financiacion = publico(m.financiacion_declarada, 1000, avisos);
     medidas.push(medida);
   }
 
