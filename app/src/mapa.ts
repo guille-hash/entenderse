@@ -118,7 +118,8 @@ export function mapa(registro: Registro, ejemplo: boolean, idioma: Idioma): stri
       <th scope="col" role="columnheader">${t('posicion')}</th><th scope="col" role="columnheader">${t('margenTabla')}</th></tr></thead>
       <tbody role="rowgroup">${lecturas.map(eje => filaTabla(eje, idioma)).join('')}</tbody></table></details>
     ${horizontal && vertical ? resumen(horizontal, vertical, registro, ejemplo, idioma) : ''}
-    <div class="acciones"><a class="enlace" href="#inicio">${t('volverPortada')}</a>
+    <div class="acciones"><a class="boton" href="#${ejemplo ? 'comparacion-ejemplo' : 'comparacion'}">${t(ejemplo ? 'verComparacionEjemplo' : 'verComparacion')}</a>
+      <a class="enlace" href="#inicio">${t('volverPortada')}</a>
       ${ejemplo ? '' : `<a class="enlace" href="#caso-1">${t('revisar')}</a>`}</div>
   </div></main>`;
 }

@@ -10,6 +10,8 @@ Desde la raíz, `npm run app:build` valida los ejemplos con C-101, comprueba los
 
 La portada ofrece dos casos del banco ficticio. El mapa personal usa las respuestas que la persona confirma en este navegador. «Ver un mapa de ejemplo» abre el perfil de un registro ficticio de once respuestas. Tanto el punto como el margen proceden de `core.calcular`. La tabla usa los mismos valores y la misma orientación que el dibujo.
 
+El mapa también da acceso a la [comparación a ciegas](#comparar-las-respuestas-del-pueblo).
+
 El catálogo de C-101 aporta los textos editoriales disponibles en cada lengua. `?lang=ca`, `?lang=eu` y `?lang=gl` permiten comprobar el cambio de idioma. Los rótulos provisionales siguen la misma regla de D-009. Cada clave tiene texto en castellano y puede incorporar una traducción en cualquiera de las otras tres lenguas. La ficha de biblioteca es una ilustración original en HTML y CSS. La compilación incluye las licencias de ambas fuentes locales. [Catálogo de rótulos](src/rotulos.json)
 
 Después de compilar, `npm run test:e2e:app` recorre la aplicación con Chromium. La variable opcional `ENTENDERSE_CANAL_CHROMIUM=chrome` permite usar un Chrome local.
@@ -86,7 +88,7 @@ Si una escritura falla, la tarjeta conserva la respuesta para reintentar. Tambi�
 
 ## Fecha y procedencia del registro personal
 
-Al entrar, el navegador guarda el orden de las opciones y la orientación del mapa. Cada respuesta se incorpora al confirmarla. La fecha del registro es el día local de la última confirmación, o el de creación mientras está vacío. Abrir la web otro día conserva esa fecha. El registro identifica a Entenderse como autora y toma del banco la marca de datos de ejemplo.
+Al entrar, el navegador guarda el orden de las opciones, la orientación del mapa y las letras de las propuestas. Cada respuesta se incorpora al confirmarla. La fecha del registro es el día local de la última confirmación, o el de creación mientras está vacío. Abrir la web otro día conserva esa fecha. El registro identifica a Entenderse como autora y toma del banco la marca de datos de ejemplo.
 
 En una sesión antigua, la web recupera la fecha del último instante de respuesta disponible en la zona horaria del dispositivo. Si las respuestas carecen de hora, conserva la fecha que había. También conserva los textos, las opciones, el idioma y el orden del recorrido.
 
@@ -260,3 +262,18 @@ Después de confirmar el segundo «Saltar», el foco pasa al título del caso si
 | Segundo caso | [claro](../tests/e2e/capturas/X-103/caso-2-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/caso-2-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-103/caso-2-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/caso-2-escritorio-oscuro.jpg) |
 | Mapa personal | [claro](../tests/e2e/capturas/X-103/mi-mapa-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/mi-mapa-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-103/mi-mapa-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/mi-mapa-escritorio-oscuro.jpg) |
 | Mapa del registro ficticio | [claro](../tests/e2e/capturas/X-103/ejemplo-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/ejemplo-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-103/ejemplo-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/ejemplo-escritorio-oscuro.jpg) |
+
+## Comparar las respuestas del pueblo
+
+Desde el mapa personal, «Comparar mis respuestas» abre la lectura de las posiciones declaradas por las cuatro listas ficticias. Para completarla se pueden responder los nueve casos de la biblioteca, la plaza y los parques. Cada caso recupera la respuesta y el orden de opciones que ya tuviera. Desde el mapa ficticio, «Ver la comparación de ejemplo» muestra directamente un empate con margen, una lista con cobertura insuficiente y tres temas en los que hay puentes. [Capturas de X-204](../tests/e2e/capturas/X-204/)
+
+| Vista | Antes de revelar | Después de revelar una lista | Puentes |
+| --- | --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-204/tarjeta-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-204/tarjeta-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-204/una-sigla-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-204/una-sigla-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-204/puentes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-204/puentes-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-204/a-ciegas-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-204/a-ciegas-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-204/una-sigla-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-204/una-sigla-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-204/puentes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-204/puentes-escritorio-oscuro.jpg) |
+
+El motor calcula las coincidencias, los márgenes y la cobertura. Las plantillas fijas de C-206 explican el empate, las discrepancias con la propuesta más cercana y los casos compartidos con la más lejana. Las letras quedan en el registro local. Abrir una sigla permite consultar, en la propia tarjeta, el enunciado, la posición, la fuente ficticia, su fecha y las validaciones pendientes. Al salir de la comparación o recargarla, las siglas vuelven a quedar ocultas. [Fuentes en móvil](../tests/e2e/capturas/X-204/fuentes-movil-claro.jpg)
+
+Las cuatro listas reveladas conservan el orden y los márgenes que tenían a ciegas. [Las cuatro en móvil](../tests/e2e/capturas/X-204/todas-las-siglas-movil-claro.jpg) · [Las cuatro en escritorio](../tests/e2e/capturas/X-204/todas-las-siglas-escritorio-oscuro.jpg)
+
+`npm run test:e2e:app -- --capturas-comparacion` reproduce las capturas. Playwright recorre los casos por sus controles, lee el registro antes y después del revelado y abre las siglas por separado y en conjunto sin conexión. Comprueba los textos del árbol de accesibilidad y del DOM, el intercambio de letras, los tres motivos de comparación insuficiente y el cambio de respuestas desde otra pestaña. [Prueba del recorrido](../tests/e2e/comparacion.mjs)

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
 import { build, preview } from 'vite';
 import rotulos from '../../app/src/rotulos.json' with {type: 'json'};
+import textosComparacion from '../../content/textos/comparacion.json' with {type: 'json'};
 import { comprobarAnchoSelector, comprobarReflujo } from './accesibilidad.mjs';
 
 const capturas = fileURLToPath(new URL('./capturas/X-109/', import.meta.url));
@@ -205,6 +206,15 @@ async function probarCopia(navegador, origen, catalogo) {
     await expect(pagina.locator('figcaption > [lang="eu"]').last()).toContainText(punto);
     await expect(pagina.locator('figcaption > [lang="eu"]').last().getByText('Sonido', {exact: true})).toHaveAttribute('lang', 'es');
     await comprobarReflujo(pagina);
+    await pagina.goto(origen + '/?lang=eu#comparacion-ejemplo');
+    const primera = pagina.locator('.propuesta').first();
+    await expect(primera.locator('h2 [lang="eu"]')).toHaveText('D < & >');
+    const esperado = await pagina.evaluate(() => new Intl.NumberFormat('eu', {style: 'percent'}).format(.67));
+    await expect(primera.locator('p > [lang="eu"] data').first()).toHaveText(esperado);
+    // Falta «unidad.ejes» en el catálogo parcial. La frase de cobertura completa se lee en castellano.
+    await expect(primera.locator('p > [lang="es"]').last()).toContainText('Comparada en 9 casos');
+    await expect(primera.locator('li [lang="eu"] [lang="es"]').first()).toHaveText('Biblioteca');
+    await comprobarReflujo(pagina);
   } finally { await pagina.close(); }
 }
 
@@ -227,7 +237,13 @@ export async function probarCatalogoParcial(navegador) {
     }
     await writeFile(join(copia, 'src', 'rotulos.json'), JSON.stringify(catalogo));
     const configFile = join(copia, 'vite.config.mjs');
-    await build({configFile, logLevel: 'error'});
+    const traducciones = { 'comparacion.propuesta': '{letra} < & >', 'comparacion.coincidencia': '{valor} ({desde} – {hasta})',
+      'comparacion.cobertura': '{casos} / {ejes} / {minimoCasos}', 'comparacion.tema': '{tema}, {valor} ({casos})',
+      'unidad.caso': 'kasu', 'unidad.casos': 'kasu' };
+    const parciales = textosComparacion.textos.map(f => ({...f, eu: traducciones[f.id]}));
+    const rutaTextos = join(copia, 'comparacion-prueba.json');
+    await writeFile(rutaTextos, JSON.stringify({...textosComparacion, textos: parciales}));
+    await build({configFile, logLevel: 'error', resolve: {alias: {'../../content/textos/comparacion.json': rutaTextos}}});
     servidor = await preview({configFile, preview: {host: '127.0.0.1', port: 0}});
     await probarCopia(navegador, 'http://127.0.0.1:' + servidor.httpServer.address().port, catalogo);
   } finally {
