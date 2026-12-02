@@ -319,9 +319,11 @@ Frente Obrero; PCTE y sus marcas territoriales (PCTC, PCTG, ELAK/PCTE); PACMA; F
 **Resuelto en C-119 (TV-215 a TV-284),** con la denominación y la sigla del BOE (consulta del 2-dic-2026; Unión Cartaginense no llegó a proclamarse y queda fuera). El mismo trato para todas:
 - nombre propio: «todo»;
 - nombre que coincide con una expresión corriente o con una palabra de una lengua cooficial («Por un mundo más justo», «Escaños en Blanco», «Agenda Valenciana», «Soria ¡Ya!», «Alhora», «Convergents», «Eguzkilore»): «principal»;
-- sigla de tres o más letras: «todo», salvo choque con una palabra o una abreviatura corriente («PUEDE», «MUNDO+JUSTO», «FIA», «A.H.I.», «LIB», «VLC», «3e», «Sa Unió»: «principal»);
+- sigla de tres o más letras: «todo», salvo choque con una palabra o una abreviatura corriente («PUEDE», «MUNDO+JUSTO», «FIA», «A.H.I.», «LIB», «VLC»: «principal»);
+- sigla que no es solo de letras y coincide con un ordinal o con palabras corrientes («3e», tercero; «Sa Unió», «la unión» en catalán de las Islas): «principal»;
 - sigla de dos letras de una candidatura sin ficha («FO», «FV», «PH», «IE», «SY»): «principal», porque en la prosa chocan con abreviaturas corrientes (el pH, «i. e.»). Las siglas de dos letras de las candidaturas con ficha («Cs», «IU», «PP») siguen con «todo».
 - sigla que es solo una cifra («29», de Alternativa Malagueña): no se veta, porque pararía fechas y recuentos; basta con el nombre. Se cotejan todas las siglas de las cabeceras de proclamación del BOE, con su grafía exacta (con y sin puntos).
+- se mantiene la excepción de §2 para las siglas de candidaturas con ficha que son palabras corrientes de una lengua cooficial o una interjección («FA», «EH», «EU», «MS», «NC», «AA» y «Més»): no se vetan ni como botón, porque son palabras plausibles en los textos traducidos de la interfaz («fa», «eu», «més»). Sus nombres sí se vetan (por ejemplo, «Frente Amplio», TV-028). «FIA», «LIB» o «Sa Unió», en cambio, no son palabras plausibles en un botón, así que pasan a «principal». La diferencia queda en P-039 para la puerta 3.
 
 ## 9. Mantenimiento
 

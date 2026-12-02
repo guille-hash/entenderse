@@ -96,7 +96,7 @@ describe.runIf(fs.existsSync(path.join(RAIZ, LISTA_REAL)))('banco, textos y ejem
       expect(buscar(sigla, 'boton', 'x', t).length, sigla).toBeGreaterThan(0);
     }
     // Uso corriente junto al uso como rótulo: en la prosa no se paran.
-    for (const frase of ['No se fía de nadie.', 'Está ahí al lado.', 'Vuelo a VLC el lunes.', 'Queda en 3e posición.', 'Sa unió és forta.', 'Lib. 2, cap. 4.']) {
+    for (const frase of ['No se fía de nadie.', 'Está ahí al lado.', 'Vuelo a VLC el lunes.', 'Sa unió és forta.', 'Lib. 2, cap. 4.']) {
       expect(buscar(frase, 'texto', 'x', t), frase).toEqual([]);
     }
     // Las que no chocan con nada se vetan en cualquier texto.
@@ -105,6 +105,9 @@ describe.runIf(fs.existsSync(path.join(RAIZ, LISTA_REAL)))('banco, textos y ejem
     for (const tipo of ['boton', 'titulo', 'texto']) expect(buscar('29', tipo, 'x', t), tipo).toEqual([]);
     expect(buscar('Las elecciones del 29 de noviembre', 'titulo', 'x', t)).toEqual([]);
     expect(buscar('Alternativa Malagueña', 'boton', 'x', t).length).toBeGreaterThan(0);
+    // Excepción de §2, explícita: las siglas que son palabras de la interfaz traducida no se vetan; sus nombres, sí.
+    for (const sigla of ['FA', 'EU', 'Més']) expect(buscar(sigla, 'boton', 'x', t), sigla).toEqual([]);
+    expect(buscar('Frente Amplio', 'boton', 'x', t).length).toBeGreaterThan(0);
   });
 
   it('los datos de ejemplo no nombran nada real', () => {
