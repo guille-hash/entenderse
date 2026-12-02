@@ -1,6 +1,13 @@
-# Términos vetados · método, equilibrio y dudas (C-108)
+# Términos vetados · método, equilibrio y dudas (C-108 y C-119)
 
-Versión 0.1.0 · 2-dic-2026 · Lista: `content/terminos-vetados.json` (212 términos) · Estado: borrador para la revisión adversarial de Codex y de Guille
+Versión 0.2.0 · 2-dic-2026 · Lista: `content/terminos-vetados.json` (273 términos) · Estado: corregida tras la revisión adversarial de Codex (X-107, C-119); pendiente de Guille en la puerta 3 (P-039)
+
+**Cambios de la 0.2.0 (C-119):**
+- «Cs» tiene entrada propia (TV-213) con alcance «todo», como «IU» y «PP»; «Ciudadanos» (TV-023) sigue como «principal».
+- «veto parental» (TV-210) pasa a «todo», como su par «pin parental» (TV-184).
+- «conservador» y sus formas (TV-214) entran con el alcance de «progresista» (TV-190).
+- Las candidaturas proclamadas sin ficha en `data/` entran con su denominación y su sigla del BOE (TV-215 a TV-273), con el mismo trato para todas (§8.3).
+- Con estos cambios, el ensayo de simetría de Codex (`node coord/revisiones/comprobar-terminos-codex.mjs --exigir-simetria`) da 0 diferencias en 12 comparaciones, y `tests/contenido/vetados.test.ts` lo comprueba con pares de frases de lados opuestos.
 
 Sostiene el principio «ideas, no identidad» (D-022; `spec/producto-v2.md` §2 y §6.1). Ningún caso ni opción del banco lleva siglas, líderes, lemas ni palabras bandera. Ningún botón, título ni lema de la web usa palabras que coincidan con nombres o lemas de partidos. La prueba automática de C-108 lee esta lista y la aplica al banco (`content/casos/`) y a los textos de la interfaz (`content/textos/`).
 
@@ -11,13 +18,13 @@ El archivo sigue el contrato `ArchivoTerminosVetados` de `data/schemas/contrato.
 - `version` y `fecha` van dentro de `meta`, con `tipo`, `contrato`, `generadoPor` y `datosDeEjemplo`.
 - La fecha de consulta de cada fuente es `fechaConsulta`, no `fecha_consulta`.
 
-Cada término tiene un identificador (TV-001 a TV-212), su forma canónica, sus variantes, su tipo (`nombre`, `sigla`, `lider`, `lema` o `bandera`), sus candidaturas, su alcance, una fuente con fecha de consulta y una nota. Orden:
+Cada término tiene un identificador (TV-001 a TV-273), su forma canónica, sus variantes, su tipo (`nombre`, `sigla`, `lider`, `lema` o `bandera`), sus candidaturas, su alcance, una fuente con fecha de consulta y una nota. Orden:
 
 1. Nombres y siglas (TV-001 a TV-064).
 2. Líderes y cabezas de cartel (TV-065 a TV-099).
 3. Lemas (TV-100 a TV-126).
 
-Estos tres bloques van por orden alfabético de candidatura. Las palabras bandera (TV-127 a TV-212) van por orden alfabético, con los lados mezclados.
+Estos tres bloques van por orden alfabético de candidatura. Las palabras bandera (TV-127 a TV-212) van por orden alfabético, con los lados mezclados. Las entradas de C-119 van al final, en el orden de los cambios de la 0.2.0: «Cs» (TV-213), «conservador» (TV-214) y las candidaturas proclamadas sin ficha (TV-215 a TV-273).
 
 ## 2. Criterio
 
@@ -114,16 +121,16 @@ Los titulares de las webs que ninguna fuente llama lema se quedan fuera (§8.2).
 
 | Tipo | Términos | «todo» | «principal» |
 | --- | ---: | ---: | ---: |
-| Nombre | 51 | 42 | 9 |
-| Sigla | 13 | 13 | 0 |
+| Nombre | 92 | 76 | 16 |
+| Sigla | 32 | 26 | 6 |
 | Líder | 35 | 35 | 0 |
 | Lema | 27 | 24 | 3 |
-| Bandera | 86 | 65 | 21 |
-| **Total** | **212** | **179** | **33** |
+| Bandera | 87 | 66 | 21 |
+| **Total** | **273** | **227** | **46** |
 
 ### 5.2 Por candidatura
 
-Un término cuenta en cada candidatura a la que se asocia (los compartidos cuentan varias veces). Las 63 palabras bandera sin candidatura no aparecen.
+Un término cuenta en cada candidatura a la que se asocia (los compartidos cuentan varias veces). Las 64 palabras bandera sin candidatura y las 59 entradas de candidaturas proclamadas sin ficha (TV-215 a TV-273) no aparecen.
 
 | Candidatura | Nombres | Siglas | Líderes | Lemas | Bandera | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -134,7 +141,7 @@ Un término cuenta en cada candidatura a la que se asocia (los compartidos cuent
 | CHA-FA | 7 | 1 | 2 | 2 | 0 | 12 |
 | COMPROMÍS-FV | 6 | 0 | 2 | 1 | 0 | 9 |
 | COMUNS-FA | 4 | 0 | 1 | 1 | 0 | 6 |
-| D21 | 3 | 1 | 1 | 1 | 0 | 6 |
+| D21 | 3 | 2 | 1 | 1 | 0 | 7 |
 | EH | 1 | 0 | 2 | 1 | 0 | 4 |
 | ERC | 1 | 1 | 2 | 1 | 0 | 5 |
 | FA | 13 | 0 | 2 | 2 | 1 | 18 |
@@ -165,7 +172,7 @@ Las diferencias salen de la estructura de cada candidatura y de lo documentado, 
 | Eje | Lado (quien la usa) | Términos | «todo» | «principal» | Con candidatura | [no verificado] |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Ideológico | Izquierda | 31 | 25 | 6 | 10 | 9 |
-| Ideológico | Derecha | 31 | 26 | 5 | 12 | 6 |
+| Ideológico | Derecha | 32 | 26 | 6 | 12 | 7 |
 | Territorial | Soberanismo | 12 | 8 | 4 | 1 | 3 |
 | Territorial | Unitarismo | 11 | 5 | 6 | 0 | 5 |
 | — | Ambos | 1 | 1 | 0 | 0 | 0 |
@@ -181,7 +188,9 @@ Por subtipo, el número total es igual, pero el reparto no:
 
 Las autoetiquetas de la derecha que se buscaron («patriota», «gente de bien») no tienen fuente abierta (§8.1).
 
-## 6. Marcado «[no verificado]» (50 términos)
+## 6. Marcado «[no verificado]» (51 términos)
+
+- **C-119:** TV-214 («conservador»): falta una fuente abierta de su uso como autoetiqueta en la campaña; el DLE devolvió 403 al consultarlo el 2-dic-2026.
 
 - **Nombres:**
   - TV-014: si el Partido Verde de CHA-FA es Verdes Equo.
@@ -302,7 +311,11 @@ Las autoetiquetas de la derecha que se buscaron («patriota», «gente de bien»
 
 Frente Obrero; PCTE y sus marcas territoriales (PCTC, PCTG, ELAK/PCTE); PACMA; Falange Española de las JONS; Escaños en Blanco; Por un Mundo Más Justo; Partido Humanista; Iustitia Europa; Tercera Edad en Acción; Unión Cartaginense; Teruel Existe; Soria ¡Ya!; Alhora; Convergents; Liberación Canaria; Partido Drago Canarias; Partido Comunista del Pueblo Canario; Partido Autónomos; Valencia Unida; Renacer Renaixer; Agenda Valenciana; PANCAL-URCI; PREPAL; Proyecto Alantre; Federación de los Independientes de Aragón; Nuevo Extremeñismo-Adelante Extremadura; Partido Unionista Estado de España (PUEDE); Partido Demócrata Social Jubilados Europeos; Feministas al Congreso; Eguzkilore; Alternativa Malagueña. Algunas no llegaron a proclamarse en todas las circunscripciones.
 
-Si se añaden, con su nombre y sigla del BOE y el mismo trato para todas, conviene empezar por las que coinciden con expresiones corrientes de un botón o un título: «Por un mundo más justo», «Escaños en blanco», «Teruel Existe», «Soria ¡Ya!», «Alhora» y «Puede».
+**Resuelto en C-119 (TV-215 a TV-273),** con la denominación y la sigla del BOE (consulta del 2-dic-2026; Unión Cartaginense no llegó a proclamarse y queda fuera). El mismo trato para todas:
+- nombre propio: «todo»;
+- nombre que coincide con una expresión corriente o con una palabra de una lengua cooficial («Por un mundo más justo», «Escaños en Blanco», «Agenda Valenciana», «Soria ¡Ya!», «Alhora», «Convergents», «Eguzkilore»): «principal»;
+- sigla de tres o más letras: «todo», salvo choque con una palabra («PUEDE», «MUNDO+JUSTO»: «principal»);
+- sigla de dos letras de una candidatura sin ficha («FO», «FV», «PH», «IE»): «principal», porque en la prosa chocan con abreviaturas corrientes (el pH, «i. e.»). Las siglas de dos letras de las candidaturas con ficha («Cs», «IU», «PP») siguen con «todo».
 
 ## 9. Mantenimiento
 

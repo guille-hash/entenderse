@@ -63,6 +63,32 @@ describe.runIf(fs.existsSync(path.join(RAIZ, LISTA_REAL)))('banco, textos y ejem
     expect(comprobarVetados(lista(), textos)).toEqual([]);
   });
 
+  it('intercambiar expresiones de lados opuestos no cambia el juicio en ningún uso (C-119, auditoría X-107)', () => {
+    const pares: [string, string][] = [
+      ['Lo progresista', 'Lo conservador'],
+      ['Las progresistas', 'Las conservadoras'],
+      ['El texto menciona a Cs.', 'El texto menciona a IU.'],
+      ['El grupo analiza el pin parental.', 'El grupo analiza el veto parental.'],
+    ];
+    for (const tipo of ['titulo', 'boton', 'texto']) {
+      for (const [a, b] of pares) {
+        expect(buscar(a, tipo, 'x', lista().terminos).length > 0, `${tipo}: ${a} / ${b}`).toBe(buscar(b, tipo, 'x', lista().terminos).length > 0);
+      }
+    }
+  });
+
+  it('las candidaturas proclamadas sin ficha se vetan como botón, y los controles corrientes no (C-119)', () => {
+    const t = lista().terminos;
+    for (const boton of ['Por un mundo más justo', 'Escaños en Blanco', 'Teruel Existe', 'Soria ¡Ya!', 'Alhora', 'Puede', 'Frente Obrero', 'PACMA']) {
+      expect(buscar(boton, 'boton', 'x', t).length, boton).toBeGreaterThan(0);
+    }
+    for (const boton of ['No, gracias', 'Aportar mis respuestas', 'Siguiente caso']) expect(buscar(boton, 'boton', 'x', t), boton).toEqual([]);
+    // En la prosa, las expresiones corrientes siguen permitidas; los nombres propios, no.
+    expect(buscar('Quieren un mundo más justo para sus hijos.', 'texto', 'x', t)).toEqual([]);
+    expect(buscar('Mide el pH del agua.', 'texto', 'x', t)).toEqual([]);
+    expect(buscar('Lo apoya Frente Obrero.', 'texto', 'x', t).length).toBeGreaterThan(0);
+  });
+
   it('los datos de ejemplo no nombran nada real', () => {
     const textos = [...textosDeCasos(ArchivoCasos.parse(leer('data/ejemplo/casos.json'))), ...textosDeInterfaz(ArchivoTextos.parse(leer('data/ejemplo/textos.json')))];
     expect(comprobarVetados(lista(), textos)).toEqual([]);
