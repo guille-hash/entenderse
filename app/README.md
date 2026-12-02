@@ -10,7 +10,7 @@ Desde la raíz, `npm run app:build` valida los ejemplos con C-101, comprueba los
 
 La portada ofrece dos casos del banco ficticio. El mapa personal usa las respuestas que la persona confirma en este navegador. «Ver un mapa de ejemplo» abre el perfil de un registro ficticio de once respuestas. Tanto el punto como el margen proceden de `core.calcular`. La tabla usa los mismos valores y la misma orientación que el dibujo.
 
-El catálogo de C-101 aporta los textos editoriales disponibles en cada lengua. `?lang=ca`, `?lang=eu` y `?lang=gl` permiten comprobar el cambio de idioma. El castellano cubre las claves pendientes y cada traducción lleva su atributo `lang` (D-009). Los rótulos provisionales de la interfaz están en [es.json](src/es.json) para revisión de Claude. La ficha de biblioteca es una ilustración original en HTML y CSS. La compilación incluye las licencias de ambas fuentes locales.
+El catálogo de C-101 aporta los textos editoriales disponibles en cada lengua. `?lang=ca`, `?lang=eu` y `?lang=gl` permiten comprobar el cambio de idioma. Los rótulos provisionales siguen la misma regla de D-009. Cada clave tiene texto en castellano y puede incorporar una traducción en cualquiera de las otras tres lenguas. La ficha de biblioteca es una ilustración original en HTML y CSS. La compilación incluye las licencias de ambas fuentes locales. [Catálogo de rótulos](src/rotulos.json)
 
 Después de compilar, `npm run test:e2e:app` recorre la aplicación con Chromium. La variable opcional `ENTENDERSE_CANAL_CHROMIUM=chrome` permite usar un Chrome local.
 
@@ -96,6 +96,19 @@ El resumen del mapa identifica Horarios «En horizontal» y Sonido «En vertical
 | --- | --- | --- |
 | Móvil | [Claro](../tests/e2e/capturas/X-212/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-212/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-212/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-212/despues-movil-oscuro.jpg) |
 | Escritorio | [Claro](../tests/e2e/capturas/X-212/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-212/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-212/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-212/despues-escritorio-oscuro.jpg) |
+
+## Leer cada rótulo en su idioma
+
+Al elegir euskera en la portada del pueblo ficticio, «Hasi» se anuncia en euskera. Las preguntas disponibles en castellano se anuncian en castellano. La tabla del mapa aplica la misma regla a las cifras de cada columna. En el Chrome local, la posición de Sonido pasó de «41.7%» a «41,7 %» y su margen se lee «25 % – 58,3 %». La tira, la tabla y la descripción del plano conservan los mismos valores del motor.
+
+Mientras Claude prepara C-208, se puede traducir un rótulo añadiendo `ca`, `eu` o `gl` a la clave correspondiente. La revisión editorial comprueba cada lengua y trata las claves nuevas como títulos, salvo los párrafos identificados como texto largo. El título de la pestaña, la descripción de la página y los avisos de validación reciben también su lengua efectiva. El documento inicial se sirve en castellano. [Catálogo con las 67 claves](src/rotulos.json) · [Revisión de Claude](https://github.com/guille-hash/entenderse/pull/17#issuecomment-7343348536)
+
+Playwright compila una copia temporal con rótulos alargados al menos un 30 %. A 320 px recorre la portada, los cuatro casos, el mapa personal y el de ejemplo con la tabla abierta. Comprueba el cambio de idioma con una respuesta a medio escribir, dos columnas con distinta cobertura de traducción y los metadatos con comillas y los signos «&» y «<». Las capturas muestran el catálogo real del prototipo. Para regenerar las 28 vistas actuales, compila la aplicación y ejecuta `npm run test:e2e:app -- --capturas-idiomas`. Las cuatro anteriores proceden de `3419291`. [Prueba de idiomas](../tests/e2e/idiomas.mjs) · [Galería del recorrido](../tests/e2e/capturas/X-109/)
+
+| Tabla del mapa | Antes | Con el formato del rótulo |
+| --- | --- | --- |
+| Móvil a 320 px | [Claro](../tests/e2e/capturas/X-109/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-109/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-109/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-109/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-109/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-109/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-109/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-109/despues-escritorio-oscuro.jpg) |
 
 ## Capturas del esqueleto X-103
 

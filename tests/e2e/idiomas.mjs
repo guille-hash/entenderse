@@ -1,0 +1,172 @@
+import assert from 'node:assert/strict';
+import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect } from '@playwright/test';
+import { build, preview } from 'vite';
+import rotulos from '../../app/src/rotulos.json' with {type: 'json'};
+import { revisarRotulos } from '../../app/revisar-rotulos.mjs';
+import { comprobarAnchoSelector, comprobarReflujo } from './accesibilidad.mjs';
+
+const capturas = fileURLToPath(new URL('./capturas/X-109/', import.meta.url));
+
+// Alarga las palabras un 30 % del total y conserva los huecos que rellena la aplicación.
+function alargar(texto) {
+  const partes = texto.split(/(\{\w+\}|\p{L}+)/u);
+  const palabras = partes.flatMap((parte, i) => /^\p{L}+$/u.test(parte) ? [i] : []);
+  if (!palabras.length) return texto;
+  for (let i = 0; i < Math.ceil(texto.length * .3); i++) {
+    const indice = palabras[i % palabras.length];
+    partes[indice] += partes[indice].at(-1);
+  }
+  return partes.join('');
+}
+
+function probarRevisionEditorial() {
+  const lista = {terminos: [{id: 'prueba', termino: 'Palabra de prueba', variantes: [], alcance: 'principal'}]};
+  for (const lang of ['es', 'ca', 'eu', 'gl']) {
+    const ficha = {es: 'Tema', [lang]: 'Palabra de prueba'};
+    const problemas = revisarRotulos(lista, {casos: []}, {ejes: []}, {textos: []}, {botonNuevo: ficha, entrada: ficha});
+    assert.deepEqual(problemas, [{donde: 'app/botonNuevo.' + lang, motivo: 'prueba'}]);
+  }
+}
+
+export async function comprobarPorcentajes(navegador, origen, etapa) {
+  if (etapa) await mkdir(capturas, {recursive: true});
+  for (const [tamano, width, height] of [['movil', 320, 740], ['escritorio', 1366, 900]]) {
+    for (const [tema, colorScheme] of [['claro', 'light'], ['oscuro', 'dark']]) {
+      const pagina = await navegador.newPage({viewport: {width, height}, colorScheme, locale: 'eu', reducedMotion: 'reduce'});
+      try {
+        await pagina.addInitScript(() => { Math.random = () => .75; });
+        await pagina.goto(origen + '/?lang=eu#ejemplo');
+        await pagina.locator('summary').click();
+        const fila = pagina.getByRole('row', {name: /Sonido/});
+        const idiomas = [rotulos.posicion, rotulos.margenTabla].map(ficha =>
+          etapa === 'antes' ? ['eu'] : ficha.eu ? ['eu', 'es'] : ['es']);
+        const [punto, minimo, maximo] = await pagina.evaluate(([posicion, margen]) => {
+          const formato = locales => new Intl.NumberFormat(locales, {style: 'percent', maximumFractionDigits: 1});
+          return [formato(posicion).format(5 / 12), ...[.25, 7 / 12].map(formato(margen).format)].map(s => s.replace(/\s+/g, ' '));
+        }, idiomas);
+        await expect(fila.getByRole('cell').first()).toHaveAccessibleName(punto);
+        await expect(fila.getByRole('cell').last()).toHaveAccessibleName(minimo + ' – ' + maximo);
+        await comprobarReflujo(pagina);
+        if (etapa) {
+          if (tamano === 'movil') await pagina.locator('summary').evaluate(n => window.scrollTo(0, window.scrollY + n.getBoundingClientRect().top - 12));
+          else await fila.evaluate(n => n.scrollIntoView({block: 'center'}));
+          await pagina.screenshot({path: join(capturas, [etapa, tamano, tema].join('-') + '.jpg'),
+            type: 'jpeg', quality: 87, animations: 'disabled'});
+        }
+        if (etapa === 'despues') {
+          for (const [ruta, selector] of [
+            ['inicio', '.apertura'], ['caso-1', '.opcion input[value="CA-001-a"]'], ['caso-2', '.opcion input[value="CA-002-a"]'],
+            ['plaza-1', '.opcion input[value="CA-004-a"]'], ['plaza-2', '.opcion input[value="CA-005-a"]'], ['mapa', '.plano-vacio'],
+          ]) {
+            await pagina.goto(origen + '/?lang=eu#' + ruta);
+            await expect(pagina.locator(selector)).toBeVisible();
+            await comprobarReflujo(pagina);
+            await pagina.screenshot({path: join(capturas, [ruta, tamano, tema].join('-') + '.jpg'),
+              type: 'jpeg', quality: 85, fullPage: true, animations: 'disabled'});
+          }
+        }
+      } finally { await pagina.close(); }
+    }
+  }
+}
+
+async function probarCopia(navegador, origen, catalogo) {
+  const viewport = {width: 320, height: 740};
+  const estatica = await navegador.newPage({viewport, javaScriptEnabled: false});
+  try {
+    await estatica.goto(origen + '/?lang=eu');
+    await expect(estatica.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(estatica).toHaveTitle(catalogo.tituloPagina.es);
+    await expect(estatica.locator('h1')).toHaveText(catalogo.tituloPagina.es);
+    await expect(estatica.locator('main p')).toHaveText(catalogo.sinJs.es);
+    await expect(estatica.locator('meta[name="description"]')).toHaveAttribute('content', catalogo.entrada.es);
+    await comprobarReflujo(estatica);
+  } finally { await estatica.close(); }
+
+  const pagina = await navegador.newPage({viewport, locale: 'en-GB', reducedMotion: 'reduce'});
+  const meta = pagina.locator('meta[name="description"]');
+  try {
+    await pagina.goto(origen + '/?lang=eu');
+    await expect(pagina.getByRole('banner').getByText('Datos de ejemplo: nada de esto es real.')).toBeVisible();
+    await expect(pagina.locator('.entradilla [lang="eu"]')).toHaveText(catalogo.entrada.eu);
+    await expect(meta).toHaveAttribute('content', catalogo.entrada.eu);
+    await expect(meta).toHaveAttribute('lang', 'eu');
+    await expect(pagina.locator('#tema option:checked')).toHaveText(catalogo.sistema.eu);
+    await comprobarReflujo(pagina);
+    await comprobarAnchoSelector(pagina.locator('#tema'), 'Tema con texto largo');
+    await comprobarAnchoSelector(pagina.locator('#idioma'), 'Idioma con texto largo');
+    await pagina.getByRole('link', {name: 'Hasi'}).click();
+    await pagina.locator('input[value="libre"]').check();
+    const texto = pagina.getByRole('textbox');
+    assert.equal(await texto.evaluate(n => n.validationMessage), catalogo.faltaTexto.eu);
+    await texto.fill('Una tarde de prueba.');
+    await pagina.getByRole('checkbox').first().check();
+    await comprobarReflujo(pagina);
+    await pagina.locator('#idioma').selectOption('gl');
+    await expect(pagina.locator('#idioma')).toBeFocused();
+    await expect(texto).toHaveValue('Una tarde de prueba.');
+    await expect(meta).toHaveAttribute('lang', 'es');
+    await expect(meta).toHaveAttribute('content', catalogo.entrada.es);
+    await pagina.locator('#idioma').selectOption('eu');
+    await pagina.getByRole('button', {name: catalogo.continuar.eu, exact: true}).click();
+    await expect(pagina.locator('#titulo')).toHaveText('¿Qué turno pedirías para el equipo?');
+    await comprobarReflujo(pagina);
+    await pagina.locator('#saltar').click();
+    await expect(pagina.locator('#titulo')).toHaveText(catalogo.perfil.eu);
+    await expect(pagina.locator('.plano-vacio > [lang="eu"] [lang="es"]')).toHaveText(['Horarios', 'Sonido']);
+    await comprobarReflujo(pagina);
+    await pagina.locator('a[href="#plaza-1"]').click();
+    await expect(pagina.locator('#titulo')).toHaveText('¿Qué responderías?');
+    await comprobarReflujo(pagina);
+    await pagina.locator('#saltar').click();
+    await expect(pagina.locator('#titulo')).toHaveText('¿Qué decidirías?');
+    await comprobarReflujo(pagina);
+    await pagina.goto(origen + '/?lang=eu#ejemplo');
+    await pagina.locator('summary').click();
+    await expect(pagina.locator('html')).toHaveAttribute('lang', 'eu');
+    await expect(pagina.locator('title')).toHaveAttribute('lang', 'eu');
+    await expect(pagina).toHaveTitle(catalogo.perfilEjemplo.eu + ' · ' + catalogo.marca.eu);
+    const celdas = pagina.getByRole('row', {name: /Sonido/}).getByRole('cell');
+    const [punto, margen] = await pagina.evaluate(() => {
+      const formato = lang => new Intl.NumberFormat([lang, 'es'], {style: 'percent', maximumFractionDigits: 1});
+      return [formato('eu').format(5 / 12), [.25, 7 / 12].map(formato('es').format).join(' – ')];
+    });
+    await expect(celdas.first().locator(':scope > [lang="eu"]')).toHaveText(punto);
+    await expect(celdas.last().locator(':scope > [lang="es"]')).toHaveText(margen);
+    await expect(pagina.locator('figcaption > [lang="eu"]').last()).toContainText(punto);
+    await expect(pagina.locator('figcaption > [lang="eu"]').last().getByText('Sonido', {exact: true})).toHaveAttribute('lang', 'es');
+    await comprobarReflujo(pagina);
+  } finally { await pagina.close(); }
+}
+
+export async function probarCatalogoParcial(navegador) {
+  probarRevisionEditorial();
+  const catalogo = Object.fromEntries(Object.entries(rotulos).map(([clave, {es}]) => [clave, {es}]));
+  for (const clave of ['tituloPagina', 'entrada', 'sinJs']) {
+    catalogo[clave].es = alargar(catalogo[clave].es) + ' «A & B» < 5 "ejemplos" $&';
+  }
+  for (const [clave, ficha] of Object.entries(catalogo)) {
+    if (clave !== 'margenTabla' && clave !== 'vertical') ficha.eu = alargar(ficha.es);
+  }
+  // La copia solo sustituye el catálogo. Vite compila el mismo HTML y las mismas vistas.
+  const app = fileURLToPath(new URL('../../app', import.meta.url));
+  const copia = await mkdtemp(join(dirname(app), '.prueba-idiomas-'));
+  assert.equal(dirname(copia), dirname(app));
+  let servidor;
+  try {
+    for (const nombre of ['index.html', 'vite.config.mjs', 'public', 'src']) {
+      await cp(join(app, nombre), join(copia, nombre), {recursive: true});
+    }
+    await writeFile(join(copia, 'src', 'rotulos.json'), JSON.stringify(catalogo));
+    const configFile = join(copia, 'vite.config.mjs');
+    await build({configFile, logLevel: 'error'});
+    servidor = await preview({configFile, preview: {host: '127.0.0.1', port: 0}});
+    await probarCopia(navegador, 'http://127.0.0.1:' + servidor.httpServer.address().port, catalogo);
+  } finally {
+    await servidor?.close();
+    await rm(copia, {recursive: true, force: true});
+  }
+}

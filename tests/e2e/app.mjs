@@ -8,6 +8,7 @@ import terminos from '../../content/terminos-vetados.json' with { type: 'json' }
 import { comprobarVetados } from '../../factory/vetados.ts';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
 import { probarBorradoDelNavegador } from './borrado.mjs';
+import { comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
@@ -246,6 +247,8 @@ try {
     }
   }
   await entradasDirectas(navegador, origen);
+  await comprobarPorcentajes(navegador, origen, process.argv.includes('--capturas-idiomas') ? 'despues' : undefined);
+  await probarCatalogoParcial(navegador);
   await probarExtremos(navegador, origen);
   await probarDosPestanas(navegador, origen);
   await probarMapaEntrePestanas(navegador, origen);

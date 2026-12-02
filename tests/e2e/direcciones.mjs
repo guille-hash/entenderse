@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
-import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
+import { comprobarAnchoSelector, comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
 import { comprobarSistema, comprobarSistemaEstrecho } from './sistema.mjs';
 
 const diseno = resolve(fileURLToPath(new URL('../../design/', import.meta.url)));
@@ -130,16 +130,7 @@ async function comprobarReflujoEstrecho(navegador, origen, fuentes) {
       )]);
       assert.deepEqual(estados, [fuentes === 'web' ? 'loaded' : 'error'],
         `Las fuentes solicitadas en ${direccion} deben corresponder al escenario «${fuentes}»`);
-      const [visible, necesario] = await pagina.locator('#tema').evaluate(selector => {
-        const ancho = selector.offsetWidth;
-        const minimo = selector.style.minWidth;
-        selector.style.minWidth = 'max-content';
-        const natural = selector.offsetWidth;
-        selector.style.minWidth = minimo;
-        return [ancho, natural];
-      });
-      assert.ok(visible >= necesario,
-        `Selector de tema en ${direccion} con fuente ${fuentes}: muestra ${visible} px y necesita ${necesario} px`);
+      await comprobarAnchoSelector(pagina.locator('#tema'), `Tema en ${direccion} con fuente ${fuentes}`);
     }
   } finally { await contexto.close(); }
 }

@@ -1,17 +1,20 @@
 import { comprobarVetados, contiene, textosDeCasos, textosDeInterfaz } from '../factory/vetados.ts';
-import rotulos from './src/es.json' with { type: 'json' };
+import { Texto } from '../data/schemas/contrato.ts';
+import rotulos from './src/rotulos.json' with { type: 'json' };
 
-const titulosYAcciones = new Set(['tituloPagina', 'verEjemplo', 'continuar', 'verMiMapa', 'regresar',
-  'perfil', 'perfilEjemplo', 'ejes', 'tabla', 'revisar', 'volverPortada', 'saltarContenido',
-  'retomar', 'otraForma', 'seguirTemporal', 'resumen', 'responderPlaza', 'retomarPlaza', 'revisarPlaza']);
+const lenguas = Texto.pick({ es: true, ca: true, eu: true, gl: true });
+const textosLargos = new Set(['sinJs', 'entrada', 'privacidad', 'temporal', 'falloGuardado', 'revisarRespuesta',
+  'selecciona', 'parecidas', 'faltaTexto', 'faltaParecida', 'introMapa', 'introVacio', 'explicaEscala',
+  'insuficiente', 'avisoResumen', 'lecturaPlano', 'margenesPlano', 'faltaUnEje', 'faltanDosEjes', 'procedencia']);
 
 // Producto v2 §6.2 cita ambos bloques para las etiquetas de los polos.
 const palabrasDeBloque = ['progresista', 'progresistas', 'conservador', 'conservadora', 'conservadores', 'conservadoras'];
 
-export function revisarRotulos(lista, casos, ejes, textos) {
-  const lecturas = Object.entries(rotulos).flatMap(([clave, valor]) =>
-    [valor].flat().map(texto => ({ donde: 'app/' + clave, tipo: titulosYAcciones.has(clave) ? 'titulo' : 'texto', texto })));
-  lecturas.push(...textosDeInterfaz(textos));
+export function revisarRotulos(lista, casos, ejes, textos, catalogo = rotulos) {
+  const fichas = Object.entries(catalogo).map(([clave, ficha]) => ({
+    id: 'app/' + clave, tipo: textosLargos.has(clave) ? 'texto' : 'titulo', ...lenguas.parse(ficha),
+  }));
+  const lecturas = [...textosDeInterfaz({ textos: fichas }), ...textosDeInterfaz(textos)];
   for (const campo of textosDeCasos(casos)) {
     // La pregunta ocupa el h1, también cuando el banco proporciona una variante.
     lecturas.push(campo.donde.endsWith('.pregunta') ? { ...campo, tipo: 'titulo' } : campo);

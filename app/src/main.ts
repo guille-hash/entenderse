@@ -2,7 +2,7 @@ import './estilo.css';
 import { actualizarSesion, observarSesion } from './almacen';
 import type { Respuesta } from './contrato';
 import { anotarRespuesta, muestra, porRuta, prepararSesion, respuestaDelCaso, type SesionCasos } from './datos';
-import { elegirIdioma, es } from './idiomas';
+import { elegirIdioma, rotulo, rotulosHtml } from './idiomas';
 import { mapa } from './mapa';
 import { coincideConGuardada, confirmar, leerBorrador, prepararCampos, tarjeta, type Borrador } from './tarjeta';
 import { actualizarLecturas, cabecera, portada } from './vistas';
@@ -23,15 +23,24 @@ function vistaDeLectura(ruta: string) {
 }
 
 function pintar(enfocar = false, borrador?: Borrador) {
+  const t = rotulosHtml(idioma);
   const hash = location.hash.slice(1);
   const paso = porRuta.get(hash);
   const pagina = paso ? tarjeta(paso, idioma, sesion, borrador) : vistaDeLectura(hash);
-  const aviso = temporal ? `<p class="limite aviso-almacen" role="status">${es.temporal}</p>` : '';
-  const pie = temporal ? '' : `<footer class="pie"><div class="limite">${es.privacidad}</div></footer>`;
+  const aviso = temporal ? `<p class="limite aviso-almacen" role="status">${t('temporal')}</p>` : '';
+  const pie = temporal ? '' : `<footer class="pie"><div class="limite">${t('privacidad')}</div></footer>`;
   aplicacion.innerHTML = `${cabecera(idioma, tema)}${aviso}${pagina}${pie}`;
-  document.title = document.querySelector('h1')!.textContent + ' · ' + es.marca;
+  const titular = document.getElementById('titulo')!;
+  const lenguaTitulo = titular.querySelector<HTMLElement>('[lang]')?.lang ?? titular.closest<HTMLElement>('[lang]')!.lang;
+  document.documentElement.lang = lenguaTitulo;
+  document.querySelector('title')!.lang = lenguaTitulo;
+  document.title = titular.textContent + ' · ' + rotulo('marca', elegirIdioma(lenguaTitulo)).texto;
+  const descripcion = rotulo('entrada', idioma);
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')!;
+  meta.content = descripcion.texto;
+  meta.lang = descripcion.lang;
   if (enfocar) {
-    document.getElementById('titulo')!.focus({ preventScroll: true });
+    titular.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
   if (!paso) {
@@ -39,7 +48,7 @@ function pintar(enfocar = false, borrador?: Borrador) {
     return;
   }
   const formulario = document.querySelector<HTMLFormElement>('#responder')!;
-  const mostrarGuardada = prepararCampos(formulario);
+  const mostrarGuardada = prepararCampos(formulario, idioma);
   const fallo = formulario.querySelector<HTMLElement>('#fallo-guardado')!;
   let guardando = false;
   let pendiente: Respuesta | undefined;
@@ -94,7 +103,7 @@ function pintar(enfocar = false, borrador?: Borrador) {
     } catch {
       pendiente = respuesta;
       fallo.hidden = false;
-      fallo.querySelector('p')!.textContent = es.falloGuardado;
+      fallo.querySelector('p')!.innerHTML = t('falloGuardado');
     } finally {
       guardando = false;
       formulario.inert = false;

@@ -13,6 +13,18 @@ export async function comprobarReflujo(pagina) {
   assert.ok(contenido <= ventana + 1, `Desbordamiento en ${pagina.url()}: contenido ${contenido} px, ventana ${ventana} px (${fuera.join(', ')})`);
 }
 
+export async function comprobarAnchoSelector(control, contexto) {
+  const [visible, necesario] = await control.evaluate(selector => {
+    const ancho = selector.offsetWidth;
+    const minimo = selector.style.minWidth;
+    selector.style.minWidth = 'max-content';
+    const natural = selector.offsetWidth;
+    selector.style.minWidth = minimo;
+    return [ancho, natural];
+  });
+  assert.ok(visible >= necesario, `${contexto} muestra ${visible} px y necesita ${necesario} px`);
+}
+
 export function relacionContraste(a, b) {
   function luminancia(color) {
     assert.ok(color, 'Falta un color para evaluar el contraste');
