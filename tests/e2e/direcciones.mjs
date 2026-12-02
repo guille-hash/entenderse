@@ -134,6 +134,14 @@ async function probar() {
       await comprobarReflujo(pagina);
     }
     await estrecho.close();
+    const sinFuentes = await navegador.newContext({viewport:{width:320,height:740},javaScriptEnabled:false});
+    const atlas = await sinFuentes.newPage();
+    await atlas.route(/\.woff2$/, ruta => ruta.abort());
+    for (const paso of ['portada','caso','mapa']) {
+      await atlas.goto(`${origen}/direcciones/atlas.html#${paso}`);
+      await comprobarReflujo(atlas);
+    }
+    await sinFuentes.close();
     await comprobarSistemaEstrecho(navegador, origen);
     console.log('Reflujo a 320 px y navegación sin JavaScript correctos.');
   } finally {

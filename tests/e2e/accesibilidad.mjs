@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
 
 export async function comprobarReflujo(pagina) {
-  const {contenido, ventana} = await pagina.evaluate(() => ({
-    contenido: document.documentElement.scrollWidth,
-    ventana: document.documentElement.clientWidth,
-  }));
-  assert.ok(contenido <= ventana + 1, `Desbordamiento en ${pagina.url()} a ${ventana} px`);
+  const {contenido, ventana, fuera} = await pagina.evaluate(() => {
+    const ventana = document.documentElement.clientWidth;
+    const contenido = document.documentElement.scrollWidth;
+    const fuera = contenido <= ventana + 1 ? [] : [...document.querySelectorAll('body *')]
+      .filter(n => n.getBoundingClientRect().right > ventana + 1)
+      .slice(0, 6).map(n => n.tagName + '.' + n.className);
+    return {contenido, ventana, fuera};
+  });
+  assert.ok(contenido <= ventana + 1, `Desbordamiento en ${pagina.url()}: contenido ${contenido} px, ventana ${ventana} px (${fuera.join(', ')})`);
 }
 
 export function relacionContraste(a, b) {

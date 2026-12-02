@@ -293,9 +293,13 @@ th small { display: block; font-weight: 400; color: var(--suave); }
   .atlas .resumen .plano { margin-top: 1rem; }
 }
 @media (max-width: 23rem) {
+  .barra, .herramientas, .indice { flex-wrap: wrap; }
+  .barra { gap: 0 .45rem; }
   .herramientas { gap: .4rem; }
   .herramientas > a { max-width: 4rem; line-height: 1.05; }
   .marca { gap: .28rem; }
+  .paginas, .entradilla, .lamina, .nota-portada { min-inline-size: 0; overflow-wrap: anywhere; }
+  .anotacion { max-inline-size: 50%; }
 }
 @media (prefers-reduced-motion: no-preference) {
   #mapa:target .intervalo { animation: mostrar-margen 300ms ease-out both; }
