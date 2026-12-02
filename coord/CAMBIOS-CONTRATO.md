@@ -16,4 +16,11 @@ El contrato es `data/schemas/` más la API pública de `core/` (lo que exporta `
 
 ## Propuestas
 
-Ninguna todavía.
+### CC-001 · Aptitud de un enunciado para proyectar posturas en un eje
+
+- **Fecha y autor.** 2-dic-2026, Codex (X-106).
+- **Qué cambia.** Proponer un indicador de aptitud en `Enunciado`, conservado por la fábrica y consultado por el motor al calcular valores por caso. Un enunciado descartado sigue disponible para lectura y trazabilidad.
+- **Por qué.** La migración pierde la exclusión de 36 enunciados. Ocho posiciones sobre tres de ellos caen en ejes comparables. [Auditoría de C-103](revisiones/2026-12-02-migracion-29n-codex.md)
+- **A qué afecta.** Contrato, regeneración del manual y selección de anclas en C-201 y C-204. Versionar el cambio para que las copias anteriores del manual que omiten la marca utilicen anclas verificadas antes de entrar en una comparación. Mantener el comportamiento de los ejemplos y enunciados nuevos que ya tengan aptitud establecida.
+- **Ejemplo.** En D06, un caso anclado solo a A-D06-01 debe aportar cero casos comunes. En un caso con dos anclas, una descartada y otra apta, solo la apta interviene en la media. El resultado debe mantenerse al intercambiar las siglas.
+- **Estado.** Propuesto a Claude.
