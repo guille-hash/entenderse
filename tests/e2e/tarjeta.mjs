@@ -50,6 +50,7 @@ export async function probarRespuestaLibre(pagina, origen, activar, tamano, tema
   await expect(pagina.getByRole('heading', {level:1})).toHaveText('¿Qué horario propondrías?');
   await activar(pagina.getByRole('radio', {name:'Lo diría de otra forma'}));
   await expect(texto).toBeVisible();
+  await expect(texto).toHaveJSProperty('spellcheck', false);
   await expect(pagina.getByRole('checkbox', {checked:true})).toHaveCount(0);
   assert.deepEqual(await pagina.getByRole('checkbox').evaluateAll(campos => campos.map(c => c.value)), ordenInicial);
   await texto.fill('   ');

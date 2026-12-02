@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 
 export async function comprobarReflujo(pagina) {
-  const {contenido, ventana, fuera} = await pagina.evaluate(() => {
+  const {contenido, ventana, fuera} = await pagina.evaluate(async () => {
+    await document.fonts.ready;
     const ventana = document.documentElement.clientWidth;
     const contenido = document.documentElement.scrollWidth;
     const fuera = contenido <= ventana + 1 ? [] : [...document.querySelectorAll('body *')]
@@ -10,6 +11,18 @@ export async function comprobarReflujo(pagina) {
     return {contenido, ventana, fuera};
   });
   assert.ok(contenido <= ventana + 1, `Desbordamiento en ${pagina.url()}: contenido ${contenido} px, ventana ${ventana} px (${fuera.join(', ')})`);
+}
+
+export async function comprobarAnchoSelector(control, contexto) {
+  const [visible, necesario] = await control.evaluate(selector => {
+    const ancho = selector.offsetWidth;
+    const minimo = selector.style.minWidth;
+    selector.style.minWidth = 'max-content';
+    const natural = selector.offsetWidth;
+    selector.style.minWidth = minimo;
+    return [ancho, natural];
+  });
+  assert.ok(visible >= necesario, `${contexto} muestra ${visible} px y necesita ${necesario} px`);
 }
 
 export function relacionContraste(a, b) {

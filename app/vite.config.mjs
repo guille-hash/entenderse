@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
-import es from './src/es.json' with { type: 'json' };
+import { escapar } from '../design/sistema/componentes.mjs';
+import rotulos from './src/rotulos.json' with { type: 'json' };
 
 const cabeceras = Object.fromEntries(readFileSync(new URL('./public/_headers', import.meta.url), 'utf8')
   .split(/\r?\n/).filter(linea => linea.startsWith('  ')).map(linea => {
@@ -22,8 +23,13 @@ export default defineConfig({
       }
     },
     transformIndexHtml(html) {
-      return html.replace('__CSP__', cabeceras['Content-Security-Policy'].split('; frame-ancestors')[0])
-        .replaceAll('__TITULO__', es.tituloPagina).replace('__DESCRIPCION__', es.entrada).replace('__SIN_JS__', es.sinJs);
+      const campos = {
+        CSP: cabeceras['Content-Security-Policy'].split('; frame-ancestors')[0],
+        TITULO: rotulos.tituloPagina.es,
+        DESCRIPCION: rotulos.entrada.es,
+        SIN_JS: rotulos.sinJs.es,
+      };
+      return html.replace(/__(CSP|TITULO|DESCRIPCION|SIN_JS)__/g, (_, clave) => escapar(campos[clave]));
     },
   }],
 });

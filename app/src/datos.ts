@@ -1,5 +1,5 @@
 import {
-  calcular, casosEjemplo, ejesEjemplo, registroEjemplo, respuestasVigentes,
+  calcular, casosEjemplo, ejesEjemplo, registroEjemplo, respuestasVigentes, VERSION_CONTRATO_MOTOR,
   type ArchivoCasos, type ArchivoEjes, type Caso, type Eje, type Registro, type Respuesta,
 } from './contrato';
 import type { Idioma } from './idiomas';
@@ -58,9 +58,34 @@ export interface SesionCasos {
   orden: Record<string, string[]>;
 }
 
+function fechaLocal(fecha = new Date()): string {
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const dia = String(fecha.getDate()).padStart(2, '0');
+  return [String(fecha.getFullYear()).padStart(4, '0'), mes, dia].join('-');
+}
+
+function metaPersonal(fecha: string): Registro['meta'] {
+  return {
+    tipo: 'registro', version: '0.1.0', contrato: VERSION_CONTRATO_MOTOR, fecha,
+    generadoPor: 'Entenderse (navegador)', datosDeEjemplo: casos.meta.datosDeEjemplo,
+  };
+}
+
+function actualizarProcedencia(registro: Registro): Registro {
+  // Las primeras sesiones de la biblioteca copiaban la cabecera del perfil de muestra.
+  if (registro.meta.generadoPor !== 'a mano (datos de ejemplo de C-101)') return registro;
+  let ultimo = -Infinity;
+  for (const { momento } of registro.respuestas) {
+    const instante = momento ? Date.parse(momento) : NaN;
+    if (instante > ultimo) ultimo = instante;
+  }
+  const fecha = Number.isFinite(ultimo) ? fechaLocal(new Date(ultimo)) : registro.meta.fecha;
+  return { ...registro, meta: metaPersonal(fecha) };
+}
+
 export function prepararSesion(anterior?: SesionCasos): SesionCasos {
-  const registro: Registro = anterior?.registro ?? {
-    meta: { ...modelo.meta, fecha: new Date().toISOString().slice(0, 10) }, idioma: 'es',
+  const registro: Registro = anterior ? actualizarProcedencia(anterior.registro) : {
+    meta: metaPersonal(fechaLocal()), idioma: 'es',
     bancoVersion: casos.meta.version, respuestas: [], importancias: {}, situaciones: [],
   };
   const orden: SesionCasos['orden'] = {};
@@ -70,7 +95,8 @@ export function prepararSesion(anterior?: SesionCasos): SesionCasos {
     orden[caso.id] = previo?.length === ids.length && ids.every(id => previo.includes(id)) ? previo : mezclar(ids);
   }
   const fijas = orientaciones(registro.orientaciones);
-  if (anterior && Object.keys(fijas).length === Object.keys(registro.orientaciones ?? {}).length
+  if (anterior && registro === anterior.registro
+    && Object.keys(fijas).length === Object.keys(registro.orientaciones ?? {}).length
     && pasos.every(({ caso }) => orden[caso.id] === anterior.orden?.[caso.id])) return anterior;
   return { registro: { ...registro, orientaciones: fijas }, orden };
 }
@@ -87,7 +113,10 @@ export function anotarRespuesta(sesion: SesionCasos, respuesta: Respuesta, idiom
   const registro = sesion.registro;
   const respuestas = registro.respuestas.filter(r => r.casoId !== respuesta.casoId);
   respuestas.push(respuesta);
-  return { ...sesion, registro: { ...registro, idioma, bancoVersion: casos.meta.version, respuestas } };
+  return {
+    ...sesion,
+    registro: { ...registro, meta: metaPersonal(fechaLocal()), idioma, bancoVersion: casos.meta.version, respuestas },
+  };
 }
 
 export function perfil(registro: Registro) {

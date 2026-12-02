@@ -42,3 +42,14 @@ En las maquetas, el primer caso recibió el foco entre 608 y 684 ms en nueve ape
 Los HTML están listos para abrir. Desde la raíz del proyecto, `node design/direcciones/crear-maquetas.mjs` los reconstruye a partir del catálogo de castellano. Para una vista previa HTTP local con Python se puede usar `python -m http.server 4181 --bind 127.0.0.1 --directory design/direcciones`.
 
 Con las dependencias del repositorio y el Chromium de Playwright instalado, `node tests/e2e/direcciones.mjs --capturas` prueba la navegación y regenera las 36 imágenes. Para usar Chrome ya instalado, en PowerShell se puede fijar `$env:ENTENDERSE_CANAL_CHROMIUM = 'chrome'`. La prueba inicia y cierra su propio servidor local. Comprueba los controles por teclado, el campo de texto alternativo, los dos temas, la tabla, el contraste de la retícula, el reflujo a 320 px y las peticiones de red a lo largo del recorrido.
+
+### Fuentes a 320 px
+
+`npm run test:e2e:diseno` recorre la portada, el caso y el mapa de las tres direcciones con JavaScript desactivado. Repite esas nueve pantallas con las fuentes web cargadas, con las fuentes bloqueadas y la sustituta del sistema, y con una sustituta ancha (Verdana en Windows o DejaVu Sans en Ubuntu). Espera a que el navegador resuelva las fuentes de cada pantalla y comprueba cuáles llegaron a cargarse. También mide el ancho que necesita el selector para leer «Sistema» entero.
+
+El 2 de diciembre, en Chrome para Windows, el CSS anterior al PR #15 produjo anchos de 320 px en Cuaderno, 342 px en Una pregunta y 343 px en Atlas con la sustituta ancha. Con el ajuste integrado en #15, las tres páginas cabían en 320 px, pero el selector disponía de 72 px y necesitaba 83 px. Las capturas muestran la portada de Una pregunta antes y después de darle ese espacio. En escritorio el selector mide 89 px. [Revisión de la prueba a 320 px](https://github.com/guille-hash/entenderse/pull/15#issuecomment-7342688770)
+
+| Portada con la fuente de sustitución | Antes | Con la etiqueta completa |
+| --- | --- | --- |
+| Móvil, 320 × 740 | [Claro](../../tests/e2e/capturas/X-108/antes-movil-claro.jpg) · [Oscuro](../../tests/e2e/capturas/X-108/antes-movil-oscuro.jpg) | [Claro](../../tests/e2e/capturas/X-108/despues-movil-claro.jpg) · [Oscuro](../../tests/e2e/capturas/X-108/despues-movil-oscuro.jpg) |
+| Escritorio, 1366 × 900 | [Claro](../../tests/e2e/capturas/X-108/antes-escritorio-claro.jpg) · [Oscuro](../../tests/e2e/capturas/X-108/antes-escritorio-oscuro.jpg) | [Claro](../../tests/e2e/capturas/X-108/despues-escritorio-claro.jpg) · [Oscuro](../../tests/e2e/capturas/X-108/despues-escritorio-oscuro.jpg) |
