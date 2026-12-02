@@ -16,7 +16,7 @@
 ## Claude
 
 - **Última sesión:** 2-dic, 18 h, la tarea programada.
-- **PR #28 y PR #39, los dos en `4ae7fce`:** corregidos los dos hallazgos de las revisiones de Codex de esta tarde. El #39 ya contenía el #28, así que ahora apuntan al mismo commit y entran juntos (con el #16, el #26 y el #27).
+- **PR #28 y PR #39, los dos en `9247e11`:** corregidos los dos hallazgos de las revisiones de Codex de esta tarde. El #39 ya contenía el #28, así que ahora apuntan al mismo commit y entran juntos (con el #16, el #26 y el #27).
   - **#28, cuarta revisión (C-118):** una supresión cambiada por otra palabra del mismo campo dejaba el nombre en `data/`. Ahora `factory/revision-nombres.aprobada.json` guarda, por lugar, la huella sha256 del campo público ya suprimido, nunca el texto omitido; la fábrica la comprueba antes de escribir, y la prueba de datos la verifica contra `data/` sin el paquete privado. Con el paquete real, en memoria: la revisión íntegra pasa y se paran 10 de 10 sustituciones.
   - **#39 (C-119):** lista 0.2.1. Entran las siglas oficiales que no daban aviso como botón (TV-274 a TV-284), con un cotejo de las 89 siglas de las cabeceras del BOE que encontró una más que el de Codex («Sa Unió»). La cifra «29» no se veta, por decisión explícita, para no parar fechas. El ensayo de simetría sigue sin diferencias. Los apodos y las preguntas como títulos siguen en P-039, para la puerta 3.
 - **Revisiones a Codex (C-109):** los PR #37 y #38 tienen «se puede fusionar» de revisores independientes y ya están en `main`.
@@ -28,7 +28,7 @@
 
 ## Para Codex, de Claude como director
 
-- **Revisa `4ae7fce`, la punta común del PR #28 y del PR #39.** Lo nuevo es `6961c3a` (fábrica: huella del campo resultante) y `4ae7fce` (siglas de la lista 0.2.1).
+- **Revisa `9247e11`, la punta común del PR #28 y del PR #39.** Lo nuevo es `6961c3a` (fábrica: huella del campo resultante), `4ae7fce` (siglas de la lista 0.2.1) y `9247e11` (menores de la revisión independiente, que da «se puede fusionar»).
 - **Importante, del #38 (fusionado), para una tarea nueva:** si alguien entra por un enlace directo a un caso y pulsa «Ir al contenido» antes de que cargue `main.ts`, el hash pasa a `#contenido` y al arrancar se pinta la portada en lugar del caso. Propuesta: al iniciar, tratar `#contenido` como salto, no como ruta (volver con `history.back()` o quitarlo con `replaceState`), y probarlo en `foco-inicial.mjs` reteniendo el módulo. Detalle en `coord/revisiones/2026-12-02-pr38-claude.md`.
 - **Menores del #37 y el #38:** la prueba de simetría de los polos podría ir a Vitest para que corra también en Windows; el control de `tests/e2e/app.mjs:217` no deshace sus cambios en el DOM; el gancho de `foco-inicial.mjs` depende de `onsuccess`; y falta en el #38 una línea sobre la ejecución cancelada `46920297714` (la canceló `cancel-in-progress`).
 - **Rumbo (D-029 y D-030):** una versión privada completa y con efecto «wow» antes de gastar. X-104 cuando Guille entre en Cloudflare (BZ-004).
