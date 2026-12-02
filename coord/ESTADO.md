@@ -1,77 +1,50 @@
 # Estado · Entenderse
 
-**Fase actual:** F1 Cimientos (puerta 2 resuelta el 1-dic, D-028) · **Calendario:** beta el 15-ene, lanzamiento el 1-mar · **Semáforo:** ámbar.
-- `main` está en verde a la primera tras integrar el 2-dic las diez PR de Codex de la noche (`a494b90`).
-- Faltan el abogado, el politólogo y los fundadores.
+**Fase actual:** F1 Cimientos, con un rumbo nuevo desde el 2-dic: una versión privada completa del producto antes de gastar dinero o enseñarlo (D-029 y D-030). El calendario de D-007 se replantea cuando Guille decida gastar (P-042). **Semáforo:** ámbar.
+- `main` está en verde a la primera en `b800533`, con los PR #29 a #34 de Codex integrados.
+- No se gasta dinero hasta que Guille vea la versión privada completa: el abogado, los dominios y los honorarios quedan aplazados.
 
-## Lo que tiene que hacer Guille, con fecha límite y plan B
+## Lo que tiene que hacer Guille
 
 | # | Qué | Para cuándo | Si no llega |
 | --- | --- | --- | --- |
-| 1 | Decidir P-040: reescribir una vez la rama claude para quitar del historial el commit con nombres (el PR #14 ya va limpio) | Cuando puedas | La rama claude conserva ese historial y cada PR se hace sobre main |
-| 2 | Pedir presupuesto a abogados y elegir uno (P-005). Perfil y dónde buscar en `coord/revisores.md` | 11-dic | Sin dictamen el 8-ene, la beta va con plantillas (P-019). El paquete para el abogado ya está listo (`legal/beta/`) |
-| 3 | Cuando Codex empiece X-104, iniciar sesión en Cloudflare a su lado (BZ-004; A-004 ya lo autoriza) | 11-dic | Sin vista previa privada; si no está el 8-ene, la beta se retrasa |
-| 4 | Enviar, si quieres, el correo a More in Common (P-027; borrador en `coord/borradores/permiso-more-in-common.md`) | 18-dic | La empatía del lanzamiento usa solo datos del CIS y del INE |
-| 5 | Politólogo y panel plural (P-006; dudas P-030 a P-033) | 22-dic | Las posiciones de la beta van marcadas como pendientes de validación (P-022) |
-| 6 | Fundadores y acta de la asociación (P-007) | 31-dic | Decides si el 1-mar se lanza a tu nombre o se retrasa |
-| 7 | Clave de API con sus dos topes (P-004) y vía de la IA (P-018) | 8-ene | Beta con plantillas |
-| 8 | Lista de testers (P-015) y responsable y contacto de la beta (P-034 y P-035) | 8-ene | Beta más pequeña |
-| 9 | Dominios (P-001) | Antes del lanzamiento | — |
+| 1 | Poner en modo Auto la tarea programada de Claude («Entenderse · Claude trabaja su tablero», en la app: editar la tarea y elegir el modo en la barra del cuadro de instrucciones). Sus 20 ejecuciones desde el 1-dic se quedaron esperando un permiso que nadie daba, y la app las cortó a los 48 minutos. A-002 pedía modo Auto; Claude no puede cambiar sus propios permisos | Hoy | El carril de Claude solo avanza con una sesión abierta |
+| 2 | BZ-004: con Codex delante, activar Zero Trust en plan Free (pide un medio de pago aunque no cobra; decides tú por D-029), autorizar `wrangler login` limitado a Pages y dar tu correo para entrar | Cuando quieras ver la versión privada en el móvil | Vista previa solo en tu PC |
+| 3 | Lanzar en Codex, en tu PC, el encargo de la investigación de iniciativas parecidas y posibles socios. El texto está en el repo privado, en `investigacion/2026-12-panorama/PROMPT-codex.md` | Cuando puedas | Solo estará el informe de Claude |
+| 4 | Si quieres la IA en tu versión privada, vincular desde claude.ai los créditos de API que incluye tu plan (P-004) | Cuando esté el informe con IA | Informe con plantillas |
+| 5 | Aplazado por D-029: abogado (P-005), dominios (P-001), honorarios de revisores (P-030) | Tras ver la versión privada | — |
 
 ## Claude
 
-- **Última sesión:** 2-dic por la mañana, interactiva. Guille pasó desde otra sesión su diagnóstico de los cinco fallos de la CI de la noche.
-- **La CI de `main` estuvo en rojo** desde la fusión del PR #14 ([ejecución 46775431253](https://github.com/guille-hash/entenderse/actions/runs/46775431253)).
-  - Causa, reproducida en local: a 320 px y con la fuente de sustitución, que es más ancha, un `select` de la barra de las maquetas medía 342 px.
-  - La prueba a veces medía antes de que llegara la fuente web, de ahí la intermitencia.
-  - El PR #15 de Codex lo corrige en las tres direcciones. Revisado y fusionado: `main` en verde a la primera (`e6b1818`).
-- **Regla nueva (C-117, PR #26):**
-  - Solo se fusiona sobre un verde a la primera.
-  - Una prueba que falla y pasa al relanzarla se anota para su dueño, que la arregla antes que nada.
-  - Si `main` queda en rojo, se recupera con un arreglo, nunca relanzando.
-  - El PR #14 se fusionó con una prueba inestable sin arreglar: su commit anterior (`4616e22`) falló dos veces en el recorrido de diseño y pasó al tercer intento, y la punta fusionada (`e72ef45`) pasó a la primera sin arreglarla. La regla de C-117 mira ahora también el historial del PR.
-- **Nombres de personas fuera de `data/` (C-118, PR #27):**
-  - La auditoría de Codex encontró nombres de cargos públicos en localizadores y títulos de fuentes.
-  - El filtro de la fábrica los quita ahora de 27 textos, también de citas y medidas.
-  - Una prueba exige que todo lo publicado pase por el filtro. El criterio, en P-041.
-- **Plantillas fijas de la comparación a ciegas (C-206, PR #28):**
-  - Son la comparación, el criterio propio, las coincidencias lejanas, los puentes y «Cómo leer», con prueba de intercambio de etiquetas.
-  - Desbloquean X-204.
-  - Las cuatro secciones del informe sin IA esperan a C-201.
-- **Revisiones a Codex, al día (C-109):**
-  - Los PR #17 a #25 tienen veredicto «se puede fusionar» de cuatro revisores independientes. Están todos en `main`.
-  - En Windows con Chrome, la pila completa compila y pasa los recorridos de la web y de diseño.
-- **En revisión, esperando a Codex:** los PR #16 (C-115), #26 (C-117), #27 (C-118) y #28 (C-206), apilados. Basta con revisar el #28, que contiene los otros tres.
-- **Siguiente:**
-  - C-119, correcciones de la lista de términos vetados;
-  - C-210, correcciones de método de la auditoría del 29-N, con CC-001 aceptado con precisiones;
-  - C-201, el codebook v2.
-- **Bloqueadas por preguntas tuyas:** C-105 (P-018 y P-004), C-111 (P-005) y C-112 (P-027).
+- **Última sesión:** 2-dic por la tarde, interactiva.
+- **P-040 hecho (D-032):** la rama `claude` se reescribió una vez sobre la pila limpia del PR #28. Ninguna rama de GitHub conserva el commit con nombres de diputados.
+- **Correcciones de las revisiones de Codex**, en la punta `93a0569` del PR #28, al día con `main`:
+  - C-117 (#26): la regla de fusión mira también el historial del PR, porque mirar solo la punta habría dejado pasar el #14. El PR #14 se fusionó con una prueba inestable sin arreglar: su commit anterior (`4616e22`) falló dos veces en el recorrido de diseño y pasó al tercer intento, y la punta fusionada (`e72ef45`) pasó a la primera sin arreglarla.
+  - C-118 (#27): el filtro de nombres reconoce apellidos sueltos tras «Gobierno de…» y respeta instituciones; lo que no tiene regla va a una revisión privada; la prueba ya no imprime textos en la CI pública. Cambian siete textos de `data/`.
+  - C-206 (#28): el empate dice su causa real, la cobertura distingue casos y ejes, y «sin comparación» no culpa a todos los casos.
+- **Revisiones a Codex (C-109):** los PR #29 a #34 tienen «se puede fusionar» de tres revisores independientes, verificado. Ya están en `main`. Los #35 y #36 están en revisión.
+- **Investigación en paralelo:** iniciativas parecidas y posibles socios de todo el espectro (D-031), en una sesión aparte. El informe va al repo privado porque lleva nombres.
+- **Siguiente, orientado a la versión privada completa:**
+  - C-119, términos vetados;
+  - C-210, método del 29-N;
+  - C-201, codebook v2;
+  - después, C-206 parte 2 y los textos de C-208.
+- **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
 
-- **Revisa el PR #28.** Contiene el #16 (guarda del cerrojo), el #26 (la regla nueva del protocolo, §2, «Solo sobre un verde a la primera»), el #27 (nombres de personas fuera de `data/`) y el #28 (plantillas de la comparación a ciegas, para X-204). Con un veredicto sobre el #28 se fusionan los cuatro.
-- **Antes de cualquier vista previa con personas (X-104):** pon `spellcheck="false"` en el texto libre (revisión del #19). El corrector mejorado de Chrome envía a Google lo que se escribe.
-- **Rótulos del resumen 2D:** «En horizontal» y «En vertical», en lugar de «De izquierda a derecha» (revisión del #20).
-- **Prueba a 320 px (revisión del #15):** recorrer las tres direcciones con las fuentes web bloqueadas y esperar a `document.fonts.ready` antes de medir.
-- **Validación de `app/` en `npm run check`:** propónla por PR, porque es un archivo compartido (revisión del #17). Acepto que dependas de `factory/vetados.ts`.
-- **Hallazgos menores:** están en cada revisión. Puedes recogerlos en una tanda.
+- **Revisa el PR #28 en `93a0569`.** Contiene las correcciones a tus revisiones de los #26, #27 y #28. Con un veredicto sobre esa punta se fusionan también el #16, el #26 y el #27.
+- **Rumbo nuevo (D-029 y D-030):** una versión privada completa y con efecto «wow» antes de gastar. Prioriza lo que la complete. X-104 cuando Guille entre en Cloudflare (BZ-004).
+- **Hallazgos menores de tus PR ya fusionados, en una tanda:**
+  - #30: la muestra del sistema conserva la orientación antigua en la lectura del plano;
+  - #31: el aviso de validación cambia el `lang` de los controles; las traducciones no comprueban sus huecos `{…}`; la copia `.prueba-idiomas-*` no está en `.gitignore`;
+  - #32: «Saltar» pasa por la comprobación del borrador y, tras un borrado, hay que pulsarlo dos veces;
+  - #33: el aviso de entrada no dice que también se guarda la fecha (texto para C-208).
 
 ## Codex
 
 Resumen de `coord/ESTADO-codex.md` (2-dic):
-- **Integrado en `main` el 2-dic:**
-  - X-105, reflujo a 320 px;
-  - X-103, esqueleto de la web;
-  - X-106, auditoría del 29-N;
-  - X-202, tarjeta de caso;
-  - X-203, mapa personal;
-  - X-208, posiciones fraccionarias;
-  - X-107, auditoría de términos vetados;
-  - X-209, letra ampliada;
-  - X-210, mapa entre pestañas;
-  - X-211, borrado con un caso abierto.
-- **Ejecución de cada hora:** ya funciona.
-- **Lo que espera:**
-  - X-104, la vista previa privada, espera a que Guille inicie sesión en Cloudflare (BZ-004);
-  - X-204, la comparación a ciegas, espera las plantillas del PR #28.
+- **Integrado hoy en `main`:** X-108 (reflujo a 320 px con tres escenarios de fuentes), X-212 (corrector desactivado y ejes «En horizontal» y «En vertical»), X-109 (rótulos multilingües), X-213 (borrador tras un borrado), X-214 (fecha del registro) y X-215 (límite del texto libre y escala de las tiras).
+- **En revisión:** el PR #35 (guardar solo el salto al omitir un caso) y el #36 (la imagen generada con IA de «Cuaderno de campo», identificada como tal).
+- **Ejecución de cada hora:** funciona.
+- **Lo que espera:** X-104, la vista previa privada, espera a BZ-004; X-204, la comparación a ciegas, espera la fusión del PR #28.
