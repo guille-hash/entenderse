@@ -751,14 +751,14 @@
     },
     {
       "id": "SIN-ERC-DEF",
-      "titulo": "ERC · declaración o intervención, 2025-03-13 · Rueda de prensa de Gabriel Rufián después de su reunión con Sánchez, primer párrafo",
+      "titulo": "ERC · declaración o intervención, 2025-03-13 · Rueda de prensa después de su reunión, primer párrafo",
       "tipo": "otra",
       "url": "https://www.servimedia.es/noticias/rufian-adelanta-sanchez-no-cuente-erc-para-aumentar-gasto-defensa/1411513002",
       "fechaConsulta": "2026-11-22"
     },
     {
       "id": "SIN-PNV-AP",
-      "titulo": "PNV · declaración o intervención, 2025-01-16 · Comparecencia de Aitor Esteban, titular y párrafo sobre procesos en curso",
+      "titulo": "PNV · declaración o intervención, 2025-01-16 · Comparecencia, titular y párrafo sobre procesos en curso",
       "tipo": "otra",
       "url": "https://www.eaj-pnv.eus/es/noticias/56303/eaj-pnv-muestra-su-disposicion-a-acotar-el-abuso-d/",
       "fechaConsulta": "2026-11-22"
@@ -849,7 +849,7 @@
     },
     {
       "id": "SIN-POS-9E6BEFD0EEF0",
-      "titulo": "UPC · declaración o intervención, Entrevista de EFE a Luis Campos, 13-11-2026, párrafo «Frente a ello, reclama vías legales de asilo en origen»",
+      "titulo": "UPC · declaración o intervención, Entrevista de EFE, 13-11-2026, párrafo «Frente a ello, reclama vías legales de asilo en origen»",
       "tipo": "otra",
       "url": "https://efe.com/canarias/2026-11-13/campos-upc-el-29n-no-va-de-alternancia-sino-de-perder-todo-lo-conquistado-en-70-anos/",
       "fechaConsulta": "2026-11-22"
@@ -940,21 +940,21 @@
     },
     {
       "id": "SIN-PP-AP",
-      "titulo": "PP · declaración o intervención, 2025-01-13 · Resumen oficial de la entrevista a Feijóo, PDF p. 2",
+      "titulo": "PP · declaración o intervención, 2025-01-13 · Resumen oficial de la entrevista, PDF p. 2",
       "tipo": "otra",
       "url": "https://www.pp.es/storage/2025/01/25.01.13-Feijoo-entrevista-Onda-Cero.pdf",
       "fechaConsulta": "2026-11-22"
     },
     {
       "id": "SIN-PP-AUTO",
-      "titulo": "PP · declaración o intervención, 2026-09-06 · Comunicado de Alberto Nadal, apartado de regulación europea",
+      "titulo": "PP · declaración o intervención, 2026-09-06 · Comunicado, apartado de regulación europea",
       "tipo": "otra",
       "url": "https://www.pp.es/actualidad/articulos/el-pp-exige-un-giro-total-en-la-politica-del-automovil-seat-es-una-nueva-advertencia-de-los-obstaculos-que-pone-el-gobierno-a-una-industria-estrategica/",
       "fechaConsulta": "2026-11-22"
     },
     {
       "id": "SIN-PSOE-AP",
-      "titulo": "PSOE · declaración o intervención, 2025-01-10 · Rueda de prensa de Patxi López, párrafo sobre la fase del proceso",
+      "titulo": "PSOE · declaración o intervención, 2025-01-10 · Rueda de prensa, párrafo sobre la fase del proceso",
       "tipo": "otra",
       "url": "https://www.psoe.es/congreso/noticias-congreso/patxi-lopez-buscamos-garantizar-derechos-y-libertades-proteger-a-la-ciudadania-del-acoso-y-prestigiar-mas-nuestro-sistema-judicial/",
       "fechaConsulta": "2026-11-22"
@@ -975,7 +975,7 @@
     },
     {
       "id": "SIN-VOX-AP",
-      "titulo": "VOX · declaración o intervención, 2025-01-18 · Entrevista propia a Pepa Millán, pasaje sobre la iniciativa socialista",
+      "titulo": "VOX · declaración o intervención, 2025-01-18 · Entrevista propia, pasaje sobre la iniciativa socialista",
       "tipo": "otra",
       "url": "https://theobjective.com/espana/politica/2025-01-18/pepa-millan-entrevista-vox-pp-mocion-censura-maree/",
       "fechaConsulta": "2026-11-22"

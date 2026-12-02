@@ -1,10 +1,10 @@
 {
   "meta": {
     "tipo": "terminos-vetados",
-    "version": "0.1.0",
+    "version": "0.2.1",
     "contrato": "0.2.0",
     "fecha": "2026-12-02",
-    "generadoPor": "a mano (C-108)",
+    "generadoPor": "a mano (C-108 y C-119)",
     "datosDeEjemplo": false
   },
   "criterio": "Se vetan el nombre, las siglas y el lema completo de cada candidatura, sus líderes y cabezas de cartel, y las palabras bandera de cualquier lado; y la palabra distintiva de un nombre o lema cuando es la palabra principal de un botón, un título o un lema. «todo»: vetado en cualquier texto del banco y de la interfaz; «principal»: palabra corriente que solo se veta en botones, títulos y lemas.",
@@ -399,9 +399,7 @@
     {
       "id": "TV-023",
       "termino": "Ciudadanos",
-      "variantes": [
-        "Cs"
-      ],
+      "variantes": [],
       "tipo": "nombre",
       "candidaturas": [
         "D21"
@@ -412,7 +410,7 @@
         "url": "https://www.articulo14.es/politica/democracia-21-quien-es-miriam-gonzalez-y-con-que-partidos-concurre-al-29n-20261107.html",
         "fechaConsulta": "2026-12-01"
       },
-      "nota": "Partido integrado en la coalición de D21 (una sola fuente). Palabra corriente: solo se veta en botones, títulos y lemas."
+      "nota": "Partido integrado en la coalición de D21 (una sola fuente). Palabra corriente: solo se veta en botones, títulos y lemas. La sigla «Cs» tiene entrada propia con alcance «todo» (C-119)."
     },
     {
       "id": "TV-024",
@@ -963,7 +961,8 @@
       "variantes": [
         "Partido Socialista",
         "Partit dels Socialistes de Catalunya",
-        "Partido dos Socialistas de Galicia"
+        "Partido dos Socialistas de Galicia",
+        "Euskadiko Ezkerra"
       ],
       "tipo": "nombre",
       "candidaturas": [
@@ -3629,13 +3628,13 @@
       "variantes": [],
       "tipo": "bandera",
       "candidaturas": [],
-      "alcance": "principal",
+      "alcance": "todo",
       "fuente": {
         "titulo": "El Independiente (20-ene-2020): las frases más polémicas sobre el pin parental",
         "url": "https://www.elindependiente.com/politica/2020/01/20/de-los-juegos-eroticos-para-ninos-al-155-en-murcia-las-frases-mas-polemicas-sobre-el-pin-parental/amp/",
         "fechaConsulta": "2026-12-02"
       },
-      "nota": "Lado: izquierda. Nombre crítico del «pin parental». Dudosa: El Independiente (20-ene-2020) lo usa con su propia voz, como descripción. Par: «pin parental»."
+      "nota": "Lado: izquierda. Nombre crítico del «pin parental». Dudosa: El Independiente (20-ene-2020) lo usa con su propia voz, como descripción. Par: «pin parental». Alcance «todo», el mismo que su par (C-119): en una escena se describe quién decide sobre la actividad, sin ninguna de las dos expresiones."
     },
     {
       "id": "TV-211",
@@ -3668,6 +3667,1066 @@
         "fechaConsulta": "2026-12-02"
       },
       "nota": "Lado: derecha. Etiqueta despectiva para políticas LGTBI y antirracistas. Según Ara (15-feb-2025), la usan PP, Vox, Aliança Catalana y, en un primer borrador, Junts; ERC, los comunes y la CUP rechazan la etiqueta."
+    },
+    {
+      "id": "TV-213",
+      "variantes": [],
+      "candidaturas": [
+        "D21"
+      ],
+      "termino": "Cs",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "Artículo 14 (7-nov-2026): Democracia 21, quién es Miriam González y con qué partidos concurre",
+        "url": "https://www.articulo14.es/politica/democracia-21-quien-es-miriam-gonzalez-y-con-que-partidos-concurre-al-29n-20261107.html",
+        "fechaConsulta": "2026-12-01"
+      },
+      "nota": "Sigla de Ciudadanos, partido integrado en la coalición de D21. Mismo alcance que las demás siglas de dos letras (IU, PP): la auditoría X-107 vio que «El texto menciona a Cs» pasaba y «… a IU» no (C-119)."
+    },
+    {
+      "id": "TV-214",
+      "variantes": [
+        "conservadora",
+        "conservadores",
+        "conservadoras"
+      ],
+      "candidaturas": [],
+      "termino": "conservador",
+      "tipo": "bandera",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "Especificación de Entenderse, producto-v2 §6.2: las etiquetas de los polos no usan palabras de bloque",
+        "url": "https://github.com/guille-hash/entenderse/blob/main/spec/producto-v2.md",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Lado: derecha. Autoetiqueta, par de «progresista» (TV-190) y con su mismo alcance: palabra corriente que solo se veta en botones, títulos y lemas. La especificación prohíbe las dos como etiqueta de polo. Falta una fuente abierta de su uso como autoetiqueta en la campaña [no verificado]: el DLE devolvió 403 el 2-dic-2026 (C-119)."
+    },
+    {
+      "id": "TV-215",
+      "variantes": [
+        "Por un Mundo Mais Xusto"
+      ],
+      "candidaturas": [],
+      "termino": "Por un Mundo Más Justo",
+      "tipo": "nombre",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. Coincide con una expresión corriente: solo se veta en botones, títulos y lemas. (C-119)"
+    },
+    {
+      "id": "TV-216",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "MUNDO+JUSTO",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. Sin la puntuación equivale a «mundo justo», expresión corriente. (C-119)"
+    },
+    {
+      "id": "TV-217",
+      "variantes": [
+        "Escaños en Blanco para dejar Escaños Vacíos",
+        "Escanos en Branco",
+        "Escanos en Branco para deixar Escanos Baleiros"
+      ],
+      "candidaturas": [],
+      "termino": "Escaños en Blanco",
+      "tipo": "nombre",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. Coincide con una expresión corriente. (C-119)"
+    },
+    {
+      "id": "TV-218",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Frente Obrero",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-219",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "FO",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. Dos letras: solo en botones, títulos y lemas, como las demás siglas de dos letras sin ficha. (C-119)"
+    },
+    {
+      "id": "TV-220",
+      "variantes": [
+        "Partit Animalista amb el Medi Ambient",
+        "Partido Animalista"
+      ],
+      "candidaturas": [],
+      "termino": "Partido Animalista con el Medio Ambiente",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-221",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "PACMA",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-222",
+      "variantes": [
+        "Aurrera Doan Senatua",
+        "Senado de Progreso de Aragón"
+      ],
+      "candidaturas": [],
+      "termino": "Senado de Progreso",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. Coalición al Senado. (C-119)"
+    },
+    {
+      "id": "TV-223",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "SDP",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-224",
+      "variantes": [
+        "Falange Española",
+        "Falange"
+      ],
+      "candidaturas": [],
+      "termino": "Falange Española de las JONS",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-225",
+      "variantes": [
+        "JONS"
+      ],
+      "candidaturas": [],
+      "termino": "FE de las JONS",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-226",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Partido Autónomos",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. Proclamada en Castellón. (C-119)"
+    },
+    {
+      "id": "TV-227",
+      "variantes": [
+        "Partido Comunista de los Trabajadores de Euskadi",
+        "Euskadiko Langileen Alderdi Komunista",
+        "Partit Comunista dels Treballadors de Catalunya",
+        "Partido Comunista dos Traballadores da Galiza"
+      ],
+      "candidaturas": [],
+      "termino": "Partido Comunista de los Trabajadores de España",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. Con sus marcas territoriales. (C-119)"
+    },
+    {
+      "id": "TV-228",
+      "variantes": [
+        "ELAK",
+        "PCTC",
+        "PCTG",
+        "PCTE/ELAK",
+        "ELAK/PCTE"
+      ],
+      "candidaturas": [],
+      "termino": "PCTE",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-229",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Feministas al Congreso",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-230",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "PFAC",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-231",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Partido Unionista Estado de España",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-232",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "PUEDE",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. Coincide con el verbo «puede». (C-119)"
+    },
+    {
+      "id": "TV-233",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Proyecto Alantre",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-234",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Partido Demócrata Social Jubilados Europeos",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-235",
+      "variantes": [
+        "PDSJE"
+      ],
+      "candidaturas": [],
+      "termino": "P.D.S.J.E.",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-236",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Acord de Progrés per Mallorca",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. Coalición al Senado. (C-119)"
+    },
+    {
+      "id": "TV-237",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Menorca al Senat",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. Coalición al Senado. (C-119)"
+    },
+    {
+      "id": "TV-238",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Eivissa al Senat",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. Coalición al Senado. (C-119)"
+    },
+    {
+      "id": "TV-239",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Formentera al Senat",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. Coalición al Senado. (C-119)"
+    },
+    {
+      "id": "TV-240",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Formentera Viva",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-241",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "FV",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. Dos letras: solo en botones, títulos y lemas, como las demás siglas de dos letras sin ficha. (C-119)"
+    },
+    {
+      "id": "TV-242",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Sa Unió de Formentera",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-243",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Alhora",
+      "tipo": "nombre",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. En catalán, adverbio corriente («a la vez»). (C-119)"
+    },
+    {
+      "id": "TV-244",
+      "variantes": [
+        "Nuevo Extremeñismo-Adelante Extremadura",
+        "Adelante Extremadura"
+      ],
+      "candidaturas": [],
+      "termino": "Nuevo Extremeñismo",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-245",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "NEX",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-246",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Eguzkilore",
+      "tipo": "nombre",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. En euskera, nombre corriente de una flor y amuleto. (C-119)"
+    },
+    {
+      "id": "TV-247",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Federación de los Independientes de Aragón",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-248",
+      "variantes": [
+        "Drago Canarias"
+      ],
+      "candidaturas": [],
+      "termino": "Partido Drago Canarias",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-249",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Liberación Canaria",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-250",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Partido Comunista del Pueblo Canario",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-251",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "PCPC",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-252",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Iniciativa por La Gomera",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. Candidatura al Senado. (C-119)"
+    },
+    {
+      "id": "TV-253",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "IxLG",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-254",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Agrupación Socialista Gomera",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. Candidatura al Senado. (C-119)"
+    },
+    {
+      "id": "TV-255",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "ASG",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-256",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Agrupación Herreña Independiente",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. Candidatura al Senado. (C-119)"
+    },
+    {
+      "id": "TV-257",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Asamblea Herreña",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. Candidatura al Senado. (C-119)"
+    },
+    {
+      "id": "TV-258",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Partido Humanista",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-259",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "PH",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. Dos letras; coincide con el pH. (C-119)"
+    },
+    {
+      "id": "TV-260",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Iustitia Europa",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-261",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "IE",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. Dos letras; coincide con la abreviatura «i. e.». (C-119)"
+    },
+    {
+      "id": "TV-262",
+      "variantes": [
+        "Unión Reformista Ciudadana"
+      ],
+      "candidaturas": [],
+      "termino": "Partido Nacionalista de Castilla y León",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-263",
+      "variantes": [
+        "PANCAL",
+        "URCI"
+      ],
+      "candidaturas": [],
+      "termino": "PANCAL-URCI",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-264",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Partido Regionalista del País Leonés",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-265",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "PREPAL",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-266",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Tercera Edad en Acción",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-267",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Alternativa Malagueña",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-268",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Valencia Unida",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-269",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Renacer Renaixer",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-270",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Agenda Valenciana",
+      "tipo": "nombre",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. Coincide con una expresión corriente. (C-119)"
+    },
+    {
+      "id": "TV-271",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Convergents",
+      "tipo": "nombre",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. En catalán, adjetivo corriente. (C-119)"
+    },
+    {
+      "id": "TV-272",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Teruel Existe",
+      "tipo": "nombre",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. (C-119)"
+    },
+    {
+      "id": "TV-273",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Soria ¡Ya!",
+      "tipo": "nombre",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Candidatura proclamada (BOE-A-2026-23103), sin ficha en data/. Sin la puntuación equivale a «Soria ya», expresión corriente. (C-119)"
+    },
+    {
+      "id": "TV-274",
+      "variantes": [
+        "F.I.A."
+      ],
+      "candidaturas": [],
+      "termino": "FIA",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Federación de los Independientes de Aragón; las dos grafías). Coincide con «fía», del verbo fiar. (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-275",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "P. Alantre",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Proyecto Alantre). (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-276",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "LIB",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Liberación Canaria). Coincide con la abreviatura «lib.» (libro, libra). (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-277",
+      "variantes": [
+        "DRG"
+      ],
+      "candidaturas": [],
+      "termino": "D.R.G",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Partido Drago Canarias). (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-278",
+      "variantes": [
+        "AHI"
+      ],
+      "candidaturas": [],
+      "termino": "A.H.I.",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Agrupación Herreña Independiente). Sin puntos coincide con «ahí». (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-279",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "SY",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Soria ¡Ya!). Dos letras, como «FO», «FV», «PH» e «IE». (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-280",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "CNV",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Convergents). (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-281",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "VLC",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Valencia Unida). Coincide con la abreviatura corriente de Valencia. (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-282",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "RRB",
+      "tipo": "sigla",
+      "alcance": "todo",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Renacer Renaixer). (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-283",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "3e",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Tercera Edad en Acción). Coincide con un ordinal abreviado («3e», tercero). (C-119, revisión de Codex del PR #39)"
+    },
+    {
+      "id": "TV-284",
+      "variantes": [],
+      "candidaturas": [],
+      "termino": "Sa Unió",
+      "tipo": "sigla",
+      "alcance": "principal",
+      "fuente": {
+        "titulo": "BOE n.º 273, de 3-nov-2026: candidaturas proclamadas al Congreso y al Senado (BOE-A-2026-23103)",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23103",
+        "fechaConsulta": "2026-12-02"
+      },
+      "nota": "Sigla del BOE de una candidatura proclamada sin ficha en data/ (Sa Unió de Formentera, al Senado). Coincide con «la unión» en catalán de las Islas. (C-119, cotejo de Claude tras la revisión de Codex del PR #39)"
     }
   ]
 }

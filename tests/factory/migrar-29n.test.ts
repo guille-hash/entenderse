@@ -1,5 +1,23 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ARCHIVOS_PERMITIDOS, leerCsv, migrar, sinNombres, validar, type Entrada } from '../../factory/migrar-29n.ts';
+import {
+  aplicarRevision,
+  aprobacionDe,
+  ARCHIVOS_PERMITIDOS,
+  comprobarResultado,
+  comprobarRevision,
+  generar,
+  huellaPaquete,
+  huellaTexto,
+  leerCsv,
+  migrar,
+  RUTA_APROBADA,
+  sinNombres,
+  validar,
+  type Entrada,
+} from '../../factory/migrar-29n.ts';
 
 // Migración del 29-N (C-103 y C-104) con un paquete inventado: la CI no tiene el repo
 // privado entenderse-fuentes, así que aquí se prueban las reglas, no los datos reales.
@@ -110,6 +128,208 @@ describe('migración del 29-N', () => {
     expect(sinNombres('Proposición no de Ley del Grupo Mixto (Sra. Nombre Apellido), votación 3')).toBe('Proposición no de Ley del Grupo Mixto, votación 3');
     expect(sinNombres('Intervención del Sr. Apellido en el pleno')).toBe('Intervención del [nombre omitido] en el pleno');
     expect(sinNombres('Sin nombres aquí.')).toBe('Sin nombres aquí.');
+  });
+
+  it('quita también los nombres sin tratamiento: actos, cargos, «según…», nombre y apellido, y párrafos (C-118)', () => {
+    // Todos los nombres son inventados.
+    expect(sinNombres('Según Portavoz Inventada la medida se revisará')).toBe('Según [nombre omitido] la medida se revisará');
+    expect(sinNombres('2025-03-13 · Rueda de prensa de Nombre Inventado después de su reunión con Otra Persona, primer párrafo')).toBe(
+      '2025-03-13 · Rueda de prensa después de su reunión, primer párrafo',
+    );
+    expect(sinNombres('Entrevista de AGENCIA a Persona Inventada, 13-11-2026')).toBe('Entrevista de AGENCIA, 13-11-2026');
+    expect(sinNombres('Resumen oficial de la entrevista a Inventado, PDF p. 2')).toBe('Resumen oficial de la entrevista, PDF p. 2');
+    expect(sinNombres('Para el candidato Inventado Apellido, la sanidad es un derecho')).toBe('Para el candidato [nombre omitido], la sanidad es un derecho');
+    expect(sinNombres('entre ells el President Inventat, i ha')).toBe('entre ells el President [nombre omitido], i ha');
+    expect(sinNombres('las muertes de Mikel Inventado y Germán Ficticio')).toBe('las muertes de [nombre omitido] y [nombre omitido]');
+    expect(sinNombres('párrafo que comienza «Inventada ha defendido una subida»')).toBe('párrafo que comienza «[nombre omitido] ha defendido una subida»');
+    // Lo que no es una persona se queda como está.
+    expect(sinNombres('párrafo que comienza «También ha criticado a las comunidades»')).toBe('párrafo que comienza «También ha criticado a las comunidades»');
+    for (const texto of ['según Eurostat', 'recuperar las ayudas Margarita Inventada', 'Instituto de Salud Carlos III', 'la Carta de Derechos Digitales de 2021', 'el Pilar Europeo de Derechos Sociales']) {
+      expect(sinNombres(texto)).toBe(texto);
+    }
+  });
+
+  it('reconoce partículas, apellidos sueltos tras «Gobierno de…» y víctimas, y respeta instituciones, lugares y medios (revisión del PR #27)', () => {
+    // Controles positivos, con nombres inventados.
+    expect(sinNombres('Según Aina de la Ribera Ficticia, el presupuesto cambia.')).toBe('Según [nombre omitido], el presupuesto cambia.');
+    expect(sinNombres('los salarios «provocados por el Gobierno de Inventádez» y la legislación laboral de Inventádez')).toBe(
+      'los salarios «provocados por el Gobierno de [nombre omitido]» y la legislación laboral de [nombre omitido]',
+    );
+    expect(sinNombres('la deriva del Gobierno de Ficticiez y la etapa de Inventádez')).toBe('la deriva del Gobierno de [nombre omitido] y la etapa de [nombre omitido]');
+    expect(sinNombres('localizar los restos de Federico Inventado Ficticio y de las demás víctimas')).toBe('localizar los restos de [nombre omitido] y de las demás víctimas');
+    expect(sinNombres('la herencia de la dictadura de Inventadísimo')).toBe('la herencia de la dictadura de [nombre omitido]');
+    // Controles negativos: instituciones, lugares, medios y nombres de programas.
+    for (const texto of [
+      'Según Naciones Unidas, el informe está listo.',
+      'Según Cruz Roja, la demanda crece.',
+      'Según El País, la cifra es menor.',
+      'Según Amnistía Internacional, hay retrasos.',
+      'el Gobierno de Canarias y los gobiernos de Cataluña',
+      'el Gobierno de España y el Gobierno de Castilla y León',
+      'la reforma de Estatuto pendiente y una política de Gobierno estable',
+      'la reforma del Código Penal y el mandato de Naciones Unidas',
+      'cerrar la Fundación Federico Inventado',
+      'las Becas Luisa de Inventada',
+    ]) {
+      expect(sinNombres(texto)).toBe(texto);
+    }
+  });
+
+  it('aplica la revisión privada de nombres por registro y campo, y falla sin dar el nombre si ya no hace falta', () => {
+    const archivos = { 'medidas.json': { medidas: [{ id: 'M-1', resumen: 'Recuperar los bienes de Inventado y su familia' }] } };
+    const revision = { paquete: 'huella-inventada', omitir: [{ archivo: 'medidas.json', id: 'M-1', campo: 'resumen', texto: 'Inventado' }] };
+    aplicarRevision(archivos, revision);
+    expect(archivos['medidas.json'].medidas[0]!.resumen).toBe('Recuperar los bienes de [nombre omitido] y su familia');
+    const mensajeDe = (accion: () => void) => {
+      try {
+        accion();
+      } catch (e) {
+        return (e as Error).message;
+      }
+      return '';
+    };
+    const yaAplicada = mensajeDe(() => aplicarRevision(archivos, revision));
+    expect(yaAplicada).toMatch(/ya no contiene/);
+    expect(yaAplicada).not.toContain('Inventado');
+    expect(mensajeDe(() => aplicarRevision(archivos, { paquete: 'huella-inventada', omitir: [{ archivo: 'medidas.json', id: 'M-2', campo: 'resumen', texto: 'Otro' }] }))).toMatch(/no encuentro medidas\.json M-2/);
+    aplicarRevision(archivos, undefined);
+  });
+
+  it('sin la revisión privada de nombres de esta versión del paquete no genera nada y no toca data/ (revisión del PR #28)', () => {
+    // Un repo y un paquete inventados en una carpeta temporal: nunca se escribe en el data/ real.
+    const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'entenderse-generar-'));
+    try {
+      const carpetaPaquete = path.join(raiz, 'manual29n');
+      const datos = path.join(carpetaPaquete, 'sintesis', 'paquete_datos');
+      fs.mkdirSync(datos, { recursive: true });
+      for (const a of ARCHIVOS_PERMITIDOS) fs.writeFileSync(path.join(datos, a), entrada.paquete[a]);
+      fs.mkdirSync(path.join(raiz, 'base/prototipo-29n/datos'), { recursive: true });
+      fs.writeFileSync(path.join(raiz, 'base/prototipo-29n/datos/opciones_01_20.json'), JSON.stringify(entrada.opciones));
+      fs.writeFileSync(path.join(raiz, 'base/prototipo-29n/datos/opciones_21_40.json'), '{}');
+      fs.mkdirSync(path.join(raiz, 'fuentes/resultados-29n'), { recursive: true });
+      fs.writeFileSync(path.join(raiz, 'fuentes/resultados-29n/congreso.csv'), entrada.congreso);
+      fs.writeFileSync(path.join(raiz, 'fuentes/resultados-29n/generales.csv'), entrada.generales);
+      fs.mkdirSync(path.join(raiz, 'data'));
+      const centinela = path.join(raiz, 'data', 'medidas.json');
+      fs.writeFileSync(centinela, 'sin tocar');
+      const rutaRevision = path.join(carpetaPaquete, 'revision-nombres.json');
+      const huella = huellaPaquete(entrada.paquete);
+      const seParaSinTocar = (motivo: RegExp) => {
+        expect(() => generar({ raiz, paquete: carpetaPaquete })).toThrow(motivo);
+        expect(fs.readFileSync(centinela, 'utf8')).toBe('sin tocar');
+        expect(fs.readdirSync(path.join(raiz, 'data'))).toEqual(['medidas.json']);
+        expect(fs.existsSync(path.join(raiz, 'factory', 'informes'))).toBe(false);
+      };
+      const aprobar = (a: unknown) => {
+        fs.mkdirSync(path.join(raiz, 'factory'), { recursive: true });
+        fs.writeFileSync(path.join(raiz, RUTA_APROBADA), JSON.stringify(a));
+      };
+      // Sin aprobación pública no se genera, aunque la revisión privada sea buena.
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [] }));
+      seParaSinTocar(/Falta la revisión aprobada/);
+      aprobar({ paquete: huella, lugares: 'nada' });
+      seParaSinTocar(/aprobada está mal formada/);
+      // El formato anterior (solo lugares, sin la huella del resultado) ya no vale.
+      aprobar({ paquete: huella, lugares: ['medidas.json M-1 resumen'] });
+      seParaSinTocar(/aprobada está mal formada/);
+      aprobar({ paquete: huella, lugares: { 'medidas.json M-1 resumen': 'no-es-una-huella' } });
+      seParaSinTocar(/aprobada está mal formada/);
+      aprobar({ paquete: 'huella-de-otro-paquete', lugares: {} });
+      seParaSinTocar(/aprobada .*otra versión del paquete/);
+      fs.rmSync(rutaRevision);
+      aprobar({ paquete: huella, lugares: {} });
+      seParaSinTocar(/Falta la revisión privada de nombres/);
+      fs.writeFileSync(rutaRevision, '{ esto no es JSON');
+      seParaSinTocar(/mal formada/);
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: 'nada' }));
+      seParaSinTocar(/mal formada/);
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [{ archivo: 'medidas.json', id: '', campo: 'resumen', texto: 'X' }] }));
+      seParaSinTocar(/mal formada/);
+      fs.writeFileSync(rutaRevision, JSON.stringify({ omitir: [] }));
+      seParaSinTocar(/mal formada/);
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: 'huella-de-otro-paquete', omitir: [] }));
+      seParaSinTocar(/otra versión del paquete/);
+      // Revisión de PR #28 (tercera ronda): una copia truncada conserva la huella, pero no las supresiones
+      // aprobadas. Pérdida parcial y total con un paquete que sí necesita dos; el destino queda intacto.
+      const dos = [
+        { archivo: 'medidas.json', id: 'M-1', campo: 'resumen', texto: 'Uno' },
+        { archivo: 'enunciados.json', id: 'AF001', campo: 'argumentos.enContra', texto: 'Dos' },
+      ];
+      const conHuella = (omitir: typeof dos) => ({ paquete: huella, lugares: Object.fromEntries(omitir.map((o) => [`${o.archivo} ${o.id} ${o.campo}`, 'a'.repeat(64)])) });
+      aprobar(conHuella(dos));
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: dos.slice(0, 1) }));
+      seParaSinTocar(/no coincide con la aprobada: 1 supresiones aprobadas que faltan \(enunciados\.json AF001 argumentos\.enContra\)/);
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [] }));
+      seParaSinTocar(/no coincide con la aprobada: 2 supresiones aprobadas que faltan/);
+      // Una supresión sin aprobar o repetida tampoco pasa; los mensajes nunca llevan el texto.
+      aprobar(conHuella(dos.slice(0, 1)));
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: dos }));
+      seParaSinTocar(/1 sin aprobar/);
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [dos[0], dos[0]] }));
+      seParaSinTocar(/lugares repetidos/);
+      try {
+        generar({ raiz, paquete: carpetaPaquete });
+      } catch (e) {
+        expect((e as Error).message).not.toMatch(/Uno|Dos/);
+      }
+      // Cuarta revisión del PR #28: la supresión aprobada se cambia por otra palabra del mismo campo, o se recorta
+      // una expresión de varias palabras. El lugar sigue siendo el aprobado, pero el campo resultante no.
+      const buena = { archivo: 'medidas.json', id: 'M-A-001', campo: 'resumen', texto: 'medida inventada' };
+      const conBuena = migrar({ ...entrada, revisionNombres: { paquete: huella, omitir: [buena] } }).archivos as Record<string, any>;
+      expect(conBuena['medidas.json'].medidas.find((m: { id: string }) => m.id === 'M-A-001').resumen).toBe('Una [nombre omitido].');
+      aprobar(aprobacionDe({ paquete: huella, omitir: [buena] }, conBuena));
+      for (const cambiada of ['Una', 'medida', 'inventada']) {
+        fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [{ ...buena, texto: cambiada }] }));
+        seParaSinTocar(/no coincide con el aprobado en 1 campos \(medidas\.json M-A-001 resumen\)/);
+        expect(() => generar({ raiz, paquete: carpetaPaquete, comprobar: true })).toThrow(/no coincide con el aprobado/);
+      }
+      // Con la revisión aprobada sí genera, y el campo escrito tiene la huella aprobada.
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [buena] }));
+      expect(generar({ raiz, paquete: carpetaPaquete }).escritos).toBeGreaterThan(0);
+      const escrita = JSON.parse(fs.readFileSync(centinela, 'utf8')).medidas.find((m: { id: string }) => m.id === 'M-A-001').resumen;
+      expect(huellaTexto(escrita)).toBe(JSON.parse(fs.readFileSync(path.join(raiz, RUTA_APROBADA), 'utf8')).lugares['medidas.json M-A-001 resumen']);
+      fs.writeFileSync(centinela, 'sin tocar');
+      for (const n of fs.readdirSync(path.join(raiz, 'data'))) if (n !== 'medidas.json') fs.rmSync(path.join(raiz, 'data', n));
+      fs.rmSync(path.join(raiz, 'factory', 'informes'), { recursive: true, force: true });
+      // Control positivo: un paquete cuya revisión aprobada está vacía sigue funcionando.
+      aprobar({ paquete: huella, lugares: {} });
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [] }));
+      expect(generar({ raiz, paquete: carpetaPaquete, comprobar: true }).distintos).toContain('medidas.json');
+      expect(fs.readFileSync(centinela, 'utf8')).toBe('sin tocar');
+      expect(generar({ raiz, paquete: carpetaPaquete }).escritos).toBeGreaterThan(0);
+      expect(fs.readFileSync(centinela, 'utf8')).not.toBe('sin tocar');
+      expect(generar({ raiz, paquete: carpetaPaquete, comprobar: true }).distintos).toEqual([]);
+    } finally {
+      fs.rmSync(raiz, { recursive: true, force: true });
+    }
+  });
+
+  it('el resultado aprobado se compara campo a campo y el error no da textos (cuarta revisión del PR #28)', () => {
+    const archivos = { 'medidas.json': { medidas: [{ id: 'M-1', resumen: 'Ficha Ámbar en el registro' }] } };
+    const revision = { paquete: 'h', omitir: [{ archivo: 'medidas.json', id: 'M-1', campo: 'resumen', texto: 'Ficha Ámbar' }] };
+    const buena = structuredClone(archivos);
+    aplicarRevision(buena, revision);
+    const aprobada = aprobacionDe(revision, buena);
+    expect(aprobada.lugares).toEqual({ 'medidas.json M-1 resumen': huellaTexto('[nombre omitido] en el registro') });
+    comprobarResultado(buena, aprobada);
+    const cambiada = structuredClone(archivos);
+    aplicarRevision(cambiada, { paquete: 'h', omitir: [{ ...revision.omitir[0]!, texto: 'Ficha' }] });
+    expect(cambiada['medidas.json'].medidas[0]!.resumen).toBe('[nombre omitido] Ámbar en el registro');
+    expect(() => comprobarResultado(cambiada, aprobada)).toThrow(/no coincide con el aprobado en 1 campos \(medidas\.json M-1 resumen\)/);
+    try {
+      comprobarResultado(cambiada, aprobada);
+    } catch (e) {
+      expect((e as Error).message).not.toMatch(/Ámbar|Ficha/);
+    }
+    expect(() => comprobarResultado(cambiada, { paquete: 'h', lugares: { 'medidas.json M-9 resumen': 'a'.repeat(64) } })).toThrow(/no encuentro medidas\.json M-9/);
+  });
+
+  it('la huella cambia con el paquete y la revisión se comprueba antes de usarla', () => {
+    const otro = { ...entrada.paquete, 'ejes.csv': `${entrada.paquete['ejes.csv']}\n` };
+    expect(huellaPaquete(otro)).not.toBe(huellaPaquete(entrada.paquete));
+    expect(huellaPaquete(entrada.paquete)).toBe(huellaPaquete({ ...entrada.paquete }));
+    expect(() => comprobarRevision(null, 'h')).toThrow(/mal formada/);
+    expect(comprobarRevision({ paquete: 'h', omitir: [] }, 'h')).toEqual({ paquete: 'h', omitir: [] });
   });
 
   it('es reproducible: mismas fuentes, mismos archivos', () => {

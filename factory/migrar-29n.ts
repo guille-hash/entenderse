@@ -10,10 +10,18 @@
  *   cobertura por candidatura en factory/informes/cobertura-29n.md.
  * - Reproducible: con las mismas fuentes, los mismos archivos. `--comprobar` no escribe y
  *   falla si data/ no coincide con lo que se generaría.
+ * - Sin la revisión privada de nombres de esta versión del paquete (manual29n/revision-nombres.json,
+ *   con su huella) y sin que lleve exactamente las supresiones aprobadas en público
+ *   (factory/revision-nombres.aprobada.json: huella, lugares y huella de cada campo resultante,
+ *   nunca textos), con cada campo exactamente como se aprobó, no genera nada
+ *   y no toca data/ (C-118).
  *
- * Uso: node factory/migrar-29n.ts [--paquete <carpeta manual29n>] [--comprobar]
- *      (por defecto, ENTENDERSE_FUENTES o ../entenderse-fuentes, y su carpeta manual29n)
+ * Uso: node factory/migrar-29n.ts [--paquete <carpeta manual29n>] [--comprobar | --huella | --aprobar]
+ *      (por defecto, ENTENDERSE_FUENTES o ../entenderse-fuentes, y su carpeta manual29n;
+ *      --huella escribe la huella del paquete, para la revisión de nombres;
+ *      --aprobar, tras revisarla a mano, deja su huella, sus lugares y la huella de cada campo resultante en la aprobación pública)
  */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -57,6 +65,18 @@ export interface Entrada {
   /** fuentes/resultados-29n/congreso.csv y generales.csv */
   congreso: string;
   generales: string;
+  /** Revisión manual privada de nombres (manual29n/revision-nombres.json en entenderse-fuentes), si existe. */
+  revisionNombres?: RevisionNombres;
+}
+
+/**
+ * Nombres que la heurística no reconoce, revisados a mano: por archivo, registro y campo. La lista vive en el
+ * repo privado, porque lleva los nombres; aquí solo se aplica, y falla si un registro ya no lo necesita.
+ */
+export interface RevisionNombres {
+  /** Huella del paquete revisado (`huellaPaquete`): si el paquete cambia, la revisión deja de valer. */
+  paquete: string;
+  omitir: { archivo: string; id: string; campo: string; texto: string }[];
 }
 
 /** Lector de CSV con comillas, BOM y finales CRLF. */
@@ -95,17 +115,140 @@ export function leerCsv(texto: string): Record<string, string>[] {
 }
 
 const idCandidatura = (id: string) => ID_CANDIDATURA[id] ?? id;
-/** Quita nombres de personas (p. ej., quien firma una iniciativa: «(Sra. …)»). Al repo público no pasa ningún nombre (D-025). */
+// ── Nombres de personas (D-025, C-118) ──
+// Al repo público no pasa ningún nombre de persona: ni en los textos propios (localizadores, títulos de fuentes),
+// que pierden la atribución, ni en las citas y los resúmenes, donde el nombre se cambia por «[nombre omitido]».
+// Es una heurística: reconoce tratamientos, cargos, actos atribuidos, «según…», nombres de pila con apellido,
+// apellidos sueltos tras «Gobierno de…» y párrafos que empiezan por una persona, y respeta instituciones, lugares
+// y medios. Lo que no reconoce se omite con la revisión privada (RevisionNombres). Las URL de las fuentes se
+// conservan. La prueba de datos exige que todo lo publicado ya haya pasado por aquí.
+const PALABRA = String.raw`\p{Lu}\p{Ll}[\p{L}'’-]*`;
+const NOMBRE = String.raw`${PALABRA}(?:\s+${PALABRA}){0,2}`;
+/** Partículas dentro de un nombre: «de», «del», «de la», «de los», «de las». */
+const PARTICULA = String.raw`(?:de\s+(?:la\s+|los\s+|las\s+)?|del\s+)`;
+/**
+ * Nombres de pila frecuentes: seguidos de un apellido señalan a una persona. Se quedan fuera los que abren
+ * nombres de lugar o de programa («San Vicente del…», «Marina Alta», «Soledad No Deseada», «Pilar Europeo…»).
+ */
+const PILA = [
+  'Abel', 'Ada', 'Adela', 'Adolfo', 'Adrián', 'Agustín', 'Aina', 'Ainhoa', 'Aitor', 'Alberto', 'Alejandro', 'Alfonso', 'Alfredo', 'Álvaro', 'Amaia', 'Ana',
+  'Ander', 'Andoni', 'Andrea', 'Andrés', 'Ángel', 'Ángela', 'Antoni', 'Antonia', 'Antonio', 'Arantza', 'Arnaldo', 'Arnau', 'Asier', 'Aurelio', 'Beatriz',
+  'Begoña', 'Borja', 'Bruno', 'Camilo', 'Carles', 'Carlos', 'Carme', 'Carmen', 'Carolina', 'Cayetana', 'Celia', 'Cristina', 'Daniel', 'David', 'Diego',
+  'Eduardo', 'Elena', 'Elisa', 'Emiliano', 'Emilio', 'Enrique', 'Ernest', 'Esther', 'Eugenio', 'Eva', 'Federico', 'Felipe', 'Fernando', 'Francesc',
+  'Francisco', 'Gabriel', 'Gemma', 'Gerardo', 'Germán', 'Gonzalo', 'Guillermo', 'Hugo', 'Ibon', 'Ignacio', 'Iker', 'Iñaki', 'Íñigo', 'Ione', 'Iratxe',
+  'Irene', 'Isabel', 'Itziar', 'Jaime', 'Jaume', 'Javier', 'Jesús', 'Joan', 'Joaquín', 'Jon', 'Jordi', 'Jorge', 'José', 'Josefa', 'Josep', 'Josu', 'Juan',
+  'Juana', 'Julia', 'Julio', 'Laia', 'Laura', 'Leire', 'Leonor', 'Lidia', 'Lluís', 'Lorena', 'Luis', 'Luisa', 'Macarena', 'Manuel', 'Manuela', 'Marcos',
+  'Margarita', 'María', 'Mariano', 'Mario', 'Marta', 'Mateo', 'Matías', 'Meritxell', 'Mertxe', 'Miguel', 'Mikel', 'Mireia', 'Miren', 'Míriam', 'Mónica',
+  'Montserrat', 'Nadia', 'Nerea', 'Néstor', 'Neus', 'Noelia', 'Núria', 'Nuria', 'Olga', 'Óscar', 'Oriol', 'Pablo', 'Patxi', 'Pau', 'Paula', 'Pedro',
+  'Pepa', 'Pere', 'Rafael', 'Ramiro', 'Ramón', 'Raquel', 'Ricardo', 'Roberto', 'Rocío', 'Rodrigo', 'Rubén', 'Samuel', 'Santiago', 'Sara', 'Sergio',
+  'Sílvia', 'Silvia', 'Sofía', 'Susana', 'Teresa', 'Tomás', 'Toni', 'Unai', 'Valentín', 'Víctor', 'Xabier', 'Xavier', 'Ximo', 'Xosé', 'Yolanda',
+];
+/** Comunidades, provincias, islas, ciudades, países y regiones: tras «Gobierno de…» o en «según…» no son personas. */
+const LUGARES = new Set([
+  'España', 'Andalucía', 'Aragón', 'Asturias', 'Baleares', 'Balears', 'Canarias', 'Cantabria', 'Castilla', 'Cataluña', 'Catalunya', 'Extremadura', 'Galicia',
+  'Galiza', 'Madrid', 'Murcia', 'Navarra', 'Nafarroa', 'Euskadi', 'Rioja', 'Valencia', 'València', 'Ceuta', 'Melilla', 'Álava', 'Araba', 'Albacete', 'Alicante',
+  'Alacant', 'Almería', 'Ávila', 'Badajoz', 'Barcelona', 'Bizkaia', 'Vizcaya', 'Burgos', 'Cáceres', 'Cádiz', 'Castellón', 'Castelló', 'Córdoba', 'Cuenca',
+  'Gipuzkoa', 'Guipúzcoa', 'Girona', 'Gerona', 'Granada', 'Guadalajara', 'Huelva', 'Huesca', 'Jaén', 'León', 'Lleida', 'Lérida', 'Lugo', 'Málaga', 'Ourense',
+  'Orense', 'Palencia', 'Pontevedra', 'Salamanca', 'Segovia', 'Sevilla', 'Soria', 'Tarragona', 'Teruel', 'Toledo', 'Valladolid', 'Zamora', 'Zaragoza', 'Coruña',
+  'Tenerife', 'Mallorca', 'Menorca', 'Ibiza', 'Eivissa', 'Formentera', 'Lanzarote', 'Fuerteventura', 'Bilbao', 'Vitoria', 'Gasteiz', 'Pamplona', 'Iruñea',
+  'Donostia', 'Vigo', 'Gijón', 'Oviedo', 'Santander', 'Logroño', 'Mérida', 'Europa', 'África', 'América', 'Asia', 'Oceanía', 'Iberoamérica', 'Francia',
+  'Portugal', 'Alemania', 'Italia', 'Marruecos', 'Argelia', 'Mauritania', 'Túnez', 'Libia', 'Egipto', 'Israel', 'Palestina', 'Gaza', 'Ucrania', 'Rusia',
+  'China', 'Japón', 'India', 'Irán', 'Irak', 'Siria', 'Turquía', 'Grecia', 'Polonia', 'Hungría', 'Rumanía', 'Suecia', 'Noruega', 'Finlandia', 'Dinamarca',
+  'Irlanda', 'Bélgica', 'Holanda', 'Austria', 'Suiza', 'Venezuela', 'Cuba', 'Argentina', 'Chile', 'Colombia', 'Perú', 'Bolivia', 'Ecuador', 'México',
+  'Brasil', 'Uruguay', 'Paraguay', 'Nicaragua', 'Honduras', 'Guatemala', 'Panamá', 'Canadá', 'Senegal', 'Níger', 'Malí', 'Nigeria', 'Sudán', 'Guinea',
+  'Gibraltar', 'Andorra', 'Sáhara',
+]);
+/** Palabras de instituciones, organismos y medios: una frase que las lleva no es una persona. */
+const INSTITUCION = new Set([
+  'Naciones', 'Unidas', 'Unión', 'Europea', 'Europeo', 'Comisión', 'Consejo', 'Parlamento', 'Tribunal', 'Banco', 'Fondo', 'Organización', 'Agencia',
+  'Oficina', 'Instituto', 'Institut', 'Defensor', 'Defensora', 'Cortes', 'Congreso', 'Senado', 'Gobierno', 'Ministerio', 'Junta', 'Generalitat', 'Xunta',
+  'Diputación', 'Cabildo', 'Ayuntamiento', 'Comunidad', 'Guardia', 'Policía', 'Fiscalía', 'Audiencia', 'Autoridad', 'Observatorio', 'Plataforma',
+  'Asociación', 'Confederación', 'Federación', 'Sindicato', 'Cámara', 'Colegio', 'Academia', 'Universidad', 'Fundación', 'Cruz', 'Roja', 'Cáritas', 'Iglesia',
+  'Conferencia', 'Estado', 'Administración', 'Servicio', 'Sistema', 'Red', 'Grupo', 'Foro', 'Consorcio', 'Corporación', 'Sociedad', 'Centro', 'Programa',
+  'Plan', 'Ley', 'Estrategia', 'Pacto', 'Acuerdo', 'Carta', 'Constitución', 'Estatuto', 'Código', 'Directiva', 'Reglamento', 'Informe', 'Encuesta',
+  'Estudio', 'Barómetro', 'Índice', 'Anuario', 'Memoria', 'Boletín', 'Mundial', 'Internacional', 'Nacional', 'General', 'Central', 'Social', 'Económico',
+  'Seguridad', 'Salud', 'Trabajo', 'Empleo', 'Estadística', 'Hacienda', 'Justicia', 'Defensa', 'Interior', 'Poder', 'Real', 'Formación', 'Garantía',
+  'Participación', 'Fiscal', 'Mar', 'Costas', 'Nación', 'Transición', 'Diario', 'Periódico', 'País', 'Mundo', 'Vanguardia', 'Confidencial', 'Razón',
+  'Público', 'Expansión', 'Cadena', 'Radio', 'Televisión', 'Prensa', 'International', 'Institute', 'Office', 'Agency', 'Bank', 'Fund', 'Council',
+  'Commission', 'Union', 'Organization', 'Foundation', 'University', 'Center', 'Centre', 'Forum', 'Network', 'Watch', 'Rights', 'Statistics', 'Monitor',
+  'Survey', 'Report', 'Times', 'Post', 'News', 'Press', 'Journal',
+]);
+/** Artículos que abren el nombre de un medio o de una institución («según El País»), no el de una persona. */
+const ARTICULOS = new Set(['El', 'La', 'Los', 'Las', 'Els', 'Les', 'O', 'A', 'Os', 'As']);
+const esInstitucion = (frase: string) => {
+  const palabras = frase.split(/[\s-]+/u).filter((p) => /^\p{Lu}/u.test(p));
+  return ARTICULOS.has(palabras[0] ?? '') || palabras.some((p) => INSTITUCION.has(p) || LUGARES.has(p));
+};
+const CARGO = String.raw`(?:[Pp]resident[ae]?|[Mm]inistr[oa]|[Cc]onseller[a]?|[Cc]onsejer[oa]|[Ll]ehendakari|[Aa]lcalde(?:sa)?|[Pp]ortavoz|[Ll]íder|[Ss]ecretari[oa] general|[Cc]andidat[oa]|[Dd]iputad[oa]|[Ss]enador[a]?|[Dd]elegad[oa]|[Oo]positor[a]?)`;
+const ACTO = String.raw`(?:[Rr]ueda de prensa|[Cc]omparecencia|[Cc]omunicado|[Ee]ntrevista(?: propia| de \p{Lu}{2,})?)`;
+/** Instituciones y programas con nombre de persona («ayudas Margarita Salas»): no se tocan. */
+const ENTIDAD = ['Ayudas', 'Becas', 'Beca', 'Premios', 'Premio', 'Programa', 'Plan', 'Ley', 'Fundación', 'Instituto', 'Hospital', 'Colegio', 'Centro', 'Aeropuerto', 'Calle', 'Avenida', 'Plaza', 'Universidad', 'Universitat', 'Biblioteca', 'Teatro', 'Museo', 'Estadio', 'Puerto', 'Parque', 'Cátedra', 'Escuela', 'Residencia', 'Estación', 'Paseo', 'Barrio', 'Contratos', 'Convocatoria']
+  .map((p) => `[${p[0]}${p[0]!.toLowerCase()}]${p.slice(1)}`)
+  .join('|');
+/** Palabras que abren un párrafo sin ser una persona («También ha criticado…»). */
+const COMUNES = new Set(['También', 'Además', 'Ayer', 'Hoy', 'Ahora', 'Este', 'Esta', 'Esto', 'Ese', 'Esa', 'Eso', 'Ello', 'Todo', 'Toda', 'Nadie', 'Nada', 'Cada', 'Quien', 'Nunca', 'Siempre', 'Así', 'Antes', 'Luego', 'Mientras', 'Aunque', 'Pero', 'Por', 'Para', 'Desde', 'Hasta', 'Tras', 'Durante', 'Cuando', 'Donde', 'Como', 'Ella', 'Ellos', 'Ellas', 'Nosotros', 'Usted', 'Ustedes', 'Se', 'Le', 'Lo', 'La', 'El', 'Los', 'Las', 'Un', 'Una', 'Su', 'Sus', 'Ya', 'No', 'Sí', 'Hay', 'Otro', 'Otra', 'Mucho', 'Mucha', 'Muchos', 'Muchas']);
+const OMITIDO = '[nombre omitido]';
+const RE_ACTO = new RegExp(String.raw`(?<!\p{L})(${ACTO})\s+(?:de|a)\s+${NOMBRE}`, 'gu');
+const RE_REUNION = new RegExp(String.raw`(?<!\p{L})(reunión|encuentro)\s+con\s+${NOMBRE}`, 'gu');
+const RE_CARGO = new RegExp(String.raw`(?<!\p{L})((?:el|la|del|al|els|les)\s+${CARGO})\s+${NOMBRE}`, 'gu');
+const RE_SEGUN = new RegExp(String.raw`(?<!\p{L})([Ss]egún)\s+(${PALABRA}(?:\s+${PARTICULA}?${PALABRA}){1,3})`, 'gu');
+const RE_PILA = new RegExp(String.raw`(?<!(?:${ENTIDAD})\s)(?<!\p{L})(?:${PILA.join('|')})(?!\p{L})(?:\s+${PARTICULA}?${PALABRA}){1,3}(?:\s+[IVX]+(?!\p{L}))?`, 'gu');
+/** Apellido suelto tras un gobierno, una etapa o una ley atribuida a alguien («el Gobierno de Apellido»). */
+const RE_GOBIERNO = new RegExp(
+  String.raw`(?<!\p{L})((?:[Gg]obiernos?|[Ee]jecutivo|[Ll]egislación(?: laboral)?|[Rr]eformas?(?: laborale?s?)?|[Ee]tapa|[Ee]ra|[Mm]andato|[Pp]residencia|[Rr]égimen|[Dd]ictadura)\s+(?:de|del))\s+(${PALABRA})(?![\p{L}'’-])(?!\s+${PARTICULA}?\p{Lu})`,
+  'gu',
+);
+const RE_PARRAFO = new RegExp(String.raw`«(${NOMBRE})(?=\s+(?:ha|han|había)\s+\p{Ll}+(?:do|da|to|cho)(?!\p{L}))`, 'gu');
+
+/** Quita nombres de personas de un texto que va al repo público (D-025). */
 export const sinNombres = (texto: string) =>
   texto
     .replace(/\s*\((?:Sr|Sra|Señor|Señora|D|Dña)\.?\s[^)]*\)/gu, '')
-    .replace(/\b(?:Sr|Sra|Señor|Señora)\.?\s+[A-ZÁÉÍÓÚÑ][\p{L}-]*(?:\s+[A-ZÁÉÍÓÚÑ][\p{L}-]*)*/gu, '[nombre omitido]');
+    .replace(/\b(?:Sr|Sra|Señor|Señora)\.?\s+[A-ZÁÉÍÓÚÑ][\p{L}-]*(?:\s+[A-ZÁÉÍÓÚÑ][\p{L}-]*)*/gu, OMITIDO)
+    .replace(RE_ACTO, '$1')
+    .replace(RE_REUNION, '$1')
+    .replace(RE_CARGO, `$1 ${OMITIDO}`)
+    .replace(RE_SEGUN, (m, segun: string, frase: string) => (esInstitucion(frase) ? m : `${segun} ${OMITIDO}`))
+    .replace(RE_PILA, OMITIDO)
+    .replace(RE_GOBIERNO, (m, previo: string, palabra: string) => (LUGARES.has(palabra) || INSTITUCION.has(palabra) ? m : `${previo} ${OMITIDO}`))
+    .replace(RE_PARRAFO, (m, n: string) => (COMUNES.has(n.split(/\s+/)[0]!) ? m : `«${OMITIDO}`));
+
+/** Localiza un campo («a.b») de un registro por archivo e id; falla sin dar textos si el registro no existe. */
+function campoDe(archivos: Record<string, unknown>, lugar: { archivo: string; id: string; campo: string }) {
+  const contenido = archivos[lugar.archivo];
+  const listas = contenido && typeof contenido === 'object' ? Object.values(contenido).filter((v): v is Record<string, unknown>[] => Array.isArray(v)) : [];
+  const registro = listas.flat().find((x) => x && typeof x === 'object' && x.id === lugar.id);
+  if (!registro) throw new Error(`Revisión de nombres: no encuentro ${lugar.archivo} ${lugar.id}.`);
+  const claves = lugar.campo.split('.');
+  let padre: Record<string, unknown> | undefined = registro;
+  for (const c of claves.slice(0, -1)) padre = padre?.[c] as Record<string, unknown> | undefined;
+  const ultima = claves.at(-1)!;
+  return { padre, ultima, valor: padre?.[ultima] };
+}
+const escaparRegExp = (texto: string) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/**
+ * Aplica la revisión privada de nombres: en cada registro y campo señalado, el texto pasa a «[nombre omitido]».
+ * Falla si el registro no existe o ya no contiene el texto, para que la lista no se quede vieja. Los mensajes
+ * de error dan el archivo, el registro y el campo, nunca el nombre.
+ */
+export function aplicarRevision(archivos: Record<string, unknown>, revision: RevisionNombres | undefined) {
+  for (const r of revision?.omitir ?? []) {
+    const { padre, ultima, valor } = campoDe(archivos, r);
+    const patron = new RegExp(`(?<![\\p{L}\\p{N}])${escaparRegExp(r.texto)}(?![\\p{L}\\p{N}])`, 'gu');
+    if (!padre || typeof valor !== 'string' || !patron.test(valor)) {
+      throw new Error(`Revisión de nombres: ${r.archivo} ${r.id} ${r.campo} ya no contiene el texto que hay que omitir.`);
+    }
+    padre[ultima] = valor.replace(patron, OMITIDO);
+  }
+}
 const fechaValida = (f: string) => /^\d{4}-\d{2}-\d{2}$/.test(f);
 const recortar = (texto: string, maximo: number, avisos: { recortes: number }) => {
   if (texto.length <= maximo) return texto;
   avisos.recortes += 1;
   return `${texto.slice(0, maximo - 1).trimEnd()}…`;
 };
+/** Texto libre que va al repo público: sin nombres de personas y dentro del máximo del contrato. */
+const publico = (texto: string, maximo: number, avisos: { recortes: number }) => recortar(sinNombres(texto), maximo, avisos);
 const tipoFuente = (tipo: string): Fuente['tipo'] =>
   tipo.includes('organismo') ? 'oficial' : tipo.includes('candidatura') ? 'programa' : tipo.includes('académico') ? 'estudio' : tipo.includes('medio') ? 'prensa' : 'otra';
 
@@ -146,7 +289,7 @@ export function migrar(entrada: Entrada): Salida {
     if (!p.url || !fechaValida(p.fecha_consulta ?? '') || !p.documento_id) continue;
     const id = `F-${p.documento_id.toUpperCase()}`;
     if (!porUrl.has(p.url)) porUrl.set(p.url, id);
-    fuentes.set(id, { id, titulo: `Programa electoral de ${p.candidatura}: «${p.titulo}»`, tipo: 'programa', url: p.url, fechaConsulta: p.fecha_consulta as string, ...(p.sha256 ? { sha256: p.sha256 } : {}) });
+    fuentes.set(id, { id, titulo: sinNombres(`Programa electoral de ${p.candidatura}: «${p.titulo}»`), tipo: 'programa', url: p.url, fechaConsulta: p.fecha_consulta as string, ...(p.sha256 ? { sha256: p.sha256 } : {}) });
     programasPendientes.push([idCandidatura(p.candidatura as string), p.url, id]);
   }
   const usarFuente = (url: string | undefined): string | undefined => {
@@ -156,7 +299,7 @@ export function migrar(entrada: Entrada): Salida {
     if (!fuentes.has(id)) {
       const f = fuentesCsv.get(id);
       if (!f) return undefined;
-      fuentes.set(id, { id, titulo: recortar(f.titulo as string, 1000, avisos), tipo: tipoFuente(f.tipo ?? ''), url: f.url as string, fechaConsulta: f.fecha_consulta as string });
+      fuentes.set(id, { id, titulo: publico(f.titulo as string, 1000, avisos), tipo: tipoFuente(f.tipo ?? ''), url: f.url as string, fechaConsulta: f.fecha_consulta as string });
     }
     return id;
   };
@@ -168,7 +311,7 @@ export function migrar(entrada: Entrada): Salida {
   }
   for (const r of Object.values(generales)) {
     if (r.fuente_id && r.fuente_url && !fuentes.has(r.fuente_id)) {
-      fuentes.set(r.fuente_id, { id: r.fuente_id, titulo: r.fuente_titulo as string, tipo: 'oficial', url: r.fuente_url, fechaConsulta: r.fecha_consulta as string });
+      fuentes.set(r.fuente_id, { id: r.fuente_id, titulo: sinNombres(r.fuente_titulo as string), tipo: 'oficial', url: r.fuente_url, fechaConsulta: r.fecha_consulta as string });
     }
   }
 
@@ -176,9 +319,9 @@ export function migrar(entrada: Entrada): Salida {
   const afirmaciones = csv('afirmaciones.csv');
   const ejes = csv('ejes.csv').map((e) => ({
     id: e.eje_id as string,
-    nombre: e.nombre as string,
-    definicion: e.definicion as string,
-    polos: { menos2: { etiqueta: e.polo_menos2 as string, ancla: e.ancla_menos2 as string }, mas2: { etiqueta: e.polo_mas2 as string, ancla: e.ancla_mas2 as string } },
+    nombre: sinNombres(e.nombre as string),
+    definicion: sinNombres(e.definicion as string),
+    polos: { menos2: { etiqueta: sinNombres(e.polo_menos2 as string), ancla: sinNombres(e.ancla_menos2 as string) }, mas2: { etiqueta: sinNombres(e.polo_mas2 as string), ancla: sinNombres(e.ancla_mas2 as string) } },
     ancla0: e.ancla_0 as string,
     procedencia: pendiente(['codebook v1 del manual del 29-N: Claude y Codex']),
     uso: EJES_COMPARABLES.has(e.eje_id as string) ? 'comparable' : 'personal',
@@ -186,9 +329,9 @@ export function migrar(entrada: Entrada): Salida {
   }));
   const temasCsv = csv('dimensiones_y_prioridades.csv').filter((t) => /^T\d{2}$/.test(t.dimension ?? ''));
   const ejesDeTema = (tema: string) => [...new Set(afirmaciones.filter((a) => a.dimension_tematica === tema).map((a) => a.eje_id as string))].sort();
-  const temas = temasCsv.map((t) => ({ id: t.dimension as string, nombre: t.nombre as string, bloqueId: `B${(t.dimension as string).slice(1)}`, ejes: ejesDeTema(t.dimension as string) }));
+  const temas = temasCsv.map((t) => ({ id: t.dimension as string, nombre: sinNombres(t.nombre as string), bloqueId: `B${(t.dimension as string).slice(1)}`, ejes: ejesDeTema(t.dimension as string) }));
   // Un bloque por tema: agruparlos es una decisión de diseño que queda para C-201.
-  const bloques = temasCsv.map((t) => ({ id: `B${(t.dimension as string).slice(1)}`, nombre: t.nombre as string }));
+  const bloques = temasCsv.map((t) => ({ id: `B${(t.dimension as string).slice(1)}`, nombre: sinNombres(t.nombre as string) }));
 
   // ── Candidaturas y legislatura ──
   const posicionesCsv = csv('posiciones.csv');
@@ -241,7 +384,7 @@ export function migrar(entrada: Entrada): Salida {
     const razonadas = numero ? entrada.opciones[String(numero)] : undefined;
     const e: Enunciado = {
       id: a.afirmacion_id as string,
-      texto: a.texto as string,
+      texto: sinNombres(a.texto as string),
       temaId: a.dimension_tematica as string,
       ejeId: a.eje_id as string,
       direccion: Number(a.direccion) === -1 ? -1 : 1,
@@ -249,11 +392,11 @@ export function migrar(entrada: Entrada): Salida {
       fuentes: [{ fuenteId: 'F-MANUAL-29N', localizador: 'afirmaciones.csv' }],
       procedencia: pendiente(['manual del 29-N: Claude y Codex']),
     };
-    if (a.explicacion_neutral) e.explicacion = recortar(a.explicacion_neutral, 2000, avisos);
-    if (a.argumento_a_favor && a.argumento_en_contra) e.argumentos = { aFavor: recortar(a.argumento_a_favor, 2000, avisos), enContra: recortar(a.argumento_en_contra, 2000, avisos) };
+    if (a.explicacion_neutral) e.explicacion = publico(a.explicacion_neutral, 2000, avisos);
+    if (a.argumento_a_favor && a.argumento_en_contra) e.argumentos = { aFavor: publico(a.argumento_a_favor, 2000, avisos), enContra: publico(a.argumento_en_contra, 2000, avisos) };
     if (numero) e.test29n = { numero };
-    if (razonadas?.contexto) e.contexto = recortar(razonadas.contexto, 1000, avisos);
-    if (razonadas?.opciones?.length) e.opcionesRazonadas = razonadas.opciones.map((o) => ({ valor: o.v, texto: recortar(o.texto, 600, avisos) }));
+    if (razonadas?.contexto) e.contexto = publico(razonadas.contexto, 1000, avisos);
+    if (razonadas?.opciones?.length) e.opcionesRazonadas = razonadas.opciones.map((o) => ({ valor: o.v, texto: publico(o.texto, 600, avisos) }));
     return e;
   });
 
@@ -274,7 +417,7 @@ export function migrar(entrada: Entrada): Salida {
       valor: Number(p.posicion_final),
       margen: MARGEN[confianza],
       confianza,
-      cita: { fuenteId, ...(p.pagina ? { localizador: recortar(sinNombres(p.pagina), 500, avisos) } : {}), ...(p.cita ? { cita: recortar(sinNombres(p.cita), 1000, avisos) } : {}) },
+      cita: { fuenteId, ...(p.pagina ? { localizador: publico(p.pagina, 500, avisos) } : {}), ...(p.cita ? { cita: publico(p.cita, 1000, avisos) } : {}) },
       procedencia: pendiente(MODELOS[p.modelos_sostienen_final ?? 'ninguno'] ?? MODELOS.ninguno),
     });
   }
@@ -297,14 +440,14 @@ export function migrar(entrada: Entrada): Salida {
       candidaturaId: idCandidatura(m.candidatura as string),
       temaId: m.dimension_sintesis as string,
       tipo: TIPOS[m.tipo ?? ''] ?? 'medida',
-      resumen: recortar(m.resumen as string, 2000, avisos),
+      resumen: publico(m.resumen as string, 2000, avisos),
       cita: { fuenteId, ...(m.pagina ? { localizador: `p. ${m.pagina}` } : {}) },
       procedencia: pendiente(),
     };
-    if (m.instrumento) medida.instrumento = recortar(m.instrumento, 200, avisos);
-    if (m.calendario) medida.calendario = recortar(m.calendario, 500, avisos);
-    if (m.coste_declarado) medida.coste = recortar(m.coste_declarado, 500, avisos);
-    if (m.financiacion_declarada) medida.financiacion = recortar(m.financiacion_declarada, 1000, avisos);
+    if (m.instrumento) medida.instrumento = publico(m.instrumento, 200, avisos);
+    if (m.calendario) medida.calendario = publico(m.calendario, 500, avisos);
+    if (m.coste_declarado) medida.coste = publico(m.coste_declarado, 500, avisos);
+    if (m.financiacion_declarada) medida.financiacion = publico(m.financiacion_declarada, 1000, avisos);
     medidas.push(medida);
   }
 
@@ -321,6 +464,7 @@ export function migrar(entrada: Entrada): Salida {
     'fuentes.json': { meta: meta('fuentes', fechaResultados), fuentes: [...fuentes.values()].sort(porId) },
     'legislatura.json': legislatura,
   };
+  aplicarRevision(archivos, entrada.revisionNombres);
   return { archivos, informe: informe(archivos, avisos) };
 }
 
@@ -381,44 +525,238 @@ export function validar(archivos: Record<string, unknown>): void {
   if (problemas.length) throw new Error(`La migración no cumple el contrato:\n${problemas.slice(0, 30).join('\n')}`);
 }
 
+// ── Generación ──
+/** Lee los archivos permitidos del paquete privado (carpeta manual29n). */
+export function leerPaquete(paquete: string): Record<ArchivoPaquete, string> {
+  const datos = path.join(paquete, 'sintesis', 'paquete_datos');
+  if (!fs.existsSync(datos)) throw new Error(`No encuentro el paquete del manual en ${datos} (repo privado entenderse-fuentes, D-025).`);
+  return Object.fromEntries(ARCHIVOS_PERMITIDOS.map((a) => [a, fs.readFileSync(path.join(datos, a), 'utf8')])) as Record<ArchivoPaquete, string>;
+}
+
+/** Huella del paquete: sha256 de los archivos permitidos, en orden. La revisión de nombres declara la que revisó. */
+export function huellaPaquete(paquete: Readonly<Record<ArchivoPaquete, string>>): string {
+  const huella = createHash('sha256');
+  for (const a of ARCHIVOS_PERMITIDOS) huella.update(`${a}\n${paquete[a] ?? ''}\n`);
+  return huella.digest('hex');
+}
+
+/**
+ * Lo aprobado en público de la revisión privada (factory/revision-nombres.aprobada.json): la huella del paquete
+ * revisado y, por cada supresión, su lugar (archivo, registro y campo) con la huella sha256 del campo público
+ * ya suprimido, nunca el texto omitido. El campo resultante está en data/, así que nada de esto revela nada:
+ * el lugar impide que una copia truncada de la revisión pase, y la huella del resultado, que una supresión
+ * cambiada por otra palabra del mismo campo deje el nombre (cuarta revisión del PR #28). Cualquiera puede
+ * comprobar la huella contra data/ sin el paquete privado (tests/datos/contrato.test.ts).
+ */
+export interface RevisionAprobada {
+  paquete: string;
+  /** «archivo id campo» → sha256 del campo tal como queda en data/. */
+  lugares: Record<string, string>;
+}
+
+/** sha256 de un texto, en hexadecimal. */
+export const huellaTexto = (texto: string) => createHash('sha256').update(texto, 'utf8').digest('hex');
+
+/** Lugar «archivo id campo» a sus partes. */
+const partesDe = (lugar: string) => {
+  const [archivo = '', id = '', campo = ''] = lugar.split(' ');
+  return { archivo, id, campo };
+};
+
+/** Huella del campo de un lugar en unos archivos ya generados; undefined si el campo no es un texto. */
+export function huellaCampo(archivos: Record<string, unknown>, lugar: string): string | undefined {
+  const { valor } = campoDe(archivos, partesDe(lugar));
+  return typeof valor === 'string' ? huellaTexto(valor) : undefined;
+}
+
+/** Lugar de una supresión: «archivo id campo». */
+export const lugarDe = (o: { archivo: string; id: string; campo: string }) => `${o.archivo} ${o.id} ${o.campo}`;
+
+/**
+ * Lo que se aprueba en público de una revisión privada: su huella y sus lugares, ordenados, con la huella del
+ * campo resultante en los archivos ya generados con esa revisión.
+ */
+export function aprobacionDe(revision: RevisionNombres, archivos: Record<string, unknown>): RevisionAprobada {
+  const lugares: Record<string, string> = {};
+  for (const lugar of revision.omitir.map(lugarDe).sort()) {
+    const huella = huellaCampo(archivos, lugar);
+    if (!huella) throw new Error(`Revisión de nombres: ${lugar} no es un texto.`);
+    lugares[lugar] = huella;
+  }
+  return { paquete: revision.paquete, lugares };
+}
+
+/**
+ * Comprueba, antes de escribir nada, que cada campo aprobado sale exactamente como se aprobó. Una supresión
+ * cambiada por otra palabra del mismo campo, o recortada, da otro texto y para la generación. El mensaje da el
+ * lugar, nunca el texto.
+ */
+export function comprobarResultado(archivos: Record<string, unknown>, aprobada: RevisionAprobada) {
+  const distintos = Object.entries(aprobada.lugares)
+    .filter(([lugar, huella]) => huellaCampo(archivos, lugar) !== huella)
+    .map(([lugar]) => lugar);
+  if (distintos.length) {
+    throw new Error(`El resultado de la revisión de nombres no coincide con el aprobado en ${distintos.length} campos (${distintos.join('; ')}): revisa la privada y apruébala de nuevo (--aprobar).`);
+  }
+}
+
+/**
+ * Comprueba la revisión privada antes de usarla: su forma, que sea de esta versión del paquete y, si se da la
+ * aprobación pública, que lleve exactamente sus supresiones (ni una menos, ni una sin aprobar).
+ */
+export function comprobarRevision(revision: unknown, huella: string, aprobada?: RevisionAprobada): RevisionNombres {
+  const r = revision as Partial<RevisionNombres> | null;
+  const entradaValida = (o: unknown) =>
+    !!o && typeof o === 'object' && ['archivo', 'id', 'campo', 'texto'].every((k) => typeof (o as Record<string, unknown>)[k] === 'string' && (o as Record<string, string>)[k] !== '');
+  if (!r || typeof r !== 'object' || typeof r.paquete !== 'string' || !Array.isArray(r.omitir) || !r.omitir.every(entradaValida)) {
+    throw new Error('La revisión privada de nombres está mal formada: hace falta {paquete, omitir: [{archivo, id, campo, texto}]}.');
+  }
+  if (r.paquete !== huella) throw new Error('La revisión privada de nombres es de otra versión del paquete: revísala y actualiza su huella (--huella).');
+  if (aprobada) {
+    if (aprobada.paquete !== huella) throw new Error('La revisión aprobada (factory/revision-nombres.aprobada.json) es de otra versión del paquete: revisa la privada y apruébala de nuevo (--aprobar).');
+    const tiene = new Set(r.omitir.map(lugarDe));
+    const aprobados = Object.keys(aprobada.lugares);
+    const faltan = aprobados.filter((l) => !tiene.has(l));
+    const sobran = [...tiene].filter((l) => !aprobados.includes(l));
+    if (faltan.length || sobran.length || tiene.size !== r.omitir.length) {
+      throw new Error(
+        `La revisión privada de nombres no coincide con la aprobada: ${faltan.length} supresiones aprobadas que faltan${faltan.length ? ` (${faltan.join('; ')})` : ''}, ${sobran.length} sin aprobar${sobran.length ? ` (${sobran.join('; ')})` : ''}${tiene.size !== r.omitir.length ? ', y lugares repetidos' : ''}.`,
+      );
+    }
+  }
+  return r as RevisionNombres;
+}
+
+/** Lee y comprueba la aprobación pública de la revisión; sin ella no se genera nada. */
+export function leerAprobada(raiz: string): RevisionAprobada {
+  const ruta = path.join(raiz, RUTA_APROBADA);
+  if (!fs.existsSync(ruta)) throw new Error(`Falta la revisión aprobada (${RUTA_APROBADA}): sin ella no se genera data/ (C-118).`);
+  let a: Partial<RevisionAprobada>;
+  try {
+    a = JSON.parse(fs.readFileSync(ruta, 'utf8'));
+  } catch {
+    throw new Error('La revisión aprobada está mal formada: no es un JSON válido.');
+  }
+  const lugares = a?.lugares;
+  const lugarValido = (l: string) => l.split(' ').length === 3 && !l.split(' ').includes('');
+  if (
+    !a ||
+    typeof a.paquete !== 'string' ||
+    !lugares ||
+    typeof lugares !== 'object' ||
+    Array.isArray(lugares) ||
+    !Object.entries(lugares).every(([l, h]) => lugarValido(l) && typeof h === 'string' && /^[0-9a-f]{64}$/.test(h))
+  ) {
+    throw new Error('La revisión aprobada está mal formada: hace falta {paquete, lugares: {"archivo id campo": "sha256 del campo resultante"}}.');
+  }
+  return a as RevisionAprobada;
+}
+
+/** Ruta, desde la raíz del repo, de la aprobación pública de la revisión privada de nombres. */
+export const RUTA_APROBADA = 'factory/revision-nombres.aprobada.json';
+
+export interface OpcionesGenerar {
+  /** Raíz del repo: de ella se leen las opciones y los resultados, y en su data/ se escribe. */
+  raiz: string;
+  /** Carpeta manual29n del repo privado. */
+  paquete: string;
+  /** No escribe: devuelve lo que no coincide con lo que hay. */
+  comprobar?: boolean;
+}
+
+/** Lee la revisión privada, la comprueba (contra la aprobada si se da) y migra el paquete, sin escribir nada. */
+function preparar(raiz: string, paquete: string, aprobada?: RevisionAprobada): { salida: Salida; revision: RevisionNombres } {
+  const archivosPaquete = leerPaquete(paquete);
+  const rutaRevision = path.join(paquete, 'revision-nombres.json');
+  if (!fs.existsSync(rutaRevision)) throw new Error('Falta la revisión privada de nombres (manual29n/revision-nombres.json): sin ella no se genera data/ (C-118).');
+  let bruta: unknown;
+  try {
+    bruta = JSON.parse(fs.readFileSync(rutaRevision, 'utf8'));
+  } catch {
+    throw new Error('La revisión privada de nombres está mal formada: no es un JSON válido.');
+  }
+  const revision = comprobarRevision(bruta, huellaPaquete(archivosPaquete), aprobada);
+  const leer = (ruta: string) => fs.readFileSync(ruta, 'utf8');
+  const salida = migrar({
+    paquete: archivosPaquete,
+    opciones: {
+      ...JSON.parse(leer(path.join(raiz, 'base/prototipo-29n/datos/opciones_01_20.json'))),
+      ...JSON.parse(leer(path.join(raiz, 'base/prototipo-29n/datos/opciones_21_40.json'))),
+    },
+    congreso: leer(path.join(raiz, 'fuentes/resultados-29n/congreso.csv')),
+    generales: leer(path.join(raiz, 'fuentes/resultados-29n/generales.csv')),
+    revisionNombres: revision,
+  });
+  validar(salida.archivos);
+  return { salida, revision };
+}
+
+/**
+ * Aprueba en público la revisión privada tal como está: su huella, sus lugares y la huella de cada campo
+ * resultante. Solo tras revisar a mano la lista privada.
+ */
+export function aprobar(raiz: string, paquete: string): RevisionAprobada {
+  const { salida, revision } = preparar(raiz, paquete);
+  const aprobada = aprobacionDe(revision, salida.archivos);
+  fs.mkdirSync(path.join(raiz, path.dirname(RUTA_APROBADA)), { recursive: true });
+  fs.writeFileSync(path.join(raiz, RUTA_APROBADA), `${JSON.stringify(aprobada, null, 2)}\n`);
+  return aprobada;
+}
+
+/**
+ * Genera data/ desde el paquete privado. Antes de escribir nada exige la revisión privada de nombres de esta
+ * versión del paquete, con exactamente las supresiones aprobadas en factory/revision-nombres.aprobada.json: si
+ * falta, está mal formada, es de otra versión o le falta o sobra una supresión, se para sin tocar los destinos.
+ * Tampoco escribe si algún campo aprobado no sale exactamente con la huella aprobada.
+ */
+export function generar({ raiz, paquete, comprobar = false }: OpcionesGenerar): { distintos: string[]; escritos: number } {
+  const aprobada = leerAprobada(raiz);
+  const { salida } = preparar(raiz, paquete, aprobada);
+  comprobarResultado(salida.archivos, aprobada);
+  const leer = (ruta: string) => fs.readFileSync(ruta, 'utf8');
+  const destino = (nombre: string) => path.join(raiz, 'data', nombre);
+  const texto = (d: unknown) => `${JSON.stringify(d, null, 2)}\n`;
+  const rutaInforme = path.join(raiz, 'factory/informes/cobertura-29n.md');
+  if (comprobar) {
+    const distintos = Object.entries(salida.archivos)
+      .filter(([n, d]) => !fs.existsSync(destino(n)) || leer(destino(n)) !== texto(d))
+      .map(([n]) => n);
+    if (!fs.existsSync(rutaInforme) || leer(rutaInforme) !== salida.informe) distintos.push('factory/informes/cobertura-29n.md');
+    return { distintos, escritos: 0 };
+  }
+  fs.mkdirSync(path.join(raiz, 'data'), { recursive: true });
+  for (const [nombre, d] of Object.entries(salida.archivos)) fs.writeFileSync(destino(nombre), texto(d));
+  fs.mkdirSync(path.dirname(rutaInforme), { recursive: true });
+  fs.writeFileSync(rutaInforme, salida.informe);
+  return { distintos: [], escritos: Object.keys(salida.archivos).length };
+}
+
 // ── Ejecución ──
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const args = process.argv.slice(2);
   const i = args.indexOf('--paquete');
   const paquete = path.resolve(i >= 0 ? (args[i + 1] as string) : path.join(process.env.ENTENDERSE_FUENTES ?? path.join(RAIZ, '..', 'entenderse-fuentes'), 'manual29n'));
-  const datos = path.join(paquete, 'sintesis', 'paquete_datos');
-  if (!fs.existsSync(datos)) {
-    console.error(`No encuentro el paquete del manual en ${datos} (repo privado entenderse-fuentes, D-025).`);
-    process.exit(1);
-  }
-  const leer = (ruta: string) => fs.readFileSync(ruta, 'utf8');
-  const opciones = {
-    ...JSON.parse(leer(path.join(RAIZ, 'base/prototipo-29n/datos/opciones_01_20.json'))),
-    ...JSON.parse(leer(path.join(RAIZ, 'base/prototipo-29n/datos/opciones_21_40.json'))),
-  };
-  const salida = migrar({
-    paquete: Object.fromEntries(ARCHIVOS_PERMITIDOS.map((a) => [a, leer(path.join(datos, a))])) as Record<ArchivoPaquete, string>,
-    opciones,
-    congreso: leer(path.join(RAIZ, 'fuentes/resultados-29n/congreso.csv')),
-    generales: leer(path.join(RAIZ, 'fuentes/resultados-29n/generales.csv')),
-  });
-  validar(salida.archivos);
-  const destino = (nombre: string) => path.join(RAIZ, 'data', nombre);
-  const texto = (datos: unknown) => `${JSON.stringify(datos, null, 2)}\n`;
-  const rutaInforme = path.join(RAIZ, 'factory/informes/cobertura-29n.md');
-  if (args.includes('--comprobar')) {
-    const distintos = Object.entries(salida.archivos).filter(([n, d]) => !fs.existsSync(destino(n)) || leer(destino(n)) !== texto(d)).map(([n]) => n);
-    if (!fs.existsSync(rutaInforme) || leer(rutaInforme) !== salida.informe) distintos.push('factory/informes/cobertura-29n.md');
-    if (distintos.length) {
-      console.error(`No coincide con lo que genera la migración: ${distintos.join(', ')}`);
-      process.exit(1);
+  try {
+    if (args.includes('--huella')) {
+      console.log(huellaPaquete(leerPaquete(paquete)));
+    } else if (args.includes('--aprobar')) {
+      // Solo tras revisar a mano la lista privada: deja en público su huella, sus lugares y la huella de cada campo resultante, nunca los textos.
+      const aprobada = aprobar(RAIZ, paquete);
+      console.log(`Aprobadas ${Object.keys(aprobada.lugares).length} supresiones en ${RUTA_APROBADA}.`);
+    } else if (args.includes('--comprobar')) {
+      const { distintos } = generar({ raiz: RAIZ, paquete, comprobar: true });
+      if (distintos.length) {
+        console.error(`No coincide con lo que genera la migración: ${distintos.join(', ')}`);
+        process.exit(1);
+      }
+      console.log('data/ coincide con la migración del 29-N.');
+    } else {
+      const { escritos } = generar({ raiz: RAIZ, paquete });
+      console.log(`Migrados ${escritos} archivos a data/ e informe en factory/informes/cobertura-29n.md`);
     }
-    console.log('data/ coincide con la migración del 29-N.');
-  } else {
-    for (const [nombre, d] of Object.entries(salida.archivos)) fs.writeFileSync(destino(nombre), texto(d));
-    fs.mkdirSync(path.dirname(rutaInforme), { recursive: true });
-    fs.writeFileSync(rutaInforme, salida.informe);
-    console.log(`Migrados ${Object.keys(salida.archivos).length} archivos a data/ e informe en factory/informes/cobertura-29n.md`);
+  } catch (e) {
+    console.error((e as Error).message);
+    process.exit(1);
   }
 }

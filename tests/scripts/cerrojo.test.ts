@@ -134,6 +134,20 @@ describe('cerrojo de sesiones', () => {
     expect(cerrojo(repo, ['tomar', 'claude']).codigo).toBe(3);
   });
 
+  it('ve un borrado reciente aunque un archivo borrado no tenga fecha (C-115)', () => {
+    const carpeta = path.join(repo, 'docs');
+    fs.mkdirSync(carpeta);
+    fs.writeFileSync(path.join(carpeta, 'viejo.txt'), 'versionado');
+    git(repo, ['add', '-A']);
+    git(repo, ['commit', '-qm', 'docs']);
+    const antiguo = new Date(Date.now() - 5 * 3600_000);
+    fs.utimesSync(carpeta, antiguo, antiguo);
+    expect(cerrojo(repo, ['tomar', 'claude']).codigo).toBe(0);
+    expect(cerrojo(repo, ['soltar', 'claude', '--forzar']).codigo).toBe(0);
+    fs.rmSync(path.join(carpeta, 'viejo.txt'));
+    expect(cerrojo(repo, ['tomar', 'claude']).codigo).toBe(3);
+  });
+
   it('el hook vincula el cerrojo a la sesión de Claude Code que lo toma, lo renueva y lo suelta al cerrar', () => {
     const tomado = cerrojo(repo, ['tomar', 'claude', '--tarea', 'inicio']);
     expect(tomado.codigo).toBe(0);
