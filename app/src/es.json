@@ -11,6 +11,7 @@
   "privacidad": "Al continuar, tu respuesta se guarda en este navegador.",
   "temporal": "Las respuestas nuevas se quedan aquí hasta que cierres o recargues esta pestaña.",
   "falloGuardado": "El navegador no ha podido guardar esta respuesta. Puedes volver a intentarlo.",
+  "revisarRespuesta": "La respuesta guardada ha cambiado. Revisa este caso antes de continuar.",
   "seguirTemporal": "Continuar solo en esta pestaña",
   "retomar": "Retomar en el caso {actual}",
   "ficha": "Ficha de biblioteca",

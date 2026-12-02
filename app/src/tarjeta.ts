@@ -16,6 +16,13 @@ function desdeRespuesta(respuesta?: Respuesta): Borrador {
   };
 }
 
+export function coincideConGuardada(borrador: Borrador, respuesta?: Respuesta): boolean {
+  const guardada = desdeRespuesta(respuesta);
+  return borrador.eleccion === guardada.eleccion && borrador.texto === guardada.texto
+    && borrador.parecidas.length === guardada.parecidas.length
+    && borrador.parecidas.every(id => guardada.parecidas.includes(id));
+}
+
 export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos,
   borrador = desdeRespuesta(respuestaDelCaso(paso.caso, sesion.registro))): string {
   const { caso, numero, total } = paso;
@@ -32,7 +39,8 @@ export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos,
   return `<main id="contenido" class="caso-app"><div class="columna-caso">
     <div class="metadatos"><span>${escapar(contador)}</span><div class="progreso" aria-hidden="true">${progreso}</div></div>
     <p class="escena">${escapar(caso.escena)}</p><h1 id="titulo" tabindex="-1">${escapar(caso.pregunta)}</h1>
-    <form id="responder"><fieldset class="respuestas"><legend>${es.selecciona}</legend><div class="opciones">${opciones.join('')}</div>
+    <form id="responder"><p id="aviso-cambio" class="aviso-almacen" tabindex="-1" hidden>${es.revisarRespuesta}</p>
+      <fieldset class="respuestas"><legend>${es.selecciona}</legend><div class="opciones">${opciones.join('')}</div>
       <div class="alternativas">
         <label><input type="radio" value="libre" name="eleccion" aria-controls="detalle-libre"${marcado('libre')}>${es.otraForma}</label>
         <label><input type="radio" value="no-claro" name="eleccion"${marcado('no-claro')}>${editorial('boton.no-claro', idioma)}</label>

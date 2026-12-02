@@ -4,7 +4,7 @@ import type { Respuesta } from './contrato';
 import { anotarRespuesta, muestra, porRuta, prepararSesion, respuestaDelCaso, type SesionCasos } from './datos';
 import { elegirIdioma, es } from './idiomas';
 import { mapa } from './mapa';
-import { confirmar, leerBorrador, prepararCampos, tarjeta, type Borrador } from './tarjeta';
+import { coincideConGuardada, confirmar, leerBorrador, prepararCampos, tarjeta, type Borrador } from './tarjeta';
 import { actualizarLecturas, cabecera, portada } from './vistas';
 
 const aplicacion = document.querySelector<HTMLElement>('#aplicacion')!;
@@ -49,32 +49,48 @@ function pintar(enfocar = false, borrador?: Borrador) {
       mostrarGuardada(respuestaDelCaso(paso.caso, sesion.registro));
     }
   };
-  const avanzar = (actualizada: SesionCasos) => {
+  const terminarGuardado = (actualizada: SesionCasos, revisar = false) => {
     lecturaPendiente++;
     sesion = actualizada;
-    const actual = location.hash.slice(1);
-    if (actual === hash) location.hash = paso.siguiente;
-    else reflejarCambio();
+    if (!formulario.isConnected || location.hash.slice(1) !== hash) reflejarCambio();
+    else if (revisar) {
+      pintar();
+      const aviso = document.getElementById('aviso-cambio')!;
+      aviso.hidden = false;
+      aviso.focus();
+    } else location.hash = paso.siguiente;
   };
   formulario.addEventListener('input', () => {
     formulario.toggleAttribute('data-editado', true);
     pendiente = undefined;
     fallo.hidden = true;
+    formulario.querySelector<HTMLElement>('#aviso-cambio')!.hidden = true;
   });
   formulario.addEventListener('submit', async evento => {
     evento.preventDefault();
     if (guardando) return;
-    const respuesta = confirmar(paso.caso, leerBorrador(formulario), evento.submitter?.id === 'saltar');
+    const campos = leerBorrador(formulario);
+    const saltar = evento.submitter?.id === 'saltar';
+    const respuesta = confirmar(paso.caso, campos, saltar);
     if (!respuesta) return;
     const idiomaRespuesta = idioma;
-    const anotar = (previa = sesion) => anotarRespuesta(previa, respuesta, idiomaRespuesta);
+    const sinEditar = !saltar && !formulario.hasAttribute('data-editado');
+    let revisar = false;
     guardando = true;
     formulario.setAttribute('aria-busy', 'true');
     formulario.inert = true;
     try {
-      const actualizada = temporal ? anotar() : await actualizarSesion(anotar);
+      const actualizada = temporal ? anotarRespuesta(sesion, respuesta, idiomaRespuesta) : await actualizarSesion(previa => {
+        // Si el navegador ha borrado el registro, la pestaña puede conservar una copia antigua.
+        const base = prepararSesion(previa);
+        if (sinEditar && !coincideConGuardada(campos, respuestaDelCaso(paso.caso, base.registro))) {
+          revisar = true;
+          return base;
+        }
+        return anotarRespuesta(base, respuesta, idiomaRespuesta);
+      });
       if (!temporal) avisarGuardado();
-      avanzar(actualizada);
+      terminarGuardado(actualizada, revisar);
     } catch {
       pendiente = respuesta;
       fallo.hidden = false;
@@ -89,7 +105,7 @@ function pintar(enfocar = false, borrador?: Borrador) {
   formulario.querySelector('#usar-temporal')!.addEventListener('click', () => {
     if (!pendiente || guardando) return;
     temporal = true;
-    avanzar(anotarRespuesta(sesion, pendiente, idioma));
+    terminarGuardado(anotarRespuesta(sesion, pendiente, idioma));
   });
 }
 

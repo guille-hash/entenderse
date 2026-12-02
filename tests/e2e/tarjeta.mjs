@@ -12,7 +12,7 @@ const casilla = (pagina, id) => pagina.locator(`input[name="parecida"][value="${
 const radio = (pagina, id) => pagina.locator(`input[name="eleccion"][value="${id}"]`);
 const orden = pagina => pagina.locator('.opcion input').evaluateAll(campos => campos.map(campo => campo.value));
 
-async function leerSesion(pagina) {
+export async function leerSesion(pagina) {
   const sesion = await pagina.evaluate(() => new Promise((resolve, reject) => {
     const abrir = indexedDB.open('entenderse-ejemplo');
     abrir.onerror = () => reject(abrir.error);

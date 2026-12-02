@@ -114,6 +114,21 @@ export async function probarVueltaSinCanal(navegador, origen) {
     await expect(punto(editora)).toHaveAttribute('cx', '100%');
     await lectora.goBack();
     await expect(punto(lectora)).toHaveAttribute('cx', '100%');
+
+    await lectora.getByRole('link', { name: 'Volver a los casos de la biblioteca' }).click();
+    await expect(eleccion(lectora, 'CA-001-d')).toBeChecked();
+    await editora.getByRole('link', { name: 'Volver a los casos de la biblioteca' }).click();
+    await responder(editora, 'CA-001-a', 'Continuar');
+    await expect(editora.getByRole('heading', { level: 1 })).toHaveText('¿Qué turno pedirías para el equipo?');
+    await expect(eleccion(lectora, 'CA-001-d')).toBeChecked();
+    const continuar = lectora.getByRole('button', { name: 'Continuar', exact: true });
+    await continuar.click();
+    await expect(lectora.getByText('La respuesta guardada ha cambiado.', { exact: false })).toBeFocused();
+    await expect(eleccion(lectora, 'CA-001-a')).toBeChecked();
+    await continuar.click();
+    await expect(lectora.getByRole('heading', { level: 1 })).toHaveText('¿Qué turno pedirías para el equipo?');
+    await lectora.getByRole('button', { name: 'Ver mi mapa' }).click();
+    await expect(punto(lectora)).toHaveAttribute('cx', '50%');
   } finally { await contexto.close(); }
 }
 

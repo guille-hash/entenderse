@@ -40,6 +40,19 @@ En el pueblo de ejemplo, elegir los dos horarios más tempranos sitúa el punto 
 | Móvil | [Claro](../tests/e2e/capturas/X-210/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-210/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-210/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-210/despues-movil-oscuro.jpg) |
 | Escritorio | [Claro](../tests/e2e/capturas/X-210/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-210/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-210/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-210/despues-escritorio-oscuro.jpg) |
 
+## Borrar los datos con un caso abierto
+
+Si borras los datos del sitio en el navegador mientras respondes el segundo caso, puedes terminarlo en esa pestaña. Al confirmar, el mapa cuenta una respuesta. En la versión anterior (`af6cc4d`), la pestaña volvía a guardar el texto libre del primer caso y el mapa calculaba una posición con las dos respuestas.
+
+Si vuelves a un caso que ya habías respondido y la selección sigue marcada en pantalla cuando borras los datos, «Continuar» te devuelve al caso vacío. El foco pasa al aviso y el tabulador lleva a las opciones. Si otra pestaña ha cambiado esa misma respuesta, puedes revisar la selección más reciente antes de continuar.
+
+Playwright elimina la base IndexedDB de un perfil de prueba, comprueba el guardado sin conexión y vuelve a leer las respuestas al recargar. Para regenerar las ocho vistas actuales, ejecuta `npm run test:e2e:app -- --capturas-borrado` después de compilar.
+
+| Vista | Mapa anterior | Mapa tras el arreglo | Tarjeta al revisar |
+| --- | --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-211/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-211/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/despues-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-211/aviso-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/aviso-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-211/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-211/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/despues-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-211/aviso-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/aviso-escritorio-oscuro.jpg) |
+
 ## Leer el mapa personal
 
 Las tiras muestran los polos y el uso de cada eje, también cuando faltan respuestas. Una posición necesita al menos dos respuestas válidas en el eje. La banda representa el intervalo del motor. El texto «Comparable con candidaturas», «Solo para conocerte» o «Eje en pruebas, solo para conocerte» procede del campo `uso` del contrato. La tabla recoge los polos en el orden de lectura, la posición, el margen, el uso y los recuentos.

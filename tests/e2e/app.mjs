@@ -7,6 +7,7 @@ import { preview } from 'vite';
 import terminos from '../../content/terminos-vetados.json' with { type: 'json' };
 import { comprobarVetados } from '../../factory/vetados.ts';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
+import { probarBorradoDelNavegador } from './borrado.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
@@ -240,6 +241,7 @@ try {
   for (const tamano of ['movil','escritorio']) {
     for (const tema of ['claro','oscuro']) {
       await recorrido(navegador, origen, tamano, tema);
+      await probarBorradoDelNavegador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrado'));
       console.log(`${tamano}, tema ${tema}: portada, dos casos y dos mapas comprobados.`);
     }
   }
@@ -256,6 +258,7 @@ try {
   assert.deepEqual(problemas, []);
   console.log('Correctos CSP, red local, teclado y toque, temas, idiomas, entradas directas y reflujo a 320 px.');
   console.log('Guardado comprobado al reabrir, entre pestañas, al cambiar la versión del caso y al interrumpir una escritura.');
+  console.log('Borrado del navegador comprobado con una respuesta editada y con una respuesta ya marcada.');
   console.log('Mapa comprobado con los ejes invertidos, perfiles incompletos, dos perfiles espejo y márgenes puntuales.');
 } finally {
   if (navegador) await navegador.close();
