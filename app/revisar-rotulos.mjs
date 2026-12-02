@@ -14,16 +14,28 @@ const palabrasDeBloque = [
 ];
 
 export function revisarRotulos(lista, casos, ejes, textos, catalogo = rotulos) {
-  const fichas = Object.entries(catalogo).map(([clave, ficha]) => ({
-    id: 'app/' + clave, tipo: textosLargos.has(clave) ? 'texto' : 'titulo', ...lenguas.parse(ficha),
-  }));
+  const problemas = [];
+  const fichas = Object.entries(catalogo).map(([clave, ficha]) => {
+    const traducciones = lenguas.parse(ficha);
+    const id = 'app/' + clave;
+    const huecos = /\{\w+\}/g;
+    const originales = new Set(traducciones.es.match(huecos));
+    for (const [idioma, texto] of Object.entries(traducciones)) {
+      const donde = id + '.' + idioma;
+      if (/[{}]/.test(texto.replace(huecos, ''))) problemas.push({ donde, motivo: 'llaves sin un campo válido' });
+      if (idioma === 'es') continue;
+      const traducidos = new Set(texto.match(huecos));
+      for (const campo of originales.difference(traducidos)) problemas.push({ donde, motivo: 'falta ' + campo });
+      for (const campo of traducidos.difference(originales)) problemas.push({ donde, motivo: 'sobra ' + campo });
+    }
+    return { id, tipo: textosLargos.has(clave) ? 'texto' : 'titulo', ...traducciones };
+  });
   const lecturas = [...textosDeInterfaz({ textos: fichas }), ...textosDeInterfaz(textos)];
   for (const campo of textosDeCasos(casos)) {
     // La pregunta ocupa el h1, también cuando el banco proporciona una variante.
     lecturas.push(campo.donde.endsWith('.pregunta') ? { ...campo, tipo: 'titulo' } : campo);
   }
 
-  const problemas = [];
   for (const eje of ejes.ejes) {
     lecturas.push({ donde: eje.id + '.nombre', tipo: 'titulo', texto: eje.nombre });
     for (const [lado, polo] of Object.entries(eje.polos)) {

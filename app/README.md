@@ -156,6 +156,19 @@ Playwright compila una copia temporal con rótulos alargados al menos un 30 %. A
 | Móvil a 320 px | [Claro](../tests/e2e/capturas/X-109/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-109/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-109/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-109/despues-movil-oscuro.jpg) |
 | Escritorio | [Claro](../tests/e2e/capturas/X-109/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-109/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-109/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-109/despues-escritorio-oscuro.jpg) |
 
+### Avisos en una tarjeta con traducciones parciales
+
+Si pulsas «Continuar» con una respuesta libre incompleta, la tarjeta indica qué falta junto a las palabras que escribes o las opciones que puedes marcar. El foco vuelve al primer campo pendiente. Al corregirlo, el aviso desaparece y el límite de caracteres sigue disponible. El aviso lleva la lengua de su traducción y las opciones conservan la del banco.
+
+La compilación contrasta los campos de cada traducción con el castellano. Por ejemplo, una traducción de «Caso {actual} de {total}» puede invertir los campos o repetir uno. Si se pierde `{total}` o se escribe `{actuala}`, el diagnóstico identifica la clave, la lengua y el campo que hay que revisar. Vitest comprueba también el alcance editorial en las cuatro lenguas y el intercambio de polos. [Pruebas del catálogo](revisar-rotulos.test.mjs)
+
+Las capturas muestran la respuesta libre tras el primer intento de continuar. Las anteriores proceden de `d80d157`. Para regenerar las actuales, compila la aplicación y ejecuta `npm run test:e2e:app -- --capturas-validacion`. [Prueba con catálogo parcial y teclado](../tests/e2e/idiomas.mjs)
+
+| Vista | Antes | Con avisos junto a cada campo |
+| --- | --- | --- |
+| Móvil a 320 px | [Claro](../tests/e2e/capturas/X-113/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-113/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-113/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-113/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-113/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-113/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-113/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-113/despues-escritorio-oscuro.jpg) |
+
 ## Límite de la respuesta y escala de los ejes
 
 Al elegir «Lo diría de otra forma», el campo muestra el límite antes de escribir. Al enfocarlo, su descripción accesible da la misma cifra. En cada tira con posición, el primer polo visible lleva el 0 % y el segundo el 100 %. Por ejemplo, en Sonido el 41,7 % se lee desde «Plazas con música» hacia «Plazas tranquilas». La escala se puede consultar con la tabla cerrada. Si faltan respuestas, la tira muestra los nombres de los polos y el aviso.

@@ -10,7 +10,7 @@ import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
 import { probarAyudas } from './ayudas.mjs';
 import { probarBorradoConBorrador, probarBorradoDelNavegador, probarSaltarTrasBorrado, probarSaltoConRespuestaNueva } from './borrado.mjs';
 import { probarEntradaAlAncla, probarFocoInicial, probarSaltoAntesDelModulo } from './foco-inicial.mjs';
-import { comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
+import { capturarAvisos, comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
@@ -276,6 +276,7 @@ try {
   await probarAyudas(navegador, origen, process.argv.includes('--capturas-ayudas') ? 'despues' : undefined);
   await comprobarPorcentajes(navegador, origen, process.argv.includes('--capturas-idiomas') ? 'despues' : undefined);
   await probarCatalogoParcial(navegador);
+  if (process.argv.includes('--capturas-validacion')) await capturarAvisos(navegador, origen, 'despues');
   await probarExtremos(navegador, origen);
   await probarDosPestanas(navegador, origen);
   await probarMapaEntrePestanas(navegador, origen);
