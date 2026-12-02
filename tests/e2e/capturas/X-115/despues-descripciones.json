@@ -1,0 +1,18 @@
+[
+  {
+    "opcion": "Abrir a las siete y cerrar a las tres.",
+    "descripcion": "Elige al menos una opción parecida."
+  },
+  {
+    "opcion": "Abrir a las nueve y cerrar a las cinco.",
+    "descripcion": "Elige al menos una opción parecida."
+  },
+  {
+    "opcion": "Abrir a las doce y cerrar a las ocho.",
+    "descripcion": "Elige al menos una opción parecida."
+  },
+  {
+    "opcion": "Abrir a las cuatro y cerrar a medianoche.",
+    "descripcion": "Elige al menos una opción parecida."
+  }
+]

@@ -67,11 +67,13 @@ async function saltarDuranteLaDescarga(pagina, destino) {
   await expect.poll(() => Boolean(modulo), {message: 'La descarga del módulo debe estar retenida'}).toBe(true);
   const titulo = pagina.getByRole('heading', {level: 1});
   await expect(titulo).toHaveText('Pueblo de ejemplo · Entenderse');
+  const entradas = await pagina.evaluate(() => history.length);
   await pagina.keyboard.press('Tab');
   await expect(pagina.getByRole('link', {name: 'Ir al contenido'})).toBeFocused();
   await pagina.keyboard.press('Enter');
-  await expect(pagina.getByRole('main')).toBeFocused();
-  await expect(pagina).toHaveURL(/#contenido$/);
+  await expect(titulo).toBeFocused();
+  await expect(pagina).toHaveURL(destino);
+  expect(await pagina.evaluate(() => history.length)).toBe(entradas);
   await modulo.continue();
 }
 
@@ -103,6 +105,7 @@ export async function probarSaltoAntesDelModulo(navegador, origen, tamano, tema,
     await pagina.goForward();
     await expect(pagina).toHaveURL(destino);
     await expect(titulo).toHaveText('¿Qué horario propondrías?');
+    expect(await pagina.evaluate(() => navigation.canGoForward)).toBe(false);
   } finally { await pagina.close(); }
 }
 
@@ -118,12 +121,51 @@ export async function probarEntradaAlAncla(navegador, origen) {
     await pagina.goBack();
     await expect(pagina).toHaveURL(origen + '/marca.svg');
 
-    // El mapa también conserva su ruta en navegadores que solo exponen la URL de carga.
+    // Un navegador sin la API de navegación también vuelve al origen con un solo Atrás.
     await pagina.addInitScript(() => Object.defineProperty(window, 'navigation', {value: undefined}));
     const destino = origen + '/#ejemplo';
     await saltarDuranteLaDescarga(pagina, destino);
     await expect(titulo).toHaveText('El mapa de una persona ficticia');
     await expect(titulo).toBeFocused();
     await expect(pagina).toHaveURL(destino);
+    await pagina.goBack();
+    await expect(pagina).toHaveURL(origen + '/marca.svg');
+    await pagina.goForward();
+    await expect(pagina).toHaveURL(destino);
+    await expect(titulo).toHaveText('El mapa de una persona ficticia');
+  } finally { await pagina.close(); }
+}
+
+export async function probarRecargaDelAncla(navegador, origen, tamano, tema, capturar) {
+  const movil = tamano === 'movil';
+  const pagina = await navegador.newPage({
+    viewport: movil ? {width: 360, height: 800} : {width: 1366, height: 900},
+    colorScheme: tema === 'claro' ? 'light' : 'dark', reducedMotion: 'reduce', locale: 'es-ES',
+    isMobile: movil, hasTouch: movil,
+  });
+  try {
+    const portada = origen + '/?lang=gl';
+    const caso = portada + '#caso-2';
+    await pagina.goto(caso);
+    const titulo = pagina.locator('#titulo');
+    await expect(titulo).toHaveText('¿Qué turno pedirías para el equipo?');
+    await pagina.evaluate(() => { location.hash = 'contenido'; });
+    await expect(titulo).toHaveText('Pueblo de ejemplo');
+    await pagina.reload();
+    await expect(titulo).toHaveText('Pueblo de ejemplo');
+    await expect(pagina).toHaveURL(portada);
+    await expect(titulo).toBeFocused();
+    if (capturar) {
+      const carpeta = fileURLToPath(new URL('./capturas/X-220/', import.meta.url));
+      await mkdir(carpeta, {recursive: true});
+      await pagina.evaluate(() => document.fonts.ready);
+      await pagina.screenshot({path: join(carpeta, `despues-${tamano}-${tema}.jpg`), type: 'jpeg', quality: 86});
+    }
+    await pagina.goBack();
+    await expect(pagina).toHaveURL(caso);
+    await expect(titulo).toHaveText('¿Qué turno pedirías para el equipo?');
+    await pagina.goForward();
+    await expect(pagina).toHaveURL(portada);
+    await expect(titulo).toHaveText('Pueblo de ejemplo');
   } finally { await pagina.close(); }
 }
