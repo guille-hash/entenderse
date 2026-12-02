@@ -65,6 +65,12 @@ Con los datos del 29-N corregidos así, 73 posturas pasan al canal «votos» (le
 ### 3.2 Base común y cobertura mínima
 
 - **Base común:** los casos de ejes **comparables** (`uso: comparable`) con respuesta de la persona y valor de la candidatura. Los ejes personales y los ejes en pruebas, como D11, no entran.
+- **Qué eje es comparable (regla de aptitud, C-201).** Un eje entra en la comparación solo si las posturas de las candidaturas en él son fiables. La medida es el acuerdo entre las dos codificaciones independientes del manual del 29-N (alfa de Krippendorff ordinal, solo con los enunciados aptos para proyectar). La regla es la del manual:
+  - alfa de 0,67 o más;
+  - y un mínimo editorial: cinco pares codificados por las dos partes, dos enunciados con par y tres candidaturas con par.
+
+  La fábrica (`aptitudEjes` en `factory/migrar-29n.ts`, constantes en `REGLA_APTITUD`) la aplica a la tabla de fiabilidad del manual y se para si falta un eje o si la regla no reproduce la columna del manual. Con el 29-N pasan **D04, D06 y D07** (alfa 0,73, 0,83 y 1; de 7 a 14 pares). Los demás quedan como ejes **personales**: sirven para que la persona se conozca y no para compararla. Que pasen es un uso exploratorio: con tan pocos pares, el intervalo del alfa es ancho (el límite inferior de D06 baja de cero) y exigir 0,80 dejaría solo D06 y D07.
+  - **Cuándo se rehace:** al validar las posiciones (C-209) y al añadir las de los casos (C-204), con la misma regla y fijada antes de medir. Un eje solo cambia de uso por esa medida, nunca a mano.
 - **Cobertura mínima:** tres casos en cada uno de tres ejes comparables, como en el manual del 29-N (`MINIMO_CASOS_POR_EJE = 3` y `MINIMO_EJES_COMPARABLES = 3`). Una candidatura que no llega **no recibe porcentaje** (`apta: false`), y la web dice por qué. Su detalle por tema se conserva.
 
 ### 3.3 Método principal
@@ -171,7 +177,7 @@ Están en `tests/core/motor.test.ts` y se ejecutan en `npm run check`. Las cifra
 
 ## 7. Lo que queda para otras tareas
 
-- **C-201:** la regla de aptitud de los ejes para comparar, que hoy es el campo `uso` de los datos, y la elección de los dos ejes del resumen 2D.
+- **C-201:** la asignación de los enunciados y la elección de los dos ejes del resumen 2D. La regla de aptitud está en §3.2 desde el 2-dic.
   - **Hecho (borrador, 2-dic): polos con el mismo molde.** `content/codebook/polos-v2.json` sustituye las etiquetas del v1, que la fábrica aplica al generar `data/ejes.json`. En cada eje, los dos polos comparten el molde («Más peso del mercado» frente a «Más peso del sector público»: al menos el 40 % de las palabras de la etiqueta corta, y dos como mínimo, están en la otra, contando «Menos» como «Más»), la etiqueta larga no pasa de 1,5 veces la corta, dicen hacia dónde se desplaza la decisión y no quién la defiende, y no usan términos vetados ni como título. Las definiciones y las anclas tampoco usan términos vetados ni títulos entre comillas (`tests/contenido/codebook.test.ts`). La revisión independiente está en `coord/revisiones/2026-12-02-c201-polos-revision.md`; quedan para el politólogo el ancla −2 de D09, más extrema que su polo, y las anclas de D02, solo del impuesto sobre el patrimonio. El polo +2 de D05 del v1 contenía un término vetado y el ancla −2 de D09 citaba un lema en el título de una orden; las dos se corrigen. Las definiciones y las demás anclas siguen siendo las del v1 hasta la revisión del politólogo.
   - **Orientación:** todos los ejes siguen en `sorteo` por persona, que cumple el equilibrio de orientación sin elegir un sentido por eje.
   - **Datos para el resumen 2D (2-dic, sin decidir).** `stats/simulaciones/ejes-resumen-2d.mjs` calcula, con las posiciones declaradas del 29-N y solo enunciados aptos, la posición de cada candidatura por eje (con tres enunciados como mínimo) y la correlación entre ejes. Resultado:
@@ -180,7 +186,8 @@ Están en `tests/core/motor.test.ts` y se ejecutan en `npm run check`. Las cifra
     - el par menos correlacionado es D02 con D07 (0,65, 12 candidaturas), seguido de D02 con D05 (0,68).
 
     Elegir los ejes por las candidaturas daría un plano que repite una sola dimensión, y el resumen es de la persona, no de las candidaturas. Por eso la propuesta que se llevará al panel parte de la persona: dos ejes con cobertura suficiente en el banco (al menos 4 casos por eje, C-202), de dominios distintos (uno económico y otro de libertades, territorio o instituciones) y con la menor correlación en las respuestas de la beta. Hasta tener esas respuestas, el resumen usa el par provisional con menor correlación entre candidaturas, D02 y D07, marcado como provisional. Se decide con el banco ola 1 y lo revisa el panel.
-  - **Queda:** la asignación de los 240 enunciados, la regla de aptitud y la confirmación de los dos ejes del resumen 2D.
+  - **Hecho (2-dic): regla de aptitud** (§3.2), la del manual, aplicada por la fábrica en lugar de una lista fija de ejes.
+  - **Queda:** la revisión de la asignación de los 240 enunciados a los polos del v2 y la confirmación de los dos ejes del resumen 2D.
 - **C-204:** las posiciones por caso con votaciones, márgenes y cobertura por candidatura.
 - **C-205:** los umbrales numéricos de neutralidad (votante aleatorio, perfiles espejo) fijados antes de medir con el banco real, y el panel de neutralidad.
 - **Pesos por calidad de cada caso:** el plan de octubre los preveía tras el piloto, y esperan a datos de la beta o donados (F14).

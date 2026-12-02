@@ -46,8 +46,42 @@ type ArchivoPaquete = (typeof ARCHIVOS_PERMITIDOS)[number];
 
 /** Identificadores del paquete que no encajan en el contrato (mayúsculas con guiones). */
 const ID_CANDIDATURA: Record<string, string> = { 'EH BILDU': 'EH' };
-/** Ejes comparables al cierre del manual, de forma exploratoria (spec/producto-v2.md §6.2). */
-const EJES_COMPARABLES = new Set(['D04', 'D06', 'D07']);
+/**
+ * Regla de aptitud de un eje para la comparación (C-201, spec/metodo.md §2.1), la del manual del 29-N:
+ * acuerdo entre las dos codificaciones independientes (alfa de Krippendorff ordinal de las posturas proyectables)
+ * de al menos 0,67, y un mínimo editorial de cinco pares, dos enunciados con par y tres candidaturas con par.
+ */
+export const REGLA_APTITUD = { alfaMinimo: 0.67, paresMinimos: 5, enunciadosMinimos: 2, candidaturasMinimas: 3 } as const;
+/** Tabla de fiabilidad por eje del manual: cifras agregadas, sin textos ni datos personales. */
+export const ARCHIVO_FIABILIDAD = 'sintesis/acuerdo_posiciones/estado_ejes.csv';
+
+/** Aptitud de cada eje según REGLA_APTITUD. Se para si falta un eje o si la regla no reproduce la columna del manual. */
+export function aptitudEjes(estadoEjes: string, ejes: readonly string[]): Map<string, boolean> {
+  const filas = new Map(leerCsv(estadoEjes).map((f) => [f.eje as string, f]));
+  const numero = (v: string | undefined) => (v === undefined || v.trim() === '' ? Number.NaN : Number(v));
+  const aptitud = new Map<string, boolean>();
+  const problemas: string[] = [];
+  for (const eje of ejes) {
+    const f = filas.get(eje);
+    if (!f) {
+      problemas.push(`${eje}: sin fila en la tabla de fiabilidad`);
+      continue;
+    }
+    const alfa = numero(f.alfa_proyectable_antes);
+    const apto =
+      alfa >= REGLA_APTITUD.alfaMinimo &&
+      numero(f.n_proyectable) >= REGLA_APTITUD.paresMinimos &&
+      numero(f.preguntas_proyectables_con_par) >= REGLA_APTITUD.enunciadosMinimos &&
+      numero(f.candidaturas_con_par) >= REGLA_APTITUD.candidaturasMinimas;
+    const manual = f.apto_fase2 === 'sí' ? true : f.apto_fase2 === 'no' ? false : undefined;
+    if (manual === undefined) problemas.push(`${eje}: apto_fase2 no es «sí» ni «no»`);
+    else if (manual !== apto) problemas.push(`${eje}: la regla da ${apto ? 'apto' : 'no apto'} y el manual, ${manual ? 'apto' : 'no apto'}`);
+    aptitud.set(eje, apto);
+  }
+  if (problemas.length) throw new Error(`La tabla de fiabilidad de los ejes no cuadra con la regla de aptitud (C-201):\n${problemas.join('\n')}`);
+  return aptitud;
+}
+
 /** Margen v0 según la confianza (spec/metodo.md §3.1; C-204 lo afina con las fuentes). */
 const MARGEN = { alta: 0.5, media: 1, baja: 1.5 } as const;
 const FECHA_MANUAL = '2026-11-24';
@@ -70,6 +104,8 @@ export interface Entrada {
   revisionNombres?: RevisionNombres;
   /** Polos del codebook v2 (content/codebook/polos-v2.json, C-201): sustituyen las etiquetas del v1. */
   codebook?: CodebookV2;
+  /** Tabla de fiabilidad por eje del manual (ARCHIVO_FIABILIDAD): decide qué ejes son comparables (C-201). */
+  fiabilidad: string;
 }
 
 /** Ruta del codebook v2 en el repo; si falta (raíces de prueba), quedan las etiquetas del v1. */
@@ -369,6 +405,7 @@ export function migrar(entrada: Entrada): Salida {
   const afirmaciones = csv('afirmaciones.csv');
   const ejesCsv = csv('ejes.csv');
   if (entrada.codebook) comprobarCodebook(entrada.codebook, ejesCsv.map((e) => e.eje_id as string));
+  const aptitud = aptitudEjes(entrada.fiabilidad, ejesCsv.map((e) => e.eje_id as string));
   const ejes = ejesCsv.map((e) => ({
     id: e.eje_id as string,
     nombre: sinNombres(e.nombre as string),
@@ -389,7 +426,7 @@ export function migrar(entrada: Entrada): Salida {
         ? ['codebook v1 del manual del 29-N: Claude y Codex', `polos del codebook ${entrada.codebook.version}: Claude`]
         : ['codebook v1 del manual del 29-N: Claude y Codex'],
     ),
-    uso: EJES_COMPARABLES.has(e.eje_id as string) ? 'comparable' : 'personal',
+    uso: aptitud.get(e.eje_id as string) ? 'comparable' : 'personal',
     orientacion: 'sorteo',
   }));
   const temasCsv = csv('dimensiones_y_prioridades.csv').filter((t) => /^T\d{2}$/.test(t.dimension ?? ''));
@@ -626,6 +663,13 @@ export function leerPaquete(paquete: string): Record<ArchivoPaquete, string> {
   return Object.fromEntries(ARCHIVOS_PERMITIDOS.map((a) => [a, fs.readFileSync(path.join(datos, a), 'utf8')])) as Record<ArchivoPaquete, string>;
 }
 
+/** Lee la tabla de fiabilidad por eje del manual (ARCHIVO_FIABILIDAD); sin ella no se genera data/. */
+export function leerFiabilidad(paquete: string): string {
+  const ruta = path.join(paquete, ARCHIVO_FIABILIDAD);
+  if (!fs.existsSync(ruta)) throw new Error(`Falta la tabla de fiabilidad de los ejes (${ARCHIVO_FIABILIDAD}): sin ella no se sabe qué ejes son comparables (C-201).`);
+  return fs.readFileSync(ruta, 'utf8');
+}
+
 /** Huella del paquete: sha256 de los archivos permitidos, en orden. La revisión de nombres declara la que revisó. */
 export function huellaPaquete(paquete: Readonly<Record<ArchivoPaquete, string>>): string {
   const huella = createHash('sha256');
@@ -779,6 +823,7 @@ function preparar(raiz: string, paquete: string, aprobada?: RevisionAprobada): {
     congreso: leer(path.join(raiz, 'fuentes/resultados-29n/congreso.csv')),
     generales: leer(path.join(raiz, 'fuentes/resultados-29n/generales.csv')),
     revisionNombres: revision,
+    fiabilidad: leerFiabilidad(paquete),
     ...(fs.existsSync(path.join(raiz, CODEBOOK)) ? { codebook: JSON.parse(leer(path.join(raiz, CODEBOOK))) as CodebookV2 } : {}),
   });
   validar(salida.archivos);
