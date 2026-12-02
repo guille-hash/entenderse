@@ -255,7 +255,6 @@ th small { display: block; font-weight: 400; color: var(--suave); }
   .marca { font-size: 1.53rem; }
   .herramientas { gap: .7rem; font-size: .87rem; }
   .tema > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .tema select { max-width: 4.5rem; }
   .apertura, .cuaderno .apertura, .pregunta .apertura, .atlas .apertura, .caso-grid, .pregunta .caso-grid,
   .atlas .caso-grid, .mapa-grid, .atlas .mapa-grid { grid-template-columns: minmax(0,1fr); gap: 1.65rem; }
   .apertura, .pregunta .apertura { padding: 2.4rem 0 1.9rem; min-height: auto; }

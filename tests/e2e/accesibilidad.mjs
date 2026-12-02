@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 
 export async function comprobarReflujo(pagina) {
-  const {contenido, ventana, fuera} = await pagina.evaluate(() => {
+  const {contenido, ventana, fuera} = await pagina.evaluate(async () => {
+    await document.fonts.ready;
     const ventana = document.documentElement.clientWidth;
     const contenido = document.documentElement.scrollWidth;
     const fuera = contenido <= ventana + 1 ? [] : [...document.querySelectorAll('body *')]
