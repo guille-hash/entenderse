@@ -10,6 +10,8 @@ Desde la raíz, `npm run app:build` valida los ejemplos con C-101, comprueba los
 
 La portada ofrece dos casos del banco ficticio. El mapa personal usa las respuestas que la persona confirma en este navegador. «Ver un mapa de ejemplo» abre el perfil de un registro ficticio de once respuestas. Tanto el punto como el margen proceden de `core.calcular`. La tabla usa los mismos valores y la misma orientación que el dibujo.
 
+El mapa también da acceso a la [comparación a ciegas](#comparar-las-respuestas-del-pueblo).
+
 El catálogo de C-101 aporta los textos editoriales disponibles en cada lengua. `?lang=ca`, `?lang=eu` y `?lang=gl` permiten comprobar el cambio de idioma. Los rótulos provisionales siguen la misma regla de D-009. Cada clave tiene texto en castellano y puede incorporar una traducción en cualquiera de las otras tres lenguas. La ficha de biblioteca es una ilustración original en HTML y CSS. La compilación incluye las licencias de ambas fuentes locales. [Catálogo de rótulos](src/rotulos.json)
 
 Después de compilar, `npm run test:e2e:app` recorre la aplicación con Chromium. La variable opcional `ENTENDERSE_CANAL_CHROMIUM=chrome` permite usar un Chrome local.
@@ -64,6 +66,8 @@ Playwright retiene el módulo mientras la persona pulsa Tab e Intro. Comprueba e
 
 «Ir al contenido» mueve el foco dentro de la pantalla. Un solo Atrás vuelve a la página de procedencia y Adelante recupera el caso o el mapa. Playwright comprueba también la longitud del historial al pulsar Intro y el recorrido con la API de navegación desactivada.
 
+Con Ctrl+clic o Cmd+clic puedes abrir el caso en otra pestaña. El enlace conserva la pantalla y el idioma al navegar entre casos. La prueba abre otra pestaña desde el primer caso en gallego y comprueba el historial y el foco de la pestaña de origen. [Prueba del salto](../tests/e2e/foco-inicial.mjs)
+
 Las imágenes muestran una recarga de `?lang=gl#contenido` después de visitar el segundo caso. Antes reaparecía la pregunta sobre los turnos de la biblioteca. Ahora se abre la portada con «Galego» seleccionado, el texto de respaldo en castellano y el foco en el título. Atrás permite volver a la pregunta. `npm run test:e2e:app -- --capturas-historial` regenera las imágenes posteriores.
 
 | Vista | Antes de corregir la recarga | Después |
@@ -86,7 +90,7 @@ Si una escritura falla, la tarjeta conserva la respuesta para reintentar. Tambi�
 
 ## Fecha y procedencia del registro personal
 
-Al entrar, el navegador guarda el orden de las opciones y la orientación del mapa. Cada respuesta se incorpora al confirmarla. La fecha del registro es el día local de la última confirmación, o el de creación mientras está vacío. Abrir la web otro día conserva esa fecha. El registro identifica a Entenderse como autora y toma del banco la marca de datos de ejemplo.
+Al entrar, el navegador guarda el orden de las opciones, la orientación del mapa y las letras de las propuestas. Cada respuesta se incorpora al confirmarla. La fecha del registro es el día local de la última confirmación, o el de creación mientras está vacío. Abrir la web otro día conserva esa fecha. El registro identifica a Entenderse como autora y toma del banco la marca de datos de ejemplo.
 
 En una sesión antigua, la web recupera la fecha del último instante de respuesta disponible en la zona horaria del dispositivo. Si las respuestas carecen de hora, conserva la fecha que había. También conserva los textos, las opciones, el idioma y el orden del recorrido.
 
@@ -173,6 +177,8 @@ El campo «Tu respuesta, en tus palabras» desactiva el corrector ortográfico d
 
 El resumen del mapa identifica Horarios «En horizontal» y Sonido «En vertical». La descripción accesible nombra los dos polos de cada eje, la posición y el margen. `npm run check` y `npm run app:build` ejecutan la misma validación de los cuatro ejemplos, los rótulos y los tipos de la web. [Revisión del mapa](https://github.com/guille-hash/entenderse/pull/20#issuecomment-7343464507) · [Revisión de la compilación](https://github.com/guille-hash/entenderse/pull/17#issuecomment-7343348536)
 
+El resumen precisa que Horarios se lee de izquierda a derecha y Sonido de abajo arriba. Así se puede situar «Plazas con música» en la parte inferior y «Plazas tranquilas» en la superior también al escuchar el gráfico. [Lectura de la figura](../tests/e2e/capturas/X-222/despues-plano.aria.yml) · [Antes y después en móvil y escritorio](../tests/e2e/capturas/X-222/)
+
 | Resumen del pueblo ficticio | Antes | Con los rótulos nuevos |
 | --- | --- | --- |
 | Móvil | [Claro](../tests/e2e/capturas/X-212/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-212/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-212/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-212/despues-movil-oscuro.jpg) |
@@ -208,7 +214,7 @@ Las capturas muestran la respuesta libre tras el primer intento de continuar. La
 
 Si intentas continuar sin marcar una opción parecida, cada casilla expone «Elige al menos una opción parecida» al recorrerla con Tab. Al marcar una con Espacio o elegir otro tipo de respuesta, el aviso se retira de las cuatro. En el árbol de accesibilidad de Chrome, la versión anterior identificaba el aviso solo en la primera casilla. [Lectura anterior](../tests/e2e/capturas/X-115/antes-descripciones.json) · [Lectura actual](../tests/e2e/capturas/X-115/despues-descripciones.json)
 
-Las imágenes muestran el foco en la segunda casilla. Con la web compilada, `npm run test:e2e:app -- --capturas-casillas` regenera las cuatro vistas actuales y sus descripciones. [Capturas en móvil y escritorio, en claro y oscuro](../tests/e2e/capturas/X-115/)
+Con el aviso visible, Chrome identifica las cuatro casillas como inválidas. Tras marcar una, las cuatro recuperan su estado normal. Las lecturas del árbol muestran el cambio. Las imágenes de las dos versiones coincidían píxel a píxel y se conserva un solo juego con el foco en la segunda casilla. `npm run test:e2e:app -- --capturas-casillas` regenera las cuatro vistas de la web compilada. [Árbol anterior](../tests/e2e/capturas/X-117/antes-casillas.json) · [Árbol corregido](../tests/e2e/capturas/X-117/despues-casillas.json) · [Capturas del formulario](../tests/e2e/capturas/X-115/)
 
 ## Límite de la respuesta y escala de los ejes
 
@@ -260,3 +266,18 @@ Después de confirmar el segundo «Saltar», el foco pasa al título del caso si
 | Segundo caso | [claro](../tests/e2e/capturas/X-103/caso-2-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/caso-2-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-103/caso-2-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/caso-2-escritorio-oscuro.jpg) |
 | Mapa personal | [claro](../tests/e2e/capturas/X-103/mi-mapa-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/mi-mapa-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-103/mi-mapa-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/mi-mapa-escritorio-oscuro.jpg) |
 | Mapa del registro ficticio | [claro](../tests/e2e/capturas/X-103/ejemplo-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/ejemplo-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-103/ejemplo-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/ejemplo-escritorio-oscuro.jpg) |
+
+## Comparar las respuestas del pueblo
+
+Desde el mapa personal, «Comparar mis respuestas» abre la lectura de las posiciones declaradas por las cuatro listas ficticias. Para completarla se pueden responder los nueve casos de la biblioteca, la plaza y los parques. Cada caso recupera la respuesta y el orden de opciones que ya tuviera. Desde el mapa ficticio, «Ver la comparación de ejemplo» muestra directamente un empate con margen, una lista con cobertura insuficiente y tres temas en los que hay puentes. [Capturas de X-204](../tests/e2e/capturas/X-204/)
+
+| Vista | Antes de revelar | Después de revelar una lista | Puentes |
+| --- | --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-204/tarjeta-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-204/tarjeta-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-204/una-sigla-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-204/una-sigla-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-204/puentes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-204/puentes-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-204/a-ciegas-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-204/a-ciegas-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-204/una-sigla-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-204/una-sigla-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-204/puentes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-204/puentes-escritorio-oscuro.jpg) |
+
+El motor calcula las coincidencias, los márgenes y la cobertura. Las plantillas fijas de C-206 explican el empate, las discrepancias con la propuesta más cercana y los casos compartidos con la más lejana. Las letras quedan en el registro local. Abrir una sigla permite consultar, en la propia tarjeta, el enunciado, la posición, la fuente ficticia, su fecha y las validaciones pendientes. Al salir de la comparación o recargarla, las siglas vuelven a quedar ocultas. [Fuentes en móvil](../tests/e2e/capturas/X-204/fuentes-movil-claro.jpg)
+
+Las cuatro listas reveladas conservan el orden y los márgenes que tenían a ciegas. [Las cuatro en móvil](../tests/e2e/capturas/X-204/todas-las-siglas-movil-claro.jpg) · [Las cuatro en escritorio](../tests/e2e/capturas/X-204/todas-las-siglas-escritorio-oscuro.jpg)
+
+`npm run test:e2e:app -- --capturas-comparacion` reproduce las capturas. Playwright recorre los casos por sus controles, lee el registro antes y después del revelado y abre las siglas por separado y en conjunto sin conexión. Comprueba los textos del árbol de accesibilidad y del DOM, el intercambio de letras, los tres motivos de comparación insuficiente y el cambio de respuestas desde otra pestaña. [Prueba del recorrido](../tests/e2e/comparacion.mjs)

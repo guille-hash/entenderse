@@ -1,10 +1,10 @@
 import {
-  calcular, casosEjemplo, ejesEjemplo, registroEjemplo, respuestasVigentes, VERSION_CONTRATO_MOTOR,
-  type ArchivoCasos, type ArchivoEjes, type Caso, type Eje, type Registro, type Respuesta,
+  asignarLetras, calcular, casosEjemplo, ejesEjemplo, legislaturaEjemplo, registroEjemplo, respuestasVigentes, VERSION_CONTRATO_MOTOR,
+  type ArchivoCasos, type ArchivoEjes, type Caso, type DatosCandidaturas, type Eje, type Registro, type Respuesta,
 } from './contrato';
 import type { Idioma } from './idiomas';
 
-const casos = casosEjemplo as ArchivoCasos;
+export const casos = casosEjemplo as ArchivoCasos;
 export const ejes = ejesEjemplo as ArchivoEjes;
 const modelo = registroEjemplo as Registro;
 const porId = new Map(casos.casos.map(caso => [caso.id, caso]));
@@ -22,9 +22,12 @@ function pasosDeCasos(prefijo: string, ids: string[]) {
 }
 export const biblioteca = pasosDeCasos('caso', ['CA-001', 'CA-002']);
 export const plaza = pasosDeCasos('plaza', ['CA-004', 'CA-005']);
+const ejesComparables = new Set(ejes.ejes.filter(eje => eje.uso === 'comparable').map(eje => eje.id));
+export const pueblo = pasosDeCasos('pueblo', casos.casos.filter(caso => ejesComparables.has(caso.ejeId)).map(caso => caso.id));
 export type Paso = (typeof biblioteca)[number];
-const pasos = [...biblioteca, ...plaza];
+const pasos = [...biblioteca, ...plaza, ...pueblo];
 export const porRuta = new Map(pasos.map(paso => [paso.ruta, paso]));
+const casosDelRecorrido = new Map(pasos.map(({ caso }) => [caso.id, caso]));
 
 // Son los temas de los dos recorridos ficticios. El par del banco político depende de C-201.
 export const ejesResumenEjemplo = [biblioteca[0]!.caso.ejeId, plaza[0]!.caso.ejeId] as const;
@@ -45,6 +48,27 @@ function orientaciones(guardadas: Registro['orientaciones'] = {}) {
     }
   }
   return elegidas;
+}
+
+function letrasPersonales(anteriores: Registro['ciegas']): NonNullable<Registro['ciegas']> {
+  const { referencia } = legislaturaEjemplo;
+  const previas = anteriores?.letras ?? {};
+  const letras: Record<string, string> = {};
+  const usadas = new Set<string>();
+  for (const id of referencia) {
+    const letra = previas[id];
+    if (letra && /^[A-Z]$/.test(letra) && !usadas.has(letra)) {
+      letras[id] = letra;
+      usadas.add(letra);
+    }
+  }
+  if (anteriores && usadas.size === referencia.length && Object.keys(previas).length === referencia.length) return anteriores;
+  const sorteo = asignarLetras(referencia, crypto.getRandomValues(new Uint32Array(1))[0]!);
+  if (!usadas.size) return { letras: sorteo };
+  // Una nueva candidatura recibe una letra libre. Quien ya vio las demás conserva su correspondencia.
+  const libres = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(letra => !usadas.has(letra));
+  for (const id of Object.keys(sorteo)) if (!letras[id]) letras[id] = libres.shift()!;
+  return { letras };
 }
 
 // Cuando la muestra no trae un sorteo, se lee con los mismos polos que el mapa de quien la abre.
@@ -89,16 +113,17 @@ export function prepararSesion(anterior?: SesionCasos): SesionCasos {
     bancoVersion: casos.meta.version, respuestas: [], importancias: {}, situaciones: [],
   };
   const orden: SesionCasos['orden'] = {};
-  for (const { caso } of pasos) {
+  for (const caso of casosDelRecorrido.values()) {
     const ids = caso.opciones.map(opcion => opcion.id);
     const previo = anterior?.orden?.[caso.id];
     orden[caso.id] = previo?.length === ids.length && ids.every(id => previo.includes(id)) ? previo : mezclar(ids);
   }
   const fijas = orientaciones(registro.orientaciones);
-  if (anterior && registro === anterior.registro
+  const ciegas = letrasPersonales(registro.ciegas);
+  if (anterior && registro === anterior.registro && ciegas === registro.ciegas
     && Object.keys(fijas).length === Object.keys(registro.orientaciones ?? {}).length
     && pasos.every(({ caso }) => orden[caso.id] === anterior.orden?.[caso.id])) return anterior;
-  return { registro: { ...registro, orientaciones: fijas }, orden };
+  return { registro: { ...registro, orientaciones: fijas, ciegas }, orden };
 }
 
 export function respuestaDelCaso(caso: Caso, registro: Registro) {
@@ -119,7 +144,7 @@ export function anotarRespuesta(sesion: SesionCasos, respuesta: Respuesta, idiom
   };
 }
 
-export function perfil(registro: Registro) {
+export function perfil(registro: Registro, candidaturas?: DatosCandidaturas) {
   const respuestas = respuestasVigentes(registro.respuestas, porId).sort((a, b) => a.casoId.localeCompare(b.casoId));
-  return calcular({ ejes, casos, registro: { ...registro, respuestas } });
+  return calcular({ ejes, casos, registro: { ...registro, respuestas }, ...(candidaturas ? { candidaturas } : {}) });
 }

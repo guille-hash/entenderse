@@ -1,0 +1,46 @@
+{
+  "conAviso": [
+    {
+      "opcion": "Abrir a las siete y cerrar a las tres.",
+      "descripcion": "Elige al menos una opción parecida.",
+      "invalida": true
+    },
+    {
+      "opcion": "Abrir a las nueve y cerrar a las cinco.",
+      "descripcion": "Elige al menos una opción parecida.",
+      "invalida": false
+    },
+    {
+      "opcion": "Abrir a las doce y cerrar a las ocho.",
+      "descripcion": "Elige al menos una opción parecida.",
+      "invalida": false
+    },
+    {
+      "opcion": "Abrir a las cuatro y cerrar a medianoche.",
+      "descripcion": "Elige al menos una opción parecida.",
+      "invalida": false
+    }
+  ],
+  "corregidas": [
+    {
+      "opcion": "Abrir a las siete y cerrar a las tres.",
+      "descripcion": "",
+      "invalida": false
+    },
+    {
+      "opcion": "Abrir a las nueve y cerrar a las cinco.",
+      "descripcion": "",
+      "invalida": false
+    },
+    {
+      "opcion": "Abrir a las doce y cerrar a las ocho.",
+      "descripcion": "",
+      "invalida": false
+    },
+    {
+      "opcion": "Abrir a las cuatro y cerrar a medianoche.",
+      "descripcion": "",
+      "invalida": false
+    }
+  ]
+}

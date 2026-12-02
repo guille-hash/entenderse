@@ -7,7 +7,7 @@ import casos from '../../data/ejemplo/casos.json' with { type: 'json' };
 import muestra from '../../data/ejemplo/registro.json' with { type: 'json' };
 import { leerSesion } from './tarjeta.mjs';
 
-const aviso = 'Al entrar, tu navegador guarda el orden de las opciones y la orientación del mapa. Guarda cada respuesta cuando la confirmas.';
+const aviso = 'Al entrar, tu navegador guarda la fecha, el orden de las opciones, la orientación del mapa y las letras de las propuestas. Guarda cada respuesta cuando la confirmas.';
 
 function comprobarMeta(meta, fecha) {
   assert.deepEqual(meta, {
@@ -54,6 +54,20 @@ export async function probarFechasRegistro(navegador, origen) {
   }
 }
 
+export async function guardarSesionDePrueba(pagina, sesion) {
+  await pagina.evaluate(datos => new Promise((resolve, reject) => {
+    const abrir = indexedDB.open('entenderse-ejemplo');
+    abrir.onerror = () => reject(abrir.error);
+    abrir.onsuccess = () => {
+      const base = abrir.result;
+      const transaccion = base.transaction('sesiones', 'readwrite');
+      transaccion.objectStore('sesiones').put(datos, 'biblioteca');
+      transaccion.oncomplete = () => { base.close(); resolve(); };
+      transaccion.onabort = () => { base.close(); reject(transaccion.error); };
+    };
+  }), sesion);
+}
+
 export async function probarRegistroAnterior(navegador, origen) {
   const pagina = await navegador.newPage({ timezoneId: 'Europe/Madrid' });
   try {
@@ -72,17 +86,7 @@ export async function probarRegistroAnterior(navegador, origen) {
         anterior.registro.respuestas[0].momento = '2026-12-31T23:05:00Z';
         anterior.registro.respuestas[1].momento = '2027-01-01T00:30:00+02:00';
       }
-      await pagina.evaluate(sesion => new Promise((resolve, reject) => {
-        const abrir = indexedDB.open('entenderse-ejemplo');
-        abrir.onerror = () => reject(abrir.error);
-        abrir.onsuccess = () => {
-          const base = abrir.result;
-          const transaccion = base.transaction('sesiones', 'readwrite');
-          transaccion.objectStore('sesiones').put(sesion, 'biblioteca');
-          transaccion.oncomplete = () => { base.close(); resolve(); };
-          transaccion.onabort = () => { base.close(); reject(transaccion.error); };
-        };
-      }), anterior);
+      await guardarSesionDePrueba(pagina, anterior);
       await pagina.reload();
       await expect(pagina.getByRole('link', { name: 'Ver mi mapa', exact: true })).toBeVisible();
       const actual = await leerSesion(pagina);

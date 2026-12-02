@@ -22,9 +22,9 @@ Los componentes reciben las etiquetas del catálogo. La función `grupoRespuesta
 
 La muestra y la aplicación comparten los componentes que dibujan las tiras y el plano. Reciben la distancia desde el primer polo visible, entre 0 y 1, y los límites de cada margen. En la tabla y en la lectura accesible se expresan como porcentajes. Un intervalo puntual conserva una marca. Si falta el intervalo, el punto sigue visible. [Componentes](componentes.mjs) · [Mapa de la aplicación](../../app/src/mapa.ts).
 
-El mapa de la muestra proyecta economía y energía para una persona ficticia. La lectura accesible sitúa «En horizontal, Economía y mercado» y «En vertical, Transición energética». En economía se lee un 37,5 % del recorrido entre «Más competencia» y «Más regulación», con un margen del 10 % al 50 %. Playwright comprueba también la lectura al intercambiar los polos de ambos ejes. Las respuestas del caso del autobús duran lo que dura la página. [Datos y textos de la muestra](muestra-es.mjs).
+El mapa de la muestra proyecta economía y energía para una persona ficticia. Economía se lee en horizontal, de izquierda a derecha, y energía en vertical, de abajo arriba. La muestra toma ambos rótulos del catálogo de la web. En economía se lee un 37,5 % del recorrido entre «Más competencia» y «Más regulación», con un margen del 10 % al 50 %. Playwright comprueba también la lectura al intercambiar los polos de ambos ejes. Las respuestas del caso del autobús duran lo que dura la página. [Datos y textos de la muestra](muestra-es.mjs)
 
-En las cuatro vistas, la captura del plano fue idéntica antes y después de corregir la descripción accesible. [Lectura anterior](../../tests/e2e/capturas/X-221/antes.aria.yml) · [Lectura actual](../../tests/e2e/capturas/X-221/despues.aria.yml) · [Cuatro capturas del plano](../../tests/e2e/capturas/X-221/)
+En las cuatro vistas de X-221, la captura del plano fue idéntica antes y después de corregir la descripción accesible. [Lectura anterior a X-221](../../tests/e2e/capturas/X-221/antes.aria.yml) · [Lectura de X-221](../../tests/e2e/capturas/X-221/despues.aria.yml) · [Cuatro capturas del plano](../../tests/e2e/capturas/X-221/)
 
 ## Comprobaciones
 

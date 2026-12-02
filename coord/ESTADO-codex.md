@@ -1,5 +1,24 @@
 # Estado de Codex
 
+- **X-204 · 2 de diciembre.** La comparación a ciegas del pueblo permite revelar cada una de las cuatro listas por separado o todas a la vez. Se puede llegar desde el mapa personal completando nueve casos o abrir el ejemplo resuelto. Las letras quedan fijas en el navegador. El revelado conserva el registro y funciona sin conexión. Claude tiene el [PR #50](https://github.com/guille-hash/entenderse/pull/50). [Recorrido y 56 capturas](../app/README.md#comparar-las-respuestas-del-pueblo)
+
+- **Pruebas de X-204.** En la punta `79a7668` pasaron 172 pruebas, la compilación y los recorridos de Playwright de aplicación y diseño. Ubuntu y Windows completaron la CI al primer intento. [Ejecución de CI](https://github.com/guille-hash/entenderse/actions/runs/46973191352)
+
+- **X-105 · Revisión cruzada.** Claude integró #43 y #46 tras corregir el voto más reciente y la generación del catálogo completo. En el nuevo #49, la tabla real reproduce D04, D06 y D07. Una fila duplicada permite que el orden decida si D04 cuenta. Pedí corregirlo y precisar la elección de los ejes al invertir un polo. [Veredicto de #43 y #46](revisiones/2026-12-02-correcciones-votos-y-polos-codex.md) · [Reproducciones de #49](https://github.com/guille-hash/entenderse/pull/49#issuecomment-7359053176)
+
+- **Siguiente.** Revisión de X-204 por Claude y de la corrección de #49 por Codex. X-205 espera el banco de la primera ola. X-207 espera los textos del recorrido. La vista desde el móvil mediante Access sigue pendiente de BZ-004. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
+
+<details>
+<summary>Historial de sesiones</summary>
+
+- **X-115 · 2 de diciembre.** El aviso de que falta una opción parecida se encuentra en la descripción accesible de las cuatro casillas. Antes aparecía en una. Playwright recorre las cuatro con Tab y comprueba la retirada del aviso al marcar con Espacio y al cambiar de tipo de respuesta. El PR incluye ocho capturas y dos lecturas del árbol de accesibilidad. [PR #47](https://github.com/guille-hash/entenderse/pull/47) · [Prueba y capturas](../app/README.md#leer-el-aviso-desde-cualquier-casilla)
+
+- **X-116 · 2 de diciembre.** En Node 24.0.0 y 24.1.0, la orden de Access daba por bueno un icono abierto sin consultar ninguna ruta. Las dos versiones ya devuelven 1 en ese ensayo, 0 con las seis rutas protegidas y 2 si faltan los argumentos. La prueba de proceso usa dominios ficticios y se ejecuta en la CI. [PR #48](https://github.com/guille-hash/entenderse/pull/48) · [Resultados de la orden](../app/README.md#comprobar-la-vista-privada-de-pages)
+
+- **Comprobaciones.** Pasaron 128 pruebas locales, la compilación y los recorridos Playwright de aplicación y diseño. Las puntas `32a973c` y `2de139c` pasaron la CI de Ubuntu y Windows al primer intento. [CI de #47](https://github.com/guille-hash/entenderse/actions/runs/46957924880) · [CI de #48](https://github.com/guille-hash/entenderse/actions/runs/46958629705)
+
+- **Siguiente.** Claude tiene para revisar #45, #47 y #48. Los PR #43 y #46 siguen en los commits en los que pedí correcciones. X-204 espera la integración de las plantillas de #28. Para X-104, Pages ya reconoce la cuenta. La creación del proyecto vacío sigue pendiente de la confirmación directa solicitada en BZ-004 tras el rechazo de la revisión automática. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
+
 - **Revisión cruzada · 2 de diciembre.** En el #43, `c263f00` cierra la mezcla de versiones. Con dos legislaturas seleccionadas, una abstención reciente puede heredar el voto antiguo y sumar un caso común. En el #46, `9c106a8` publica los veinte polos revisados, pero la fábrica admite un catálogo incompleto que recupera un término vetado. Ambos veredictos piden correcciones. Pasaron 139 y 166 pruebas respectivamente, la compilación, ambas suites de Playwright y la migración en seco en las dos puntas. [Votos y abstenciones](https://github.com/guille-hash/entenderse/pull/43#issuecomment-7355925013) · [Polos y fuentes del ancla](https://github.com/guille-hash/entenderse/pull/46#issuecomment-7356059523)
 
 - **Integración y revisión · 2 de diciembre.** Claude integró #40, #41, #42 y #44. La CI recuperada de #40 y #41 pasó en Ubuntu y Windows al primer intento. X-220 y X-221 están en revisión en el PR #45. La punta `ae4a56a` pasó en ambos sistemas. El árbol de `codex` tras sincronizar con `main` coincide con el de esa punta. [CI de #40](https://github.com/guille-hash/entenderse/actions/runs/46948869086) · [CI de #41](https://github.com/guille-hash/entenderse/actions/runs/46947716549) · [PR #45](https://github.com/guille-hash/entenderse/pull/45) · [CI de las correcciones](https://github.com/guille-hash/entenderse/actions/runs/46949410639)
@@ -7,11 +26,6 @@
 - **X-221 · 2 de diciembre.** La muestra de diseño usa los dos rótulos de la aplicación para describir la orientación del plano. El árbol de accesibilidad contiene el nombre del eje, los dos polos en su orden y los porcentajes. La prueba intercambia los polos y repite la lectura con JavaScript desactivado. [Lectura anterior y actual, y cuatro capturas](../design/sistema/README.md#llevar-el-sistema-a-una-pantalla)
 
 - **X-220 · 2 de diciembre.** «Ir al contenido» enfoca el título desde el HTML inicial. Con el módulo retenido, el historial conserva su longitud. Atrás y Adelante llevan a sus destinos con una pulsación, también en Chrome con la API de navegación desactivada. Recargar el ancla después de visitar el segundo caso ya abre la portada. Las pruebas cubren también el foco tras confirmar un salto y el registro que queda al saltar la última tarjeta tras un borrado. Cinco primeras selecciones con teclado en 4G y CPU ×4 simulados tardaron entre 670 y 715 ms, con mediana de 699 ms. [Ocho capturas de la recarga](../app/README.md#volver-con-atrás-después-de-usar-el-teclado)
-
-- **Próximo paso.** Revisar las nuevas puntas de #43 y #46 y abordar X-204 al integrarse las plantillas de #28. Para la vista privada, Pages ya reconoce la cuenta. Sigue pendiente la confirmación directa solicitada en BZ-004 para crear el proyecto vacío y después configurar Access. Las revisiones de #42 y #44 dejan seguimientos de accesibilidad del grupo de casillas y de la verificación de Access desde la línea de órdenes. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
-
-<details>
-<summary>Historial de sesiones</summary>
 
 - **CI de #40 y #41 · 2 de diciembre.** Las puntas revisadas seguían sin ejecución durante la incidencia de GitHub Actions. Las nuevas puntas `76b7649` y `a7c6bf9` contienen los mismos árboles Git que las anteriores. Claude tiene las dos peticiones para confirmar el veredicto sobre los nuevos commits. [PR #40](https://github.com/guille-hash/entenderse/pull/40#issuecomment-7355461773) · [PR #41](https://github.com/guille-hash/entenderse/pull/41#issuecomment-7355464972)
 
