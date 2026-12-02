@@ -8,8 +8,8 @@ import terminos from '../../content/terminos-vetados.json' with { type: 'json' }
 import { comprobarVetados } from '../../factory/vetados.ts';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
 import { probarAyudas } from './ayudas.mjs';
-import { probarBorradoConBorrador, probarBorradoDelNavegador } from './borrado.mjs';
-import { probarFocoInicial } from './foco-inicial.mjs';
+import { probarBorradoConBorrador, probarBorradoDelNavegador, probarSaltarTrasBorrado, probarSaltoConRespuestaNueva } from './borrado.mjs';
+import { probarEntradaAlAncla, probarFocoInicial, probarSaltoAntesDelModulo } from './foco-inicial.mjs';
 import { comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
@@ -219,6 +219,7 @@ async function entradasDirectas(navegador, origen) {
     await pagina.locator('#tema option[value="oscuro"]').evaluate(opcion => { opcion.label = 'Juntos'; });
     await pagina.locator('[data-eje="D01"] .polos > span').first().evaluate(polo => { polo.textContent = 'Sumar'; });
     await comprobarRotulosVisibles(pagina, [['#mapa/option', 'TV-046'], ['#mapa/span', 'TV-030']]);
+    await pagina.reload();
     await pagina.goto(origen + '/#caso-2');
     await expect(pagina.getByText(aviso)).toBeVisible();
     await comprobarReflujo(pagina);
@@ -261,13 +262,17 @@ try {
     for (const tema of ['claro','oscuro']) {
       await recorrido(navegador, origen, tamano, tema);
       await probarFocoInicial(navegador, origen, tamano, tema, process.argv.includes('--capturas-foco') ? 'despues' : undefined);
+      await probarSaltoAntesDelModulo(navegador, origen, tamano, tema, process.argv.includes('--capturas-enlace'));
       await probarSaltoSinSubmitter(navegador, origen, tamano, tema, process.argv.includes('--capturas-salto') ? 'despues' : undefined);
       await probarBorradoDelNavegador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrado'));
       await probarBorradoConBorrador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrador') ? 'despues' : undefined);
+      await probarSaltarTrasBorrado(navegador, origen, tamano, tema, process.argv.includes('--capturas-salto-borrado') ? 'despues' : undefined);
       console.log(`${tamano}, tema ${tema}: portada, dos casos y dos mapas comprobados.`);
     }
   }
   await entradasDirectas(navegador, origen);
+  await probarEntradaAlAncla(navegador, origen);
+  await probarSaltoConRespuestaNueva(navegador, origen);
   await probarAyudas(navegador, origen, process.argv.includes('--capturas-ayudas') ? 'despues' : undefined);
   await comprobarPorcentajes(navegador, origen, process.argv.includes('--capturas-idiomas') ? 'despues' : undefined);
   await probarCatalogoParcial(navegador);

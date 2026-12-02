@@ -22,7 +22,7 @@ export async function probarFocoInicial(navegador, origen, tamano, tema, etapa) 
           IDBFactory.prototype.open = abrir;
           solicitud.addEventListener('success', evento => {
             evento.stopImmediatePropagation();
-            window.continuarApertura = () => solicitud.onsuccess(evento);
+            window.continuarApertura = () => solicitud.dispatchEvent(new Event('success'));
           }, {once: true});
         }
         return solicitud;
@@ -58,4 +58,72 @@ export async function probarFocoInicial(navegador, origen, tamano, tema, etapa) 
       await pagina.close();
     }
   } finally { await contexto.close(); }
+}
+
+async function saltarDuranteLaDescarga(pagina, destino) {
+  let modulo;
+  await pagina.route('**/assets/*.js', ruta => { modulo = ruta; }, {times: 1});
+  await pagina.goto(destino, {waitUntil: 'commit'});
+  await expect.poll(() => Boolean(modulo), {message: 'La descarga del módulo debe estar retenida'}).toBe(true);
+  const titulo = pagina.getByRole('heading', {level: 1});
+  await expect(titulo).toHaveText('Pueblo de ejemplo · Entenderse');
+  await pagina.keyboard.press('Tab');
+  await expect(pagina.getByRole('link', {name: 'Ir al contenido'})).toBeFocused();
+  await pagina.keyboard.press('Enter');
+  await expect(pagina.getByRole('main')).toBeFocused();
+  await expect(pagina).toHaveURL(/#contenido$/);
+  await modulo.continue();
+}
+
+export async function probarSaltoAntesDelModulo(navegador, origen, tamano, tema, capturar) {
+  const movil = tamano === 'movil';
+  const pagina = await navegador.newPage({
+    viewport: movil ? {width: 360, height: 800} : {width: 1366, height: 900},
+    colorScheme: tema === 'claro' ? 'light' : 'dark', reducedMotion: 'reduce', locale: 'es-ES',
+    isMobile: movil, hasTouch: movil,
+  });
+  try {
+    const procedencia = origen + '/marca.svg';
+    const destino = origen + '/?lang=eu#caso-1';
+    if (capturar) await pagina.addInitScript(() => { Math.random = () => .75; });
+    await pagina.goto(procedencia);
+    await saltarDuranteLaDescarga(pagina, destino);
+    const titulo = pagina.getByRole('heading', {level: 1});
+    await expect(titulo).toHaveText('¿Qué horario propondrías?');
+    await expect(titulo).toBeFocused();
+    await expect(pagina).toHaveURL(destino);
+    if (capturar) {
+      const carpeta = fileURLToPath(new URL('./capturas/X-218/', import.meta.url));
+      await mkdir(carpeta, {recursive: true});
+      await pagina.evaluate(() => document.fonts.ready);
+      await pagina.screenshot({path: join(carpeta, `despues-${tamano}-${tema}.jpg`), type: 'jpeg', quality: 86});
+    }
+    await pagina.goBack();
+    await expect(pagina).toHaveURL(procedencia);
+    await pagina.goForward();
+    await expect(pagina).toHaveURL(destino);
+    await expect(titulo).toHaveText('¿Qué horario propondrías?');
+  } finally { await pagina.close(); }
+}
+
+export async function probarEntradaAlAncla(navegador, origen) {
+  const pagina = await navegador.newPage();
+  try {
+    // Una entrada directa en el ancla desde otro documento debe abrir la portada de esta web.
+    await pagina.goto(origen + '/marca.svg');
+    await pagina.goto(origen + '/?lang=gl#contenido');
+    const titulo = pagina.getByRole('heading', {level: 1});
+    await expect(titulo).toHaveText('Pueblo de ejemplo');
+    await expect(pagina).toHaveURL(origen + '/?lang=gl');
+    await pagina.goBack();
+    await expect(pagina).toHaveURL(origen + '/marca.svg');
+
+    // El mapa también conserva su ruta en navegadores que solo exponen la URL de carga.
+    await pagina.addInitScript(() => Object.defineProperty(window, 'navigation', {value: undefined}));
+    const destino = origen + '/#ejemplo';
+    await saltarDuranteLaDescarga(pagina, destino);
+    await expect(titulo).toHaveText('El mapa de una persona ficticia');
+    await expect(titulo).toBeFocused();
+    await expect(pagina).toHaveURL(destino);
+  } finally { await pagina.close(); }
 }

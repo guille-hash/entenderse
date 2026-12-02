@@ -25,6 +25,17 @@ Playwright detiene la primera apertura de IndexedDB hasta después de pulsar Tab
 | Móvil | [Claro](../tests/e2e/capturas/X-217/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-217/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-217/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-217/despues-movil-oscuro.jpg) |
 | Escritorio | [Claro](../tests/e2e/capturas/X-217/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-217/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-217/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-217/despues-escritorio-oscuro.jpg) |
 
+### Abrir un enlace directo con el teclado
+
+Las capturas muestran qué ocurre al abrir el enlace al primer caso con euskera seleccionado y activar «Ir al contenido» mientras el módulo de la aplicación sigue descargándose. Antes aparecía la portada. Ahora el foco queda en «¿Qué horario propondrías?» y la dirección conserva el caso y el idioma. La misma pulsación sobre el enlace de un mapa abre ese mapa.
+
+| Vista | Antes | Después |
+| --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-218/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-218/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-218/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-218/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-218/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-218/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-218/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-218/despues-escritorio-oscuro.jpg) |
+
+Playwright retiene el módulo hasta que el salto nativo ha dado el foco al contenido. Después comprueba la pregunta, el foco, la dirección y los botones Atrás y Adelante. También abre directamente `#contenido` desde otro documento y verifica que se queda en la portada. Cuando el navegador solo facilita la URL inicial, la web recupera su fragmento en la entrada actual del historial. Tras compilar, `npm run test:e2e:app -- --capturas-enlace` regenera las cuatro capturas posteriores.
+
 ## Responder y retomar los casos
 
 «Lo diría de otra forma» permite escribir hasta 1.000 caracteres y marcar una o dos opciones cercanas. Al confirmar, el navegador guarda la respuesta en IndexedDB. El motor recibe las opciones señaladas por la persona. «No lo tengo claro» conserva una duda y «Saltar» deja el caso fuera del cálculo. Al volver, la portada lleva al primer caso pendiente o al mapa si el recorrido está completo. Cada caso conserva el orden sorteado de sus opciones.
@@ -170,6 +181,19 @@ Playwright reproduce en Chrome el dato ausente y el valor nulo. Prueba «Saltar�
 | --- | --- | --- |
 | Móvil a 320 px | [Claro](../tests/e2e/capturas/X-216/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-216/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-216/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-216/despues-movil-oscuro.jpg) |
 | Escritorio | [Claro](../tests/e2e/capturas/X-216/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-216/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-216/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-216/despues-escritorio-oscuro.jpg) |
+
+### Saltar después de borrar los datos
+
+Si borras los datos del navegador con una tarjeta abierta y pulsas «Saltar», pasas al caso siguiente en un solo toque. En el registro queda la indicación de que has saltado ese caso. El texto que estaba en pantalla se descarta.
+
+Si otra pestaña ha guardado una respuesta distinta mientras editabas, la tarjeta enseña la respuesta vigente y lleva el foco al aviso de cambio. Puedes leerla y decidir si la conservas o vuelves a pulsar «Saltar» para sustituirla.
+
+| Vista | Antes, se pide revisar la respuesta borrada | Después, se abre el segundo caso |
+| --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-219/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-219/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-219/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-219/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-219/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-219/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-219/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-219/despues-escritorio-oscuro.jpg) |
+
+Playwright prueba la tarjeta intacta y la editada. Salta sin conexión, con el teclado o por tacto, y lee el registro persistido. Otra prueba comprueba que la respuesta nueva de una segunda pestaña se conserva hasta que la persona decide sustituirla. Tras compilar, `npm run test:e2e:app -- --capturas-salto-borrado` regenera las cuatro vistas posteriores.
 
 ## Capturas del esqueleto X-103
 
