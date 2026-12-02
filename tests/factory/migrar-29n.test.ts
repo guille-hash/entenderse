@@ -4,12 +4,14 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   aplicarRevision,
+  aprobacionDe,
   ARCHIVOS_PERMITIDOS,
   comprobarRevision,
   generar,
   huellaPaquete,
   leerCsv,
   migrar,
+  RUTA_APROBADA,
   sinNombres,
   validar,
   type Entrada,
@@ -214,8 +216,21 @@ describe('migración del 29-N', () => {
         expect(() => generar({ raiz, paquete: carpetaPaquete })).toThrow(motivo);
         expect(fs.readFileSync(centinela, 'utf8')).toBe('sin tocar');
         expect(fs.readdirSync(path.join(raiz, 'data'))).toEqual(['medidas.json']);
-        expect(fs.existsSync(path.join(raiz, 'factory'))).toBe(false);
+        expect(fs.existsSync(path.join(raiz, 'factory', 'informes'))).toBe(false);
       };
+      const aprobar = (a: unknown) => {
+        fs.mkdirSync(path.join(raiz, 'factory'), { recursive: true });
+        fs.writeFileSync(path.join(raiz, RUTA_APROBADA), JSON.stringify(a));
+      };
+      // Sin aprobación pública no se genera, aunque la revisión privada sea buena.
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [] }));
+      seParaSinTocar(/Falta la revisión aprobada/);
+      aprobar({ paquete: huella, lugares: 'nada' });
+      seParaSinTocar(/aprobada está mal formada/);
+      aprobar({ paquete: 'huella-de-otro-paquete', lugares: [] });
+      seParaSinTocar(/aprobada .*otra versión del paquete/);
+      fs.rmSync(rutaRevision);
+      aprobar({ paquete: huella, lugares: [] });
       seParaSinTocar(/Falta la revisión privada de nombres/);
       fs.writeFileSync(rutaRevision, '{ esto no es JSON');
       seParaSinTocar(/mal formada/);
@@ -227,7 +242,30 @@ describe('migración del 29-N', () => {
       seParaSinTocar(/mal formada/);
       fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: 'huella-de-otro-paquete', omitir: [] }));
       seParaSinTocar(/otra versión del paquete/);
-      // Control positivo: con la revisión de esta versión, genera y escribe.
+      // Revisión de PR #28 (tercera ronda): una copia truncada conserva la huella, pero no las supresiones
+      // aprobadas. Pérdida parcial y total con un paquete que sí necesita dos; el destino queda intacto.
+      const dos = [
+        { archivo: 'medidas.json', id: 'M-1', campo: 'resumen', texto: 'Uno' },
+        { archivo: 'enunciados.json', id: 'AF001', campo: 'argumentos.enContra', texto: 'Dos' },
+      ];
+      aprobar(aprobacionDe({ paquete: huella, omitir: dos }));
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: dos.slice(0, 1) }));
+      seParaSinTocar(/no coincide con la aprobada: 1 supresiones aprobadas que faltan \(enunciados\.json AF001 argumentos\.enContra\)/);
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [] }));
+      seParaSinTocar(/no coincide con la aprobada: 2 supresiones aprobadas que faltan/);
+      // Una supresión sin aprobar o repetida tampoco pasa; los mensajes nunca llevan el texto.
+      aprobar(aprobacionDe({ paquete: huella, omitir: dos.slice(0, 1) }));
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: dos }));
+      seParaSinTocar(/1 sin aprobar/);
+      fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [dos[0], dos[0]] }));
+      seParaSinTocar(/lugares repetidos/);
+      try {
+        generar({ raiz, paquete: carpetaPaquete });
+      } catch (e) {
+        expect((e as Error).message).not.toMatch(/Uno|Dos/);
+      }
+      // Control positivo: un paquete cuya revisión aprobada está vacía sigue funcionando.
+      aprobar({ paquete: huella, lugares: [] });
       fs.writeFileSync(rutaRevision, JSON.stringify({ paquete: huella, omitir: [] }));
       expect(generar({ raiz, paquete: carpetaPaquete, comprobar: true }).distintos).toContain('medidas.json');
       expect(fs.readFileSync(centinela, 'utf8')).toBe('sin tocar');
