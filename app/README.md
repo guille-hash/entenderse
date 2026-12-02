@@ -10,7 +10,7 @@ Desde la raíz, `npm run app:build` valida los ejemplos con C-101, comprueba los
 
 La portada ofrece dos casos del banco ficticio. El mapa personal usa las respuestas que la persona confirma en este navegador. «Ver un mapa de ejemplo» abre el perfil de un registro ficticio de once respuestas. Tanto el punto como el margen proceden de `core.calcular`. La tabla usa los mismos valores y la misma orientación que el dibujo.
 
-El catálogo de C-101 aporta los textos editoriales disponibles en cada lengua. `?lang=ca`, `?lang=eu` y `?lang=gl` permiten comprobar el cambio de idioma. El castellano cubre las claves pendientes y cada traducción lleva su atributo `lang` (D-009). Los rótulos provisionales de la interfaz están en [es.json](src/es.json) para revisión de Claude. La ficha de biblioteca es una ilustración original en HTML y CSS. La compilación incluye las licencias de ambas fuentes locales.
+El catálogo de C-101 aporta los textos editoriales disponibles en cada lengua. `?lang=ca`, `?lang=eu` y `?lang=gl` permiten comprobar el cambio de idioma. Los rótulos provisionales siguen la misma regla de D-009. Cada clave tiene texto en castellano y puede incorporar una traducción en cualquiera de las otras tres lenguas. La ficha de biblioteca es una ilustración original en HTML y CSS. La compilación incluye las licencias de ambas fuentes locales. [Catálogo de rótulos](src/rotulos.json)
 
 Después de compilar, `npm run test:e2e:app` recorre la aplicación con Chromium. La variable opcional `ENTENDERSE_CANAL_CHROMIUM=chrome` permite usar un Chrome local.
 
@@ -26,6 +26,19 @@ Si una escritura falla, la tarjeta conserva la respuesta para reintentar. Tambi�
 | Respuesta en palabras propias | [claro](../tests/e2e/capturas/X-202/en-mis-palabras-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/en-mis-palabras-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-202/en-mis-palabras-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/en-mis-palabras-escritorio-oscuro.jpg) |
 | Segundo caso | [claro](../tests/e2e/capturas/X-202/segundo-caso-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/segundo-caso-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-202/segundo-caso-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/segundo-caso-escritorio-oscuro.jpg) |
 | Portada al volver | [claro](../tests/e2e/capturas/X-202/retomar-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/retomar-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-202/retomar-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/retomar-escritorio-oscuro.jpg) |
+
+## Fecha y procedencia del registro personal
+
+Al entrar, el navegador guarda el orden de las opciones y la orientación del mapa. Cada respuesta se incorpora al confirmarla. La fecha del registro es el día local de la última confirmación, o el de creación mientras está vacío. Abrir la web otro día conserva esa fecha. El registro identifica a Entenderse como autora y toma del banco la marca de datos de ejemplo.
+
+En una sesión antigua, la web recupera la fecha del último instante de respuesta disponible en la zona horaria del dispositivo. Si las respuestas carecen de hora, conserva la fecha que había. También conserva los textos, las opciones, el idioma y el orden del recorrido.
+
+Playwright simula las 23:05 UTC del 31 de diciembre de 2026. A ese mismo instante le corresponde el 1 de enero en Madrid y el 31 de diciembre en Canarias. La versión anterior, `39c6b70`, guardaba el 31 en Madrid y atribuía el registro a quien escribió el ejemplo. La prueba cubre también ambos husos en verano. Para regenerar las vistas del aviso actual, compila la aplicación y ejecuta `npm run test:e2e:app -- --capturas-registro`. [Prueba del registro](../tests/e2e/registro.mjs)
+
+| Portada | Aviso anterior | Aviso actual |
+| --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-214/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-214/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-214/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-214/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-214/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-214/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-214/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-214/despues-escritorio-oscuro.jpg) |
 
 ## Consultar el mapa en otra pestaña
 
@@ -52,6 +65,17 @@ Playwright elimina la base IndexedDB de un perfil de prueba, comprueba el guarda
 | --- | --- | --- | --- |
 | Móvil | [Claro](../tests/e2e/capturas/X-211/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-211/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/despues-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-211/aviso-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/aviso-movil-oscuro.jpg) |
 | Escritorio | [Claro](../tests/e2e/capturas/X-211/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-211/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/despues-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-211/aviso-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/aviso-escritorio-oscuro.jpg) |
+
+## Revisar un borrador después de borrar los datos
+
+Si retocas una respuesta y después borras los datos del navegador, la tarjeta conserva el borrador en pantalla. Al pulsar «Continuar», el foco pasa al aviso y el mapa sigue con cero respuestas. Puedes salir del caso para descartar el borrador o volver a confirmar para guardarlo. La misma revisión aparece si otra pestaña ha cambiado ese caso mientras escribías. Si cambia un caso distinto, puedes continuar directamente.
+
+Playwright abre la tarjeta, el mapa y una segunda copia de la tarjeta. Borra IndexedDB desde las herramientas del navegador y comprueba el contenido del registro después de cada confirmación, también sin conexión. Las imágenes anteriores son de `2db6c2e`, donde el primer clic recuperaba el texto borrado y abría el segundo caso. Para regenerar las vistas actuales, compila la aplicación y ejecuta `npm run test:e2e:app -- --capturas-borrador`.
+
+| Vista | Antes | Borrador al revisar |
+| --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-213/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-213/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-213/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-213/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-213/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-213/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-213/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-213/despues-escritorio-oscuro.jpg) |
 
 ## Leer el mapa personal
 
@@ -85,6 +109,43 @@ Playwright recorre la portada, los cuatro casos, una respuesta en palabras propi
 | Ficha de biblioteca | [claro](../tests/e2e/capturas/X-209/antes-portada-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/antes-portada-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-209/despues-portada-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/despues-portada-movil-oscuro.jpg) |
 | Pregunta de la plaza | [claro](../tests/e2e/capturas/X-209/antes-caso-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/antes-caso-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-209/despues-caso-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/despues-caso-movil-oscuro.jpg) |
 | Tabla del mapa | [claro](../tests/e2e/capturas/X-209/antes-tabla-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/antes-tabla-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-209/despues-tabla-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/despues-tabla-movil-oscuro.jpg) |
+
+## Texto libre y lectura del plano
+
+El campo «Tu respuesta, en tus palabras» desactiva el corrector ortográfico del navegador. La tarjeta, la muestra del sistema y las tres maquetas llevan el mismo atributo. Playwright comprueba la propiedad efectiva del campo al elegir «Lo diría de otra forma». [Revisión del texto libre](https://github.com/guille-hash/entenderse/pull/19#issuecomment-7343463728)
+
+El resumen del mapa identifica Horarios «En horizontal» y Sonido «En vertical». La descripción accesible nombra los dos polos de cada eje, la posición y el margen. `npm run check` y `npm run app:build` ejecutan la misma validación de los cuatro ejemplos, los rótulos y los tipos de la web. [Revisión del mapa](https://github.com/guille-hash/entenderse/pull/20#issuecomment-7343464507) · [Revisión de la compilación](https://github.com/guille-hash/entenderse/pull/17#issuecomment-7343348536)
+
+| Resumen del pueblo ficticio | Antes | Con los rótulos nuevos |
+| --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-212/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-212/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-212/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-212/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-212/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-212/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-212/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-212/despues-escritorio-oscuro.jpg) |
+
+## Leer cada rótulo en su idioma
+
+Al elegir euskera en la portada del pueblo ficticio, «Hasi» se anuncia en euskera. Las preguntas disponibles en castellano se anuncian en castellano. La tabla del mapa aplica la misma regla a las cifras de cada columna. En el Chrome local, la posición de Sonido pasó de «41.7%» a «41,7 %» y su margen se lee «25 % – 58,3 %». La tira, la tabla y la descripción del plano conservan los mismos valores del motor.
+
+Mientras Claude prepara C-208, se puede traducir un rótulo añadiendo `ca`, `eu` o `gl` a la clave correspondiente. La revisión editorial comprueba cada lengua y trata las claves nuevas como títulos, salvo los párrafos identificados como texto largo. El título de la pestaña, la descripción de la página y los avisos de validación reciben también su lengua efectiva. El documento inicial se sirve en castellano. [Catálogo de rótulos](src/rotulos.json) · [Revisión de Claude](https://github.com/guille-hash/entenderse/pull/17#issuecomment-7343348536)
+
+Playwright compila una copia temporal con rótulos alargados al menos un 30 %. A 320 px recorre la portada, los cuatro casos, el mapa personal y el de ejemplo con la tabla abierta. Comprueba el cambio de idioma con una respuesta a medio escribir, dos columnas con distinta cobertura de traducción y los metadatos con comillas y los signos «&» y «<». Las capturas muestran el catálogo real del prototipo. Para regenerar las 28 vistas actuales, compila la aplicación y ejecuta `npm run test:e2e:app -- --capturas-idiomas`. Las cuatro anteriores proceden de `3419291`. [Prueba de idiomas](../tests/e2e/idiomas.mjs) · [Galería del recorrido](../tests/e2e/capturas/X-109/)
+
+| Tabla del mapa | Antes | Con el formato del rótulo |
+| --- | --- | --- |
+| Móvil a 320 px | [Claro](../tests/e2e/capturas/X-109/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-109/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-109/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-109/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-109/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-109/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-109/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-109/despues-escritorio-oscuro.jpg) |
+
+## Límite de la respuesta y escala de los ejes
+
+Al elegir «Lo diría de otra forma», el campo muestra el límite antes de escribir. Al enfocarlo, su descripción accesible da la misma cifra. En cada tira con posición, el primer polo visible lleva el 0 % y el segundo el 100 %. Por ejemplo, en Sonido el 41,7 % se lee desde «Plazas con música» hacia «Plazas tranquilas». La escala se puede consultar con la tabla cerrada. Si faltan respuestas, la tira muestra los nombres de los polos y el aviso.
+
+Playwright inserta 1.200 letras de una vez y comprueba que las primeras 1.000 llegan intactas al registro. Lee la escala, la posición y el margen en el árbol de accesibilidad de Chromium. También prueba los dos órdenes del eje Jardines, el cambio de idioma y el reflujo a 320 px con la letra al 200 %. Las capturas anteriores proceden de `6ab352a`. Tras compilar, `npm run test:e2e:app -- --capturas-ayudas` regenera las ocho actuales. [Prueba del campo y del mapa](../tests/e2e/ayudas.mjs) · [Las 16 capturas](../tests/e2e/capturas/X-215/)
+
+| Vista | Antes | Con la ayuda |
+| --- | --- | --- |
+| Respuesta en móvil | [Claro](../tests/e2e/capturas/X-215/antes-tarjeta-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/antes-tarjeta-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-215/despues-tarjeta-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/despues-tarjeta-movil-oscuro.jpg) |
+| Respuesta en escritorio | [Claro](../tests/e2e/capturas/X-215/antes-tarjeta-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/antes-tarjeta-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-215/despues-tarjeta-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/despues-tarjeta-escritorio-oscuro.jpg) |
+| Mapa en móvil | [Claro](../tests/e2e/capturas/X-215/antes-mapa-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/antes-mapa-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-215/despues-mapa-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/despues-mapa-movil-oscuro.jpg) |
+| Mapa en escritorio | [Claro](../tests/e2e/capturas/X-215/antes-mapa-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/antes-mapa-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-215/despues-mapa-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-215/despues-mapa-escritorio-oscuro.jpg) |
 
 ## Capturas del esqueleto X-103
 

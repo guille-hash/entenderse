@@ -1,10 +1,14 @@
 import { textosEjemplo, type Texto, type Registro } from './contrato';
 import { escapar } from '../../design/sistema/componentes.mjs';
-import es from './es.json';
+import rotulos from './rotulos.json';
 
-export { es, escapar };
+export { escapar };
 export const lenguas = { es: 'Castellano', ca: 'Català / Valencià', eu: 'Euskara', gl: 'Galego' } as const;
 export type Idioma = Registro['idioma'];
+type Ficha = Pick<Texto, Idioma>;
+export type ClaveRotulo = keyof typeof rotulos;
+export interface TextoLocalizado { texto: string; lang: Idioma }
+type Campos = Record<string, number | TextoLocalizado>;
 const catalogo = new Map<string, Texto>(textosEjemplo.textos.map(texto => [texto.id, texto as Texto]));
 
 export function elegirIdioma(valor: string | null): Idioma {
@@ -12,14 +16,32 @@ export function elegirIdioma(valor: string | null): Idioma {
   return base && Object.prototype.hasOwnProperty.call(lenguas, base) ? base as Idioma : 'es';
 }
 
-// Los lectores de pantalla reciben el idioma del texto realmente disponible.
+function localizar(ficha: Ficha, idioma: Idioma): TextoLocalizado {
+  const traduccion = ficha[idioma];
+  return traduccion ? { texto: traduccion, lang: idioma } : { texto: ficha.es, lang: 'es' };
+}
+
+export function rotulo(clave: ClaveRotulo, idioma: Idioma): TextoLocalizado {
+  return localizar(rotulos[clave], idioma);
+}
+
+// Las cifras siguen a la frase. Un nombre del banco puede tener otra lengua dentro de ella.
+export function marcado({ texto, lang }: TextoLocalizado, campos: Campos = {}): string {
+  const contenido = escapar(texto).replace(/\{(\w+)\}/g, (original: string, clave: string) => {
+    const valor = campos[clave];
+    if (valor === undefined) return original;
+    if (typeof valor === 'number') return valor.toLocaleString([lang, 'es']);
+    return valor.lang === lang ? escapar(valor.texto) : `<span lang="${valor.lang}">${escapar(valor.texto)}</span>`;
+  });
+  return `<span lang="${lang}">${contenido}</span>`;
+}
+
+export function rotulosHtml(idioma: Idioma) {
+  return (clave: ClaveRotulo, campos?: Campos) => marcado(rotulo(clave, idioma), campos);
+}
+
 export function editorial(id: string, idioma: Idioma): string {
   const ficha = catalogo.get(id);
   if (!ficha) throw new Error('Falta el texto de la interfaz ' + id);
-  const lengua = ficha[idioma] ? idioma : 'es';
-  return `<span lang="${lengua}">${escapar(ficha[lengua])}</span>`;
-}
-
-export function interpolar(plantilla: string, datos: Record<string, string | number>): string {
-  return plantilla.replace(/\{(\w+)\}/g, (original, clave: string) => String(datos[clave] ?? original));
+  return marcado(localizar(ficha, idioma));
 }

@@ -64,7 +64,9 @@ export async function probarPlanoEjemplo(pagina, captura) {
   await expect(pagina.getByText(/respuestas suficientes en 3 de 4 ejes/)).toBeVisible();
   await expect(panel.locator('.polo-y')).toHaveText(['Plazas tranquilas','Plazas con música']);
   await expect(panel.locator('.polos span')).toHaveText(['Abrir temprano','Abrir tarde']);
-  await expect(panel.locator('figcaption')).toContainText(/De abajo arriba, Sonido.*41,7\s*%.*25\s*%.*58,3\s*%/);
+  await expect(panel.locator('.sentidos dt')).toHaveText(['En horizontal', 'En vertical']);
+  await expect(panel.locator('figcaption')).toContainText(/En horizontal, Horarios.*50\s*%/);
+  await expect(panel.locator('figcaption')).toContainText(/En vertical, Sonido.*41,7\s*%.*25\s*%.*58,3\s*%/);
   await expect(pagina.locator('.uso-eje')).toHaveText([
     'Comparable con candidaturas','Comparable con candidaturas','Comparable con candidaturas','Solo para conocerte',
   ]);
@@ -83,8 +85,8 @@ export async function probarPlanoEjemplo(pagina, captura) {
 }
 
 export async function probarExtremos(navegador, origen) {
-  for (const [opcionId, azar, esquina, poloJardin] of [
-    ['a',0,[0,0],'Jardín cuidado'], ['d',.99,[200,120],'Prado silvestre'],
+  for (const [opcionId, azar, esquina, poloJardin, otroPolo] of [
+    ['a',0,[0,0],'Jardín cuidado','Prado silvestre'], ['d',.99,[200,120],'Prado silvestre','Jardín cuidado'],
   ]) {
     const pagina = await navegador.newPage({viewport:{width:320,height:740}, reducedMotion:'reduce'});
     try {
@@ -107,7 +109,8 @@ export async function probarExtremos(navegador, origen) {
       await enlace(pagina,'Volver a la portada').click();
       await enlace(pagina,'Ver un mapa de ejemplo').click();
       await expect(pagina.getByRole('heading',{level:1})).toHaveText('El mapa de una persona ficticia');
-      await expect(pagina.locator('[data-eje="D03"] .polos span').first()).toHaveText(poloJardin);
+      const [minimo, maximo] = await pagina.evaluate(() => [0, 1].map(n => n.toLocaleString('es', {style: 'percent'})));
+      await expect(pagina.locator('[data-eje="D03"] .polos > span')).toHaveText([poloJardin + ' (' + minimo + ')', otroPolo + ' (' + maximo + ')']);
     } finally { await pagina.close(); }
   }
 }

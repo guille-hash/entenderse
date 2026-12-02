@@ -1,6 +1,8 @@
 import type { Caso, Respuesta } from './contrato';
 import { respuestaDelCaso, type Paso, type SesionCasos } from './datos';
-import { editorial, es, escapar, interpolar, type Idioma } from './idiomas';
+import { editorial, escapar, rotulo, rotulosHtml, type Idioma } from './idiomas';
+
+const limiteTexto = 1000;
 
 export interface Borrador {
   eleccion: string;
@@ -16,18 +18,19 @@ function desdeRespuesta(respuesta?: Respuesta): Borrador {
   };
 }
 
-export function coincideConGuardada(borrador: Borrador, respuesta?: Respuesta): boolean {
-  const guardada = desdeRespuesta(respuesta);
-  return borrador.eleccion === guardada.eleccion && borrador.texto === guardada.texto
-    && borrador.parecidas.length === guardada.parecidas.length
-    && borrador.parecidas.every(id => guardada.parecidas.includes(id));
+export function mismaSeleccion(anterior: Respuesta | undefined, actual: Respuesta | undefined): boolean {
+  const mostrada = desdeRespuesta(anterior);
+  const vigente = desdeRespuesta(actual);
+  return mostrada.eleccion === vigente.eleccion && mostrada.texto === vigente.texto
+    && mostrada.parecidas.length === vigente.parecidas.length && mostrada.parecidas.every(id => vigente.parecidas.includes(id));
 }
 
-export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos,
-  borrador = desdeRespuesta(respuestaDelCaso(paso.caso, sesion.registro))): string {
+export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos, edicion?: Borrador): string {
   const { caso, numero, total } = paso;
+  const borrador = edicion ?? desdeRespuesta(respuestaDelCaso(caso, sesion.registro));
   const marcado = (id: string) => borrador.eleccion === id ? ' checked' : '';
-  const contador = interpolar(es.paso, { actual: numero, total });
+  const t = rotulosHtml(idioma);
+  const aviso = rotulo(edicion ? 'revisarBorrador' : 'revisarRespuesta', idioma);
   const ordenadas = sesion.orden[caso.id]!.map(id => caso.opciones.find(opcion => opcion.id === id)!);
   const opciones = ordenadas.map(opcion =>
     `<label class="opcion"><input type="radio" name="eleccion" value="${escapar(opcion.id)}" required${marcado(opcion.id)}>
@@ -36,25 +39,27 @@ export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos,
     `<label><input type="checkbox" name="parecida" value="${escapar(opcion.id)}"${borrador.parecidas.includes(opcion.id) ? ' checked' : ''}>
     <span>${escapar(opcion.texto)}</span></label>`);
   const progreso = Array.from({ length: total }, (_, i) => `<i${i < numero ? ' class="activo"' : ''}></i>`).join('');
-  return `<main id="contenido" class="caso-app"><div class="columna-caso">
-    <div class="metadatos"><span>${escapar(contador)}</span><div class="progreso" aria-hidden="true">${progreso}</div></div>
+  return `<main id="contenido" class="caso-app" lang="es"><div class="columna-caso">
+    <div class="metadatos">${t('paso', { actual: numero, total })}<div class="progreso" aria-hidden="true">${progreso}</div></div>
     <p class="escena">${escapar(caso.escena)}</p><h1 id="titulo" tabindex="-1">${escapar(caso.pregunta)}</h1>
-    <form id="responder"><p id="aviso-cambio" class="aviso-almacen" tabindex="-1" hidden>${es.revisarRespuesta}</p>
-      <fieldset class="respuestas"><legend>${es.selecciona}</legend><div class="opciones">${opciones.join('')}</div>
+    <form id="responder"><p id="aviso-cambio" class="aviso-almacen" tabindex="-1" lang="${aviso.lang}" hidden>${escapar(aviso.texto)}</p>
+      <fieldset class="respuestas"><legend>${t('selecciona')}</legend><div class="opciones">${opciones.join('')}</div>
       <div class="alternativas">
-        <label><input type="radio" value="libre" name="eleccion" aria-controls="detalle-libre"${marcado('libre')}>${es.otraForma}</label>
+        <label><input type="radio" value="libre" name="eleccion" aria-controls="detalle-libre"${marcado('libre')}>${t('otraForma')}</label>
         <label><input type="radio" value="no-claro" name="eleccion"${marcado('no-claro')}>${editorial('boton.no-claro', idioma)}</label>
       </div></fieldset>
-      <fieldset id="detalle-libre" class="detalle-libre" hidden disabled><legend class="solo-lector">${es.otraForma}</legend>
-        <label class="palabras"><span>${es.tusPalabras}</span><textarea name="texto" rows="3" maxlength="1000" required>${escapar(borrador.texto)}</textarea></label>
-        <fieldset class="parecidas"><legend>${es.parecidas}</legend>${parecidas.join('')}</fieldset>
+      <fieldset id="detalle-libre" class="detalle-libre" hidden disabled><legend class="solo-lector">${t('otraForma')}</legend>
+        <div class="palabras"><label for="texto-libre">${t('tusPalabras')}</label>
+          <small id="limite-texto">${t('limiteTexto', { limite: limiteTexto })}</small>
+          <textarea id="texto-libre" name="texto" rows="3" maxlength="${limiteTexto}" aria-describedby="limite-texto" spellcheck="false" required>${escapar(borrador.texto)}</textarea></div>
+        <fieldset class="parecidas"><legend>${t('parecidas')}</legend>${parecidas.join('')}</fieldset>
       </fieldset>
-      <div class="acciones"><button class="boton" type="submit">${numero === total ? es.verMiMapa : es.continuar}</button>
+      <div class="acciones"><button class="boton" type="submit">${t(numero === total ? 'verMiMapa' : 'continuar')}</button>
       <button class="enlace discreto" type="submit" id="saltar" formnovalidate>${editorial('boton.saltar', idioma)}</button>
-      ${paso.anterior ? `<a class="enlace anterior" href="#${paso.anterior}">${es.regresar}</a>` : ''}</div>
-      <div id="fallo-guardado" hidden><p role="alert"></p><button class="enlace discreto" type="button" id="usar-temporal">${es.seguirTemporal}</button></div>
+      ${paso.anterior ? `<a class="enlace anterior" href="#${paso.anterior}">${t('regresar')}</a>` : ''}</div>
+      <div id="fallo-guardado" hidden><p role="alert"></p><button class="enlace discreto" type="button" id="usar-temporal">${t('seguirTemporal')}</button></div>
     </form>${caso.procedencia.codificacion === 'ia' && caso.procedencia.validacion.estado === 'pendiente'
-      ? `<p class="origen" data-procedencia="ia">${es.procedencia}</p>` : ''}
+      ? `<p class="origen" data-procedencia="ia">${t('procedencia')}</p>` : ''}
   </div></main>`;
 }
 
@@ -66,16 +71,20 @@ export function leerBorrador(formulario: HTMLFormElement): Borrador {
   };
 }
 
-export function prepararCampos(formulario: HTMLFormElement) {
+export function prepararCampos(formulario: HTMLFormElement, idioma: Idioma) {
   const detalle = formulario.querySelector<HTMLFieldSetElement>('#detalle-libre')!;
   const texto = formulario.querySelector('textarea')!;
   const casillas = [...detalle.querySelectorAll<HTMLInputElement>('[name="parecida"]')];
+  const faltaTexto = rotulo('faltaTexto', idioma);
+  const faltaParecida = rotulo('faltaParecida', idioma);
+  texto.lang = faltaTexto.lang;
+  casillas[0]!.lang = faltaParecida.lang;
   function ajustar() {
     const borrador = leerBorrador(formulario);
     detalle.hidden = detalle.disabled = borrador.eleccion !== 'libre';
-    texto.setCustomValidity(texto.value.trim() ? '' : es.faltaTexto);
+    texto.setCustomValidity(texto.value.trim() ? '' : faltaTexto.texto);
     for (const casilla of casillas) casilla.disabled = !casilla.checked && borrador.parecidas.length >= 2;
-    casillas[0]!.setCustomValidity(borrador.parecidas.length ? '' : es.faltaParecida);
+    casillas[0]!.setCustomValidity(borrador.parecidas.length ? '' : faltaParecida.texto);
   }
   formulario.addEventListener('input', ajustar);
   ajustar();
@@ -99,7 +108,7 @@ export function confirmar(caso: Caso, borrador: Borrador, saltar: boolean): Resp
   if (borrador.eleccion === 'libre') {
     const texto = borrador.texto.trim();
     const parecidaA = [...new Set(borrador.parecidas)];
-    if (!texto || texto.length > 1000 || parecidaA.length < 1 || parecidaA.length > 2 || !parecidaA.every(delCaso)) return;
+    if (!texto || texto.length > limiteTexto || parecidaA.length < 1 || parecidaA.length > 2 || !parecidaA.every(delCaso)) return;
     return { ...base, tipo: 'libre', texto, parecidaA, propuestaIA: false };
   }
   if (delCaso(borrador.eleccion)) return { ...base, tipo: 'opcion', opcionId: borrador.eleccion };

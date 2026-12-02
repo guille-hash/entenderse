@@ -145,7 +145,9 @@ async function comprobarSistema(contexto, origen, tamano, tema, capturar) {
     }
     const activar = control => movil ? control.tap() : control.click();
     await activar(pagina.getByRole('radio', {name: muestra.caso.otra}));
-    await pagina.getByLabel(muestra.caso.palabras).fill('Ejemplo local');
+    const palabras = pagina.getByLabel(muestra.caso.palabras);
+    await expect(palabras).toHaveJSProperty('spellcheck', false);
+    await palabras.fill('Ejemplo local');
     await activar(pagina.getByRole('radio', {name: muestra.caso.duda}));
     await expect(pagina.getByLabel(muestra.caso.palabras)).toBeHidden();
     await activar(pagina.getByRole('link', {name: muestra.caso.saltar}));

@@ -26,13 +26,17 @@ async function guardarPalabras(pagina) {
   await expect(pagina.getByRole('heading', { level: 1 })).toHaveText('¿Qué turno pedirías para el equipo?');
 }
 
-export async function probarBorradoDelNavegador(navegador, origen, tamano, tema, capturar) {
+function opcionesDePagina(tamano, tema) {
   const movil = tamano === 'movil';
-  const pagina = await navegador.newPage({
+  return {
     viewport: movil ? { width: 360, height: 800 } : { width: 1366, height: 900 },
     isMobile: movil, hasTouch: movil, colorScheme: tema === 'claro' ? 'light' : 'dark',
     locale: 'es', reducedMotion: 'reduce',
-  });
+  };
+}
+
+export async function probarBorradoDelNavegador(navegador, origen, tamano, tema, capturar) {
+  const pagina = await navegador.newPage(opcionesDePagina(tamano, tema));
   async function captura(nombre, inicio) {
     if (!capturar) return;
     await mkdir(carpeta, { recursive: true });
@@ -86,4 +90,76 @@ export async function probarBorradoDelNavegador(navegador, origen, tamano, tema,
     await expect(pagina.getByRole('heading', { level: 1 })).toHaveText('¿Qué turno pedirías para el equipo?');
     assert.deepEqual((await leerSesion(pagina)).registro.respuestas.map(r => [r.casoId, r.tipo]), [['CA-001', 'no-claro']]);
   } finally { await pagina.close(); }
+}
+
+export async function probarBorradoConBorrador(navegador, origen, tamano, tema, etapa) {
+  const contexto = await navegador.newContext(opcionesDePagina(tamano, tema));
+  try {
+    if (etapa) await contexto.addInitScript(() => { Math.random = () => .75; });
+    const editora = await contexto.newPage();
+    await editora.goto(origen + '/#caso-1');
+    await guardarPalabras(editora);
+    await editora.getByRole('link', { name: 'Volver al caso anterior' }).click();
+    await expect(editora.getByRole('textbox')).toHaveValue(palabras);
+    await editora.locator('[name="parecida"][value="CA-001-d"]').check();
+
+    const mapa = await contexto.newPage();
+    await mapa.goto(origen + '/#mapa');
+    const horarios = mapa.locator('[data-eje="D01"]');
+    await expect(horarios.getByText('1 respuesta', { exact: true })).toBeVisible();
+    const lectora = await contexto.newPage();
+    await lectora.goto(origen + '/#caso-1');
+    await expect(lectora.getByRole('textbox')).toHaveValue(palabras);
+    await contexto.setOffline(true);
+    const devtools = await contexto.newCDPSession(lectora);
+    await devtools.send('Storage.clearDataForOrigin', { origin: origen, storageTypes: 'indexeddb' });
+    await devtools.detach();
+
+    await lectora.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(lectora.getByRole('radio', { checked: true })).toHaveCount(0);
+    await expect(lectora.locator('textarea')).toHaveValue('');
+    await mapa.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    await expect(horarios.getByText('0 respuestas', { exact: true })).toBeVisible();
+    await editora.locator('#idioma').selectOption('ca');
+    const continuar = editora.getByRole('button', { name: 'Continuar', exact: true });
+    await continuar.click();
+    const aviso = editora.locator('#aviso-cambio');
+    if (etapa === 'antes') {
+      await expect(editora.locator('#titulo')).toHaveText('¿Qué turno pedirías para el equipo?');
+      assert.equal((await leerSesion(editora)).registro.respuestas[0].texto, palabras);
+      await expect(horarios.getByText('1 respuesta', { exact: true })).toBeVisible();
+    } else {
+      await expect(aviso).toBeFocused();
+      await expect(aviso).toContainText('borrador');
+      await expect(editora.getByRole('textbox')).toHaveValue(palabras);
+      await expect(editora.getByRole('checkbox', { checked: true })).toHaveCount(2);
+      assert.deepEqual((await leerSesion(editora)).registro.respuestas, []);
+      await expect(horarios.getByText('0 respuestas', { exact: true })).toBeVisible();
+    }
+
+    if (etapa) {
+      const destino = fileURLToPath(new URL('./capturas/X-213/', import.meta.url));
+      await mkdir(destino, { recursive: true });
+      await editora.evaluate(() => document.fonts.ready);
+      await editora.locator('.columna-caso').evaluate(nodo => nodo.scrollIntoView());
+      await editora.screenshot({ path: join(destino, [etapa, tamano, tema].join('-') + '.jpg'),
+        fullPage: etapa === 'despues', type: 'jpeg', quality: 87, animations: 'disabled' });
+    }
+    if (etapa === 'antes') return;
+
+    await editora.locator('#idioma').selectOption('es');
+    await expect(aviso).toBeVisible();
+    if (tamano === 'movil') await continuar.tap();
+    else { await continuar.focus(); await editora.keyboard.press('Enter'); }
+    await expect(editora.locator('#titulo')).toHaveText('¿Qué turno pedirías para el equipo?');
+    await expect(lectora.getByRole('textbox')).toHaveValue(palabras);
+    await expect(horarios.getByText('1 respuesta', { exact: true })).toBeVisible();
+    await contexto.setOffline(false);
+    await lectora.reload();
+    await expect(lectora.getByRole('checkbox', { checked: true })).toHaveCount(2);
+    const { respuestas } = (await leerSesion(lectora)).registro;
+    assert.equal(respuestas.length, 1);
+    assert.equal(respuestas[0].texto, palabras);
+    assert.deepEqual([...respuestas[0].parecidaA].sort(), ['CA-001-a', 'CA-001-d']);
+  } finally { await contexto.close(); }
 }

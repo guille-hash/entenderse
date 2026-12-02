@@ -80,6 +80,10 @@ export async function probarMapaEntrePestanas(navegador, origen) {
     await portada.getByRole('link', { name: 'Volver a los casos de la biblioteca' }).click();
     await expect(eleccion(portada, 'CA-001-d')).toBeChecked();
     await responder(borrador, 'CA-001-b', 'Continuar');
+    await expect(borrador.locator('#aviso-cambio')).toBeFocused();
+    await expect(eleccion(borrador, 'CA-001-b')).toBeChecked();
+    await expect(eleccion(portada, 'CA-001-d')).toBeChecked();
+    await borrador.getByRole('button', { name: 'Continuar', exact: true }).click();
     await expect(eleccion(portada, 'CA-001-b')).toBeChecked();
     await expect(borrador.getByRole('heading', { level: 1 })).toHaveText('¿Qué turno pedirías para el equipo?');
     await editora.getByRole('button', { name: 'Ver mi mapa' }).click();
@@ -91,7 +95,7 @@ export async function probarMapaEntrePestanas(navegador, origen) {
     await expect(lectora.getByText('Las líneas que cruzan el punto', { exact: false })).toBeVisible();
     await expect(lectora.getByRole('link', { name: 'Revisar los casos de la plaza' })).toHaveAttribute('href', '#plaza-1');
     await expect(lectora.locator('summary')).toBeFocused();
-    await expect.poll(() => lectora.evaluate(() => window.avisosDePrueba)).toEqual(Array(7).fill(null));
+    await expect.poll(() => lectora.evaluate(() => window.avisosDePrueba)).toEqual(Array(8).fill(null));
     assert.deepEqual(peticiones, []);
   } finally { await contexto.close(); }
 }
@@ -129,6 +133,22 @@ export async function probarVueltaSinCanal(navegador, origen) {
     await expect(lectora.getByRole('heading', { level: 1 })).toHaveText('¿Qué turno pedirías para el equipo?');
     await lectora.getByRole('button', { name: 'Ver mi mapa' }).click();
     await expect(punto(lectora)).toHaveAttribute('cx', '50%');
+
+    // Dos cambios sucesivos de la misma respuesta requieren revisar el borrador frente a cada uno.
+    await lectora.getByRole('link', { name: 'Volver a los casos de la biblioteca' }).click();
+    await eleccion(lectora, 'CA-001-b').check();
+    const volver = editora.getByRole('link', { name: 'Volver al caso anterior' });
+    const aviso = lectora.locator('#aviso-cambio');
+    for (const opcion of ['CA-001-c', 'CA-001-d']) {
+      await volver.click();
+      await responder(editora, opcion, 'Continuar');
+      await expect(volver).toBeVisible();
+      await continuar.click();
+      await expect(aviso).toBeFocused();
+      await expect(eleccion(lectora, 'CA-001-b')).toBeChecked();
+    }
+    await continuar.click();
+    await expect(lectora.getByRole('heading', { level: 1 })).toHaveText('¿Qué turno pedirías para el equipo?');
   } finally { await contexto.close(); }
 }
 

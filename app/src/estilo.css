@@ -47,6 +47,7 @@
 .detalle-libre, .parecidas { min-width: 0; border: 0; padding: 0; }
 .detalle-libre { border-inline-start: 2px solid var(--trazo); padding-inline-start: var(--espacio-4); margin-block: var(--espacio-3) var(--espacio-5); }
 .detalle-libre .palabras { margin-top: 0; }
+.palabras small { color: var(--tinta-secundaria); font-size: var(--tipo-nota); }
 .palabras textarea { display: block; }
 .parecidas label { display: flex; align-items: baseline; gap: var(--espacio-3); padding-block: .55rem; min-height: var(--area-tactil); cursor: pointer; }
 .parecidas input { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--tinta); }

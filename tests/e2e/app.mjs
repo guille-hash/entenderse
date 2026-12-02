@@ -7,10 +7,13 @@ import { preview } from 'vite';
 import terminos from '../../content/terminos-vetados.json' with { type: 'json' };
 import { comprobarVetados } from '../../factory/vetados.ts';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
-import { probarBorradoDelNavegador } from './borrado.mjs';
+import { probarAyudas } from './ayudas.mjs';
+import { probarBorradoConBorrador, probarBorradoDelNavegador } from './borrado.mjs';
+import { comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
+import { capturarAvisoRegistro, probarFechasRegistro, probarRegistroAnterior } from './registro.mjs';
 import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarVersionYOrden } from './tarjeta.mjs';
 
 const capturar = process.argv.includes('--capturas');
@@ -172,7 +175,7 @@ async function recorrido(navegador, origen, tamano, tema) {
     await expect(titulo).toHaveText('El mapa de una persona ficticia');
     await expect(pagina.locator('.marca-punto')).toHaveCount(3);
     const sonido = pagina.locator('[data-eje="D02"]');
-    await expect(sonido.locator('.polos span').first()).toHaveText('Plazas con música');
+    await expect(sonido.locator('.polos > span').first()).toHaveText(/^Plazas con música \(0\s*%\)$/);
     const x = parseFloat(await sonido.locator('circle').getAttribute('cx'));
     assert.ok(Math.abs(x - 100 * 5 / 12) < .001, 'El eje invertido conserva la fracción del motor');
     const [seccionJardin] = await pagina.locator('[data-eje="D03"] .polos span').allTextContents();
@@ -242,22 +245,30 @@ try {
     for (const tema of ['claro','oscuro']) {
       await recorrido(navegador, origen, tamano, tema);
       await probarBorradoDelNavegador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrado'));
+      await probarBorradoConBorrador(navegador, origen, tamano, tema, process.argv.includes('--capturas-borrador') ? 'despues' : undefined);
       console.log(`${tamano}, tema ${tema}: portada, dos casos y dos mapas comprobados.`);
     }
   }
   await entradasDirectas(navegador, origen);
+  await probarAyudas(navegador, origen, process.argv.includes('--capturas-ayudas') ? 'despues' : undefined);
+  await comprobarPorcentajes(navegador, origen, process.argv.includes('--capturas-idiomas') ? 'despues' : undefined);
+  await probarCatalogoParcial(navegador);
   await probarExtremos(navegador, origen);
   await probarDosPestanas(navegador, origen);
   await probarMapaEntrePestanas(navegador, origen);
   await probarVueltaSinCanal(navegador, origen);
   await probarVersionYOrden(navegador, origen);
   await probarFalloDeGuardado(navegador, origen);
+  await probarFechasRegistro(navegador, origen);
+  await probarRegistroAnterior(navegador, origen);
+  if (process.argv.includes('--capturas-registro')) await capturarAvisoRegistro(navegador, origen);
   await probarLecturaAmpliada(navegador, origen);
   if (process.argv.includes('--capturas-lectura')) await capturarLecturaAmpliada(navegador, origen);
   if (process.argv.includes('--capturas-pestanas')) await capturarMapaEntrePestanas(navegador, origen);
   assert.deepEqual(problemas, []);
   console.log('Correctos CSP, red local, teclado y toque, temas, idiomas, entradas directas y reflujo a 320 px.');
   console.log('Guardado comprobado al reabrir, entre pestañas, al cambiar la versión del caso y al interrumpir una escritura.');
+  console.log('Fecha del registro comprobada en Madrid y Canarias, también al recuperar sesiones anteriores.');
   console.log('Borrado del navegador comprobado con una respuesta editada y con una respuesta ya marcada.');
   console.log('Mapa comprobado con los ejes invertidos, perfiles incompletos, dos perfiles espejo y márgenes puntuales.');
 } finally {
