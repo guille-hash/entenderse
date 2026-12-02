@@ -1,4 +1,5 @@
 import { ejes, texto } from '../direcciones/contenido-es.mjs';
+import rotulos from '../../app/src/rotulos.json' with {type: 'json'};
 
 const idioma = 'es';
 const formato = new Intl.NumberFormat(idioma, {style: 'percent', maximumFractionDigits: 1});
@@ -23,8 +24,8 @@ export const muestra = {
     escala: 'El 0 % corresponde al primer polo de cada eje y el 100 % al segundo.',
     aviso: 'Este resumen comprime el perfil. Solo muestra economía y energía. Cada barra indica el margen de uno de los dos ejes.',
     formato,
-    orientaciones: ['En horizontal', 'En vertical'],
+    orientaciones: [rotulos.horizontal.es, rotulos.vertical.es],
     lectura: (punto, margen) => `La posición está al ${punto} del recorrido. Margen de duda (${margen}).`,
-    lecturaPlano: (direccion, titulo, polos, rango) => `${direccion}, ${titulo}. De «${polos[0]}» a «${polos[1]}». ${rango}`,
+    lecturaPlano: (direccion, titulo, polos, rango) => `${direccion}. El eje «${titulo}» va de «${polos[0]}» a «${polos[1]}». ${rango}`,
   },
 };

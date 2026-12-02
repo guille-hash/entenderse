@@ -135,6 +135,7 @@ async function probarCopia(navegador, origen, catalogo) {
     await pagina.locator('input[value="libre"]').check();
     const texto = pagina.getByRole('textbox');
     const casillas = pagina.getByRole('checkbox');
+    const invalidas = pagina.locator('[name="parecida"][aria-invalid="true"]');
     const continuar = pagina.getByRole('button', {name: catalogo.continuar.eu, exact: true});
     assert.equal(await texto.evaluate(n => n.validationMessage), catalogo.faltaTexto.eu);
     const limite = await texto.evaluate(n => n.maxLength.toLocaleString(['eu', 'es']));
@@ -144,6 +145,7 @@ async function probarCopia(navegador, origen, catalogo) {
     assert.equal(await texto.evaluate(n => n.closest('[lang]').lang), 'es');
     await expect(pagina.locator('#error-texto')).toBeHidden();
     await expect(pagina.locator('#error-parecida')).toBeHidden();
+    await expect(invalidas).toHaveCount(0);
     await continuar.focus();
     await pagina.keyboard.press('Enter');
     await expect(texto).toBeFocused();
@@ -153,10 +155,13 @@ async function probarCopia(navegador, origen, catalogo) {
     await expect(pagina.locator('#error-parecida [lang="eu"]')).toHaveText(catalogo.faltaParecida.eu);
     await texto.fill('Una tarde de prueba.');
     await expect(texto).toHaveAccessibleDescription(ayuda);
+    await expect(texto).not.toHaveAttribute('aria-invalid', 'true');
     await expect(pagina.locator('#error-texto')).toBeHidden();
     await continuar.click();
     await expect(casillas.first()).toBeFocused();
+    await expect(invalidas).toHaveCount(4);
     await pagina.locator('input[value="no-claro"]').check();
+    await expect(invalidas).toHaveCount(0);
     await pagina.locator('input[value="libre"]').check();
     await expect(pagina.locator('#error-parecida')).toBeHidden();
     for (const casilla of await casillas.all()) await expect(casilla).toHaveAccessibleDescription('');
@@ -165,9 +170,11 @@ async function probarCopia(navegador, origen, catalogo) {
       if (indice > 0) await pagina.keyboard.press('Tab');
       await expect(casilla).toBeFocused();
       await expect(casilla).toHaveAccessibleDescription(catalogo.faltaParecida.eu);
+      await expect(casilla).toHaveAttribute('aria-invalid', 'true');
     }
     await pagina.keyboard.press('Space');
     await expect(pagina.locator('#error-parecida')).toBeHidden();
+    await expect(invalidas).toHaveCount(0);
     for (const casilla of await casillas.all()) await expect(casilla).toHaveAccessibleDescription('');
     await comprobarReflujo(pagina);
     await pagina.locator('#idioma').selectOption('gl');

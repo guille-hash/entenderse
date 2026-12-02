@@ -64,9 +64,10 @@ export async function probarPlanoEjemplo(pagina, captura) {
   await expect(pagina.getByText(/respuestas suficientes en 3 de 4 ejes/)).toBeVisible();
   await expect(panel.locator('.polo-y')).toHaveText(['Plazas tranquilas','Plazas con música']);
   await expect(panel.locator('.polos span')).toHaveText(['Abrir temprano','Abrir tarde']);
-  await expect(panel.locator('.sentidos dt')).toHaveText(['En horizontal', 'En vertical']);
-  await expect(panel.locator('figcaption')).toContainText(/En horizontal, Horarios.*50\s*%/);
-  await expect(panel.locator('figcaption')).toContainText(/En vertical, Sonido.*41,7\s*%.*25\s*%.*58,3\s*%/);
+  await expect(panel.locator('.sentidos dt')).toHaveText(['En horizontal, de izquierda a derecha', 'En vertical, de abajo arriba']);
+  const figura = panel.getByRole('figure');
+  await expect(figura).toHaveAccessibleName(/En horizontal, de izquierda a derecha\. El eje «Horarios» va de «Abrir temprano» a «Abrir tarde»\..*50\s*%/);
+  await expect(figura).toHaveAccessibleName(/En vertical, de abajo arriba\. El eje «Sonido» va de «Plazas con música» a «Plazas tranquilas»\..*41,7\s*%.*25\s*%.*58,3\s*%/);
   await expect(pagina.locator('.uso-eje')).toHaveText([
     'Comparable con candidaturas','Comparable con candidaturas','Comparable con candidaturas','Solo para conocerte',
   ]);
