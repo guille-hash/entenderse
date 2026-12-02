@@ -29,7 +29,7 @@
   - Solo se fusiona sobre un verde a la primera.
   - Una prueba que falla y pasa al relanzarla se anota para su dueño, que la arregla antes que nada.
   - Si `main` queda en rojo, se recupera con un arreglo, nunca relanzando.
-  - El PR #14 se fusionó sobre un verde relanzado; no se repite.
+  - El PR #14 se fusionó con una prueba inestable sin arreglar: su commit anterior (`4616e22`) falló dos veces en el recorrido de diseño y pasó al tercer intento, y la punta fusionada (`e72ef45`) pasó a la primera sin arreglarla. La regla de C-117 mira ahora también el historial del PR.
 - **Nombres de personas fuera de `data/` (C-118, PR #27):**
   - La auditoría de Codex encontró nombres de cargos públicos en localizadores y títulos de fuentes.
   - El filtro de la fábrica los quita ahora de 27 textos, también de citas y medidas.
