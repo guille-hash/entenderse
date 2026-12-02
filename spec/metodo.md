@@ -95,6 +95,24 @@ Las empatadas son las primeras de cualquier método y las que solapan su interva
 - **Coincidencias con las propuestas lejanas:** los casos en que estás del mismo lado (un punto o menos) que la propuesta o propuestas más lejanas del método principal.
 - **Puentes:** esas mismas coincidencias agrupadas por tema y sin candidatura. Por eso pueden ir en la tarjeta para compartir, que enseña el perfil y los puentes pero nunca la comparación con partidos.
 
+### 4.1 Plantillas de la comparación a ciegas (C-206)
+
+La comparación, el criterio propio, las coincidencias lejanas, los puentes y «Cómo leer» salen de plantillas fijas, nunca de la IA (`spec/producto-v2.md` §6.3).
+- **Dónde están:** los textos, en `content/textos/comparacion.json`; el código, en `core/src/plantillas.ts`, que exporta la API pública.
+- **`asignarLetras(candidaturas, semilla)`:** sortea las letras con la semilla de la persona, para que no cambien de una visita a otra. El reparto no depende del orden de llegada ni de los nombres de las candidaturas.
+- **`redactarComparacion(entrada)`:** devuelve el texto ya escrito.
+  - Cada tarjeta lleva «Propuesta A, B…», la coincidencia con su margen, la cobertura y una línea por tema.
+  - Las tarjetas van de más a menos coincidencia; a igual valor, por letra, y las que no llegan a la cobertura mínima, al final y sin porcentaje, explicando qué falta.
+  - El empate nombra las letras y dice que no hay un partido tuyo.
+  - Revelar las siglas es cosa de la web y no cambia nada.
+- **Pruebas:**
+  - intercambiar dos etiquetas solo intercambia sus tarjetas, y el texto visible no cambia;
+  - el orden de entrada no cambia nada;
+  - todas las tarjetas aptas tienen el mismo molde;
+  - no quedan huecos, no hay ganadores ni etiquetas («moderado», «radical», «extremo»), ni recomendación de voto;
+  - pasan las reglas de términos vetados de C-108.
+- **Pendiente:** las cuatro secciones personales del informe sin IA, que esperan a los polos del codebook v2 (C-201).
+
 ## 5. Constantes
 
 | Constante | Valor | Dónde |

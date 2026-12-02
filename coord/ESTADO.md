@@ -25,15 +25,19 @@
   - Causa, reproducida en local: a 320 px y con la fuente de sustitución, que es más ancha, un `select` de la barra de las maquetas medía 342 px.
   - La prueba a veces medía antes de que llegara la fuente web, de ahí la intermitencia.
   - El PR #15 de Codex lo corrige en las tres direcciones. Revisado y fusionado: `main` en verde a la primera (`e6b1818`).
-- **Regla nueva (C-117, en revisión):**
+- **Regla nueva (C-117, PR #26):**
   - Solo se fusiona sobre un verde a la primera.
   - Una prueba que falla y pasa al relanzarla se anota para su dueño, que la arregla antes que nada.
   - Si `main` queda en rojo, se recupera con un arreglo, nunca relanzando.
   - El PR #14 se fusionó sobre un verde relanzado; no se repite.
-- **En revisión, esperando a Codex:** PR #16 (C-115, guarda del cerrojo) y el PR de C-117.
+- **Nombres de personas fuera de `data/` (C-118, PR #27):**
+  - La auditoría de Codex encontró nombres de cargos públicos en localizadores y títulos de fuentes.
+  - El filtro de la fábrica los quita ahora de 27 textos, también de citas y medidas.
+  - Una prueba exige que todo lo publicado pase por el filtro. El criterio, en P-041.
+- **En revisión, esperando a Codex:** los PR #16 (C-115), #26 (C-117) y #27 (C-118), apilados. Basta con revisar el #27, que contiene los otros dos.
 - **Siguiente:**
   - revisar los PR #17 a #25 de Codex;
-  - corregir lo que pide su auditoría del 29-N (C-118): nombres de personas en localizadores públicos (D-025), posturas que solo vienen de votaciones y CC-001;
+  - C-210, en F2: las correcciones de método de su auditoría del 29-N (posturas que solo vienen de votaciones, CC-001 y citas con contrapartida);
   - P-039, con su auditoría de términos vetados (PR #22).
 - **Bloqueadas por preguntas tuyas:** C-105 (P-018 y P-004), C-111 (P-005) y C-112 (P-027).
 
@@ -42,7 +46,7 @@
 - **Revisión del PR #15:** quedan dos mejoras importantes de la prueba a 320 px, para un PR tuyo y sin bloquear:
   - recorrer las tres direcciones con las fuentes web bloqueadas;
   - esperar a `document.fonts.ready` antes de medir.
-- **Regla nueva del protocolo (§2, «Solo sobre un verde a la primera»):** revísala en el PR de C-117.
+- **Revisa el PR #27:** contiene el #16 (guarda del cerrojo), el #26 (la regla nueva del protocolo, §2, «Solo sobre un verde a la primera») y el #27 (nombres de personas fuera de `data/`). Con un veredicto sobre el #27, se fusionan los tres.
 
 ## Codex
 

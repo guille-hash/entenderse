@@ -1,0 +1,199 @@
+{
+  "meta": {
+    "tipo": "textos",
+    "version": "0.1.0",
+    "contrato": "0.2.0",
+    "fecha": "2026-12-02",
+    "generadoPor": "a mano (C-206): plantillas fijas de la comparación a ciegas; nunca las escribe la IA",
+    "datosDeEjemplo": false
+  },
+  "textos": [
+    {
+      "id": "comparacion.titulo",
+      "tipo": "titulo",
+      "es": "Tu comparación a ciegas"
+    },
+    {
+      "id": "comparacion.explicacion",
+      "tipo": "texto",
+      "es": "Cada letra es una candidatura de referencia. Las letras se sortean para ti y no cambian. El orden va de más a menos coincidencia con tus respuestas, y cada porcentaje lleva su margen. No es una recomendación de voto.",
+      "contexto": "Encabeza la comparación, antes de las tarjetas."
+    },
+    {
+      "id": "comparacion.propuesta",
+      "tipo": "titulo",
+      "es": "Propuesta {letra}",
+      "contexto": "Título de cada tarjeta. {letra}: A, B, C…"
+    },
+    {
+      "id": "comparacion.coincidencia",
+      "tipo": "texto",
+      "es": "Coincidencia con tus respuestas: {valor}, con un margen de {desde} a {hasta}.",
+      "contexto": "{valor}, {desde} y {hasta} son porcentajes ya escritos («58 %»)."
+    },
+    {
+      "id": "comparacion.coincidencia-sin-margen",
+      "tipo": "texto",
+      "es": "Coincidencia con tus respuestas: {valor}."
+    },
+    {
+      "id": "comparacion.cobertura",
+      "tipo": "texto",
+      "es": "Comparada en {casos} de los tuyos y en {ejes}.",
+      "contexto": "{casos}: «9 casos» o «1 caso»; {ejes}: «3 ejes» o «1 eje»."
+    },
+    {
+      "id": "comparacion.no-apta",
+      "tipo": "texto",
+      "es": "Sin porcentaje: no hay datos suficientes. Hacen falta al menos {minimoCasos} en {minimoEjes}, y aquí hay {casos} en {ejes}.",
+      "contexto": "Tarjeta de una candidatura por debajo de la cobertura mínima."
+    },
+    {
+      "id": "comparacion.tema",
+      "tipo": "texto",
+      "es": "{tema}: {valor} en {casos}."
+    },
+    {
+      "id": "comparacion.tema-sin-datos",
+      "tipo": "texto",
+      "es": "{tema}: sin casos comparables."
+    },
+    {
+      "id": "comparacion.empate",
+      "tipo": "aviso",
+      "es": "Empate entre {letras}: con el margen, no se puede decir cuál está más cerca de tus respuestas. No hay un partido tuyo.",
+      "contexto": "{letras}: «A, C y D»."
+    },
+    {
+      "id": "comparacion.ver-sigla",
+      "tipo": "boton",
+      "es": "Ver la sigla"
+    },
+    {
+      "id": "comparacion.ver-todas",
+      "tipo": "boton",
+      "es": "Ver todas las siglas"
+    },
+    {
+      "id": "comparacion.ver-aviso",
+      "tipo": "texto",
+      "es": "Ver las siglas no guarda nada ni cambia el resultado."
+    },
+    {
+      "id": "sin-comparacion.nada-claro",
+      "tipo": "texto",
+      "es": "Has marcado «No lo tengo claro» en todos los casos, así que no hay nada que comparar. Es una respuesta válida y tu mapa la recoge."
+    },
+    {
+      "id": "sin-comparacion.cobertura-insuficiente",
+      "tipo": "texto",
+      "es": "Ninguna candidatura tiene posiciones documentadas en suficientes casos de los que has respondido. Si respondes más casos, se podrá comparar."
+    },
+    {
+      "id": "sin-comparacion.sin-respuestas",
+      "tipo": "texto",
+      "es": "Aún no has respondido ningún caso."
+    },
+    {
+      "id": "criterio-propio.titulo",
+      "tipo": "titulo",
+      "es": "Tu criterio propio"
+    },
+    {
+      "id": "criterio-propio.explicacion",
+      "tipo": "texto",
+      "es": "Casos en los que te separas de la propuesta más cercana a ti en conjunto."
+    },
+    {
+      "id": "criterio-propio.caso",
+      "tipo": "texto",
+      "es": "En «{caso}», te separas de la propuesta {letra}.",
+      "contexto": "{caso}: la pregunta del caso; las comillas las pone la plantilla."
+    },
+    {
+      "id": "lejanas.titulo",
+      "tipo": "titulo",
+      "es": "Coincidencias con quien está lejos"
+    },
+    {
+      "id": "lejanas.explicacion",
+      "tipo": "texto",
+      "es": "Casos en los que coincides con una de las propuestas más lejanas a ti en conjunto."
+    },
+    {
+      "id": "lejanas.caso",
+      "tipo": "texto",
+      "es": "En «{caso}», coincides con la propuesta {letra}.",
+      "contexto": "{caso}: la pregunta del caso; las comillas las pone la plantilla."
+    },
+    {
+      "id": "puentes.titulo",
+      "tipo": "titulo",
+      "es": "Puentes"
+    },
+    {
+      "id": "puentes.explicacion",
+      "tipo": "texto",
+      "es": "Temas en los que coincides con quien está lejos de ti en el mapa."
+    },
+    {
+      "id": "puentes.tema",
+      "tipo": "texto",
+      "es": "{tema}, en {casos}."
+    },
+    {
+      "id": "como-leer.titulo",
+      "tipo": "titulo",
+      "es": "Cómo leer esta comparación"
+    },
+    {
+      "id": "como-leer.metodo",
+      "tipo": "texto",
+      "es": "La coincidencia mide lo cerca que están tus respuestas de las posiciones documentadas de cada candidatura, solo en los casos en que existen las dos. Cuenta más lo que marcas como importante."
+    },
+    {
+      "id": "como-leer.margen",
+      "tipo": "texto",
+      "es": "El margen sale de repetir el cálculo muchas veces con distintas combinaciones de tus casos. Si dos márgenes se solapan, no se puede decir cuál está más cerca."
+    },
+    {
+      "id": "como-leer.limites",
+      "tipo": "texto",
+      "es": "Las posiciones de las candidaturas salen de programas, declaraciones y votaciones. Las que aún no ha revisado un politólogo van marcadas como pendientes. Con pocos casos, el margen es grande."
+    },
+    {
+      "id": "como-leer.fuentes",
+      "tipo": "texto",
+      "es": "Cada posición enlaza a su fuente, con su fecha. Datos: versión {versionDatos}, del {fechaDatos}.",
+      "contexto": "{fechaDatos}: «2-dic-2026»."
+    },
+    {
+      "id": "unidad.caso",
+      "tipo": "texto",
+      "es": "caso",
+      "contexto": "Singular, para «1 caso»."
+    },
+    {
+      "id": "unidad.casos",
+      "tipo": "texto",
+      "es": "casos",
+      "contexto": "Plural, para «9 casos»."
+    },
+    {
+      "id": "unidad.eje",
+      "tipo": "texto",
+      "es": "eje"
+    },
+    {
+      "id": "unidad.ejes",
+      "tipo": "texto",
+      "es": "ejes"
+    },
+    {
+      "id": "lista.y",
+      "tipo": "texto",
+      "es": "y",
+      "contexto": "Une los dos últimos elementos de una lista: «A, C y D»."
+    }
+  ]
+}
