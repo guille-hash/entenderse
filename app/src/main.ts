@@ -1,5 +1,6 @@
 import './estilo.css';
 import { actualizarSesion, observarSesion } from './almacen';
+import { comparacion, revelar } from './comparacion';
 import type { Respuesta } from './contrato';
 import { anotarRespuesta, muestra, porRuta, prepararSesion, respuestaDelCaso, type SesionCasos } from './datos';
 import { elegirIdioma, rotulo, rotulosHtml } from './idiomas';
@@ -16,6 +17,8 @@ let sesion: SesionCasos;
 let temporal = false;
 let lecturaPendiente = 0;
 let reflejarCambio: () => void;
+// Las identidades abiertas pertenecen solo a esta visita a la comparación.
+const siglasVisibles = new Set<string>();
 interface Edicion {
   campos: Borrador;
   origen: Respuesta | undefined;
@@ -25,6 +28,8 @@ let leerEdicion: (() => Edicion | undefined) | undefined;
 function vistaDeLectura(ruta: string) {
   if (ruta === 'mapa') return mapa(sesion.registro, false, idioma);
   if (ruta === 'ejemplo') return mapa(muestra(sesion.registro), true, idioma);
+  if (ruta === 'comparacion') return comparacion(sesion.registro, false, idioma, siglasVisibles);
+  if (ruta === 'comparacion-ejemplo') return comparacion(muestra(sesion.registro), true, idioma, siglasVisibles);
   return portada(idioma, sesion.registro);
 }
 
@@ -52,7 +57,19 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
   }
   if (!paso) {
     leerEdicion = undefined;
-    reflejarCambio = () => actualizarLecturas(aplicacion, vistaDeLectura(hash));
+    reflejarCambio = () => {
+      if (hash === 'comparacion-ejemplo') return;
+      if (hash !== 'comparacion') {
+        actualizarLecturas(aplicacion, vistaDeLectura(hash));
+        return;
+      }
+      const zona = aplicacion.querySelector<HTMLElement>('[data-lectura="comparacion"]')!;
+      const foco = zona.contains(document.activeElement) ? document.activeElement?.id : '';
+      const abiertos = [...zona.querySelectorAll('details[open]')].map(detalle => detalle.id);
+      actualizarLecturas(aplicacion, vistaDeLectura(hash));
+      for (const id of abiertos) document.getElementById(id)?.setAttribute('open', '');
+      if (foco) (document.getElementById(foco) ?? titular).focus({ preventScroll: true });
+    };
     return;
   }
   const formulario = document.querySelector<HTMLFormElement>('#responder')!;
@@ -140,6 +157,11 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
   });
 }
 
+aplicacion.addEventListener('click', evento => {
+  const boton = evento.target instanceof Element ? evento.target.closest<HTMLButtonElement>('button[data-revelar]') : null;
+  if (boton) revelar(boton, location.hash === '#comparacion-ejemplo' ? muestra(sesion.registro) : sesion.registro, idioma, siglasVisibles);
+});
+
 // Cambiar las preferencias conserva la entrada actual del historial.
 aplicacion.addEventListener('change', evento => {
   const campo = evento.target;
@@ -171,6 +193,7 @@ async function iniciar() {
   }
   if (!url.searchParams.has('lang')) idioma = elegirIdioma(sesion.registro.idioma);
   addEventListener('hashchange', () => {
+    siglasVisibles.clear();
     pintar(true);
     void leerCambios();
   });
@@ -188,6 +211,7 @@ async function leerCambios() {
   try { reciente = await actualizarSesion(prepararSesion); }
   catch { return; } // La siguiente activación puede volver a leer la última respuesta confirmada.
   if (turno !== lecturaPendiente || temporal || JSON.stringify(reciente) === JSON.stringify(sesion)) return;
+  if (location.hash === '#comparacion' && JSON.stringify(reciente.registro.ciegas) !== JSON.stringify(sesion.registro.ciegas)) siglasVisibles.clear();
   sesion = reciente;
   reflejarCambio();
 }

@@ -66,6 +66,34 @@ button { cursor: pointer; }
 .uso-eje { margin-top: var(--espacio-2); color: var(--tinta-secundaria); font: var(--tipo-dato)/1.5 var(--mono); }
 .resumen { margin-block-end: var(--espacio-5); }
 .resumen .enlace { margin-top: var(--espacio-2); }
+.comparacion { overflow-wrap: anywhere; }
+.comparacion .apertura-mapa { align-items: center; }
+.aviso-comparacion { max-width: 72ch; border-inline-start: .25rem solid var(--tinta); padding: .65rem 1rem; }
+.revelado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--espacio-3) var(--espacio-5); margin-block: var(--espacio-4) var(--espacio-7); }
+.revelado p, .propuesta p + p, .apartado-comparacion p, .fuentes-propuesta small { color: var(--tinta-secundaria); }
+.propuestas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-4); margin-block-start: var(--espacio-5); }
+.propuestas:not(:has(details[open])) { grid-auto-rows: 1fr; }
+.propuesta { display: flex; flex-direction: column; min-width: 0; gap: .55rem;
+  padding: clamp(1rem, 2.5vw, 2rem); border: 1px solid var(--trazo); border-radius: var(--radio-opcion); }
+.propuesta h2 { font-size: var(--tipo-subtitulo); font-weight: var(--peso-titulo); letter-spacing: -.035em; }
+.propuesta > ul, .fuentes-propuesta ul { list-style: none; padding: 0; }
+.propuesta li { padding-block: .35rem; border-block-start: 1px solid var(--divisor); }
+.identidad { padding-block-start: .55rem; margin-block-start: auto; }
+.identidad .discreto { padding-inline: 0; }
+.fuentes-propuesta summary { font-weight: var(--peso-accion); }
+.fuentes-propuesta small { display: block; font-size: var(--tipo-nota); }
+.apartado-comparacion { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: var(--espacio-5); border-block-start: 1px solid var(--trazo); padding-block: var(--espacio-5); }
+.apartado-comparacion h2 { font-size: var(--tipo-subtitulo); line-height: 1.08; letter-spacing: -.035em; }
+.apartado-comparacion p, .apartado-comparacion li + li { margin-block-start: .6rem; }
+.apartado-comparacion ul { padding-inline-start: 1.2rem; }
+.progreso { max-width: 100%; }
+@media (max-width: 46rem) {
+  .propuestas { grid-template-columns: minmax(0, 1fr); }
+  .apartado-comparacion { grid-template-columns: minmax(0, 1fr); gap: var(--espacio-3); }
+}
 .sentidos { display: grid; gap: var(--espacio-1); margin: var(--espacio-4) 0 0; }
 .sentidos > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--espacio-2); }
 .sentidos dt { font-size: var(--tipo-nota); color: var(--tinta-secundaria); }
