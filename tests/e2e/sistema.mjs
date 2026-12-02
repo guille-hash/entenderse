@@ -113,7 +113,12 @@ async function comprobarSistema(contexto, origen, tamano, tema, capturar) {
     assert.deepEqual(await fondos(), inicial);
     const empezar = pagina.getByRole('link', {name: muestra.portada.accion, exact: true});
     const movil = tamano === 'movil';
-    if (movil) await empezar.tap();
+    if (movil) {
+      const tinta = await empezar.evaluate(n => getComputedStyle(n).webkitTapHighlightColor);
+      const [rojo, verde, azul] = tinta.match(/[\d.]+/g).map(Number);
+      assert.ok(rojo === verde && verde === azul, 'La indicación táctil usa el gris de la interfaz');
+      await empezar.tap();
+    }
     else {
       await empezar.hover();
       const hover = await empezar.evaluate(n => [getComputedStyle(n).color, getComputedStyle(n).backgroundColor]);

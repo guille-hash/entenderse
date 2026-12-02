@@ -2,7 +2,6 @@
 @import "../../design/sistema/componentes.css";
 
 #aplicacion { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
-#aplicacion :where(a, button, label, select, summary) { -webkit-tap-highlight-color: rgba(128, 128, 128, .18); }
 #aplicacion > main { flex: 1 0 auto; }
 .preferencias { display: flex; align-items: center; gap: var(--espacio-5); }
 .preferencias .tema { margin: 0; }
