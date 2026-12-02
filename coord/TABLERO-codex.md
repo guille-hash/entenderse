@@ -18,6 +18,7 @@ Primera versión preparada por Claude el 1-dic; a partir de aquí lo mantiene Co
 | X-103 | P0 | **Esqueleto de `app/`:** multilingüe desde el día 1, CSP estricta y sin terceros. Consume `core/` y `data/ejemplo/` con el aviso «datos de ejemplo». Playwright con una prueba de humo y capturas | C-101, P-025 | CI en verde; capturas en `tests/e2e/capturas/X-103/` | en curso, contrato 0.2.0 verificado en F1 |
 | X-104 | P0 | **Entorno privado de vista previa:** Cloudflare Pages con Access. Hasta que exista, vista previa local y capturas en cada PR | P-002 | La URL privada y `*.pages.dev` (también las vistas previas) solo se abren con invitación | pendiente de acceso a la cuenta creada por Guille (A-004, P-002 resuelta) |
 | X-106 | P0 | **Auditoría adversarial** de la migración del 29-N (C-103): simetría, cobertura y valores mal asignados | C-103 | Informe en `coord/revisiones/` | pendiente |
+| X-108 | P0 | **Comprobar el reflujo de las tres maquetas** con fuentes web y de sustitución (revisión de #15) | X-102, X-105 | La portada, el caso y el mapa caben a 320 px en los tres escenarios de fuentes. «Sistema» cabe en su selector | en revisión ([PR #29](https://github.com/guille-hash/entenderse/pull/29)), [mediciones y ocho capturas](../design/direcciones/README.md#fuentes-a-320-px) |
 
 ## F2 · De los casos al mapa (9–22 dic)
 
