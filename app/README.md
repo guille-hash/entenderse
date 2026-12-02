@@ -3,3 +3,95 @@
 La interfaz de Entenderse. Es el carril de Codex (`AGENTS.md`). Consume el contrato de Claude (`data/schemas/` y la API de `core/`) y nunca calcula afinidades por su cuenta. Brief en `design/brief.md`.
 
 La portada y los casos usan **Una pregunta**. El mapa usa **Atlas de bolsillo**. Los tokens, las fuentes y los componentes que comparten están en el [sistema de diseño](../design/sistema/README.md).
+
+## Probar la biblioteca
+
+Desde la raíz, `npm run app:build` valida los ejemplos con C-101, comprueba los rótulos con C-108 y compila en `app/dist/`. `npm run app:preview` sirve el resultado en la dirección local indicada en la terminal, con la misma política de seguridad que el archivo `_headers`.
+
+La portada ofrece dos casos del banco ficticio. El mapa personal usa las respuestas que la persona confirma en este navegador. «Ver un mapa de ejemplo» abre el perfil de un registro ficticio de once respuestas. Tanto el punto como el margen proceden de `core.calcular`. La tabla usa los mismos valores y la misma orientación que el dibujo.
+
+El catálogo de C-101 aporta los textos editoriales disponibles en cada lengua. `?lang=ca`, `?lang=eu` y `?lang=gl` permiten comprobar el cambio de idioma. El castellano cubre las claves pendientes y cada traducción lleva su atributo `lang` (D-009). Los rótulos provisionales de la interfaz están en [es.json](src/es.json) para revisión de Claude. La ficha de biblioteca es una ilustración original en HTML y CSS. La compilación incluye las licencias de ambas fuentes locales.
+
+Después de compilar, `npm run test:e2e:app` recorre la aplicación con Chromium. La variable opcional `ENTENDERSE_CANAL_CHROMIUM=chrome` permite usar un Chrome local.
+
+## Responder y retomar los casos
+
+«Lo diría de otra forma» permite escribir hasta 1.000 caracteres y marcar una o dos opciones cercanas. Al confirmar, el navegador guarda la respuesta en IndexedDB. El motor recibe las opciones señaladas por la persona. «No lo tengo claro» conserva una duda y «Saltar» deja el caso fuera del cálculo. Al volver, la portada lleva al primer caso pendiente o al mapa si el recorrido está completo. Cada caso conserva el orden sorteado de sus opciones.
+
+Si una escritura falla, la tarjeta conserva la respuesta para reintentar. También se puede continuar en la pestaña hasta cerrarla o recargarla. Playwright prueba ambos caminos, el cierre y reapertura de las pestañas, las escrituras simultáneas y las respuestas de una versión anterior del caso. `npm run test:e2e:app -- --capturas-tarjeta` regenera estas 16 capturas.
+
+| X-202 | Móvil | Escritorio |
+| --- | --- | --- |
+| Primer caso | [claro](../tests/e2e/capturas/X-202/tarjeta-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/tarjeta-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-202/tarjeta-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/tarjeta-escritorio-oscuro.jpg) |
+| Respuesta en palabras propias | [claro](../tests/e2e/capturas/X-202/en-mis-palabras-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/en-mis-palabras-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-202/en-mis-palabras-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/en-mis-palabras-escritorio-oscuro.jpg) |
+| Segundo caso | [claro](../tests/e2e/capturas/X-202/segundo-caso-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/segundo-caso-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-202/segundo-caso-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/segundo-caso-escritorio-oscuro.jpg) |
+| Portada al volver | [claro](../tests/e2e/capturas/X-202/retomar-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/retomar-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-202/retomar-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/retomar-escritorio-oscuro.jpg) |
+
+## Consultar el mapa en otra pestaña
+
+Puedes dejar el mapa abierto mientras revisas un caso en otra pestaña del mismo navegador. Al confirmar una respuesta, la tira, la tabla y el plano recogen el nuevo cálculo. La portada también actualiza el enlace al siguiente caso. La tabla abierta conserva el foco y una tarjeta en la que ya escribes conserva el texto y la selección.
+
+El aviso entre pestañas lleva un valor nulo. Cada una lee las respuestas de IndexedDB. Si el navegador bloquea ese aviso, la aplicación relee el registro al volver a la pestaña o al cambiar de pantalla. La opción «Continuar solo en esta pestaña» mantiene las respuestas temporales en ella.
+
+En el pueblo de ejemplo, elegir los dos horarios más tempranos sitúa el punto en el 0 %. Al cambiar la primera respuesta al horario más tardío, la posición pasa al 50 % y el margen abarca del 0 % al 100 %. Las capturas muestran la pestaña que ya tenía el mapa abierto. La versión anterior, `3e0eb8d`, seguía en el 0 % hasta recargar. Para regenerar las vistas actuales, ejecuta `npm run test:e2e:app -- --capturas-pestanas` después de compilar.
+
+| Vista | Antes | Después |
+| --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-210/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-210/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-210/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-210/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-210/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-210/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-210/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-210/despues-escritorio-oscuro.jpg) |
+
+## Borrar los datos con un caso abierto
+
+Si borras los datos del sitio en el navegador mientras respondes el segundo caso, puedes terminarlo en esa pestaña. Al confirmar, el mapa cuenta una respuesta. En la versión anterior (`af6cc4d`), la pestaña volvía a guardar el texto libre del primer caso y el mapa calculaba una posición con las dos respuestas.
+
+Si vuelves a un caso que ya habías respondido y la selección sigue marcada en pantalla cuando borras los datos, «Continuar» te devuelve al caso vacío. El foco pasa al aviso y el tabulador lleva a las opciones. Si otra pestaña ha cambiado esa misma respuesta, puedes revisar la selección más reciente antes de continuar.
+
+Playwright elimina la base IndexedDB de un perfil de prueba, comprueba el guardado sin conexión y vuelve a leer las respuestas al recargar. Para regenerar las ocho vistas actuales, ejecuta `npm run test:e2e:app -- --capturas-borrado` después de compilar.
+
+| Vista | Mapa anterior | Mapa tras el arreglo | Tarjeta al revisar |
+| --- | --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-211/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-211/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/despues-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-211/aviso-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/aviso-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-211/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-211/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/despues-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-211/aviso-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-211/aviso-escritorio-oscuro.jpg) |
+
+## Leer el mapa personal
+
+Las tiras muestran los polos y el uso de cada eje, también cuando faltan respuestas. Una posición necesita al menos dos respuestas válidas en el eje. La banda representa el intervalo del motor. El texto «Comparable con candidaturas», «Solo para conocerte» o «Eje en pruebas, solo para conocerte» procede del campo `uso` del contrato. La tabla recoge los polos en el orden de lectura, la posición, el margen, el uso y los recuentos.
+
+El resumen del pueblo ficticio cruza **Horarios** (de izquierda a derecha) y **Sonido** (de abajo arriba). Son los temas de los casos de la biblioteca y la plaza. Después de los dos casos de la biblioteca se pueden responder los dos de la plaza para ver el punto propio. Si falta una de las dos posiciones, la pantalla indica cuál. Las líneas que cruzan el punto representan los intervalos de cada eje por separado. El resto del perfil se conserva en las tiras. Para el banco político, C-201 documentará qué dos ejes se muestran y por qué. [Método](../spec/metodo.md)
+
+Playwright comprueba posiciones fraccionarias, intervalos de anchura cero, perfiles espejo, dudas y recuperación de sesiones anteriores. `npm run test:e2e:app -- --capturas-mapa` regenera las 28 capturas actuales. Las cuatro imágenes del mapa anterior se tomaron en `303332a`.
+
+| X-203 | Móvil | Escritorio |
+| --- | --- | --- |
+| Mapa anterior al cambio | [claro](../tests/e2e/capturas/X-203/antes-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/antes-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/antes-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/antes-escritorio-oscuro.jpg) |
+| Mapa personal con un eje | [claro](../tests/e2e/capturas/X-203/parcial-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/parcial-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/parcial-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/parcial-escritorio-oscuro.jpg) |
+| Mapa personal en dos ejes | [claro](../tests/e2e/capturas/X-203/personal-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/personal-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/personal-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/personal-escritorio-oscuro.jpg) |
+| Perfil con una duda y casos saltados | [claro](../tests/e2e/capturas/X-203/vacio-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/vacio-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/vacio-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/vacio-escritorio-oscuro.jpg) |
+| Perfil ficticio de once respuestas | [claro](../tests/e2e/capturas/X-203/ejemplo-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/ejemplo-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/ejemplo-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/ejemplo-escritorio-oscuro.jpg) |
+| Tabla del perfil ficticio | [claro](../tests/e2e/capturas/X-203/tabla-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/tabla-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/tabla-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/tabla-escritorio-oscuro.jpg) |
+| Primer caso de la plaza | [claro](../tests/e2e/capturas/X-203/plaza-1-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/plaza-1-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/plaza-1-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/plaza-1-escritorio-oscuro.jpg) |
+| Segundo caso de la plaza | [claro](../tests/e2e/capturas/X-203/plaza-2-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/plaza-2-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/plaza-2-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/plaza-2-escritorio-oscuro.jpg) |
+
+## Leer con letra ampliada
+
+En una ventana de 320 px con la letra del navegador al 200 %, la portada ocupaba 431 px, la primera pregunta de la plaza 523 px y la tabla abierta del ejemplo 366 px en `f9fd325`. Ahora las tres caben en 320 px. Cuando hay poco ancho para el tamaño de letra elegido, la tabla agrupa la posición y el margen debajo del nombre de cada eje. Sus encabezados siguen disponibles para navegar por filas y columnas.
+
+Playwright recorre la portada, los cuatro casos, una respuesta en palabras propias y los dos mapas. Comprueba el ancho del documento y de las líneas de texto, abre la tabla con Intro y lee los encabezados y porcentajes en el árbol de accesibilidad de Chromium. Prueba la letra al 100 %, 150 % y 200 % y el espaciado personalizado de líneas, párrafos, letras y palabras. Referencias consultadas el 2-dic-2026. [Ampliación del texto](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) · [Espaciado](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) · [Reflujo](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
+
+`npm run test:e2e:app -- --capturas-lectura` regenera las doce vistas actuales, con letra de 32 px en móvil y escritorio. Las doce vistas anteriores corresponden a `f9fd325`. [Las 24 capturas](../tests/e2e/capturas/X-209/)
+
+| Móvil a 320 px | Antes | Después |
+| --- | --- | --- |
+| Ficha de biblioteca | [claro](../tests/e2e/capturas/X-209/antes-portada-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/antes-portada-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-209/despues-portada-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/despues-portada-movil-oscuro.jpg) |
+| Pregunta de la plaza | [claro](../tests/e2e/capturas/X-209/antes-caso-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/antes-caso-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-209/despues-caso-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/despues-caso-movil-oscuro.jpg) |
+| Tabla del mapa | [claro](../tests/e2e/capturas/X-209/antes-tabla-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/antes-tabla-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-209/despues-tabla-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/despues-tabla-movil-oscuro.jpg) |
+
+## Capturas del esqueleto X-103
+
+| Pantalla | Móvil | Escritorio |
+| --- | --- | --- |
+| Portada | [claro](../tests/e2e/capturas/X-103/portada-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/portada-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-103/portada-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/portada-escritorio-oscuro.jpg) |
+| Primer caso | [claro](../tests/e2e/capturas/X-103/caso-1-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/caso-1-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-103/caso-1-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/caso-1-escritorio-oscuro.jpg) |
+| Segundo caso | [claro](../tests/e2e/capturas/X-103/caso-2-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/caso-2-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-103/caso-2-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/caso-2-escritorio-oscuro.jpg) |
+| Mapa personal | [claro](../tests/e2e/capturas/X-103/mi-mapa-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/mi-mapa-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-103/mi-mapa-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/mi-mapa-escritorio-oscuro.jpg) |
+| Mapa del registro ficticio | [claro](../tests/e2e/capturas/X-103/ejemplo-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/ejemplo-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-103/ejemplo-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-103/ejemplo-escritorio-oscuro.jpg) |

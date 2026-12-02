@@ -19,7 +19,7 @@ export const texto = {
     accion: 'Probar un caso', enlace: 'Ver el mapa de ejemplo', duracion: 'Exprés, unos 10 min · Completo, unos 25 min',
     privacidad: 'Tus respuestas se quedan en este dispositivo.', editorial: 'Un proyecto cívico gratuito.',
     temaEscena: 'Movilidad cotidiana', tituloEscena: 'El último autobús', foto: 'Una viajera consulta un plano plegado en la marquesina mientras se acerca un autobús.',
-    billete: 'Línea de barrio', paradas: ['Barrio', 'Centro'], salida: 'Última salida', hora: '21:00',
+    billete: 'Línea de barrio', paradas: ['Barrio', 'Estación'], salida: 'Última salida', hora: '21:00',
     figura: 'Cómo leer tu perfil', punto: 'Tu posición', margen: 'Margen de duda',
   },
   caso: {

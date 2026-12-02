@@ -1,7 +1,6 @@
 import { writeFile } from 'node:fs/promises';
-import { ejes } from '../direcciones/contenido-es.mjs';
 import { escapar as h, selectorTema, billete, grupoRespuestas, tira, tablaEjes, plano } from './componentes.mjs';
-import { muestra } from './muestra-es.mjs';
+import { ejesMuestra, muestra } from './muestra-es.mjs';
 
 export function pagina(t, ejes) {
   const portada = t.portada;
@@ -49,5 +48,5 @@ export function pagina(t, ejes) {
 }
 
 if (import.meta.main) {
-  await writeFile(new URL('./index.html', import.meta.url), pagina(muestra, ejes));
+  await writeFile(new URL('./index.html', import.meta.url), pagina(muestra, ejesMuestra));
 }

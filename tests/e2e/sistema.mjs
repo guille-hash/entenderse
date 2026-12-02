@@ -4,12 +4,12 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
-import { ejes } from '../../design/direcciones/contenido-es.mjs';
-import { plano, tablaEjes, tira } from '../../design/sistema/componentes.mjs';
 import { pagina as render } from '../../design/sistema/crear-muestra.mjs';
-import { muestra } from '../../design/sistema/muestra-es.mjs';
+import { ejesMuestra, muestra } from '../../design/sistema/muestra-es.mjs';
 
 const capturas = fileURLToPath(new URL('./capturas/X-201/', import.meta.url));
+const capturasRevision = fileURLToPath(new URL('./capturas/X-208/', import.meta.url));
+const capturarRevision = process.argv.includes('--capturas-mapa-sistema');
 
 async function contraste(pagina) {
   const pares = await pagina.evaluate(() => {
@@ -23,9 +23,9 @@ async function contraste(pagina) {
       ['texto del billete', estilo('.talon').color, estilo('.billete').backgroundColor, 4.5],
       ['texto del mapa', estilo('.polo-y').color, mineral, 4.5],
       ['borde de respuesta', estilo('.opcion').borderTopColor, papel, 3],
-      ['banda de las tiras', estilo('.tira .banda').borderTopColor, mineral, 3],
-      ['retícula y trama del plano', estilo('.campo .banda').borderTopColor, estilo('.campo').backgroundColor, 3],
-      ['punto del plano', estilo('.campo .punto').backgroundColor, estilo('.campo').backgroundColor, 3],
+      ['trama de las tiras', estilo('.tira-continua pattern path').stroke, mineral, 3],
+      ['márgenes del plano', estilo('.margenes-plano').stroke, estilo('.fondo-plano').fill, 3],
+      ['punto del plano', estilo('.punto-plano').fill, estilo('.fondo-plano').fill, 3],
     ];
   });
   for (const [uso, tinta, fondo, minimo] of pares) {
@@ -35,39 +35,41 @@ async function contraste(pagina) {
 
 async function graficos(pagina) {
   const filas = pagina.locator('.lectura tbody tr');
-  await expect(filas).toHaveCount(ejes.length);
-  for (const [i, eje] of ejes.entries()) {
+  const fraccion = valor => (valor - 1) / 4;
+  const porcentaje = valor => muestra.mapa.formato.format(fraccion(valor));
+  await expect(filas).toHaveCount(ejesMuestra.length);
+  for (const [i, eje] of ejesMuestra.entries()) {
     const fila = filas.nth(i);
     const tira = pagina.locator('.eje').nth(i);
     await expect(fila.getByRole('rowheader')).toContainText(eje.titulo);
     const celdas = fila.getByRole('cell');
-    assert.deepEqual(await celdas.allTextContents(), [String(eje.punto), `${eje.desde}–${eje.hasta}`, eje.fiabilidad]);
+    assert.deepEqual(await celdas.allTextContents(),
+      [porcentaje(eje.punto), `${porcentaje(eje.desde)} – ${porcentaje(eje.hasta)}`, eje.fiabilidad]);
     assert.deepEqual(await tira.locator('.polos span').allTextContents(), eje.polos);
-    const medidas = await tira.locator('.tira').evaluate(nodo => {
+    const medidas = await tira.locator('.tira-continua').evaluate(nodo => {
       const rect = nodo.getBoundingClientRect();
-      const p = nodo.querySelector('.punto').getBoundingClientRect();
-      const b = nodo.querySelector('.banda').getBoundingClientRect();
+      const p = nodo.querySelector('.marca-punto').getBoundingClientRect();
+      const b = nodo.querySelector('.franja').getBoundingClientRect();
       return [b.left, p.left + p.width / 2, b.right].map(x => (x - rect.left) / rect.width);
     });
-    for (const [j, zona] of [eje.desde, eje.punto, eje.hasta].entries()) {
-      assert.ok(Math.abs((zona - .5) / 5 - medidas[j]) < .01, `La tira de ${eje.titulo} difiere de su tabla`);
+    for (const [j, valor] of [eje.desde, eje.punto, eje.hasta].entries()) {
+      assert.ok(Math.abs(fraccion(valor) - medidas[j]) < .001, `La tira de ${eje.titulo} difiere de su tabla`);
     }
   }
-  const plano = pagina.locator('.campo');
-  const valores = await plano.evaluate(campo => {
-    const w = campo.clientWidth;
-    const h = campo.clientHeight;
-    const p = campo.querySelector('.punto');
-    const b = campo.querySelector('.banda');
-    // La caja de relleno del campo es el sistema de coordenadas de la proyección.
-    return [p.offsetLeft / w, 1 - p.offsetTop / h, b.offsetLeft / w, (b.offsetLeft + b.offsetWidth) / w,
-      1 - (b.offsetTop + b.offsetHeight) / h, 1 - b.offsetTop / h];
+  const valores = await pagina.locator('.plano-continuo').evaluate(svg => {
+    const caja = selector => svg.querySelector(selector).getBoundingClientRect();
+    const campo = caja('.fondo-plano'), punto = caja('.punto-plano');
+    const x = caja('.margen-x'), y = caja('.margen-y');
+    const horizontal = pixel => (pixel - campo.left) / campo.width;
+    const vertical = pixel => (campo.bottom - pixel) / campo.height;
+    return [horizontal(punto.left + punto.width / 2), vertical(punto.top + punto.height / 2),
+      horizontal(x.left), horizontal(x.right), vertical(y.bottom), vertical(y.top)];
   });
-  const [x, y] = ejes;
-  [x.punto, y.punto, x.desde, x.hasta, y.desde, y.hasta].forEach((zona, i) => {
-    assert.ok(Math.abs(valores[i] - (zona - .5) / 5) < .012, 'El plano debe proyectar los dos ejes y sus márgenes');
+  const [x, y] = ejesMuestra;
+  [x.punto, y.punto, x.desde, x.hasta, y.desde, y.hasta].forEach((valor, i) => {
+    assert.ok(Math.abs(valores[i] - fraccion(valor)) < .001, 'El plano debe proyectar los dos ejes y sus márgenes');
   });
-  await expect(pagina.locator('.plano figcaption')).toContainText(y.titulo);
+  await expect(pagina.locator('.plano figcaption')).toContainText(/Economía y mercado.*37,5\s*%.*10\s*%.*50\s*%.*Transición energética.*75\s*%/);
 }
 
 async function comprobarSistema(contexto, origen, tamano, tema, capturar) {
@@ -85,7 +87,7 @@ async function comprobarSistema(contexto, origen, tamano, tema, capturar) {
     return ruta.continue();
   });
   // Las cuatro capturas representan una misma visita, con el mismo orden de respuestas.
-  if (capturar) await pagina.addInitScript(() => {
+  if (capturar || capturarRevision) await pagina.addInitScript(() => {
     let n = 71;
     Math.random = () => ((n = n * 48271 % 2147483647) / 2147483647);
   });
@@ -110,11 +112,21 @@ async function comprobarSistema(contexto, origen, tamano, tema, capturar) {
     await selector.selectOption('auto');
     assert.deepEqual(await fondos(), inicial);
     const empezar = pagina.getByRole('link', {name: muestra.portada.accion, exact: true});
-    await empezar.hover();
-    const hover = await empezar.evaluate(n => [getComputedStyle(n).color, getComputedStyle(n).backgroundColor]);
-    assert.ok(relacionContraste(...hover) >= 4.5, 'La acción debe seguir siendo legible al pasar el puntero');
-    await empezar.focus();
-    await pagina.keyboard.press('Enter');
+    const movil = tamano === 'movil';
+    if (movil) {
+      const tinta = await empezar.evaluate(n => getComputedStyle(n).webkitTapHighlightColor);
+      const [rojo, verde, azul] = tinta.match(/[\d.]+/g).map(Number);
+      assert.ok(rojo === verde && verde === azul, 'La indicación táctil usa el gris de la interfaz');
+      await empezar.tap();
+    }
+    else {
+      await empezar.hover();
+      const hover = await empezar.evaluate(n => [getComputedStyle(n).color, getComputedStyle(n).backgroundColor]);
+      assert.ok(relacionContraste(...hover) >= 4.5, 'La acción debe seguir siendo legible al pasar el puntero');
+      await expect(empezar).toHaveCSS('text-decoration-line', 'underline');
+      await empezar.focus();
+      await pagina.keyboard.press('Enter');
+    }
     await expect(pagina.locator('#caso')).toBeFocused();
     await pagina.keyboard.press('Tab');
     const seleccionado = pagina.locator('.opcion:has(input:focus-visible)');
@@ -124,30 +136,98 @@ async function comprobarSistema(contexto, origen, tamano, tema, capturar) {
     assert.ok(parseFloat(foco[0]) >= 2 && relacionContraste(foco[1], foco[2]) >= 3);
     await pagina.keyboard.press('Space');
     await expect(pagina.locator('.opciones input:checked')).toHaveCount(1);
-    await pagina.getByRole('radio', {name: muestra.caso.otra}).check();
+    const siguiente = pagina.locator('.opcion').filter({has: pagina.locator('input:not(:checked)')}).first();
+    if (movil) await siguiente.tap();
+    else {
+      await siguiente.hover();
+      const fondoElegido = await pagina.locator('.opcion:has(input:checked)').evaluate(n => getComputedStyle(n).backgroundColor);
+      assert.notEqual(await siguiente.evaluate(n => getComputedStyle(n).backgroundColor), fondoElegido);
+    }
+    const activar = control => movil ? control.tap() : control.click();
+    await activar(pagina.getByRole('radio', {name: muestra.caso.otra}));
     await pagina.getByLabel(muestra.caso.palabras).fill('Ejemplo local');
-    await pagina.getByRole('radio', {name: muestra.caso.duda}).check();
+    await activar(pagina.getByRole('radio', {name: muestra.caso.duda}));
     await expect(pagina.getByLabel(muestra.caso.palabras)).toBeHidden();
-    await pagina.getByRole('link', {name: muestra.caso.saltar}).click();
+    await activar(pagina.getByRole('link', {name: muestra.caso.saltar}));
     await expect(pagina.locator('#mapa')).toBeFocused();
     await expect(pagina.getByText(muestra.mapa.aviso)).toBeVisible();
-    assert.equal(await pagina.locator('.tira .banda').first().evaluate(n => getComputedStyle(n).animationName), 'none');
+    await expect(pagina.locator('.franja').first()).toHaveCSS('animation-name', 'none');
     await pagina.locator('.lectura summary').focus();
     await pagina.keyboard.press('Enter');
     await expect(pagina.getByRole('table')).toBeVisible();
     await graficos(pagina);
     await comprobarReflujo(pagina);
+    if (capturarRevision) {
+      await mkdir(capturasRevision, {recursive: true});
+      await pagina.locator('.lectura summary').blur();
+      await pagina.screenshot({path: join(capturasRevision, `mapa-${tamano}-${tema}.jpg`),
+        fullPage: true, animations: 'disabled', type: 'jpeg', quality: 87});
+    }
     assert.deepEqual(problemas, []);
   } finally { await pagina.close(); }
 }
 
+async function comprobarExtremosYRespaldo(pagina, origen) {
+  const ejes = [
+    {...ejesMuestra[0], desde: 1, punto: 1, hasta: 1},
+    {...ejesMuestra[1], desde: null, punto: 5, hasta: null},
+    {...ejesMuestra[2], informable: false},
+    {...ejesMuestra[3], punto: null},
+  ];
+  await pagina.route('**/sistema/index.html', ruta => ruta.fulfill({
+    contentType: 'text/html; charset=utf-8', body: render(muestra, ejes),
+  }));
+  // El navegador descarta las reglas que requieren una función CSS que desconoce.
+  await pagina.route('**/sistema/*.css', async ruta => {
+    const respuesta = await ruta.fetch();
+    const css = (await respuesta.text()).replaceAll(':has(', ':sin-soporte(').replaceAll('light-dark(', 'sin-soporte(');
+    await ruta.fulfill({response: respuesta, body: css});
+  });
+  await pagina.emulateMedia({forcedColors: 'none', colorScheme: 'dark'});
+  await pagina.goto(`${origen}/sistema/index.html`);
+  const colorPapel = await pagina.locator('body').evaluate(n => getComputedStyle(n).backgroundColor);
+  await contraste(pagina);
+  await pagina.emulateMedia({colorScheme: 'light'});
+  assert.notEqual(await pagina.locator('body').evaluate(n => getComputedStyle(n).backgroundColor), colorPapel);
+  await contraste(pagina);
+  await pagina.getByRole('link', {name: muestra.portada.accion, exact: true}).focus();
+  await pagina.keyboard.press('Enter');
+  await pagina.keyboard.press('Tab');
+  const foco = pagina.locator('.opcion input:focus-visible');
+  await expect(foco).toBeFocused();
+  await expect(foco).toHaveCSS('outline-style', 'solid');
+  await pagina.getByRole('radio', {name: muestra.caso.otra}).check();
+  await expect(pagina.getByLabel(muestra.caso.palabras)).toBeVisible();
+  await pagina.locator('.lectura summary').click();
+  const tiras = pagina.locator('.eje');
+  await expect(tiras.nth(0).locator('.marca-punto')).toHaveAttribute('cx', '0%');
+  await expect(tiras.nth(0).locator('.extremo')).toHaveAttribute('x1', '0%');
+  await expect(tiras.nth(1).locator('.marca-punto')).toHaveAttribute('cx', '100%');
+  await expect(tiras.nth(1).locator('.franja, .extremo')).toHaveCount(0);
+  await expect(tiras.nth(1)).toContainText(muestra.mapa.avisoSinMargen);
+  const filas = pagina.locator('.lectura tbody tr');
+  await expect(filas.nth(0).getByRole('cell')).toHaveText([/^0\s*%$/, /^0\s*% – 0\s*%$/, ejes[0].fiabilidad]);
+  await expect(filas.nth(1).getByRole('cell')).toHaveText([/^100\s*%$/, muestra.mapa.sinMargen, ejes[1].fiabilidad]);
+  for (const i of [2, 3]) {
+    await expect(tiras.nth(i).locator('.marca-punto')).toHaveCount(0);
+    await expect(filas.nth(i).getByRole('cell')).toHaveText(muestra.mapa.sinDatos);
+  }
+  const plano = pagina.locator('.plano-continuo');
+  await expect(plano.locator('.punto-plano')).toHaveAttribute('cx', '0');
+  await expect(plano.locator('.punto-plano')).toHaveAttribute('cy', '0');
+  await expect(plano.locator('.margen-x')).toHaveAttribute('x1', '0');
+  await expect(plano.locator('.margen-x')).toHaveAttribute('x2', '0');
+  await expect(plano.locator('.margen-y')).toHaveCount(0);
+  await comprobarReflujo(pagina);
+  ejes[1] = {...ejes[1], punto: null};
+  await pagina.reload();
+  await expect(pagina.locator('.resumen .sin-datos')).toHaveText(muestra.mapa.sinDatos);
+  await expect(plano).toHaveCount(0);
+}
+
 async function comprobarSistemaEstrecho(navegador, origen) {
-  assert.equal(await readFile(new URL('../../design/sistema/index.html', import.meta.url), 'utf8'), render(muestra, ejes),
+  assert.equal(await readFile(new URL('../../design/sistema/index.html', import.meta.url), 'utf8'), render(muestra, ejesMuestra),
     'Regenera el HTML de la muestra después de modificar sus componentes o su catálogo');
-  const vacio = {...ejes[0], desde: null, punto: null, hasta: null};
-  assert.ok(!tira(vacio, muestra.mapa).includes('class="punto"'));
-  assert.ok(plano(ejes[0], vacio, muestra.mapa).includes(muestra.mapa.sinDatos));
-  assert.ok(tablaEjes([vacio], muestra.mapa).includes(muestra.mapa.sinDatos));
   const contexto = await navegador.newContext({viewport: {width: 320, height: 740}, javaScriptEnabled: false});
   try {
     const pagina = await contexto.newPage();
@@ -163,14 +243,15 @@ async function comprobarSistemaEstrecho(navegador, origen) {
     await pagina.getByRole('link', {name: muestra.caso.saltar}).click();
     await pagina.locator('summary').click();
     await expect(pagina.getByRole('table')).toBeVisible();
+    const lineas = await pagina.getByRole('columnheader').evaluateAll(cabeceras => cabeceras.slice(1).map(cabecera => {
+      const rango = document.createRange();
+      rango.selectNodeContents(cabecera);
+      return rango.getClientRects().length;
+    }));
+    assert.deepEqual(lineas, [1, 1, 1], 'Las palabras «Posición», «Margen» y «Fiabilidad» se leen enteras a 320 px');
     await comprobarReflujo(pagina);
     await pagina.emulateMedia({forcedColors: 'active'});
-    const grafico = await pagina.locator('.campo').evaluate(n => [
-      getComputedStyle(n).backgroundImage, getComputedStyle(n.querySelector('.banda')).borderTopStyle,
-      getComputedStyle(n.querySelector('.punto')).backgroundColor, getComputedStyle(n).backgroundColor,
-    ]);
-    assert.ok(grafico[0].includes('linear-gradient') && grafico[1] === 'dashed');
-    assert.ok(relacionContraste(grafico[2], grafico[3]) >= 3, 'El modo de contraste forzado conserva la posición');
+    await contraste(pagina);
     // Alargar cada cadena descubre recortes de las traducciones sin inventar traducciones de producto.
     await pagina.evaluate(() => {
       const textos = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -181,6 +262,7 @@ async function comprobarSistemaEstrecho(navegador, origen) {
       }
     });
     await comprobarReflujo(pagina);
+    await comprobarExtremosYRespaldo(pagina, origen);
   } finally { await contexto.close(); }
 }
 
