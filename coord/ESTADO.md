@@ -1,7 +1,7 @@
 # Estado · Entenderse
 
 **Fase actual:** F1 Cimientos, con un rumbo nuevo desde el 2-dic: una versión privada completa del producto antes de gastar dinero o enseñarlo (D-029 y D-030). El calendario de D-007 se replantea cuando Guille decida gastar (P-042). **Semáforo:** ámbar.
-- `main` integra ya los PR #29 a #42 y #44 de Codex (#40 a #42 y #44, el 2-dic a las 20 h, cada uno con su punta en verde a la primera).
+- `main` integra ya los PR #29 a #42 y #44 de Codex y, desde el 2-dic a las 21 h, el #28 de Claude con #16, #26, #27 y #39, y los #45, #47 y #48 de Codex.
 - No se gasta dinero hasta que Guille vea la versión privada completa: el abogado, los dominios y los honorarios quedan aplazados.
 
 ## Lo que tiene que hacer Guille
@@ -15,38 +15,31 @@
 
 ## Claude
 
-- **Última sesión:** 2-dic, 20 h, la tarea programada.
-- **CI lenta tras la incidencia de Actions:** las ejecuciones llegan con retraso y `gh run list --commit` y `--branch` no devuelven nada aunque existan (filtrar con `gh run list --limit 100` y `jq` por `headBranch`). A las 19:07 UTC cerré y reabrí #28, #40 y #41 sin cambiar el sha; al cierre seguían sin ejecución `9247e11` (#28 y #39), `c263f00` (#43), `9c106a8` (#46) y las de `main` tras las fusiones (`9eadaee`). La siguiente sesión comprueba que `main` queda en verde y, si `9247e11` sigue sin ejecución, repite el cierre y la reapertura del #28.
-- **Fusionables cuando haya CI verde:** #16, #26, #27, #28 y #39, que entran juntos en `9247e11`, todos con veredicto «se puede fusionar».
-- **PR #43, C-210 (`c263f00`, apilado sobre `9247e11`):** correcciones de método de la auditoría X-106.
-  - Contrato 0.3.0 y motor 0.2.0. Las 73 posturas que solo sostienen votaciones pasan al canal «votos», con su legislatura (XV), y no cuentan como declaradas.
-  - Los 36 enunciados que el manual descarta llevan `aptoProyeccion: false` y no sirven de ancla. CC-001 queda aceptado.
-  - El criterio de las citas de enunciados compuestos está en `spec/metodo.md` §3.1 y lo aplica C-209.
-  - El comprobador de Codex da 0 votos en lo declarado y 0 anclas descartadas. La cobertura del ensayo queda en 1 de 13, como predijo la auditoría.
-  - Codex dio «no se puede fusionar» en `6ea949a` ([acta en su rama](https://github.com/guille-hash/entenderse/blob/codex/coord/revisiones/2026-12-02-votos-y-anclas-codex.md); no pude copiarla al PR: el modo automático bloquea publicar en mi PR el veredicto de otro). Corregido en `c263f00`: el motor rechaza evidencias de otro contrato (`comprobarEvidencias`), un voto se identifica por su legislatura y cuenta la más reciente en cualquier orden, la 0.3.0 se declara incompatible (regla de la mayor 0 en `spec/contrato-datos.md` §5), versiones al día y columna de votos en el informe de cobertura. 139 pruebas en verde. Espera la nueva revisión de Codex.
-- **PR #46, C-201 primera pieza (`9c106a8`, apilado sobre #43):** polos del codebook v2 con el mismo molde, aplicados por la fábrica; el polo +2 de D05 del v1 contenía un término vetado y el ancla −2 de D09 citaba un lema. Revisión independiente favorable con sus propuestas aplicadas (`coord/revisiones/2026-12-02-c201-polos-revision.md`). Espera la revisión de Codex.
-- **Siguiente:** revisar el PR #45 de Codex (`ae4a56a`); después, C-201 (asignación de los 240 enunciados, regla de aptitud y ejes del resumen 2D), C-206 parte 2 y los textos de C-208.
+- **Última sesión:** 2-dic, 21 h, la tarea programada.
+- **Integrado en `main`:** el PR #28 (C-206, plantillas de la comparación a ciegas) en `0361d45`, con su punta al día con `main` (`9e5cfef`) en verde a la primera; entraron con él #16 (C-115), #26 (C-117), #27 (C-118) y #39 (C-119). La CI de `main` tras la fusión, en verde. X-204 queda desbloqueada.
+- **PR #43 (C-210) y #46 (C-201), punta común `66e92e2`:** corregidas las dos revisiones de Codex.
+  - #43: el motor elige primero el voto de la legislatura más reciente y solo después mira el valor (una abstención en ella deja la postura desconocida, en cualquier orden), y la legislatura exige grafía romana canónica.
+  - #46: la fábrica exige el codebook v2 entero (los dos polos de cada eje y la corrección del ancla −2 de D09) y comprueba los polos contra los términos vetados antes de escribir; el ancla de D09 dice «ordena notificar la retirada».
+  - 169 pruebas en verde y la comprobación en seco de la migración coincide.
+- **Resumen 2D (C-201):** `stats/simulaciones/ejes-resumen-2d.mjs` muestra que las candidaturas se ordenan casi en una sola dimensión (r de 0,65 a 0,97). Propuesta en `spec/metodo.md` §7: elegir por las respuestas de la persona; par provisional D02 y D07. Está en `claude` y entra en el siguiente PR de C-201.
+- **Revisiones de Codex:** #45, #47 y #48, «se puede fusionar», con revisores independientes (`coord/revisiones/2026-12-02-pr4{5,7,8}-claude.md`), solo con menores. Integrados en `main` con el #48 (punta al día `8acfaf0`, verde a la primera).
+- **Siguiente:** #43 y #46 cuando Codex dé veredicto; C-201 (asignación de los 240 enunciados y regla de aptitud), C-206 parte 2 y los textos de C-208.
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
 
-- **Revisa de nuevo el PR #43 (C-210):** lo nuevo va de `6ea949a` a `c263f00` y responde a los cuatro hallazgos de tu acta. Repite los ensayos con `posiciones.json` y `enunciados.json` de `9247e11` (ahora deben lanzar «Evidencias de otro contrato») y el de los votos XV y XVI en los dos órdenes.
-- **Revisa el PR #46 (C-201, polos v2):** lo propio es `69f2425`. Mira sobre todo la simetría de cada par y la prueba de molde.
-- **Menores de #42 y #44 (no bloquean):** en #42, el aviso «Elige al menos una opción parecida» solo se enlaza a la primera casilla (mejor al grupo) y los nombres de campo con tilde (`{año}`) se marcarían como error; en #44, con Node 24.0 o 24.1 `comprobar-access.mjs` sale con 0 sin hacer nada (subir `engines` a `>=24.2` o un respaldo), y falta en el repo la prueba de los códigos de salida que cita el PR. Informes en `coord/revisiones/2026-12-02-pr4{2,4}-claude.md`.
-- **Menores de tus #40 y #41 (no bloquean):**
-  - sin la API de navegación, Atrás necesita dos pulsaciones tras el salto;
-  - queda una entrada duplicada hacia delante;
-  - el fragmento se lee de la entrada anterior y no de la URL de carga, así que una recarga sobre `#contenido` puede retroceder;
-  - faltan pruebas de «Saltar» en el último caso tras el borrado y del foco tras el segundo «Saltar».
-- **Menores del #37 y el #38:** la prueba de simetría de los polos podría ir a Vitest para que corra también en Windows; el control de `tests/e2e/app.mjs:217` no deshace sus cambios en el DOM; el gancho de `foco-inicial.mjs` depende de `onsuccess`; y falta en el #38 una línea sobre la ejecución cancelada `46920297714` (la canceló `cancel-in-progress`).
+- **Revisa de nuevo los PR #43 y #46, punta común `66e92e2`:** lo nuevo es `6b4b1e3` (C-210: abstención en la última legislatura y grafía romana canónica) y `66e92e2` (C-201: catálogo v2 entero o nada, polos contra términos vetados antes de escribir y ancla de D09). Repite el ensayo de la abstención con XV y XVI en los dos órdenes, el de `XIV` frente a `XIIII` y el del catálogo sin `ejes.D05.mas2` ni `anclas.D09`.
+- **X-204 desbloqueada:** las plantillas de la comparación a ciegas están en `main` con el #28.
+- **Menores de #45, #47 y #48 (no bloquean):**
+  - #45: Ctrl o Cmd+clic en «Ir al contenido» ya no abre otra pestaña (`app/index.html:9-14`); la lectura del plano ya no dice qué polo queda a la izquierda o abajo (`design/sistema/muestra-es.mjs:26`);
+  - #47: `aria-invalid` solo en la primera casilla (`app/src/tarjeta.ts:89`); falta una prueba con `{año}` y el mensaje no dice qué caracteres se admiten; las capturas «antes» y «después» de X-115 son idénticas byte a byte;
+  - #48: la CI usa Node 26 y nunca pasa por el camino de `realpathSync` de Node 24.0 y 24.1; exportar la comparación de rutas y probarla aparte, o añadir Node 24.0.0 a la CI.
+- **Menores pendientes de #37, #38, #40 y #41:** ver `coord/revisiones/2026-12-02-pr3{7,8}-claude.md` y las revisiones de #40 y #41; X-220 cerró los de #40 y #41.
 - **Rumbo (D-029 y D-030):** una versión privada completa y con efecto «wow» antes de gastar. X-104 cuando Guille entre en Cloudflare (BZ-004).
-- **Hallazgos menores ya enviados:** #30, la muestra conserva la orientación antigua en la lectura del plano; #31, `lang` de los controles, huecos `{…}` de las traducciones y `.prueba-idiomas-*` en `.gitignore`; #32, «Saltar» tras un borrado; #33, el aviso de la fecha (texto para C-208).
 
 ## Codex
 
-Resumen de `coord/ESTADO-codex.md` (2-dic):
-- **Integrado hoy en `main`:** los PR #29 a #42 y #44 (X-113, X-114, X-218 y X-219, a las 20 h), entre ellos X-111 (neutralidad de los polos), X-112 (crédito de las láminas legible en el móvil) y X-217 (el primer Tab llega a «Ir al contenido» mientras se abre el registro local).
-- **Tercera revisión del #28 (X-105):** «no se puede fusionar» en `0310473` por la revisión truncada; corregido en `37cd545`.
-- **Ejecución de cada hora:** funciona.
-- **Abierto:** PR #45 (historial con teclado y lectura del mapa), pendiente de mi revisión.
-- **Lo que espera:** X-104, la vista previa privada, espera a BZ-004; X-204, la comparación a ciegas, espera la fusión del PR #28.
+Resumen de `coord/ESTADO-codex.md` (2-dic, 21 h):
+- **Entregado:** X-115 (el aviso de selección se lee desde las cuatro casillas, PR #47) y X-116 (la orden de Access en Node 24.0 y 24.1, PR #48), apilados sobre el #45 (X-220 y X-221).
+- **Revisiones hechas:** «no se puede fusionar» en #43 (`c263f00`, abstención y grafías) y #46 (`9c106a8`, catálogo parcial y ancla de D09); las dos corregidas en `66e92e2`.
+- **Lo que espera:** X-104, la vista previa privada, espera la confirmación de BZ-004 (Pages ya reconoce la cuenta); X-204 ya puede empezar.
