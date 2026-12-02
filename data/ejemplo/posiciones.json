@@ -2,7 +2,7 @@
   "meta": {
     "tipo": "posiciones",
     "version": "0.1.0",
-    "contrato": "0.2.0",
+    "contrato": "0.3.0",
     "fecha": "2026-12-01",
     "generadoPor": "a mano (datos de ejemplo de C-101)",
     "datosDeEjemplo": true,
@@ -758,6 +758,7 @@
       "enunciadoId": "EN004",
       "canal": "votos",
       "valor": 1,
+      "legislatura": "XVI",
       "margen": 1,
       "confianza": "media",
       "cita": {

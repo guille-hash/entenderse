@@ -2,15 +2,15 @@
   "meta": {
     "tipo": "versiones",
     "version": "0.1.0",
-    "contrato": "0.2.0",
+    "contrato": "0.3.0",
     "fecha": "2026-12-01",
     "generadoPor": "a mano (datos de ejemplo de C-101)",
     "datosDeEjemplo": true,
     "aviso": "Datos de ejemplo inventados: no se parecen a ninguna candidatura real."
   },
   "actuales": {
-    "contrato": "0.2.0",
-    "motor": "0.1.0",
+    "contrato": "0.3.0",
+    "motor": "0.2.0",
     "banco": "0.1.0",
     "datos": "0.1.0",
     "textos": "0.1.0"
@@ -33,6 +33,18 @@
       "pieza": "contrato",
       "version": "0.2.0",
       "que": "Medidas, y explicación, argumentos y test del 29-N en los enunciados (C-103)."
+    },
+    {
+      "fecha": "2026-12-02",
+      "pieza": "contrato",
+      "version": "0.3.0",
+      "que": "Incompatible con la 0.2.0: un voto lleva su legislatura y los enunciados, si sirven de ancla (aptoProyeccion). El motor no compara con evidencias de otro contrato (C-210)."
+    },
+    {
+      "fecha": "2026-12-02",
+      "pieza": "motor",
+      "version": "0.2.0",
+      "que": "Votos separados de lo declarado, por legislatura (cuenta la más reciente), y sin anclas descartadas (C-210)."
     }
   ]
 }

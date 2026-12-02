@@ -1,6 +1,12 @@
-# Contrato de datos de Entenderse · v0.2.0
+# Contrato de datos de Entenderse · v0.3.0
 
-Versión 0.2.0 · 2-dic-2026 · Tareas C-101 y C-103 · Es contrato de Claude (`coord/PROTOCOLO.md` §1). Codex propone cambios en `coord/CAMBIOS-CONTRATO.md`.
+Versión 0.3.0 · 2-dic-2026 · Tareas C-101, C-103 y C-210 · Es contrato de Claude (`coord/PROTOCOLO.md` §1). Codex propone cambios en `coord/CAMBIOS-CONTRATO.md`.
+
+**Cambios de la 0.3.0 (C-210), incompatibles con la 0.2.0** (§5):
+- un voto (canal `votos`) lleva su `legislatura` en números romanos, y solo los votos la llevan. Un archivo de posiciones 0.2.0 con votos deja de validar;
+- un enunciado puede llevar `aptoProyeccion: false` si el método lo descarta para proyectar posturas en su eje; entonces no sirve de ancla (CC-001);
+- un voto se identifica por candidatura, enunciado y legislatura: votos sucesivos no son duplicados;
+- el motor 0.2.0 no compara con enunciados, posiciones ni candidaturas de otro contrato (`contratoCompatible` y `comprobarEvidencias`): un paquete anterior contaría votos como declaraciones y anclas descartadas. El registro de la persona no se comprueba, para que sus respuestas guardadas sigan valiendo.
 
 **Cambios de la 0.2.0.** La 0.1.0 nunca llegó a `main`, así que la 0.2.0 los reúne sin promesa de compatibilidad. Tras la revisión independiente:
 - solo una persona valida (politólogo, panel o abogado), nunca una IA;
@@ -44,7 +50,7 @@ Este documento resume el contrato para leerlo sin abrir el código. La fuente ú
 Cada archivo es un objeto JSON con `meta`:
 
 - `tipo`: ejes, candidaturas, enunciados, posiciones, medidas, casos, situaciones, textos, fuentes, versiones, legislatura, terminos-vetados, registro o resultado. Elige el esquema con el que se valida.
-- `version` del archivo y `contrato` con el que valida (hoy, 0.2.0).
+- `version` del archivo y `contrato` con el que valida (hoy, 0.3.0).
 - `fecha`, `generadoPor` (el script de `factory/` o «a mano») y `datosDeEjemplo` (`true` solo en `data/ejemplo/`).
 - `aviso`, opcional: lo que la web debe enseñar con esos datos. Por ejemplo, «Codificación con IA, pendiente de validación humana».
 
@@ -77,7 +83,7 @@ Usan el identificador del paquete del 29-N, en mayúsculas y con guiones, con no
   - **Un vacío no es un 0.** Sin posición documentada, `valor` es `null`, sin margen y con confianza `sin-evidencia`. Una abstención también es una postura desconocida.
   - El `valor` es el **acuerdo con el enunciado**, de −2 (muy en contra) a +2 (muy a favor). En el eje cuenta el valor por la dirección del enunciado (método en `spec/metodo.md` §3.1).
   - Con valor lleva `margen`, `confianza` (alta, media o baja) y `cita`.
-  - **El voto vale como mucho ±1** (canal `votos`).
+  - **El voto vale como mucho ±1** (canal `votos`) y lleva la `legislatura` de la votación, en grafía romana canónica (XIV, no XIIII). Con votos de varias legislaturas seleccionadas, cuenta el de la más reciente; si en ella hubo abstención, la postura queda desconocida y no hereda el voto anterior.
   - `procedencia`: si la codificó una persona o una IA, y su validación humana. Estados: pendiente, validada, corregida o rechazada. Una validación hecha lleva el rol y la fecha, nunca un nombre. Lo codificado por IA y pendiente se marca en pantalla (D-017 y P-022).
 
 ### Casos, opciones, variantes y situaciones (`tipo: casos` y `tipo: situaciones`)
@@ -170,6 +176,7 @@ C-102 fija el método en `spec/metodo.md` y puede ajustar este bloque.
   - **Parche:** aclaraciones que no cambian qué valida.
   - **Menor:** campos opcionales nuevos.
   - **Mayor:** cualquier cambio que haga inválido un archivo que antes valía.
+  - **Antes del lanzamiento (versión mayor 0),** como permite la versión semántica, ese cambio sube la menor y no la mayor, y se declara incompatible en la cabecera de este documento. Por eso el motor solo acepta evidencias de su misma versión mayor y, en 0.x, de su misma menor.
 - Cada cambio sube `VERSION_CONTRATO`, regenera los JSON Schema y entra en el registro de `versiones`.
 - Codex no edita `data/schemas/`: propone en `coord/CAMBIOS-CONTRATO.md`.
 

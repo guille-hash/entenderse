@@ -6,11 +6,14 @@ import {
   aplicarRevision,
   aprobacionDe,
   ARCHIVOS_PERMITIDOS,
+  comprobarCodebook,
+  comprobarPolos,
   comprobarResultado,
   comprobarRevision,
   generar,
   huellaPaquete,
   huellaTexto,
+  legislaturaDeVotacion,
   leerCsv,
   migrar,
   RUTA_APROBADA,
@@ -30,17 +33,18 @@ const paquete: Entrada['paquete'] = {
   ].join('\n'),
   'dimensiones_y_prioridades.csv': ['dimension,nombre,peso_estructural', 'T01,Tema uno,9', 'T05,"Tema cinco, con coma",4'].join('\r\n'),
   'afirmaciones.csv': [
-    'afirmacion_id,texto,dimension_tematica,eje_id,eje_secundario,direccion,explicacion_neutral,argumento_a_favor,argumento_en_contra',
-    'AF001,Un enunciado inventado.,T01,D01,,1,Qué está en juego.,A favor.,En contra.',
-    'A-D04-01,"Otro enunciado, con «comillas» y ""dobles"".",T05,D04,D01,-1,,,',
+    'afirmacion_id,texto,dimension_tematica,eje_id,eje_secundario,direccion,explicacion_neutral,argumento_a_favor,argumento_en_contra,apto_proyeccion,motivo_proyeccion',
+    'AF001,Un enunciado inventado.,T01,D01,,1,Qué está en juego.,A favor.,En contra.,sí,',
+    'A-D04-01,"Otro enunciado, con «comillas» y ""dobles"".",T05,D04,D01,-1,,,,no,Casi duplicado de otro enunciado.',
   ].join('\n'),
   'test_40.csv': ['numero,afirmacion_id,eje,tema,texto,signo,uso,candidaturas_con_cita', '1,AF001,D01,T01,x,1,reflexión,2'].join('\n'),
   'posiciones.csv': [
-    'candidatura,afirmacion_id,posicion_final,confianza,cita,pagina,url,modelos_sostienen_final',
-    'LISTA-A,AF001,2,alta,Cita uno.,p. 3,https://example.org/programa-a,solo A',
-    'LISTA-A,A-D04-01,,sin evidencia,,,https://example.org/programa-a,ninguno',
-    'EH BILDU,AF001,-1,media,Cita dos.,p. 7,https://example.org/programa-b,ambos',
-    'EH BILDU,A-D04-01,0,baja,Cita tres.,p. 8,https://example.org/programa-b,solo B',
+    'candidatura,afirmacion_id,posicion_programa,posicion_votos,posicion_declaraciones,posicion_final,confianza,cita,pagina,url,modelos_sostienen_final',
+    'LISTA-A,AF001,2,,,2,alta,Cita uno.,p. 3,https://example.org/programa-a,solo A',
+    'LISTA-A,A-D04-01,,,,,sin evidencia,,,https://example.org/programa-a,ninguno',
+    'EH BILDU,AF001,-1,1,,-1,media,Cita dos.,p. 7,https://example.org/programa-b,ambos',
+    'EH BILDU,A-D04-01,0,,,0,baja,Cita tres.,p. 8,https://example.org/programa-b,solo B',
+    'LISTA-C,AF001,,-1,,-1,media,,"Congreso, votación 4",https://example.org/votaciones/Leg15/Sesion001/Votacion004/VOT.json,solo A',
   ].join('\n'),
   'medidas.csv': [
     'medida_id,candidatura,resumen,pagina,tipo,instrumento,calendario,coste_declarado,financiacion_declarada,url,dimension_sintesis',
@@ -49,7 +53,7 @@ const paquete: Entrada['paquete'] = {
     'M-B-002,EH BILDU,Sin tema válido.,1,objetivo,,,,,https://example.org/programa-b,DT99',
     'M-B-003,EH BILDU,Sin fuente localizable.,1,objetivo,,,,,https://example.org/otra,T05',
   ].join('\n'),
-  'fuentes.csv': ['fuente_id,titulo,url,fecha_consulta,tipo', 'AFI-0001,Programa inventado A,https://example.org/programa-a,2026-11-20,documento de candidatura'].join('\n'),
+  'fuentes.csv': ['fuente_id,titulo,url,fecha_consulta,tipo', 'AFI-0001,Programa inventado A,https://example.org/programa-a,2026-11-20,documento de candidatura', 'AFI-0002,Votación inventada,https://example.org/votaciones/Leg15/Sesion001/Votacion004/VOT.json,2026-11-20,organismo público'].join('\n'),
   'versiones_programas.csv': [
     'candidatura,titulo,version,fecha_consulta,url,paginas,sha256,edicion,fecha_presentacion,fecha_metadatos_fichero,documento_id',
     `EH BILDU,Programa inventado B,v1,2026-11-19,https://example.org/programa-b,10,${'a'.repeat(64)},,,,DOC-abc123`,
@@ -95,12 +99,32 @@ describe('migración del 29-N', () => {
   });
 
   it('posiciones: un vacío no se migra, el margen sale de la confianza y todo queda pendiente de validación', () => {
-    const p = a['posiciones.json'].posiciones;
+    const p = a['posiciones.json'].posiciones.filter((x: any) => x.canal === 'sintesis');
     expect(p).toHaveLength(3);
     expect(p.find((x: any) => x.candidaturaId === 'LISTA-A')).toMatchObject({ canal: 'sintesis', valor: 2, margen: 0.5, confianza: 'alta', cita: { fuenteId: 'AFI-0001', localizador: 'p. 3', cita: 'Cita uno.' } });
     expect(p.find((x: any) => x.candidaturaId === 'EH' && x.enunciadoId === 'A-D04-01')).toMatchObject({ valor: 0, margen: 1.5, confianza: 'baja' });
     expect(p.every((x: any) => x.procedencia.codificacion === 'ia' && x.procedencia.validacion.estado === 'pendiente')).toBe(true);
     expect(a['posiciones.json'].meta.aviso).toMatch(/pendiente de validación humana/);
+  });
+
+  it('una postura sostenida solo por votos va al canal «votos» con su legislatura; con un programa, sigue en síntesis (C-210)', () => {
+    const p = a['posiciones.json'].posiciones;
+    expect(p.find((x: any) => x.candidaturaId === 'LISTA-C')).toMatchObject({ canal: 'votos', legislatura: 'XV', valor: -1, enunciadoId: 'AF001' });
+    expect(p.find((x: any) => x.candidaturaId === 'EH' && x.enunciadoId === 'AF001')).toMatchObject({ canal: 'sintesis', valor: -1 });
+    expect(p.filter((x: any) => x.canal !== 'votos').every((x: any) => x.legislatura === undefined)).toBe(true);
+    expect(salida.informe).toMatch(/Las 1 posturas sostenidas solo por votaciones/);
+    expect(legislaturaDeVotacion('https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion164/x.json')).toBe('XV');
+    expect(legislaturaDeVotacion('https://example.org/Leg9/')).toBe('IX');
+    expect(() => legislaturaDeVotacion('https://example.org/sin-legislatura')).toThrow(/sin legislatura/);
+  });
+
+  it('conserva la aptitud de cada enunciado para proyectar posturas, sin el motivo (CC-001)', () => {
+    const e = a['enunciados.json'].enunciados;
+    expect(e.find((x: any) => x.id === 'A-D04-01').aptoProyeccion).toBe(false);
+    expect(e.find((x: any) => x.id === 'AF001').aptoProyeccion).toBeUndefined();
+    expect(JSON.stringify(a['enunciados.json'])).not.toMatch(/Casi duplicado/);
+    const mal = { ...entrada, paquete: { ...paquete, 'afirmaciones.csv': paquete['afirmaciones.csv'].replace(',sí,', ',quizá,') } };
+    expect(() => migrar(mal)).toThrow(/apto_proyeccion/);
   });
 
   it('enunciados: test de 40 con sus opciones razonadas; el eje secundario sin dirección queda fuera', () => {
@@ -121,7 +145,7 @@ describe('migración del 29-N', () => {
   });
 
   it('fuentes: los programas quedan registrados y citados', () => {
-    expect(a['fuentes.json'].fuentes.map((f: any) => f.id)).toEqual(['AFI-0001', 'F-BOE-X', 'F-DOC-ABC123', 'F-MANUAL-29N', 'F-RES-29N']);
+    expect(a['fuentes.json'].fuentes.map((f: any) => f.id)).toEqual(['AFI-0001', 'AFI-0002', 'F-BOE-X', 'F-DOC-ABC123', 'F-MANUAL-29N', 'F-RES-29N']);
   });
 
   it('quita los nombres de personas de localizadores y citas (D-025)', () => {
@@ -206,6 +230,8 @@ describe('migración del 29-N', () => {
       fs.mkdirSync(path.join(raiz, 'base/prototipo-29n/datos'), { recursive: true });
       fs.writeFileSync(path.join(raiz, 'base/prototipo-29n/datos/opciones_01_20.json'), JSON.stringify(entrada.opciones));
       fs.writeFileSync(path.join(raiz, 'base/prototipo-29n/datos/opciones_21_40.json'), '{}');
+      fs.mkdirSync(path.join(raiz, 'content'), { recursive: true });
+      fs.copyFileSync(path.resolve('content/terminos-vetados.json'), path.join(raiz, 'content/terminos-vetados.json'));
       fs.mkdirSync(path.join(raiz, 'fuentes/resultados-29n'), { recursive: true });
       fs.writeFileSync(path.join(raiz, 'fuentes/resultados-29n/congreso.csv'), entrada.congreso);
       fs.writeFileSync(path.join(raiz, 'fuentes/resultados-29n/generales.csv'), entrada.generales);
@@ -334,5 +360,44 @@ describe('migración del 29-N', () => {
 
   it('es reproducible: mismas fuentes, mismos archivos', () => {
     expect(JSON.stringify(migrar(entrada))).toBe(JSON.stringify(salida));
+  });
+
+  it('un codebook v2 incompleto no se mezcla con el v1 (revisión del PR #46)', () => {
+    const completo = {
+      version: '2.0.0-prueba',
+      ejes: { D01: { menos2: 'Más A', mas2: 'Más B' }, D04: { menos2: 'Más C', mas2: 'Más D' } },
+      anclas: { D09: { menos2: 'Ancla corregida.', motivo: 'Prueba.' } },
+    };
+    const conV2 = migrar({ ...entrada, codebook: completo });
+    const ejes = (conV2.archivos['ejes.json'] as { ejes: { id: string; polos: { mas2: { etiqueta: string } } }[] }).ejes;
+    expect(ejes.find((e) => e.id === 'D01')!.polos.mas2.etiqueta).toBe('Más B');
+    // Falta un polo de un eje del paquete: se para, aunque el resto esté.
+    const sinPolo = { ...completo, ejes: { ...completo.ejes, D04: { menos2: 'Más C' } as { menos2: string; mas2: string } } };
+    expect(() => migrar({ ...entrada, codebook: sinPolo })).toThrow(/incompleto; falta: D04.mas2/);
+    const sinEje = { ...completo, ejes: { D01: completo.ejes.D01 } };
+    expect(() => migrar({ ...entrada, codebook: sinEje })).toThrow(/D04.menos2, D04.mas2/);
+    // Falta una corrección de ancla aprobada: volvería el texto del v1 que retiraba.
+    expect(() => comprobarCodebook({ ...completo, anclas: {} }, ['D01'])).toThrow(/anclas.D09.menos2/);
+    expect(() => comprobarCodebook({ version: 'x', ejes: completo.ejes }, ['D01'])).toThrow(/anclas.D09.menos2/);
+    expect(() => comprobarCodebook({ ...completo, ejes: { ...completo.ejes, D01: { menos2: ' ', mas2: 'Más B' } } }, ['D01'])).toThrow(/D01.menos2/);
+  });
+
+  it('antes de escribir, ningún polo ni ancla lleva un término vetado', () => {
+    const vetados = {
+      meta: {},
+      terminos: [
+        { id: 'TV-900', termino: 'bandera inventada', variantes: [], tipo: 'palabra-bandera', alcance: 'todo' },
+        { id: 'TV-901', termino: 'tradicional', variantes: [], tipo: 'palabra-bandera', alcance: 'principal' },
+      ],
+    } as unknown as Parameters<typeof comprobarPolos>[1];
+    const archivos = (etiqueta: string, ancla: string) => ({
+      'ejes.json': { ejes: [{ id: 'D05', polos: { menos2: { etiqueta, ancla }, mas2: { etiqueta: 'Otro polo', ancla: 'Otra ancla.' } } }] },
+    });
+    expect(() => comprobarPolos(archivos('Más peso de la ley', 'Un ancla.'), vetados)).not.toThrow();
+    // Las etiquetas se leen como títulos: cuenta también el alcance «principal».
+    expect(() => comprobarPolos(archivos('Más peso tradicional', 'Un ancla.'), vetados)).toThrow('D05.menos2.etiqueta (TV-901)');
+    // Las anclas son texto corrido: solo el alcance «todo».
+    expect(() => comprobarPolos(archivos('Más peso de la ley', 'Un ancla tradicional.'), vetados)).not.toThrow();
+    expect(() => comprobarPolos(archivos('Más peso de la ley', 'Una bandera inventada.'), vetados)).toThrow('D05.menos2.ancla (TV-900)');
   });
 });

@@ -12,6 +12,8 @@
  */
 export {
   calcular,
+  comprobarEvidencias,
+  contratoCompatible,
   respuestasVigentes,
   CANALES_DECLARADO,
   CANALES_VOTADO,
@@ -30,6 +32,7 @@ export {
   MINIMO_EJES_COMPARABLES,
   UMBRAL_ACUERDO,
   UMBRAL_SEPARACION,
+  numeroRomano,
   type Canal,
 } from './comparacion.ts';
 export { MINIMO_RESPUESTAS_EJE } from './posicion.ts';

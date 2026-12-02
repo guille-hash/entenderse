@@ -28,6 +28,21 @@ const TOLERANCIA = 1e-9;
 export interface OpcionesValores {
   canales: readonly Canal[];
   soloValidadas: boolean;
+  /** Si se da, solo cuentan los votos de estas legislaturas. */
+  legislaturas?: readonly string[];
+}
+
+/** Número de una legislatura en romanos (XV → 15); 0 si falta o no es válido. */
+export function numeroRomano(romano: string | undefined): number {
+  if (!romano || !/^[IVXLC]+$/.test(romano)) return 0;
+  const valor: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100 };
+  let total = 0;
+  for (let i = 0; i < romano.length; i += 1) {
+    const actual = valor[romano[i] as string] as number;
+    const siguiente = valor[romano[i + 1] ?? ''] ?? 0;
+    total += actual < siguiente ? -actual : actual;
+  }
+  return total;
 }
 
 /** Valor de cada candidatura en cada caso: candidatura → caso → valor en el eje del caso. */
@@ -43,12 +58,26 @@ export function valoresPorCaso(
     const i = opciones.canales.indexOf(canal);
     return i === -1 ? Number.POSITIVE_INFINITY : i;
   };
-  for (const p of posiciones) {
-    if (p.valor === null || p.procedencia.validacion.estado === 'rechazada') continue;
+  const admitida = (p: Posicion) =>
+    p.procedencia.validacion.estado !== 'rechazada' &&
     // En el lanzamiento solo cuentan las posiciones que validó o corrigió el politólogo (D-017; spec/metodo.md §3.1).
-    if (opciones.soloValidadas && !(['validada', 'corregida'].includes(p.procedencia.validacion.estado) && p.procedencia.validacion.rol === 'politologo')) continue;
-    if (prioridad(p.canal) === Number.POSITIVE_INFINITY) continue;
+    !(opciones.soloValidadas && !(['validada', 'corregida'].includes(p.procedencia.validacion.estado) && p.procedencia.validacion.rol === 'politologo')) &&
+    prioridad(p.canal) !== Number.POSITIVE_INFINITY &&
+    !(p.canal === 'votos' && opciones.legislaturas && !opciones.legislaturas.includes(p.legislatura ?? ''));
+  // Votos: primero se elige la legislatura más reciente entre los admitidos, sea cual sea el orden de las filas,
+  // y solo después se mira el valor. Una abstención en ella deja la postura desconocida y no hereda el voto
+  // de una legislatura anterior (C-210). Dos votos de la misma legislatura los rechaza la integridad.
+  const ultimoVoto = new Map<string, Posicion>();
+  for (const p of posiciones) {
+    if (p.canal !== 'votos' || !admitida(p)) continue;
     const clave = `${p.candidaturaId}\u0000${p.enunciadoId}`;
+    const previo = ultimoVoto.get(clave);
+    if (!previo || numeroRomano(p.legislatura) > numeroRomano(previo.legislatura)) ultimoVoto.set(clave, p);
+  }
+  for (const p of posiciones) {
+    if (p.valor === null || !admitida(p)) continue;
+    const clave = `${p.candidaturaId}\u0000${p.enunciadoId}`;
+    if (p.canal === 'votos' && ultimoVoto.get(clave) !== p) continue;
     const previa = elegida.get(clave);
     if (!previa || prioridad(p.canal) < prioridad(previa.canal)) elegida.set(clave, p);
   }
@@ -62,7 +91,8 @@ export function valoresPorCaso(
       for (const ancla of caso.anclas) {
         const e = porEnunciado.get(ancla);
         const p = elegida.get(`${candidatura}\u0000${ancla}`);
-        if (!e || !p || p.valor === null) continue;
+        // Un enunciado que el método descarta para proyectar posturas no sirve de ancla (CC-001).
+        if (!e || e.aptoProyeccion === false || !p || p.valor === null) continue;
         const direccion = e.ejeId === caso.ejeId ? e.direccion : e.ejeSecundario?.ejeId === caso.ejeId ? e.ejeSecundario.direccion : 0;
         if (direccion === 0) continue;
         suma += direccion * p.valor;

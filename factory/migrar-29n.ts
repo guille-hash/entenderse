@@ -25,10 +25,11 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ESQUEMA_POR_TIPO, type ArchivoCandidaturas, type Candidatura, type Cita, type Enunciado, type Fuente, type Medida, type Posicion } from '../data/schemas/contrato.ts';
+import { ESQUEMA_POR_TIPO, type ArchivoCandidaturas, type ArchivoTerminosVetados, type Candidatura, type Cita, type Enunciado, type Fuente, type Medida, type Posicion } from '../data/schemas/contrato.ts';
 import { comprobarIntegridad } from '../data/schemas/integridad.ts';
+import { comprobarVetados } from './vetados.ts';
 
-export const VERSION_CONTRATO_MIGRACION = '0.2.0';
+export const VERSION_CONTRATO_MIGRACION = '0.3.0';
 
 /** Lo único que se lee del paquete privado. Ningún archivo con datos personales. */
 export const ARCHIVOS_PERMITIDOS = [
@@ -67,6 +68,44 @@ export interface Entrada {
   generales: string;
   /** Revisión manual privada de nombres (manual29n/revision-nombres.json en entenderse-fuentes), si existe. */
   revisionNombres?: RevisionNombres;
+  /** Polos del codebook v2 (content/codebook/polos-v2.json, C-201): sustituyen las etiquetas del v1. */
+  codebook?: CodebookV2;
+}
+
+/** Ruta del codebook v2 en el repo; si falta (raíces de prueba), quedan las etiquetas del v1. */
+export const CODEBOOK = 'content/codebook/polos-v2.json';
+
+/** Codebook v2 (C-201): etiquetas de los polos con el mismo molde y anclas corregidas, por eje. */
+export interface CodebookV2 {
+  version: string;
+  ejes: Record<string, { menos2: string; mas2: string }>;
+  anclas?: Record<string, { menos2?: string; mas2?: string; motivo: string }>;
+}
+
+/**
+ * Correcciones editoriales de anclas aprobadas en el codebook v2 (C-201): forman parte obligatoria del catálogo.
+ * Si faltan, la fábrica volvería a producir el texto del v1 que retiraban (el ancla −2 de D09 citaba un lema).
+ */
+export const ANCLAS_V2_OBLIGATORIAS = ['D09.menos2'] as const;
+
+/**
+ * Un codebook v2 vale entero o no vale: los dos polos de cada eje del paquete y las correcciones de anclas
+ * obligatorias. Así un catálogo parcial no mezcla etiquetas del v1 con una procedencia que dice v2.
+ */
+export function comprobarCodebook(codebook: CodebookV2, ejes: readonly string[]): void {
+  const faltan: string[] = [];
+  for (const eje of ejes) {
+    for (const polo of ['menos2', 'mas2'] as const) {
+      const etiqueta = codebook.ejes[eje]?.[polo];
+      if (typeof etiqueta !== 'string' || etiqueta.trim() === '') faltan.push(`${eje}.${polo}`);
+    }
+  }
+  for (const lugar of ANCLAS_V2_OBLIGATORIAS) {
+    const [eje, polo] = lugar.split('.') as [string, 'menos2' | 'mas2'];
+    const ancla = codebook.anclas?.[eje]?.[polo];
+    if (typeof ancla !== 'string' || ancla.trim() === '') faltan.push(`anclas.${lugar}`);
+  }
+  if (faltan.length) throw new Error(`El codebook ${codebook.version} está incompleto; falta: ${faltan.join(', ')}. No se mezcla con el v1.`);
 }
 
 /**
@@ -252,13 +291,24 @@ const publico = (texto: string, maximo: number, avisos: { recortes: number }) =>
 const tipoFuente = (tipo: string): Fuente['tipo'] =>
   tipo.includes('organismo') ? 'oficial' : tipo.includes('candidatura') ? 'programa' : tipo.includes('académico') ? 'estudio' : tipo.includes('medio') ? 'prensa' : 'otra';
 
+const ROMANOS: [number, string][] = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+/** Legislatura de una votación del Congreso a partir de su URL de datos abiertos («…/Leg15/…» → «XV»). */
+export function legislaturaDeVotacion(url: string | undefined): string {
+  const n = Number(/\/Leg(\d{1,2})\//.exec(url ?? '')?.[1]);
+  if (!Number.isInteger(n) || n < 1 || n > 39) throw new Error(`Votación sin legislatura reconocible: ${url ?? '(sin URL)'}`);
+  let resto = n;
+  let romano = '';
+  for (const [valor, letra] of ROMANOS) while (resto >= valor) { romano += letra; resto -= valor; }
+  return romano;
+}
+
 export interface Salida {
   archivos: Record<string, unknown>;
   informe: string;
 }
 
 export function migrar(entrada: Entrada): Salida {
-  const avisos = { recortes: 0, medidasSinFuente: 0, medidasSinTema: 0, posicionesSinFuente: 0, ejesSecundarios: 0 };
+  const avisos = { soloVotos: 0, recortes: 0, medidasSinFuente: 0, medidasSinTema: 0, posicionesSinFuente: 0, ejesSecundarios: 0 };
   const csv = (archivo: ArchivoPaquete) => leerCsv(entrada.paquete[archivo]);
   const congreso = leerCsv(entrada.congreso);
   const generales = Object.fromEntries(leerCsv(entrada.generales).map((r) => [r.clave as string, r]));
@@ -317,13 +367,28 @@ export function migrar(entrada: Entrada): Salida {
 
   // ── Ejes, bloques y temas ──
   const afirmaciones = csv('afirmaciones.csv');
-  const ejes = csv('ejes.csv').map((e) => ({
+  const ejesCsv = csv('ejes.csv');
+  if (entrada.codebook) comprobarCodebook(entrada.codebook, ejesCsv.map((e) => e.eje_id as string));
+  const ejes = ejesCsv.map((e) => ({
     id: e.eje_id as string,
     nombre: sinNombres(e.nombre as string),
     definicion: sinNombres(e.definicion as string),
-    polos: { menos2: { etiqueta: sinNombres(e.polo_menos2 as string), ancla: sinNombres(e.ancla_menos2 as string) }, mas2: { etiqueta: sinNombres(e.polo_mas2 as string), ancla: sinNombres(e.ancla_mas2 as string) } },
+    polos: {
+      menos2: {
+        etiqueta: entrada.codebook?.ejes[e.eje_id as string]?.menos2 ?? sinNombres(e.polo_menos2 as string),
+        ancla: entrada.codebook?.anclas?.[e.eje_id as string]?.menos2 ?? sinNombres(e.ancla_menos2 as string),
+      },
+      mas2: {
+        etiqueta: entrada.codebook?.ejes[e.eje_id as string]?.mas2 ?? sinNombres(e.polo_mas2 as string),
+        ancla: entrada.codebook?.anclas?.[e.eje_id as string]?.mas2 ?? sinNombres(e.ancla_mas2 as string),
+      },
+    },
     ancla0: e.ancla_0 as string,
-    procedencia: pendiente(['codebook v1 del manual del 29-N: Claude y Codex']),
+    procedencia: pendiente(
+      entrada.codebook?.ejes[e.eje_id as string]
+        ? ['codebook v1 del manual del 29-N: Claude y Codex', `polos del codebook ${entrada.codebook.version}: Claude`]
+        : ['codebook v1 del manual del 29-N: Claude y Codex'],
+    ),
     uso: EJES_COMPARABLES.has(e.eje_id as string) ? 'comparable' : 'personal',
     orientacion: 'sorteo',
   }));
@@ -392,6 +457,9 @@ export function migrar(entrada: Entrada): Salida {
       fuentes: [{ fuenteId: 'F-MANUAL-29N', localizador: 'afirmaciones.csv' }],
       procedencia: pendiente(['manual del 29-N: Claude y Codex']),
     };
+    // CC-001: el manual descarta algunos enunciados para proyectar posturas en su eje; se conservan sin servir de ancla.
+    if (a.apto_proyeccion === 'no') e.aptoProyeccion = false;
+    else if (a.apto_proyeccion !== 'sí') throw new Error(`Enunciado ${a.afirmacion_id}: apto_proyeccion debe ser «sí» o «no».`);
     if (a.explicacion_neutral) e.explicacion = publico(a.explicacion_neutral, 2000, avisos);
     if (a.argumento_a_favor && a.argumento_en_contra) e.argumentos = { aFavor: publico(a.argumento_a_favor, 2000, avisos), enContra: publico(a.argumento_en_contra, 2000, avisos) };
     if (numero) e.test29n = { numero };
@@ -410,10 +478,18 @@ export function migrar(entrada: Entrada): Salida {
       continue;
     }
     const confianza = (['alta', 'media', 'baja'] as const).find((c) => c === p.confianza) ?? 'baja';
+    // C-210: una postura sostenida solo por votaciones no es una declaración. Va al canal «votos» con su legislatura.
+    const soloVotos = !p.posicion_programa && !p.posicion_declaraciones && !!p.posicion_votos;
+    const legislatura = soloVotos ? legislaturaDeVotacion(p.url) : undefined;
+    if (soloVotos) {
+      avisos.soloVotos += 1;
+      if (Number(p.posicion_votos) !== Number(p.posicion_final)) throw new Error(`Posición ${p.candidatura} ${p.afirmacion_id}: solo votos, pero la final no coincide con el voto.`);
+    }
     posiciones.push({
       candidaturaId: idCandidatura(p.candidatura as string),
       enunciadoId: p.afirmacion_id as string,
-      canal: 'sintesis',
+      canal: soloVotos ? 'votos' : 'sintesis',
+      ...(legislatura ? { legislatura } : {}),
       valor: Number(p.posicion_final),
       margen: MARGEN[confianza],
       confianza,
@@ -482,17 +558,17 @@ function informe(archivos: Record<string, unknown>, avisos: Record<string, numbe
     '',
     'Generado por `factory/migrar-29n.ts` (C-103). No se edita a mano: se rehace al migrar.',
     '',
-    `Posiciones documentadas (canal síntesis) de cada candidatura sobre los ${enunciados.length} enunciados del manual, por eje; las del test de 40; medidas; escaños provisionales del 29-N. Todo lo codificado por IA está pendiente de validación humana.`,
+    `Posiciones documentadas de cada candidatura (canales síntesis y votos; la columna «Votos» dice cuántas son solo de votaciones) sobre los ${enunciados.length} enunciados del manual, por eje; las del test de 40; medidas; escaños provisionales del 29-N. Todo lo codificado por IA está pendiente de validación humana.`,
     '',
-    `| Candidatura | Escaños | Posiciones | ${ejes.join(' | ')} | Test de 40 | Medidas |`,
-    `| --- | --- | --- | ${ejes.map(() => '---').join(' | ')} | --- | --- |`,
+    `| Candidatura | Escaños | Posiciones | Votos | ${ejes.join(' | ')} | Test de 40 | Medidas |`,
+    `| --- | --- | --- | --- | ${ejes.map(() => '---').join(' | ')} | --- | --- |`,
   ];
   for (const c of cands) {
     const suyas = posiciones.filter((p) => p.candidaturaId === c.id);
     const porEje = ejes.map((e) => suyas.filter((p) => ejeDe.get(p.enunciadoId) === e).length);
     const escanos = legislatura.resultados.find((r) => r.candidaturaId === c.id)?.escanos;
     lineas.push(
-      `| ${c.id} | ${escanos ?? '—'} | ${suyas.length} | ${porEje.join(' | ')} | ${suyas.filter((p) => enTest.has(p.enunciadoId)).length} | ${medidas.filter((m) => m.candidaturaId === c.id).length} |`,
+      `| ${c.id} | ${escanos ?? '—'} | ${suyas.length} | ${suyas.filter((p) => p.canal === 'votos').length} | ${porEje.join(' | ')} | ${suyas.filter((p) => enTest.has(p.enunciadoId)).length} | ${medidas.filter((m) => m.candidaturaId === c.id).length} |`,
     );
   }
   lineas.push(
@@ -503,12 +579,29 @@ function informe(archivos: Record<string, unknown>, avisos: Record<string, numbe
     `- Posiciones documentadas sin fuente localizable: ${avisos.posicionesSinFuente}. No se migran.`,
     `- Medidas sin tema o sin fuente localizable: ${avisos.medidasSinTema} y ${avisos.medidasSinFuente}. No se migran.`,
     `- Textos recortados al máximo del contrato (con «…»): ${avisos.recortes}.`,
-    '- Solo se migra el canal «síntesis» (la posición final del manual). Programa, votos y declaraciones por separado, con sus fuentes, en C-204.',
+    `- Canal «síntesis» (la posición final del manual) cuando la sostiene un programa o una declaración. Las ${avisos.soloVotos} posturas sostenidas solo por votaciones van al canal «votos» con su legislatura y no cuentan como declaradas (C-210). Programa, votos y declaraciones por separado, con sus fuentes, en C-204.`,
+    `- Enunciados que el manual descarta para proyectar posturas en su eje: ${enunciados.filter((e) => e.aptoProyeccion === false).length}, con ${posiciones.filter((p) => enunciados.find((e) => e.id === p.enunciadoId)?.aptoProyeccion === false).length} posiciones. Se conservan, pero no sirven de ancla (CC-001).`,
     '- Ejes comparables según el manual: D04, D06 y D07 (exploratorio). El resto, «para conocerte» hasta el codebook v2 y la regla de aptitud (C-201).',
     '- Un bloque de importancia por tema: agruparlos es una decisión de diseño que queda para C-201.',
     '',
   );
   return lineas.join('\n');
+}
+
+/**
+ * Los rótulos de los polos se leen como títulos y sus anclas como texto corrido: ninguno puede llevar un término
+ * vetado (C-108). Se comprueba antes de escribir, sobre lo que se va a escribir.
+ */
+export function comprobarPolos(archivos: Record<string, unknown>, vetados: ArchivoTerminosVetados): void {
+  const { ejes } = archivos['ejes.json'] as { ejes: { id: string; polos: Record<'menos2' | 'mas2', { etiqueta: string; ancla: string }> }[] };
+  const textos = ejes.flatMap((e) =>
+    (['menos2', 'mas2'] as const).flatMap((p) => [
+      { donde: `${e.id}.${p}.etiqueta`, tipo: 'titulo', texto: e.polos[p].etiqueta },
+      { donde: `${e.id}.${p}.ancla`, tipo: 'texto', texto: e.polos[p].ancla },
+    ]),
+  );
+  const hallazgos = comprobarVetados(vetados, textos);
+  if (hallazgos.length) throw new Error(`Los polos llevan términos vetados: ${hallazgos.map((h) => `${h.donde} (${h.terminoId})`).join(', ')}`);
 }
 
 /** Valida cada archivo contra su esquema y la integridad del conjunto; lanza si algo falla. */
@@ -686,8 +779,10 @@ function preparar(raiz: string, paquete: string, aprobada?: RevisionAprobada): {
     congreso: leer(path.join(raiz, 'fuentes/resultados-29n/congreso.csv')),
     generales: leer(path.join(raiz, 'fuentes/resultados-29n/generales.csv')),
     revisionNombres: revision,
+    ...(fs.existsSync(path.join(raiz, CODEBOOK)) ? { codebook: JSON.parse(leer(path.join(raiz, CODEBOOK))) as CodebookV2 } : {}),
   });
   validar(salida.archivos);
+  comprobarPolos(salida.archivos, JSON.parse(leer(path.join(raiz, 'content/terminos-vetados.json'))) as ArchivoTerminosVetados);
   return { salida, revision };
 }
 
