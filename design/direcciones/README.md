@@ -1,6 +1,6 @@
 # Tres direcciones para Entenderse
 
-Las tres maquetas contienen el mismo autobús de barrio, cuatro posibles decisiones y un perfil inventado. Guille puede elegir por separado cómo se entra, cómo se pregunta y cómo se lee el resultado. [Abrir el comparador](index.html).
+Las tres maquetas contienen el mismo autobús de barrio, cuatro posibles decisiones y un perfil inventado. La parada que aparece en **Cuaderno de campo** es una escena ficticia generada con IA. Guille eligió **Una pregunta** para la portada y los casos y **Atlas de bolsillo** para el mapa. [Abrir el comparador](index.html) · [Decisión de la puerta 2](../../coord/BUZON-codex.md)
 
 | Dirección | Idea y composición | Paleta de muestra, claro / oscuro | Tipografía y movimiento |
 | --- | --- | --- | --- |
@@ -41,7 +41,19 @@ En las maquetas, el primer caso recibió el foco entre 608 y 684 ms en nueve ape
 
 Los HTML están listos para abrir. Desde la raíz del proyecto, `node design/direcciones/crear-maquetas.mjs` los reconstruye a partir del catálogo de castellano. Para una vista previa HTTP local con Python se puede usar `python -m http.server 4181 --bind 127.0.0.1 --directory design/direcciones`.
 
-Con las dependencias del repositorio y el Chromium de Playwright instalado, `node tests/e2e/direcciones.mjs --capturas` prueba la navegación y regenera las 36 imágenes. Para usar Chrome ya instalado, en PowerShell se puede fijar `$env:ENTENDERSE_CANAL_CHROMIUM = 'chrome'`. La prueba inicia y cierra su propio servidor local. Comprueba los controles por teclado, el campo de texto alternativo, los dos temas, la tabla, el contraste de la retícula, el reflujo a 320 px y las peticiones de red a lo largo del recorrido.
+Con las dependencias del repositorio y el Chromium de Playwright instalado, `node tests/e2e/direcciones.mjs --capturas` prueba la navegación, regenera las 36 imágenes y compone las cinco láminas a partir de ellas. Para usar Chrome ya instalado, en PowerShell se puede fijar `$env:ENTENDERSE_CANAL_CHROMIUM = 'chrome'`. La prueba inicia y cierra su propio servidor local. Comprueba los controles por teclado, el campo de texto alternativo, los dos temas, la tabla, el contraste de la retícula, el reflujo a 320 px y las peticiones de red a lo largo del recorrido. [Composición de las láminas](../../tests/e2e/laminas-direcciones.mjs)
+
+### Procedencia de la imagen de la parada
+
+La portada y el caso de escritorio incluyen el pie «Imagen generada con IA · escena ficticia». La descripción accesible de la imagen incorpora ese pie. En móvil el caso muestra la escena en texto y reserva la imagen para la portada. El comparador identifica la procedencia junto a la miniatura y las cinco láminas la indican sobre las capturas. [Origen de la imagen](imagen/procedencia.md) · [Observación de Claude](https://github.com/guille-hash/entenderse/pull/4#issuecomment-7328296454)
+
+Estas comparaciones del 2 de diciembre muestran el pie anterior y el actual al abrir cada pantalla directamente con JavaScript desactivado. [Las tres portadas en móvil](../../tests/e2e/capturas/X-102/eleccion-movil.jpg)
+
+| Pantalla | Claro | Oscuro |
+| --- | --- | --- |
+| Portada en móvil | [Antes y después](../../tests/e2e/capturas/X-110/portada-movil-claro.jpg) | [Antes y después](../../tests/e2e/capturas/X-110/portada-movil-oscuro.jpg) |
+| Portada en escritorio | [Antes y después](../../tests/e2e/capturas/X-110/portada-escritorio-claro.jpg) | [Antes y después](../../tests/e2e/capturas/X-110/portada-escritorio-oscuro.jpg) |
+| Caso en escritorio | [Antes y después](../../tests/e2e/capturas/X-110/caso-escritorio-claro.jpg) | [Antes y después](../../tests/e2e/capturas/X-110/caso-escritorio-oscuro.jpg) |
 
 ### Fuentes a 320 px
 

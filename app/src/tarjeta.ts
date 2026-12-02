@@ -55,7 +55,7 @@ export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos, edicion
         <fieldset class="parecidas"><legend>${t('parecidas')}</legend>${parecidas.join('')}</fieldset>
       </fieldset>
       <div class="acciones"><button class="boton" type="submit">${t(numero === total ? 'verMiMapa' : 'continuar')}</button>
-      <button class="enlace discreto" type="submit" id="saltar" formnovalidate>${editorial('boton.saltar', idioma)}</button>
+      <button class="enlace discreto" type="button" id="saltar">${editorial('boton.saltar', idioma)}</button>
       ${paso.anterior ? `<a class="enlace anterior" href="#${paso.anterior}">${t('regresar')}</a>` : ''}</div>
       <div id="fallo-guardado" hidden><p role="alert"></p><button class="enlace discreto" type="button" id="usar-temporal">${t('seguirTemporal')}</button></div>
     </form>${caso.procedencia.codificacion === 'ia' && caso.procedencia.validacion.estado === 'pendiente'
@@ -100,9 +100,9 @@ export function prepararCampos(formulario: HTMLFormElement, idioma: Idioma) {
   };
 }
 
-export function confirmar(caso: Caso, borrador: Borrador, saltar: boolean): Respuesta | undefined {
+export function confirmar(caso: Caso, borrador: Borrador | 'saltar'): Respuesta | undefined {
   const base = { casoId: caso.id, casoVersion: caso.version, momento: new Date().toISOString() };
-  if (saltar) return { ...base, tipo: 'saltar' };
+  if (borrador === 'saltar') return { ...base, tipo: 'saltar' };
   if (borrador.eleccion === 'no-claro') return { ...base, tipo: 'no-claro' };
   const delCaso = (id: string) => caso.opciones.some(opcion => opcion.id === id);
   if (borrador.eleccion === 'libre') {

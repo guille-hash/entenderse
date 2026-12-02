@@ -87,12 +87,9 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
     fallo.hidden = true;
     avisoCambio.hidden = true;
   });
-  formulario.addEventListener('submit', async evento => {
-    evento.preventDefault();
+  const guardar = async (borrador: Borrador | 'saltar', boton: HTMLButtonElement) => {
     if (guardando) return;
-    const campos = leerBorrador(formulario);
-    const saltar = evento.submitter?.id === 'saltar';
-    const respuesta = confirmar(paso.caso, campos, saltar);
+    const respuesta = confirmar(paso.caso, borrador);
     if (!respuesta) return;
     const idiomaRespuesta = idioma;
     let revisar = false;
@@ -120,9 +117,16 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
       guardando = false;
       formulario.inert = false;
       formulario.removeAttribute('aria-busy');
-      if (pendiente && formulario.isConnected) evento.submitter?.focus();
+      if (pendiente && formulario.isConnected) boton.focus();
     }
+  };
+  const continuar = formulario.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const saltar = formulario.querySelector<HTMLButtonElement>('#saltar')!;
+  formulario.addEventListener('submit', evento => {
+    evento.preventDefault();
+    void guardar(leerBorrador(formulario), continuar);
   });
+  saltar.addEventListener('click', () => { void guardar('saltar', saltar); });
   formulario.querySelector('#usar-temporal')!.addEventListener('click', () => {
     if (!pendiente || guardando) return;
     temporal = true;

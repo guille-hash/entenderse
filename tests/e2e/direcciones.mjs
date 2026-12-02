@@ -5,6 +5,7 @@ import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
 import { comprobarAnchoSelector, comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
+import { guardarLaminas } from './laminas-direcciones.mjs';
 import { comprobarSistema, comprobarSistemaEstrecho } from './sistema.mjs';
 
 const diseno = resolve(fileURLToPath(new URL('../../design/', import.meta.url)));
@@ -12,6 +13,7 @@ const maquetas = join(diseno, 'direcciones');
 const carpetaCapturas = join(maquetas, 'capturas');
 const capturar = process.argv.includes('--capturas');
 const capturarSistema = process.argv.includes('--capturas-sistema');
+const creditoFoto = 'Imagen generada con IA · escena ficticia';
 const direcciones = ['cuaderno', 'pregunta', 'atlas'];
 const tamanos = {movil:{width:360,height:800}, escritorio:{width:1366,height:900}};
 const tipos = new Map(Object.entries({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.webp':'image/webp','.jpg':'image/jpeg'}));
@@ -35,6 +37,24 @@ async function comprobarContrasteReticula(pagina) {
     return [tinta, getComputedStyle(campo.closest('.resumen')).backgroundColor];
   });
   assert.ok(relacionContraste(linea, fondo) >= 3, 'La retícula debe distinguir las cinco zonas');
+}
+
+async function comprobarFoto(seccion, visible) {
+  const imagen = seccion.locator('img[src="imagen/parada.webp"]');
+  const credito = seccion.locator('figcaption').getByText(creditoFoto, {exact:true});
+  await expect(imagen).toHaveCount(1);
+  await expect(credito).toHaveCount(1);
+  if (!visible) {
+    await expect(imagen).toBeHidden();
+    await expect(credito).toBeHidden();
+    return;
+  }
+  await expect(imagen).toBeVisible();
+  await expect(credito).toBeVisible();
+  await expect(imagen).toHaveAccessibleDescription(creditoFoto);
+  await expect(imagen).toHaveAttribute('data-procedencia', 'ia');
+  const colores = await credito.evaluate(n => [getComputedStyle(n).color, getComputedStyle(document.body).backgroundColor]);
+  assert.ok(relacionContraste(...colores) >= 4.5, 'El crédito de la imagen debe leerse sobre el papel');
 }
 
 async function recorrido(contexto, origen, direccion, tamano, tema) {
@@ -70,8 +90,16 @@ async function recorrido(contexto, origen, direccion, tamano, tema) {
     }
   }
   try {
-    await pagina.goto(`${origen}/direcciones/${direccion}.html`);
+    if (direccion === 'cuaderno') {
+      await pagina.goto(origen + '/direcciones/index.html');
+      const ficha = pagina.getByRole('article').filter({has: pagina.getByRole('heading', {name:'Cuaderno de campo'})});
+      await expect(ficha.getByText(/imagen generada con IA.*escena ficticia/)).toBeVisible();
+      const miniatura = ficha.getByRole('link', {name:'Abrir Cuaderno de campo'});
+      await expect(miniatura).toHaveAccessibleDescription(/imagen generada con IA.*escena ficticia/);
+      await miniatura.click();
+    } else await pagina.goto(`${origen}/direcciones/${direccion}.html`);
     await comprobarPantalla('portada');
+    if (direccion === 'cuaderno') await comprobarFoto(pagina.locator('#portada'), true);
     const selector = pagina.getByRole('combobox', {name:'Tema'});
     const fondoInicial = await pagina.locator('body').evaluate(nodo => getComputedStyle(nodo).backgroundColor);
     await selector.selectOption(tema === 'claro' ? 'oscuro' : 'claro');
@@ -79,6 +107,7 @@ async function recorrido(contexto, origen, direccion, tamano, tema) {
     await selector.selectOption('auto');
     await pagina.getByRole('link', {name:'Probar un caso',exact:true}).click();
     await comprobarPantalla('caso');
+    if (direccion === 'cuaderno') await comprobarFoto(pagina.locator('#caso'), tamano === 'escritorio');
     await expect(pagina.locator('#opciones input')).toHaveCount(4);
     await expect(pagina.locator('input:checked')).toHaveCount(0);
     await pagina.getByRole('radio',{name:/Alargar el horario/}).check();
@@ -124,6 +153,7 @@ async function comprobarReflujoEstrecho(navegador, origen, fuentes) {
         if (enlace) await pagina.getByRole('link', {name: enlace, exact: true}).click();
         await expect(pagina.locator('#' + paso)).toBeVisible();
         await comprobarReflujo(pagina);
+        if (direccion === 'cuaderno' && paso !== 'mapa') await comprobarFoto(pagina.locator('#' + paso), paso === 'portada');
       }
       const estados = await pagina.evaluate(() => [...new Set(
         Array.from(document.fonts, cara => cara.status).filter(estado => estado !== 'unloaded'),
@@ -131,6 +161,11 @@ async function comprobarReflujoEstrecho(navegador, origen, fuentes) {
       assert.deepEqual(estados, [fuentes === 'web' ? 'loaded' : 'error'],
         `Las fuentes solicitadas en ${direccion} deben corresponder al escenario «${fuentes}»`);
       await comprobarAnchoSelector(pagina.locator('#tema'), `Tema en ${direccion} con fuente ${fuentes}`);
+    }
+    if (fuentes === 'web') {
+      await pagina.setViewportSize(tamanos.escritorio);
+      await pagina.goto(origen + '/direcciones/cuaderno.html#caso');
+      await comprobarFoto(pagina.locator('#caso'), true);
     }
   } finally { await contexto.close(); }
 }
@@ -153,6 +188,7 @@ async function probar() {
         console.log(`${tamano}, tema ${tema}: nueve pantallas y la muestra X-201 comprobadas.`);
       }
     }
+    if (capturar) await guardarLaminas(navegador);
     for (const fuentes of ['web', 'sistema', 'sustituta ancha']) {
       await comprobarReflujoEstrecho(navegador, origen, fuentes);
       console.log(`A 320 px con fuente ${fuentes}: portada, caso y mapa de las tres direcciones comprobados.`);
