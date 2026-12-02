@@ -39,7 +39,8 @@ export async function probarIntercambio(navegador, origen) {
     const letras = completada.registro.ciegas.letras;
     assert.equal(letras.ALFA, parcial.ALFA);
     assert.equal(letras.BETA, parcial.BETA);
-    assert.deepEqual(Object.values(letras).sort(), ['A', 'B', 'C', 'D']);
+    assert.equal(new Set(Object.values(letras)).size, 4);
+    for (const letra of Object.values(letras)) assert.match(letra, /^[A-Z]$/);
     const contenido = () => tarjetas.evaluateAll(fichas => fichas.map(f =>
       [...f.querySelectorAll(':scope > p, :scope > ul')].map(n => n.textContent)));
     const antes = await contenido();
@@ -71,6 +72,50 @@ export async function probarIntercambio(navegador, origen) {
     await expect(lectora.locator('.fuentes-propuesta')).toHaveCount(1);
     await comprobarReflujo(lectora);
   } finally { await contexto.close(); }
+}
+
+export async function probarLetraNueva(navegador, origen, tamano, tema, etapa) {
+  const anteriores = {ALFA: 'A', BETA: 'B', GAMMA: 'C'};
+  const nuevas = [];
+  for (const semilla of [0, 0xffffffff]) {
+    const pagina = await navegador.newPage({
+      viewport: tamano === 'movil' ? {width: 320, height: 740} : {width: 1366, height: 900},
+      colorScheme: tema === 'claro' ? 'light' : 'dark', locale: 'es', reducedMotion: 'reduce',
+    });
+    try {
+      await pagina.addInitScript(valor => {
+        const generar = crypto.getRandomValues.bind(crypto);
+        crypto.getRandomValues = datos => datos instanceof Uint32Array ? datos.fill(valor) : generar(datos);
+      }, semilla);
+      await pagina.goto(origen + '/#comparacion');
+      await expect(pagina.locator('#titulo')).toHaveText('Tu comparación a ciegas');
+      const sesion = await leerSesion(pagina);
+      sesion.registro.ciegas = {letras: anteriores};
+      sesion.registro.respuestas = muestra.respuestas;
+      sesion.registro.importancias = muestra.importancias;
+      await guardarSesionDePrueba(pagina, sesion);
+      await pagina.reload();
+      await expect(pagina.locator('.propuesta')).toHaveCount(4);
+      const {letras} = (await leerSesion(pagina)).registro.ciegas;
+      const {DELTA, ...conservadas} = letras;
+      assert.deepEqual(conservadas, anteriores);
+      assert.match(DELTA, /^[D-Z]$/);
+      const tarjeta = pagina.getByRole('article', {name: 'Propuesta ' + DELTA});
+      await expect(tarjeta).toBeVisible();
+      await comprobarCiegas(pagina);
+      if (etapa && semilla === 0xffffffff) {
+        const destino = fileURLToPath(new URL('./capturas/X-223/', import.meta.url));
+        await mkdir(destino, {recursive: true});
+        await pagina.evaluate(() => document.fonts.ready);
+        await tarjeta.screenshot({path: join(destino, [etapa, tamano, tema].join('-') + '.jpg'), type: 'jpeg', quality: 87});
+      }
+      await pagina.reload();
+      await expect(tarjeta).toBeVisible();
+      assert.deepEqual((await leerSesion(pagina)).registro.ciegas.letras, letras);
+      nuevas.push(DELTA);
+    } finally { await pagina.close(); }
+  }
+  assert.notEqual(nuevas[0], nuevas[1], 'La nueva propuesta debe poder recibir distintas letras libres');
 }
 
 export async function probarComparacion(navegador, origen, tamano, tema, capturar) {

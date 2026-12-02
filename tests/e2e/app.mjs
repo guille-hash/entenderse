@@ -9,7 +9,7 @@ import terminos from '../../content/terminos-vetados.json' with { type: 'json' }
 import { comprobarVetados } from '../../factory/vetados.ts';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
 import { probarAyudas } from './ayudas.mjs';
-import { probarComparacion, probarIntercambio } from './comparacion.mjs';
+import { probarComparacion, probarIntercambio, probarLetraNueva } from './comparacion.mjs';
 import { probarBorradoConBorrador, probarBorradoDelNavegador, probarSaltarTrasBorrado, probarSaltoConRespuestaNueva } from './borrado.mjs';
 import { probarEntradaAlAncla, probarFocoInicial, probarRecargaDelAncla, probarSaltoAntesDelModulo } from './foco-inicial.mjs';
 import { capturarAvisos, comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
@@ -267,6 +267,10 @@ try {
     for (const tema of ['claro','oscuro']) {
       await recorrido(navegador, origen, tamano, tema);
       await probarComparacion(navegador, origen, tamano, tema, process.argv.includes('--capturas-comparacion'));
+      const capturarLetra = process.argv.includes('--capturas-letra');
+      if (capturarLetra || (tamano === 'movil' && tema === 'claro')) {
+        await probarLetraNueva(navegador, origen, tamano, tema, capturarLetra ? 'despues' : undefined);
+      }
       await probarFocoInicial(navegador, origen, tamano, tema, process.argv.includes('--capturas-foco') ? 'despues' : undefined);
       await probarSaltoAntesDelModulo(navegador, origen, tamano, tema, process.argv.includes('--capturas-enlace'));
       await probarRecargaDelAncla(navegador, origen, tamano, tema, process.argv.includes('--capturas-historial'));
