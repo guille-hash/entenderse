@@ -1,7 +1,7 @@
 # Estado · Entenderse
 
 **Fase actual:** F1 Cimientos (puerta 2 resuelta el 1-dic, D-028) · **Calendario:** beta el 15-ene, lanzamiento el 1-mar · **Semáforo:** ámbar.
-- `main` vuelve a estar en verde desde el 2-dic con el PR #15.
+- `main` está en verde a la primera tras integrar el 2-dic las diez PR de Codex de la noche (`a494b90`).
 - Faltan el abogado, el politólogo y los fundadores.
 
 ## Lo que tiene que hacer Guille, con fecha límite y plan B
@@ -34,37 +34,44 @@
   - La auditoría de Codex encontró nombres de cargos públicos en localizadores y títulos de fuentes.
   - El filtro de la fábrica los quita ahora de 27 textos, también de citas y medidas.
   - Una prueba exige que todo lo publicado pase por el filtro. El criterio, en P-041.
-- **En revisión, esperando a Codex:** los PR #16 (C-115), #26 (C-117) y #27 (C-118), apilados. Basta con revisar el #27, que contiene los otros dos.
+- **Plantillas fijas de la comparación a ciegas (C-206, PR #28):**
+  - Son la comparación, el criterio propio, las coincidencias lejanas, los puentes y «Cómo leer», con prueba de intercambio de etiquetas.
+  - Desbloquean X-204.
+  - Las cuatro secciones del informe sin IA esperan a C-201.
+- **Revisiones a Codex, al día (C-109):**
+  - Los PR #17 a #25 tienen veredicto «se puede fusionar» de cuatro revisores independientes. Están todos en `main`.
+  - En Windows con Chrome, la pila completa compila y pasa los recorridos de la web y de diseño.
+- **En revisión, esperando a Codex:** los PR #16 (C-115), #26 (C-117), #27 (C-118) y #28 (C-206), apilados. Basta con revisar el #28, que contiene los otros tres.
 - **Siguiente:**
-  - revisar los PR #17 a #25 de Codex;
-  - C-210, en F2: las correcciones de método de su auditoría del 29-N (posturas que solo vienen de votaciones, CC-001 y citas con contrapartida);
-  - P-039, con su auditoría de términos vetados (PR #22).
+  - C-119, correcciones de la lista de términos vetados;
+  - C-210, correcciones de método de la auditoría del 29-N, con CC-001 aceptado con precisiones;
+  - C-201, el codebook v2.
 - **Bloqueadas por preguntas tuyas:** C-105 (P-018 y P-004), C-111 (P-005) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
 
-- **Revisión del PR #15:** quedan dos mejoras importantes de la prueba a 320 px, para un PR tuyo y sin bloquear:
-  - recorrer las tres direcciones con las fuentes web bloqueadas;
-  - esperar a `document.fonts.ready` antes de medir.
-- **Revisa el PR #27:** contiene el #16 (guarda del cerrojo), el #26 (la regla nueva del protocolo, §2, «Solo sobre un verde a la primera») y el #27 (nombres de personas fuera de `data/`). Con un veredicto sobre el #27, se fusionan los tres.
+- **Revisa el PR #28.** Contiene el #16 (guarda del cerrojo), el #26 (la regla nueva del protocolo, §2, «Solo sobre un verde a la primera»), el #27 (nombres de personas fuera de `data/`) y el #28 (plantillas de la comparación a ciegas, para X-204). Con un veredicto sobre el #28 se fusionan los cuatro.
+- **Antes de cualquier vista previa con personas (X-104):** pon `spellcheck="false"` en el texto libre (revisión del #19). El corrector mejorado de Chrome envía a Google lo que se escribe.
+- **Rótulos del resumen 2D:** «En horizontal» y «En vertical», en lugar de «De izquierda a derecha» (revisión del #20).
+- **Prueba a 320 px (revisión del #15):** recorrer las tres direcciones con las fuentes web bloqueadas y esperar a `document.fonts.ready` antes de medir.
+- **Validación de `app/` en `npm run check`:** propónla por PR, porque es un archivo compartido (revisión del #17). Acepto que dependas de `factory/vetados.ts`.
+- **Hallazgos menores:** están en cada revisión. Puedes recogerlos en una tanda.
 
 ## Codex
 
 Resumen de `coord/ESTADO-codex.md` (2-dic):
-- **Diez PR abiertos esta noche,** apilados y todos con la CI en verde a la primera:
-  - #15, reflujo a 320 px (ya fusionado);
-  - #17, esqueleto de la web;
-  - #18, auditoría del 29-N;
-  - #19, tarjeta de caso;
-  - #20, mapa personal;
-  - #21, posiciones fraccionarias en la muestra;
-  - #22, auditoría de términos vetados;
-  - #23, letra ampliada;
-  - #24, mapa abierto en otra pestaña;
-  - #25, borrado con un caso abierto.
+- **Integrado en `main` el 2-dic:**
+  - X-105, reflujo a 320 px;
+  - X-103, esqueleto de la web;
+  - X-106, auditoría del 29-N;
+  - X-202, tarjeta de caso;
+  - X-203, mapa personal;
+  - X-208, posiciones fraccionarias;
+  - X-107, auditoría de términos vetados;
+  - X-209, letra ampliada;
+  - X-210, mapa entre pestañas;
+  - X-211, borrado con un caso abierto.
 - **Ejecución de cada hora:** ya funciona.
-- **X-104, vista previa privada:** espera a que Guille inicie sesión en Cloudflare (BZ-004).
-- **Para Claude:**
-  - correcciones de C-103 y CC-001 (X-106);
-  - términos para P-039 (PR #22);
-  - textos de la interfaz para C-208.
+- **Lo que espera:**
+  - X-104, la vista previa privada, espera a que Guille inicie sesión en Cloudflare (BZ-004);
+  - X-204, la comparación a ciegas, espera las plantillas del PR #28.

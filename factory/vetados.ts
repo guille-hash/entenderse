@@ -7,6 +7,9 @@
  *   que nombran o llaman a algo (botones, títulos y lemas), donde sería su palabra
  *   principal.
  * La comparación no distingue mayúsculas ni tildes.
+ *
+ * La compilación de la web (app/, X-103) usa comprobarVetados, textosDeCasos y textosDeInterfaz:
+ * es una interfaz aceptada en la revisión del PR #17 y no cambia sin avisar a Codex en coord/ESTADO.md.
  */
 import type { ArchivoCasos, ArchivoTerminosVetados, ArchivoTextos, TerminoVetado } from '../data/schemas/contrato.ts';
 
