@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
 import { preview } from 'vite';
+import terminos from '../../content/terminos-vetados.json' with { type: 'json' };
+import { comprobarVetados } from '../../factory/vetados.ts';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarVersionYOrden } from './tarjeta.mjs';
@@ -17,10 +19,22 @@ const configFile = fileURLToPath(new URL('../../app/vite.config.mjs', import.met
 const problemas = [];
 const aviso = 'Datos de ejemplo: nada de esto es real.';
 
+async function comprobarRotulosVisibles(pagina) {
+  const rotulos = pagina.getByRole('heading').or(pagina.getByRole('button'))
+    .or(pagina.getByRole('link')).or(pagina.locator('summary:visible'));
+  const textos = await rotulos.evaluateAll(nodos => nodos.map(nodo => ({
+    donde: location.hash + '/' + nodo.localName,
+    tipo: nodo.matches('h1,h2,h3,h4,h5,h6,[role="heading"]') ? 'titulo' : 'boton',
+    texto: nodo.innerText,
+  })));
+  assert.deepEqual(comprobarVetados(terminos, textos), [], 'Términos vetados en títulos o acciones del pueblo de ejemplo');
+}
+
 async function pantalla(pagina, nombre, tamano, tema) {
   await expect(pagina.getByText(aviso, { exact: true })).toBeVisible();
   await pagina.evaluate(() => document.fonts.ready);
   await comprobarReflujo(pagina);
+  await comprobarRotulosVisibles(pagina);
   if (capturar) {
     await pagina.screenshot({path: join(carpeta, `${nombre}-${tamano}-${tema}.jpg`), fullPage: true,
       animations: 'disabled', type: 'jpeg', quality: 87});
@@ -67,6 +81,7 @@ async function recorrido(navegador, origen, tamano, tema) {
   const tabla = pagina.getByRole('table');
   const capturaMapa = async nombre => {
     await comprobarReflujo(pagina);
+    await comprobarRotulosVisibles(pagina);
     if (capturarMapa) {
       await pagina.evaluate(() => document.fonts.ready);
       await pagina.screenshot({path:join(carpetaMapa, `${nombre}-${tamano}-${tema}.jpg`),
@@ -180,6 +195,7 @@ async function entradasDirectas(navegador, origen) {
       await expect(pagina.getByRole('link', { name:boton, exact:true }).locator('span')).toHaveAttribute('lang', oral);
       await expect(pagina.locator('h1 span')).toHaveAttribute('lang', 'es');
       await comprobarReflujo(pagina);
+      await comprobarRotulosVisibles(pagina);
     }
     await pagina.goto(origen + '/#mapa');
     await expect(pagina.locator('.marca-punto')).toHaveCount(0);
