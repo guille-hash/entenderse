@@ -63,6 +63,31 @@ export interface OpcionesMotor {
   legislaturas?: readonly string[];
 }
 
+/**
+ * ¿Valida un archivo de la versión `contrato` con el contrato del motor? Misma versión mayor y, mientras la mayor
+ * sea 0 (antes del lanzamiento), también la misma menor: en 0.x una menor puede romper la compatibilidad
+ * (spec/contrato-datos.md §5).
+ */
+export function contratoCompatible(contrato: string, delMotor: string = VERSION_CONTRATO_MOTOR): boolean {
+  const [mayor, menor] = contrato.split('.');
+  const [mayorMotor, menorMotor] = delMotor.split('.');
+  return mayor === mayorMotor && (mayor !== '0' || menor === menorMotor);
+}
+
+/**
+ * Las evidencias de las candidaturas (enunciados y posiciones) tienen que ser del contrato del motor: un paquete
+ * anterior a la 0.3.0 contaría votos como declaraciones y enunciados descartados como anclas (C-210). El motor se
+ * niega a comparar con ellas en lugar de dar un resultado que diga 0.3.0. El registro de la persona no se comprueba:
+ * sus respuestas guardadas siguen valiendo mientras sus casos conserven la versión.
+ */
+export function comprobarEvidencias(datos: DatosCandidaturas): void {
+  const archivos = [datos.candidaturas.meta, datos.enunciados.meta, datos.posiciones.meta];
+  const viejos = archivos.filter((m) => !contratoCompatible(m.contrato)).map((m) => `${m.tipo} (contrato ${m.contrato})`);
+  if (viejos.length > 0) {
+    throw new Error(`Evidencias de otro contrato: ${viejos.join(', ')}; el motor ${VERSION_MOTOR} espera el contrato ${VERSION_CONTRATO_MOTOR}. Regenera los datos con la fábrica.`);
+  }
+}
+
 /** Respuestas que valen: de un caso que existe y de su versión actual. */
 export function respuestasVigentes(respuestas: readonly Respuesta[], casos: ReadonlyMap<string, Caso>): Respuesta[] {
   return respuestas.filter((r) => {
@@ -82,6 +107,7 @@ export function calcular(entrada: EntradaMotor, opciones: OpcionesMotor = {}): R
   const ejes = posiciones(entrada.ejes.ejes, respuestas, casos, { semilla, remuestreos, nivel });
 
   const datos = entrada.candidaturas;
+  if (datos) comprobarEvidencias(datos);
   const ejemplo = [entrada.ejes.meta, entrada.casos.meta, entrada.registro.meta, datos?.candidaturas.meta, datos?.posiciones.meta].some((m) => m?.datosDeEjemplo === true);
   const resultado: Resultado = {
     meta: {

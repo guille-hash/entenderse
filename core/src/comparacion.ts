@@ -32,6 +32,19 @@ export interface OpcionesValores {
   legislaturas?: readonly string[];
 }
 
+/** Número de una legislatura en romanos (XV → 15); 0 si falta o no es válido. */
+export function numeroRomano(romano: string | undefined): number {
+  if (!romano || !/^[IVXLC]+$/.test(romano)) return 0;
+  const valor: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100 };
+  let total = 0;
+  for (let i = 0; i < romano.length; i += 1) {
+    const actual = valor[romano[i] as string] as number;
+    const siguiente = valor[romano[i + 1] ?? ''] ?? 0;
+    total += actual < siguiente ? -actual : actual;
+  }
+  return total;
+}
+
 /** Valor de cada candidatura en cada caso: candidatura → caso → valor en el eje del caso. */
 export function valoresPorCaso(
   casos: readonly Caso[],
@@ -54,6 +67,9 @@ export function valoresPorCaso(
     const clave = `${p.candidaturaId}\u0000${p.enunciadoId}`;
     const previa = elegida.get(clave);
     if (!previa || prioridad(p.canal) < prioridad(previa.canal)) elegida.set(clave, p);
+    // Dos votos de la misma candidatura y enunciado en legislaturas distintas: cuenta el de la más reciente,
+    // sea cual sea el orden de las filas (C-210). Dos de la misma legislatura los rechaza la integridad.
+    else if (p.canal === 'votos' && previa.canal === 'votos' && numeroRomano(p.legislatura) > numeroRomano(previa.legislatura)) elegida.set(clave, p);
   }
   const candidaturas = new Set([...elegida.values()].map((p) => p.candidaturaId));
   const salida = new Map<string, Map<string, number>>();

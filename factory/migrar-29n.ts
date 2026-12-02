@@ -504,17 +504,17 @@ function informe(archivos: Record<string, unknown>, avisos: Record<string, numbe
     '',
     'Generado por `factory/migrar-29n.ts` (C-103). No se edita a mano: se rehace al migrar.',
     '',
-    `Posiciones documentadas (canal síntesis) de cada candidatura sobre los ${enunciados.length} enunciados del manual, por eje; las del test de 40; medidas; escaños provisionales del 29-N. Todo lo codificado por IA está pendiente de validación humana.`,
+    `Posiciones documentadas de cada candidatura (canales síntesis y votos; la columna «Votos» dice cuántas son solo de votaciones) sobre los ${enunciados.length} enunciados del manual, por eje; las del test de 40; medidas; escaños provisionales del 29-N. Todo lo codificado por IA está pendiente de validación humana.`,
     '',
-    `| Candidatura | Escaños | Posiciones | ${ejes.join(' | ')} | Test de 40 | Medidas |`,
-    `| --- | --- | --- | ${ejes.map(() => '---').join(' | ')} | --- | --- |`,
+    `| Candidatura | Escaños | Posiciones | Votos | ${ejes.join(' | ')} | Test de 40 | Medidas |`,
+    `| --- | --- | --- | --- | ${ejes.map(() => '---').join(' | ')} | --- | --- |`,
   ];
   for (const c of cands) {
     const suyas = posiciones.filter((p) => p.candidaturaId === c.id);
     const porEje = ejes.map((e) => suyas.filter((p) => ejeDe.get(p.enunciadoId) === e).length);
     const escanos = legislatura.resultados.find((r) => r.candidaturaId === c.id)?.escanos;
     lineas.push(
-      `| ${c.id} | ${escanos ?? '—'} | ${suyas.length} | ${porEje.join(' | ')} | ${suyas.filter((p) => enTest.has(p.enunciadoId)).length} | ${medidas.filter((m) => m.candidaturaId === c.id).length} |`,
+      `| ${c.id} | ${escanos ?? '—'} | ${suyas.length} | ${suyas.filter((p) => p.canal === 'votos').length} | ${porEje.join(' | ')} | ${suyas.filter((p) => enTest.has(p.enunciadoId)).length} | ${medidas.filter((m) => m.candidaturaId === c.id).length} |`,
     );
   }
   lineas.push(

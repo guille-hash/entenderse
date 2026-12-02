@@ -5,6 +5,8 @@ import { generador } from '../../core/src/azar.ts';
 import {
   calcular,
   CANALES_VOTADO,
+  contratoCompatible,
+  numeroRomano,
   VERSION_CONTRATO_MOTOR,
   type Caso,
   type EntradaMotor,
@@ -372,5 +374,35 @@ describe('motor: correcciones de método de la auditoría X-106 (C-210)', () => 
     // El voto de ejemplo de Beta es de la XVI: sigue contando al pedir solo la legislatura en curso.
     expect(valoresPorCaso(casos.casos, enunciados.enunciados, conVotos, opciones(['XVI'])).get('BETA')!.has('CA-004')).toBe(true);
     expect(valoresPorCaso(casos.casos, enunciados.enunciados, conVotos, opciones(['XV'])).has('BETA')).toBe(false);
+  });
+  it('votos sucesivos: cuenta el de la legislatura más reciente, sea cual sea el orden de las filas', () => {
+    expect([numeroRomano('IX'), numeroRomano('XIV'), numeroRomano('XV'), numeroRomano('XVI'), numeroRomano(undefined)]).toEqual([9, 14, 15, 16, 0]);
+    const original = posiciones.posiciones.find((p) => p.candidaturaId === 'BETA' && p.enunciadoId === 'EN004' && p.canal === 'votos')!;
+    const otras = posiciones.posiciones.filter((p) => p !== original);
+    const xv = { ...original, legislatura: 'XV', valor: 1 };
+    const xvi = { ...original, legislatura: 'XVI', valor: -1 };
+    const opciones = { canales: CANALES_VOTADO, soloValidadas: false, legislaturas: ['XV', 'XVI'] };
+    const soloXvi = valoresPorCaso(casos.casos, enunciados.enunciados, [...otras, xvi], opciones).get('BETA')!.get('CA-004');
+    expect(soloXvi).toBeDefined();
+    for (const orden of [[xv, xvi], [xvi, xv]]) {
+      expect(valoresPorCaso(casos.casos, enunciados.enunciados, [...otras, ...orden], opciones).get('BETA')!.get('CA-004')).toBe(soloXvi);
+    }
+    // Pidiendo solo la XV, cuenta el voto de la XV, que tiene el signo contrario.
+    expect(valoresPorCaso(casos.casos, enunciados.enunciados, [...otras, xvi, xv], { ...opciones, legislaturas: ['XV'] }).get('BETA')!.get('CA-004')).toBe(-soloXvi!);
+  });
+
+  it('el motor no compara con evidencias de otro contrato (paquete anterior a C-210)', () => {
+    expect(contratoCompatible(VERSION_CONTRATO_MOTOR)).toBe(true);
+    expect(contratoCompatible('0.3.7')).toBe(true);
+    expect(contratoCompatible('0.2.0')).toBe(false);
+    expect(contratoCompatible('1.3.0')).toBe(false);
+    expect(contratoCompatible('1.4.0', '1.3.0')).toBe(true);
+    for (const viejo of ['posiciones', 'enunciados', 'candidaturas'] as const) {
+      const archivo = { ...datos[viejo], meta: { ...datos[viejo].meta, contrato: '0.2.0' } };
+      const r = registro(MANO);
+      expect(() => calcular({ ...entrada(r), candidaturas: { ...datos, [viejo]: archivo } }, { remuestreos: 0 })).toThrow(/otro contrato/);
+    }
+    // Sin candidaturas (la web sin comparación), el motor sigue calculando la posición de la persona.
+    expect(calcular({ ejes, casos, registro: registro(MANO) }, { remuestreos: 0 }).comparacion).toBeNull();
   });
 });

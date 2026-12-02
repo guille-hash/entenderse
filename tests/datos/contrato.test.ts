@@ -298,4 +298,15 @@ describe('contrato de datos: reglas del producto', () => {
     (sinEjes.ejes as ArchivoEjes).temas[0]!.bloqueId = 'B09';
     expect(comprobarIntegridad(sinEjes).join('\n')).toMatch(/no existe el bloque B09/);
   });
+
+  it('un voto se identifica por su legislatura: votos sucesivos no son duplicados; dos de la misma, sí (C-210)', () => {
+    const base = conjunto(EJEMPLO.map(validar));
+    const voto = base.posiciones!.posiciones.find((p) => p.canal === 'votos' && p.legislatura === 'XVI')!;
+    const sucesivos = structuredClone(base);
+    sucesivos.posiciones!.posiciones.push({ ...structuredClone(voto), legislatura: 'XV', valor: -1 });
+    expect(comprobarIntegridad(sucesivos).join('\n')).not.toMatch(/repetida/);
+    const repetidos = structuredClone(base);
+    repetidos.posiciones!.posiciones.push({ ...structuredClone(voto), valor: -1 });
+    expect(comprobarIntegridad(repetidos).join('\n')).toMatch(/\/votos\/XVI repetida/);
+  });
 });

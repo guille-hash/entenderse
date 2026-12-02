@@ -83,7 +83,8 @@ export function comprobarIntegridad(c: Conjunto): string[] {
 
   const posiciones = new Set<string>();
   for (const p of c.posiciones?.posiciones ?? []) {
-    const donde = `Posición ${p.candidaturaId}/${p.enunciadoId}/${p.canal}`;
+    // Un voto se identifica también por su legislatura: votos sucesivos de la misma candidatura no son duplicados (C-210).
+    const donde = `Posición ${p.candidaturaId}/${p.enunciadoId}/${p.canal}${p.legislatura ? `/${p.legislatura}` : ''}`;
     if (posiciones.has(donde)) problemas.push(`${donde} repetida`);
     posiciones.add(donde);
     existe(candidaturas, p.candidaturaId, 'la candidatura', donde);
