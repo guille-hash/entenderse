@@ -32,6 +32,7 @@ Primera versión preparada por Claude el 1-dic; a partir de aquí lo mantiene Co
 | X-206 | P0 | **e2e del recorrido completo** sin IA, con capturas en móvil y escritorio y en tema claro y oscuro, vigilando la red: ninguna petición sin consentimiento | X-202, X-203, X-204, X-207 | CI en verde (e2e solo en Ubuntu) | pendiente |
 | X-207 | P0 | **Resto del recorrido:**<br>- llegada y portada definitivas;<br>- «Tu situación» (variantes con los mismos ID);<br>- «Importancia»;<br>- «Tus datos»: exportar, importar con contraseña opcional y borrar todo;<br>- estados vacíos: perfil vacío y todo «no lo tengo claro». | X-201, C-208 | e2e y capturas | pendiente |
 | X-208 | P0 | **Corregir la muestra del mapa** tras la revisión de X-201. Compartir con la aplicación el dibujo de posiciones y márgenes continuos y comprobar el acceso por teclado y tacto. | X-201, X-203 | Tiras, plano y tabla coinciden con decimales, extremos y márgenes ausentes. Capturas en móvil y escritorio en claro y oscuro | en revisión ([PR #21](https://github.com/guille-hash/entenderse/pull/21)), [antes y después](../design/sistema/README.md) |
+| X-209 | P0 | **Leer el prototipo con letra ampliada** en la portada, los casos y la tabla del mapa | X-202, X-203 | A 320 px con letra al 200 % se leen las preguntas, opciones y cifras sin desplazamiento lateral. Se conservan los encabezados de la tabla. Playwright prueba también el espaciado personalizado | en curso |
 
 ## F3 · Empatía e informes con IA (21 dic–10 ene)
 

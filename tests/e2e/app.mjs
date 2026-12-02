@@ -7,6 +7,7 @@ import { preview } from 'vite';
 import terminos from '../../content/terminos-vetados.json' with { type: 'json' };
 import { comprobarVetados } from '../../factory/vetados.ts';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
+import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarVersionYOrden } from './tarjeta.mjs';
 
@@ -246,6 +247,8 @@ try {
   await probarDosPestanas(navegador, origen);
   await probarVersionYOrden(navegador, origen);
   await probarFalloDeGuardado(navegador, origen);
+  await probarLecturaAmpliada(navegador, origen);
+  if (process.argv.includes('--capturas-lectura')) await capturarLecturaAmpliada(navegador, origen);
   assert.deepEqual(problemas, []);
   console.log('Correctos CSP, red local, teclado y toque, temas, idiomas, entradas directas y reflujo a 320 px.');
   console.log('Guardado comprobado al reabrir, entre pestañas, al cambiar la versión del caso y al interrumpir una escritura.');

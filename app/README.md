@@ -46,6 +46,20 @@ Playwright comprueba posiciones fraccionarias, intervalos de anchura cero, perfi
 | Primer caso de la plaza | [claro](../tests/e2e/capturas/X-203/plaza-1-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/plaza-1-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/plaza-1-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/plaza-1-escritorio-oscuro.jpg) |
 | Segundo caso de la plaza | [claro](../tests/e2e/capturas/X-203/plaza-2-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/plaza-2-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-203/plaza-2-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-203/plaza-2-escritorio-oscuro.jpg) |
 
+## Leer con letra ampliada
+
+En una ventana de 320 px con la letra del navegador al 200 %, la portada ocupaba 431 px, la primera pregunta de la plaza 523 px y la tabla abierta del ejemplo 366 px en `f9fd325`. Ahora las tres caben en 320 px. Cuando hay poco ancho para el tamaño de letra elegido, la tabla agrupa la posición y el margen debajo del nombre de cada eje. Sus encabezados siguen disponibles para navegar por filas y columnas.
+
+Playwright recorre la portada, los cuatro casos, una respuesta en palabras propias y los dos mapas. Comprueba el ancho del documento y de las líneas de texto, abre la tabla con Intro y lee los encabezados y porcentajes en el árbol de accesibilidad de Chromium. Prueba la letra al 100 %, 150 % y 200 % y el espaciado personalizado de líneas, párrafos, letras y palabras. Referencias consultadas el 2-dic-2026. [Ampliación del texto](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) · [Espaciado](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) · [Reflujo](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
+
+`npm run test:e2e:app -- --capturas-lectura` regenera las doce vistas actuales, con letra de 32 px en móvil y escritorio. Las doce vistas anteriores corresponden a `f9fd325`. [Las 24 capturas](../tests/e2e/capturas/X-209/)
+
+| Móvil a 320 px | Antes | Después |
+| --- | --- | --- |
+| Ficha de biblioteca | [claro](../tests/e2e/capturas/X-209/antes-portada-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/antes-portada-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-209/despues-portada-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/despues-portada-movil-oscuro.jpg) |
+| Pregunta de la plaza | [claro](../tests/e2e/capturas/X-209/antes-caso-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/antes-caso-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-209/despues-caso-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/despues-caso-movil-oscuro.jpg) |
+| Tabla del mapa | [claro](../tests/e2e/capturas/X-209/antes-tabla-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/antes-tabla-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-209/despues-tabla-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-209/despues-tabla-movil-oscuro.jpg) |
+
 ## Capturas del esqueleto X-103
 
 | Pantalla | Móvil | Escritorio |

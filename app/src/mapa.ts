@@ -38,9 +38,10 @@ function tarjetaEje(eje: Lectura): string {
 }
 
 function filaTabla(eje: Lectura): string {
-  const celdas = eje.punto === null ? `<td colspan="2">${es.insuficiente}</td>` :
-    `<td>${escapar(eje.posicionTexto)}</td><td>${escapar(eje.margenTexto)}</td>`;
-  return `<tr><th scope="row">${escapar(eje.nombre)}<small>${escapar(eje.primero)} / ${escapar(eje.segundo)}</small>
+  const celda = (etiqueta: string, valor: string) => `<td role="cell"><span class="etiqueta-celda" aria-hidden="true">${escapar(etiqueta)}</span>${escapar(valor)}</td>`;
+  const celdas = eje.punto === null ? `<td role="cell" colspan="2">${es.insuficiente}</td>` :
+    celda(es.posicion, eje.posicionTexto) + celda(es.margenTabla, eje.margenTexto);
+  return `<tr role="row"><th scope="row" role="rowheader">${escapar(eje.nombre)}<small>${escapar(eje.primero)} / ${escapar(eje.segundo)}</small>
     <small>${eje.uso} · ${escapar(eje.recuento)}</small></th>${celdas}</tr>`;
 }
 
@@ -94,9 +95,9 @@ export function mapa(registro: Registro, ejemplo: boolean, idioma: Idioma): stri
       <span><i class="clave-banda" aria-hidden="true"></i>${es.margen}</span></div></div>
     <ul class="ejes">${lecturas.map(tarjetaEje).join('')}</ul>
     <details class="lectura"><summary>${es.tabla}</summary><p>${es.explicaEscala}</p>
-      <table><caption class="solo-lector">${es.ejes}</caption><thead><tr><th scope="col">${es.eje}</th>
-      <th scope="col">${es.posicion}</th><th scope="col">${es.margenTabla}</th></tr></thead>
-      <tbody>${lecturas.map(filaTabla).join('')}</tbody></table></details>
+      <table role="table"><caption class="solo-lector">${es.ejes}</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">${es.eje}</th>
+      <th scope="col" role="columnheader">${es.posicion}</th><th scope="col" role="columnheader">${es.margenTabla}</th></tr></thead>
+      <tbody role="rowgroup">${lecturas.map(filaTabla).join('')}</tbody></table></details>
     ${horizontal && vertical ? resumen(horizontal, vertical, registro, ejemplo) : ''}
     <div class="acciones"><a class="enlace" href="#inicio">${es.volverPortada}</a>
       ${ejemplo ? '' : `<a class="enlace" href="#caso-1">${es.revisar}</a>`}</div>
