@@ -88,6 +88,17 @@ export async function probarComparacion(navegador, origen, tamano, tema, captura
       type: 'jpeg', quality: 85, animations: 'disabled'});
   };
   try {
+    if (capturar) {
+      // Las cuatro series de imágenes muestran exactamente el mismo reparto y el mismo orden de opciones.
+      await pagina.addInitScript(() => { Math.random = () => .75; });
+      await pagina.goto(origen);
+      await expect(pagina.getByRole('link', {name: 'Empezar'})).toBeVisible();
+      const sesion = await leerSesion(pagina);
+      sesion.registro.ciegas = {letras: {ALFA: 'C', BETA: 'B', GAMMA: 'D', DELTA: 'A'}};
+      await guardarSesionDePrueba(pagina, sesion);
+      await pagina.reload();
+      await expect(pagina.getByRole('link', {name: 'Empezar'})).toBeVisible();
+    }
     await pagina.goto(origen + '/#ejemplo');
     await pagina.getByRole('link', {name: 'Ver la comparación de ejemplo'}).click();
     await expect(pagina.getByRole('heading', {level: 1})).toBeFocused();
@@ -146,6 +157,7 @@ export async function probarComparacion(navegador, origen, tamano, tema, captura
     await pagina.getByRole('button', {name: 'Ver todas las siglas'}).click();
     await expect(pagina.locator('.fuentes-propuesta summary')).toHaveText(orden.map(id => 'Fuentes de ' + id));
     await expect(pagina.locator('.fuentes-propuesta summary').nth(1)).toBeFocused();
+    await captura('todas-las-siglas', pagina.locator('.propuestas'));
     assert.deepEqual(await leerSesion(pagina), registroPrevio);
     assert.deepEqual(solicitudes, []);
     await contexto.setOffline(false);

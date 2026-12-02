@@ -274,4 +274,6 @@ Desde el mapa personal, «Comparar mis respuestas» abre la lectura de las posic
 
 El motor calcula las coincidencias, los márgenes y la cobertura. Las plantillas fijas de C-206 explican el empate, las discrepancias con la propuesta más cercana y los casos compartidos con la más lejana. Las letras quedan en el registro local. Abrir una sigla permite consultar, en la propia tarjeta, el enunciado, la posición, la fuente ficticia, su fecha y las validaciones pendientes. Al salir de la comparación o recargarla, las siglas vuelven a quedar ocultas. [Fuentes en móvil](../tests/e2e/capturas/X-204/fuentes-movil-claro.jpg)
 
+Las cuatro listas reveladas conservan el orden y los márgenes que tenían a ciegas. [Las cuatro en móvil](../tests/e2e/capturas/X-204/todas-las-siglas-movil-claro.jpg) · [Las cuatro en escritorio](../tests/e2e/capturas/X-204/todas-las-siglas-escritorio-oscuro.jpg)
+
 `npm run test:e2e:app -- --capturas-comparacion` reproduce las capturas. Playwright recorre los casos por sus controles, lee el registro antes y después del revelado y abre las siglas por separado y en conjunto sin conexión. Comprueba los textos del árbol de accesibilidad y del DOM, el intercambio de letras, los tres motivos de comparación insuficiente y el cambio de respuestas desde otra pestaña. [Prueba del recorrido](../tests/e2e/comparacion.mjs)
