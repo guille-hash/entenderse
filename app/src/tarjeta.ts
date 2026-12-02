@@ -51,8 +51,10 @@ export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos, edicion
       <fieldset id="detalle-libre" class="detalle-libre" hidden disabled><legend class="solo-lector">${t('otraForma')}</legend>
         <div class="palabras"><label for="texto-libre">${t('tusPalabras')}</label>
           <small id="limite-texto">${t('limiteTexto', { limite: limiteTexto })}</small>
-          <textarea id="texto-libre" name="texto" rows="3" maxlength="${limiteTexto}" aria-describedby="limite-texto" spellcheck="false" required>${escapar(borrador.texto)}</textarea></div>
-        <fieldset class="parecidas"><legend>${t('parecidas')}</legend>${parecidas.join('')}</fieldset>
+          <textarea id="texto-libre" name="texto" rows="3" maxlength="${limiteTexto}" aria-describedby="limite-texto" spellcheck="false" required>${escapar(borrador.texto)}</textarea>
+          <p id="error-texto" class="error-campo" hidden>${t('faltaTexto')}</p></div>
+        <fieldset class="parecidas"><legend>${t('parecidas')}</legend>
+          <p id="error-parecida" class="error-campo" hidden>${t('faltaParecida')}</p>${parecidas.join('')}</fieldset>
       </fieldset>
       <div class="acciones"><button class="boton" type="submit">${t(numero === total ? 'verMiMapa' : 'continuar')}</button>
       <button class="enlace discreto" type="button" id="saltar">${editorial('boton.saltar', idioma)}</button>
@@ -71,20 +73,38 @@ export function leerBorrador(formulario: HTMLFormElement): Borrador {
   };
 }
 
-export function prepararCampos(formulario: HTMLFormElement, idioma: Idioma) {
+function validarConAviso(campo: HTMLTextAreaElement | HTMLInputElement, aviso: HTMLElement) {
+  const ayuda = campo.getAttribute('aria-describedby');
+  campo.addEventListener('invalid', evento => {
+    evento.preventDefault();
+    aviso.hidden = false;
+    campo.setAttribute('aria-invalid', 'true');
+    campo.setAttribute('aria-describedby', ayuda ? ayuda + ' ' + aviso.id : aviso.id);
+    if (campo === campo.form?.querySelector('input:invalid, textarea:invalid')) campo.focus();
+  });
+  return (valido: boolean) => {
+    campo.setCustomValidity(valido ? '' : aviso.textContent!);
+    if (valido && !aviso.hidden) {
+      aviso.hidden = true;
+      campo.removeAttribute('aria-invalid');
+      if (ayuda) campo.setAttribute('aria-describedby', ayuda);
+      else campo.removeAttribute('aria-describedby');
+    }
+  };
+}
+
+export function prepararCampos(formulario: HTMLFormElement) {
   const detalle = formulario.querySelector<HTMLFieldSetElement>('#detalle-libre')!;
   const texto = formulario.querySelector('textarea')!;
   const casillas = [...detalle.querySelectorAll<HTMLInputElement>('[name="parecida"]')];
-  const faltaTexto = rotulo('faltaTexto', idioma);
-  const faltaParecida = rotulo('faltaParecida', idioma);
-  texto.lang = faltaTexto.lang;
-  casillas[0]!.lang = faltaParecida.lang;
+  const validarTexto = validarConAviso(texto, detalle.querySelector('#error-texto')!);
+  const validarParecidas = validarConAviso(casillas[0]!, detalle.querySelector('#error-parecida')!);
   function ajustar() {
     const borrador = leerBorrador(formulario);
     detalle.hidden = detalle.disabled = borrador.eleccion !== 'libre';
-    texto.setCustomValidity(texto.value.trim() ? '' : faltaTexto.texto);
+    validarTexto(detalle.disabled || texto.value.trim().length > 0);
     for (const casilla of casillas) casilla.disabled = !casilla.checked && borrador.parecidas.length >= 2;
-    casillas[0]!.setCustomValidity(borrador.parecidas.length ? '' : faltaParecida.texto);
+    validarParecidas(detalle.disabled || borrador.parecidas.length > 0);
   }
   formulario.addEventListener('input', ajustar);
   ajustar();

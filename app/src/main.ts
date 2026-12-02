@@ -56,7 +56,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
     return;
   }
   const formulario = document.querySelector<HTMLFormElement>('#responder')!;
-  const mostrarGuardada = prepararCampos(formulario, idioma);
+  const mostrarGuardada = prepararCampos(formulario);
   const avisoCambio = formulario.querySelector<HTMLElement>('#aviso-cambio')!;
   avisoCambio.hidden = !mostrarAviso;
   const fallo = formulario.querySelector<HTMLElement>('#fallo-guardado')!;
