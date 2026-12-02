@@ -1,11 +1,18 @@
 import {
-  asignarLetras, calcular, casosEjemplo, ejesEjemplo, legislaturaEjemplo, registroEjemplo, respuestasVigentes, VERSION_CONTRATO_MOTOR,
+  asignarLetras, calcular, candidaturasEjemplo, casosEjemplo, ejesEjemplo, enunciadosEjemplo, legislaturaEjemplo,
+  posicionesEjemplo, registroEjemplo, respuestasVigentes, VERSION_CONTRATO_MOTOR,
   type ArchivoCasos, type ArchivoEjes, type Caso, type DatosCandidaturas, type Eje, type Registro, type Respuesta,
 } from './contrato';
 import type { Idioma } from './idiomas';
 
 export const casos = casosEjemplo as ArchivoCasos;
 export const ejes = ejesEjemplo as ArchivoEjes;
+export const datosDelPueblo: DatosCandidaturas = {
+  candidaturas: candidaturasEjemplo as DatosCandidaturas['candidaturas'],
+  enunciados: enunciadosEjemplo as DatosCandidaturas['enunciados'],
+  posiciones: posicionesEjemplo as DatosCandidaturas['posiciones'],
+  referencia: legislaturaEjemplo.referencia,
+};
 const modelo = registroEjemplo as Registro;
 const porId = new Map(casos.casos.map(caso => [caso.id, caso]));
 

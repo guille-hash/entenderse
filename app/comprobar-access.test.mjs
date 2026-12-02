@@ -11,11 +11,11 @@ const equipo = 'equipo-ficticio';
 const entrada = 'https://' + equipo + '.cloudflareaccess.com/cdn-cgi/access/login/';
 const redirigir = destino => new Response(null, {status: 302, headers: {location: destino}});
 
-it('consulta sin sesión la portada y el icono del dominio principal, del alias y del despliegue', async () => {
+it('consulta sin sesión la portada, el icono y la imagen del enlace en los tres dominios', async () => {
   const solicitar = vi.fn(async url => redirigir(entrada + new URL(url).hostname + '?kid=ficticio'));
   const resultados = await comprobarAccess(equipo, 'pueblo-ficticio', ['prueba', 'a123b456'], solicitar);
   const urls = [principal, 'prueba.' + principal, 'a123b456.' + principal]
-    .flatMap(host => ['https://' + host + '/', 'https://' + host + '/marca.svg']);
+    .flatMap(host => ['https://' + host + '/', 'https://' + host + '/marca.svg', 'https://' + host + '/vista-previa.png']);
   expect(resultados).toEqual(urls.map(url => ({url, estado: 302, pideAcceso: true})));
   expect(solicitar.mock.calls.map(([url]) => url)).toEqual(urls);
   for (const [, opciones] of solicitar.mock.calls) {
@@ -26,9 +26,9 @@ it('consulta sin sesión la portada y el icono del dominio principal, del alias 
 
 it('distingue la portada protegida de un recurso servido a la visita anónima', async () => {
   const solicitar = vi.fn().mockResolvedValueOnce(redirigir(entrada + principal))
-    .mockResolvedValueOnce(new Response('icono ficticio'));
+    .mockResolvedValueOnce(redirigir(entrada + principal)).mockResolvedValueOnce(new Response('imagen ficticia'));
   const resultados = await comprobarAccess(equipo, 'pueblo-ficticio', [], solicitar);
-  expect(resultados.map(({estado, pideAcceso}) => [estado, pideAcceso])).toEqual([[302, true], [200, false]]);
+  expect(resultados.map(({estado, pideAcceso}) => [estado, pideAcceso])).toEqual([[302, true], [302, true], [200, false]]);
 });
 
 it.each([
@@ -40,7 +40,7 @@ it.each([
   ['un fallo de red', () => { throw new Error('sin conexión'); }],
 ])('deja sin verificar %s', async (_nombre, responder) => {
   const resultados = await comprobarAccess(equipo, 'pueblo-ficticio', [], responder);
-  expect(resultados.map(r => r.pideAcceso)).toEqual([false, false]);
+  expect(resultados.map(r => r.pideAcceso)).toEqual([false, false, false]);
 });
 
 it('detecta un argumento mal copiado antes de hacer peticiones', async () => {
@@ -84,8 +84,8 @@ const pagesSimulado = `globalThis.fetch = async direccion => {
 const transporte = 'data:text/javascript,' + encodeURIComponent(pagesSimulado);
 
 it.each([
-  ['todos los accesos protegidos', [equipo, 'pueblo-ficticio', 'prueba', 'a123b456'], 0, 6],
-  ['un icono abierto entre seis rutas', [equipo, 'pueblo-ficticio', 'abierta', 'a123b456'], 1, 6],
+  ['todos los accesos protegidos', [equipo, 'pueblo-ficticio', 'prueba', 'a123b456'], 0, 9],
+  ['un icono abierto entre nueve rutas', [equipo, 'pueblo-ficticio', 'abierta', 'a123b456'], 1, 9],
   ['faltan los argumentos', [], 2, 0],
 ])('ejecuta la orden cuando %s', (_caso, argumentos, codigo, total) => {
   const salida = spawnSync(process.execPath, ['--import', transporte, orden, ...argumentos], {encoding: 'utf8'});

@@ -25,6 +25,10 @@ export function rotulo(clave: ClaveRotulo, idioma: Idioma): TextoLocalizado {
   return localizar(rotulos[clave], idioma);
 }
 
+export function fecha(iso: string, idioma: Idioma) {
+  return new Intl.DateTimeFormat(idioma, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso));
+}
+
 // Las cifras siguen a la frase. Un nombre del banco puede tener otra lengua dentro de ella.
 export function marcado({ texto, lang }: TextoLocalizado, campos: Campos = {}): string {
   const contenido = escapar(texto).replace(/\{(\w+)\}/g, (original: string, clave: string) => {

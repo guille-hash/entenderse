@@ -13,7 +13,7 @@ export async function comprobarAccess(equipo, proyecto, vistas, solicitar = fetc
   const dominios = new Set([dominio, ...vistas.map(vista => vista.toLowerCase() + '.' + dominio)]);
   const resultados = [];
   for (const host of dominios) {
-    for (const ruta of ['/', '/marca.svg']) {
+    for (const ruta of ['/', '/marca.svg', '/vista-previa.png']) {
       const url = 'https://' + host + ruta;
       try {
         const respuesta = await solicitar(url, {redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(10000)});

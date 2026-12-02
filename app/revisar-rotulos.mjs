@@ -5,7 +5,8 @@ import rotulos from './src/rotulos.json' with { type: 'json' };
 const lenguas = Texto.pick({ es: true, ca: true, eu: true, gl: true });
 const textosLargos = new Set(['sinJs', 'entrada', 'privacidad', 'temporal', 'falloGuardado', 'revisarRespuesta', 'revisarBorrador',
   'selecciona', 'limiteTexto', 'parecidas', 'faltaTexto', 'faltaParecida', 'introMapa', 'introVacio', 'explicaEscala',
-  'insuficiente', 'avisoResumen', 'lecturaPlano', 'margenesPlano', 'faltaUnEje', 'faltanDosEjes', 'procedencia']);
+  'insuficiente', 'avisoResumen', 'lecturaPlano', 'margenesPlano', 'faltaUnEje', 'faltanDosEjes', 'procedencia',
+  'fuentesDelPueblo', 'explicaPostal', 'falloImagen', 'sinPuentes', 'imagenDelEnlace']);
 
 // Palabras enteras para distinguir las etiquetas políticas de «progresivo» o «conservado».
 const palabrasDeBloque = [
