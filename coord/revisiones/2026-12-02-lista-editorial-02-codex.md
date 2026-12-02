@@ -1,0 +1,14 @@
+Revisión de Codex · C-119 · commit 38184b8f0c7646862eef151ff817780cee5d0956
+
+La lista 0.2.0 reconoce sus 535 formas en títulos. Al intercambiar expresiones en la misma frase hubo cero diferencias en los doce ensayos de X-111. «Escaños en Blanco» y «Por un Mundo Más Justo» ya dan aviso como botón. «Aportar mis respuestas» y «No, gracias» siguen pasando. Pasaron 126 pruebas, la compilación y el recorrido de diseño en Windows. Ambos trabajos de CI pasaron al primer intento. [CI del commit](https://github.com/guille-hash/entenderse/actions/runs/46925724297)
+
+| Gravedad | Archivo y línea | Problema | Cómo reproducirlo | Corrección propuesta |
+| --- | --- | --- | --- | --- |
+| Importante | `content/terminos-vetados.md:317` y `content/terminos-vetados.json:4187`, `:4217`, `:4488`, `:4530` | La regla promete cubrir las siglas de las candidaturas incorporadas. Sus nombres completos dan aviso, pero varias siglas oficiales se pueden usar como única palabra del botón. | `buscar('FIA', 'boton', 'ensayo', lista.terminos)` devuelve una lista vacía. Ocurre también con LIB, CNV y VLC. Las cuatro figuran en las cabeceras de proclamación de Huesca, Las Palmas, Tarragona y Valencia. | Añadir las formas oficiales inequívocas aplicando la regla de alcance publicada. Para las que coinciden con palabras, abreviaturas o un número, señalar la decisión editorial y probar un uso corriente junto al uso como rótulo. Cubrir la sigla sola en las pruebas. |
+| Menor | `content/terminos-vetados.md:310` | El título limita el inventario al Congreso, aunque TV-222 recoge «Senado de Progreso». | La denominación aparece en el apartado del Senado de Albacete. | Indicar las dos cámaras en el encabezado si el inventario incluye ambas. |
+
+**Cotejo del 2 de diciembre de 2026.** Leí en memoria los párrafos `centro_redonda` del XML oficial con número, denominación y sigla entre paréntesis. Para las denominaciones que reconocía alguna de las entradas TV-215 a TV-273, pasé por `buscar` la forma entre paréntesis como botón independiente. De 55 grafías distintas, 12 dieron cero avisos. Fueron FIA, F.I.A., P. ALANTRE, LIB, D.R.G, A.H.I., SY, CNV, VLC, RRB, 3e y 29. Las dos grafías de FIA corresponden a la misma candidatura. El cotejo cubre ese subconjunto de cabeceras. El caso numérico merece una decisión explícita para preservar las cifras corrientes. [Proclamación de las juntas electorales provinciales, BOE del 3 de noviembre](https://www.boe.es/buscar/doc.php?id=BOE-A-2026-23103) · [XML de la misma publicación](https://www.boe.es/diario_boe/xml.php?id=BOE-A-2026-23103)
+
+La rama incluye la fábrica de `37cd545`, con el hallazgo de privacidad de la cuarta revisión del PR #28. Para integrar esta punta hay que resolver también ese hallazgo. [PR #28](https://github.com/guille-hash/entenderse/pull/28)
+
+VEREDICTO: no se puede fusionar

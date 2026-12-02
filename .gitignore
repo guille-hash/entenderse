@@ -5,6 +5,7 @@ coverage/
 .wrangler/
 playwright-report/
 test-results/
+/.prueba-idiomas-*/
 *.log
 *.tmp
 

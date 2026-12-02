@@ -163,3 +163,71 @@ export async function probarBorradoConBorrador(navegador, origen, tamano, tema, 
     assert.deepEqual([...respuestas[0].parecidaA].sort(), ['CA-001-a', 'CA-001-d']);
   } finally { await contexto.close(); }
 }
+
+export async function probarSaltarTrasBorrado(navegador, origen, tamano, tema, etapa) {
+  for (const editar of [false, true]) {
+    const pagina = await navegador.newPage(opcionesDePagina(tamano, tema));
+    try {
+      if (etapa) await pagina.addInitScript(() => { Math.random = () => .75; });
+      await pagina.goto(origen + '/#caso-1');
+      await guardarPalabras(pagina);
+      await pagina.getByRole('link', {name: 'Volver al caso anterior'}).click();
+      await expect(pagina.getByRole('textbox')).toHaveValue(palabras);
+      if (editar) await pagina.getByRole('textbox').fill('Una tarde para el club de lectura.');
+      await pagina.context().setOffline(true);
+      await borrarBaseDelEjemplo(pagina);
+      const saltar = pagina.getByRole('button', {name: 'Saltar'});
+      if (tamano === 'movil') await saltar.tap();
+      else { await saltar.focus(); await pagina.keyboard.press('Enter'); }
+
+      if (etapa === 'antes') {
+        await expect(pagina.locator('#aviso-cambio')).toBeFocused();
+        assert.deepEqual((await leerSesion(pagina)).registro.respuestas, []);
+      } else {
+        await expect(pagina.locator('#titulo')).toHaveText('¿Qué turno pedirías para el equipo?');
+        await expect(pagina.locator('#titulo')).toBeFocused();
+        const {respuestas} = (await leerSesion(pagina)).registro;
+        assert.equal(respuestas.length, 1);
+        assert.equal(respuestas[0].casoId, 'CA-001');
+        assert.equal(respuestas[0].tipo, 'saltar');
+        assert.deepEqual(Object.keys(respuestas[0]).sort(), ['casoId', 'casoVersion', 'momento', 'tipo']);
+      }
+      if (editar && etapa) {
+        const destino = fileURLToPath(new URL('./capturas/X-219/', import.meta.url));
+        await mkdir(destino, {recursive: true});
+        await pagina.evaluate(() => document.fonts.ready);
+        await pagina.locator('.columna-caso').evaluate(nodo => nodo.scrollIntoView());
+        await pagina.screenshot({path: join(destino, `${etapa}-${tamano}-${tema}.jpg`), type: 'jpeg', quality: 87});
+      }
+    } finally { await pagina.close(); }
+  }
+}
+
+export async function probarSaltoConRespuestaNueva(navegador, origen) {
+  const contexto = await navegador.newContext({locale: 'es'});
+  try {
+    const editora = await contexto.newPage();
+    await editora.goto(origen + '/#caso-1');
+    await guardarPalabras(editora);
+    await editora.getByRole('link', {name: 'Volver al caso anterior'}).click();
+    await editora.getByRole('textbox').fill('Mi borrador de horarios.');
+    const otra = await contexto.newPage();
+    await otra.goto(origen + '/#caso-1');
+    await otra.locator('[name="eleccion"][value="CA-001-d"]').check();
+    await otra.getByRole('button', {name: 'Continuar'}).click();
+    await expect(otra.locator('#titulo')).toHaveText('¿Qué turno pedirías para el equipo?');
+    const guardada = (await leerSesion(otra)).registro.respuestas;
+
+    await editora.getByRole('button', {name: 'Saltar'}).click();
+    const aviso = editora.locator('#aviso-cambio');
+    await expect(aviso).toBeFocused();
+    await expect(aviso).toContainText('La respuesta guardada ha cambiado.');
+    await expect(editora.locator('[name="eleccion"][value="CA-001-d"]')).toBeChecked();
+    await expect(editora.locator('textarea')).toHaveValue('');
+    assert.deepEqual((await leerSesion(editora)).registro.respuestas, guardada);
+
+    await editora.getByRole('button', {name: 'Saltar'}).click();
+    await expect(editora.locator('#titulo')).toHaveText('¿Qué turno pedirías para el equipo?');
+    assert.deepEqual((await leerSesion(otra)).registro.respuestas.map(r => [r.casoId, r.tipo]), [['CA-001', 'saltar']]);
+  } finally { await contexto.close(); }
+}
