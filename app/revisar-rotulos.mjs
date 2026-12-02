@@ -7,8 +7,11 @@ const textosLargos = new Set(['sinJs', 'entrada', 'privacidad', 'temporal', 'fal
   'selecciona', 'limiteTexto', 'parecidas', 'faltaTexto', 'faltaParecida', 'introMapa', 'introVacio', 'explicaEscala',
   'insuficiente', 'avisoResumen', 'lecturaPlano', 'margenesPlano', 'faltaUnEje', 'faltanDosEjes', 'procedencia']);
 
-// Producto v2 §6.2 cita ambos bloques para las etiquetas de los polos.
-const palabrasDeBloque = ['progresista', 'progresistas', 'conservador', 'conservadora', 'conservadores', 'conservadoras'];
+// Palabras enteras para distinguir las etiquetas políticas de «progresivo» o «conservado».
+const palabrasDeBloque = [
+  'progresista', 'progresistas', 'progresismo', 'progresismos',
+  'conservador', 'conservadora', 'conservadores', 'conservadoras', 'conservadurismo', 'conservadurismos',
+];
 
 export function revisarRotulos(lista, casos, ejes, textos, catalogo = rotulos) {
   const fichas = Object.entries(catalogo).map(([clave, ficha]) => ({
@@ -25,7 +28,7 @@ export function revisarRotulos(lista, casos, ejes, textos, catalogo = rotulos) {
     lecturas.push({ donde: eje.id + '.nombre', tipo: 'titulo', texto: eje.nombre });
     for (const [lado, polo] of Object.entries(eje.polos)) {
       const donde = eje.id + '.' + lado + '.etiqueta';
-      lecturas.push({ donde, tipo: 'texto', texto: polo.etiqueta });
+      lecturas.push({ donde, tipo: 'titulo', texto: polo.etiqueta });
       const bloque = palabrasDeBloque.find(palabra => contiene(polo.etiqueta, palabra));
       if (bloque) problemas.push({ donde, motivo: 'palabra de bloque en el polo (' + bloque + ')' });
     }
