@@ -12,6 +12,7 @@ const maquetas = join(diseno, 'direcciones');
 const carpetaCapturas = join(maquetas, 'capturas');
 const capturar = process.argv.includes('--capturas');
 const capturarSistema = process.argv.includes('--capturas-sistema');
+const direcciones = ['cuaderno', 'pregunta', 'atlas'];
 const tamanos = {movil:{width:360,height:800}, escritorio:{width:1366,height:900}};
 const tipos = new Map(Object.entries({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.webp':'image/webp','.jpg':'image/jpeg'}));
 
@@ -62,7 +63,6 @@ async function recorrido(contexto, origen, direccion, tamano, tema) {
   async function comprobarPantalla(id) {
     await pagina.mouse.move(0,0);
     await expect(pagina.locator(`#${id}`)).toBeVisible();
-    await pagina.evaluate(() => document.fonts.ready);
     await comprobarReflujo(pagina);
     if (capturar) {
       const archivo = `${direccion}-${id}-${tamano}-${tema}.jpg`;
@@ -105,6 +105,43 @@ async function recorrido(contexto, origen, direccion, tamano, tema) {
   } finally { await pagina.close(); }
 }
 
+async function comprobarReflujoEstrecho(navegador, origen, fuentes) {
+  const contexto = await navegador.newContext({viewport: {width: 320, height: 740}, javaScriptEnabled: false});
+  try {
+    if (fuentes !== 'web') await contexto.route('**/fuentes/**', ruta => ruta.abort());
+    const pagina = await contexto.newPage();
+    for (const direccion of direcciones) {
+      await pagina.goto(`${origen}/direcciones/${direccion}.html`);
+      if (fuentes === 'sustituta ancha') {
+        // Verdana en Windows y DejaVu Sans en Ubuntu reproducen el ancho de la barra del PR #15.
+        await pagina.evaluate(() => document.documentElement.style.setProperty(
+          '--sans', '"Source Sans", Verdana, "DejaVu Sans", system-ui, sans-serif',
+        ));
+      }
+      for (const [paso, enlace] of [['portada', null], ['caso', 'Probar un caso'], ['mapa', 'Saltar el caso']]) {
+        if (enlace) await pagina.getByRole('link', {name: enlace, exact: true}).click();
+        await expect(pagina.locator('#' + paso)).toBeVisible();
+        await comprobarReflujo(pagina);
+      }
+      const estados = await pagina.evaluate(() => [...new Set(
+        Array.from(document.fonts, cara => cara.status).filter(estado => estado !== 'unloaded'),
+      )]);
+      assert.deepEqual(estados, [fuentes === 'web' ? 'loaded' : 'error'],
+        `Las fuentes solicitadas en ${direccion} deben corresponder al escenario «${fuentes}»`);
+      const [visible, necesario] = await pagina.locator('#tema').evaluate(selector => {
+        const ancho = selector.offsetWidth;
+        const minimo = selector.style.minWidth;
+        selector.style.minWidth = 'max-content';
+        const natural = selector.offsetWidth;
+        selector.style.minWidth = minimo;
+        return [ancho, natural];
+      });
+      assert.ok(visible >= necesario,
+        `Selector de tema en ${direccion} con fuente ${fuentes}: muestra ${visible} px y necesita ${necesario} px`);
+    }
+  } finally { await contexto.close(); }
+}
+
 async function probar() {
   const servidor = createServer(servirMaquetas);
   await new Promise((ok,fallo) => servidor.once('error',fallo).listen(0,'127.0.0.1',ok));
@@ -117,31 +154,16 @@ async function probar() {
       for (const [tema,colorScheme] of [['claro','light'],['oscuro','dark']]) {
         const esMovil = tamano === 'movil';
         const contexto = await navegador.newContext({viewport,colorScheme,isMobile:esMovil,hasTouch:esMovil,locale:'es-ES',reducedMotion:'reduce'});
-        for (const direccion of ['cuaderno','pregunta','atlas']) await recorrido(contexto,origen,direccion,tamano,tema);
+        for (const direccion of direcciones) await recorrido(contexto,origen,direccion,tamano,tema);
         await comprobarSistema(contexto, origen, tamano, tema, capturarSistema);
         await contexto.close();
         console.log(`${tamano}, tema ${tema}: nueve pantallas y la muestra X-201 comprobadas.`);
       }
     }
-    const estrecho = await navegador.newContext({viewport:{width:320,height:740},javaScriptEnabled:false});
-    const pagina = await estrecho.newPage();
-    for (const direccion of ['cuaderno','pregunta','atlas']) {
-      await pagina.goto(`${origen}/direcciones/${direccion}.html`);
-      await comprobarReflujo(pagina);
-      await pagina.getByRole('link',{name:'Probar un caso',exact:true}).click();
-      await comprobarReflujo(pagina);
-      await pagina.getByRole('link',{name:'Saltar el caso'}).click();
-      await comprobarReflujo(pagina);
+    for (const fuentes of ['web', 'sistema', 'sustituta ancha']) {
+      await comprobarReflujoEstrecho(navegador, origen, fuentes);
+      console.log(`A 320 px con fuente ${fuentes}: portada, caso y mapa de las tres direcciones comprobados.`);
     }
-    await estrecho.close();
-    const sinFuentes = await navegador.newContext({viewport:{width:320,height:740},javaScriptEnabled:false});
-    const atlas = await sinFuentes.newPage();
-    await atlas.route(/\.woff2$/, ruta => ruta.abort());
-    for (const paso of ['portada','caso','mapa']) {
-      await atlas.goto(`${origen}/direcciones/atlas.html#${paso}`);
-      await comprobarReflujo(atlas);
-    }
-    await sinFuentes.close();
     await comprobarSistemaEstrecho(navegador, origen);
     console.log('Reflujo a 320 px y navegación sin JavaScript correctos.');
   } finally {
