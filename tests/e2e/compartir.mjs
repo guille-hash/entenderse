@@ -10,19 +10,20 @@ import { leerSesion } from './tarjeta.mjs';
 
 const carpeta = fileURLToPath(new URL('./capturas/X-305/', import.meta.url));
 const carpetaLectura = fileURLToPath(new URL('./capturas/X-310/', import.meta.url));
+const carpetaProcedencia = fileURLToPath(new URL('./capturas/X-225/', import.meta.url));
 const prohibido = /\b(?:ALFA|BETA|GAMMA|DELTA)\b|Propuesta [A-Z]\b|coincidencia con tus respuestas|empate entre|mi texto privado/i;
 const opciones = (tamano, tema) => ({
   viewport: tamano === 'movil' ? {width: 360, height: 800} : {width: 1366, height: 900},
   colorScheme: tema === 'claro' ? 'light' : 'dark', hasTouch: tamano === 'movil', reducedMotion: 'reduce', locale: 'es',
 });
 
-async function captura(pagina, nombre, tamano, tema, elemento = pagina) {
+async function captura(pagina, nombre, tamano, tema, elemento = pagina, destino = carpeta) {
   await comprobarReflujo(pagina);
-  await mkdir(carpeta, {recursive: true});
-  await elemento.screenshot({path: join(carpeta, `${nombre}-${tamano}-${tema}.jpg`), type: 'jpeg', quality: 86, animations: 'disabled'});
+  await mkdir(destino, {recursive: true});
+  await elemento.screenshot({path: join(destino, `${nombre}-${tamano}-${tema}.jpg`), type: 'jpeg', quality: 86, animations: 'disabled'});
 }
 
-export async function capturarEntrada(navegador, origen, tamano, tema, etapa) {
+export async function capturarEntrada(navegador, origen, tamano, tema, etapa, procedencia = false) {
   const pagina = await navegador.newPage(opciones(tamano, tema));
   try {
     await pagina.goto(origen + '/#comparacion-ejemplo');
@@ -30,8 +31,9 @@ export async function capturarEntrada(navegador, origen, tamano, tema, etapa) {
     await propuesta.getByRole('button').click();
     await propuesta.locator('summary').press('Enter');
     await expect(propuesta.locator('details')).toHaveJSProperty('open', true);
-    await propuesta.locator('summary').evaluate(n => n.scrollIntoView({block: 'start'}));
-    await captura(pagina, etapa + '-fuentes', tamano, tema);
+    const inicio = procedencia ? propuesta.locator('details li').nth(2) : propuesta.locator('summary');
+    await inicio.evaluate(n => n.scrollIntoView({block: 'start'}));
+    await captura(pagina, etapa + '-fuentes', tamano, tema, pagina, procedencia ? carpetaProcedencia : carpeta);
   } finally { await pagina.close(); }
 }
 
@@ -161,10 +163,12 @@ export async function probarFichaYPostal(navegador, origen, tamano, tema, captur
       const propuesta = pagina.getByRole('article', {name: 'Propuesta ' + letra});
       await propuesta.getByRole('button').click();
       await propuesta.locator('summary').press('Enter');
+      const estados = await propuesta.locator('details li > small:last-child').allTextContents();
       const enlace = propuesta.getByRole('link', {name: 'Abrir la ficha de ' + sigla});
       await enlace.focus();
       await pagina.keyboard.press('Enter');
       await expect(pagina.locator('#titulo')).toBeFocused();
+      await expect(pagina.locator('.dossier section').first().locator('.evidencia > small:last-child')).toHaveText(estados);
     };
     await abrir('D', 'BETA');
     await expect(pagina.locator('#titulo')).toHaveText('Ficha de Lista Beta');
@@ -173,6 +177,8 @@ export async function probarFichaYPostal(navegador, origen, tamano, tema, captur
     await expect(declaradas.locator('time')).toHaveCount(9);
     await expect(declaradas.locator('li').first()).toContainText('Programa de ejemplo de la Lista Beta · p. 3');
     await expect(declaradas.getByText('Pendiente de validación humana', {exact: false}).first()).toBeVisible();
+    await expect(declaradas.locator('small').filter({hasText: 'Codificación con IA · Pendiente de validación humana'})).toHaveCount(6);
+    await expect(declaradas.locator('small').filter({hasText: 'Codificación con IA · Validada por una persona'})).toHaveCount(3);
     const votos = pagina.getByRole('heading', {name: 'Historial de votaciones'}).locator('..');
     await expect(votos).toContainText('Votación de la legislatura XVI');
     await expect(votos).toContainText('Actas de ejemplo del pleno · pleno 3');

@@ -90,6 +90,12 @@ Si una escritura falla, la tarjeta conserva la respuesta para reintentar. Tambi�
 | Segundo caso | [claro](../tests/e2e/capturas/X-202/segundo-caso-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/segundo-caso-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-202/segundo-caso-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/segundo-caso-escritorio-oscuro.jpg) |
 | Portada al volver | [claro](../tests/e2e/capturas/X-202/retomar-movil-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/retomar-movil-oscuro.jpg) | [claro](../tests/e2e/capturas/X-202/retomar-escritorio-claro.jpg) · [oscuro](../tests/e2e/capturas/X-202/retomar-escritorio-oscuro.jpg) |
 
+### El caso según la situación guardada
+
+Cuando el registro ficticio contiene «Trabajo de noche», el segundo caso de la biblioteca cuenta que la persona trabaja de noche en otro sitio. La opción de noche se lee «Turnos de noche, como el mío, con descanso entre semana» tanto al elegirla como al señalarla como parecida. El registro guarda el mismo ID de opción y el motor usa los valores del caso original. Si coinciden dos variantes, se muestra la escena común. [Caso con turno de noche](../tests/e2e/capturas/X-207/despues-turno-movil-claro.jpg)
+
+Esta parte de X-207 lee la situación que ya hay en IndexedDB. La pantalla para elegirla queda para la siguiente parte. Playwright prepara el registro con «Trabajo de noche», confirma una respuesta y abre el mismo caso desde el recorrido de comparación. Al cambiar el turno durante la edición, se actualizan las etiquetas y se conservan el borrador, la casilla y el foco. Tras compilar, `npm run test:e2e:app -- --capturas-situacion` regenera las cuatro vistas del caso nocturno. [Antes y después](../tests/e2e/capturas/X-207/)
+
 ## Fecha y procedencia del registro personal
 
 Al entrar, el navegador guarda el orden de las opciones, la orientación del mapa y las letras de las propuestas. Cada respuesta se incorpora al confirmarla. La fecha del registro es el día local de la última confirmación, o el de creación mientras está vacío. Abrir la web otro día conserva esa fecha. El registro identifica a Entenderse como autora y toma del banco la marca de datos de ejemplo.
@@ -293,6 +299,8 @@ Al recuperar una comparación, las candidaturas que siguen en ella conservan su 
 Playwright abre un registro ficticio con A, B y C ya asignadas. Antes, dos sorteos de control daban D a la cuarta propuesta. Con el cambio dan D y Z. La prueba comprueba las cuatro tarjetas, la persistencia tras recargar y la ocultación de las siglas. Las imágenes muestran el segundo sorteo. Para regenerar las cuatro capturas posteriores al cambio, ejecuta `npm run test:e2e:app -- --capturas-letra` con la aplicación compilada. [Antes y después en móvil y escritorio](../tests/e2e/capturas/X-223/)
 
 ### Fuentes y tarjeta para compartir
+
+Al desplegar «Fuentes» bajo la sigla, cada posición declarada muestra quién la codificó y el estado de su revisión. La ficha completa usa los mismos rótulos. En la Lista Beta del pueblo aparecen tres posiciones validadas y seis pendientes. Playwright comprueba también una posición de codificación humana corregida en una copia de prueba. Tras compilar, `npm run test:e2e:app -- --capturas-procedencia` regenera las cuatro capturas del desplegable. [Antes y después](../tests/e2e/capturas/X-225/)
 
 Al revelar una sigla, «Fuentes» permite abrir su ficha completa. Cada enunciado muestra la posición declarada, el margen, la fuente con su localizador y fecha, y el estado de validación. En la Lista Delta se leen dos posiciones y siete huecos de documentación. La ficha de la Lista Beta incluye, en el historial de votaciones, el acta ficticia del pleno de la legislatura XVI. Al volver se recupera el foco en el enlace de esa lista. Una visita nueva a la dirección de la ficha empieza a ciegas. [Ficha en móvil](../tests/e2e/capturas/X-305/ficha-movil-claro.jpg) · [Votación en escritorio](../tests/e2e/capturas/X-305/votacion-escritorio-oscuro.jpg)
 
