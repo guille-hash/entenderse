@@ -1,19 +1,52 @@
-import { existsSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+
+const basicas = ['/', '/marca.svg', '/vista-previa.png'];
+
+// X-120. Solo se envían los nombres de los recursos estáticos conocidos.
+// Si cambia la compilación, revisar la lista antes de consultar Pages.
+function rutasCompiladas() {
+  const dist = new URL('./dist/', import.meta.url);
+  const archivos = new Set([
+    '_headers', 'index.html', 'marca.svg', 'vista-previa.png',
+    'licencias/OFL-ibm-plex-mono.txt', 'licencias/OFL-source-sans-3.txt',
+    'assets/index.js', 'assets/index.css',
+    'assets/ibm-plex-mono-latin.woff2', 'assets/source-sans-3-latin.woff2',
+  ]);
+  const rutas = ['/'];
+  const error = () => new Error('Revisa app/dist y la lista de archivos esperados. Compila con npm run app:build.');
+  if (!lstatSync(new URL('./dist', import.meta.url), {throwIfNoEntry:false})?.isDirectory()) throw error();
+  for (const carpeta of ['', 'assets/', 'licencias/']) {
+    for (const archivo of readdirSync(new URL(carpeta, dist), {withFileTypes:true})) {
+      if (!carpeta && archivo.isDirectory() && ['assets', 'licencias'].includes(archivo.name)) continue;
+      if (!archivo.isFile()) throw error();
+      const ruta = carpeta + archivo.name;
+      const clave = carpeta === 'assets/' ? ruta.replace(/-[\w-]{8}(?=\.[^.]+$)/, '') : ruta;
+      if ((carpeta === 'assets/' && clave === ruta) || !archivos.delete(clave)) throw error();
+      if (ruta !== '_headers') rutas.push('/' + ruta);
+    }
+  }
+  if (archivos.size) throw error();
+  return rutas.sort();
+}
 
 // Comprobación manual de X-104, fuera del código que se sirve al navegador.
 // Los argumentos son etiquetas DNS copiadas de Zero Trust y del proyecto de Pages.
-export async function comprobarAccess(equipo, proyecto, vistas, solicitar = fetch) {
+export async function comprobarAccess(equipo, proyecto, vistas, solicitar = fetch, compilacion = false) {
   const etiqueta = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
   if (!equipo || !proyecto || ![equipo, proyecto, ...vistas].every(valor => etiqueta.test(valor))) {
-    throw new Error('Uso: node app/comprobar-access.mjs EQUIPO PROYECTO [ALIAS HASH …]. Usa las etiquetas de sus dominios.');
+    throw new Error('Uso: node app/comprobar-access.mjs [--compilacion] EQUIPO PROYECTO [ALIAS HASH …]. Usa las etiquetas de sus dominios.');
   }
   const entrada = 'https://' + equipo.toLowerCase() + '.cloudflareaccess.com';
   const dominio = proyecto.toLowerCase() + '.pages.dev';
   const dominios = new Set([dominio, ...vistas.map(vista => vista.toLowerCase() + '.' + dominio)]);
+  if (compilacion && (dominios.size !== 3 || vistas.length !== 2)) {
+    throw new Error('Con --compilacion hacen falta dos etiquetas distintas, el alias y el identificador del despliegue.');
+  }
+  const rutas = compilacion ? rutasCompiladas() : basicas;
   const resultados = [];
   for (const host of dominios) {
-    for (const ruta of ['/', '/marca.svg', '/vista-previa.png']) {
+    for (const ruta of rutas) {
       const url = 'https://' + host + ruta;
       try {
         const respuesta = await solicitar(url, {redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(10000)});
@@ -38,9 +71,10 @@ export function esArchivoDeEntrada(modulo, entrada) {
 }
 
 if (esArchivoDeEntrada(import.meta, process.argv[1])) {
-  const [equipo, proyecto, ...vistas] = process.argv.slice(2);
+  const compilacion = process.argv[2] === '--compilacion';
+  const [equipo, proyecto, ...vistas] = process.argv.slice(compilacion ? 3 : 2);
   try {
-    const resultados = await comprobarAccess(equipo, proyecto, vistas);
+    const resultados = await comprobarAccess(equipo, proyecto, vistas, fetch, compilacion);
     for (const {url, estado, pideAcceso} of resultados) {
       const respuesta = estado === null ? 'sin respuesta' : 'HTTP ' + estado;
       console.log(url, '·', respuesta, '·', pideAcceso ? 'entrada de Access verificada' : 'entrada de Access sin verificar');

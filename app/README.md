@@ -12,11 +12,11 @@ El índice agrupa por eje y abre cada pareja con una pregunta de la primera esce
 
 En el [borrador `a1b1e93` del 3 de diciembre](https://github.com/guille-hash/entenderse/tree/a1b1e9369dcb002ab31b11d9150e6cffe6d6df0b/content/casos/borrador) hay 60 casos y 30 parejas. En 17 coinciden las preguntas y opciones con sus valores. Otras siete llevan una marca de decisión compartida. El [banco sigue en revisión](https://github.com/guille-hash/entenderse/pull/81).
 
-Abre **Comparar preguntas** en el índice. X-238 muestra los 24 grupos de este borrador. **Varias versiones** deja a la vista las siete parejas que requieren comparar redacciones, empezando por dos preguntas sobre herencias. **Una versión** despliega las otras 17 parejas con una sola pregunta por enlace. Al abrir una pareja, **Volver al grupo** devuelve el foco al mismo enlace. Las seis parejas restantes se leen en el índice completo.
+Abre **Comparar preguntas** en el índice. X-238 muestra los 24 grupos de este borrador en el orden de lectura. **Varias versiones** reúne las siete parejas que requieren comparar redacciones, empezando por dos preguntas sobre herencias. El enlace **Ir a «Una versión»** lleva al desplegable de las otras 17 parejas, numeradas del 8 al 24. Para abrirlo con el teclado, pulsa Espacio. **Volver al grupo** devuelve el foco al enlace de la pareja. Las seis parejas restantes se leen en el índice completo.
 
-El visor consulta `decisionesDe` del motor instalado en la copia que genera el archivo. Hasta que entre [CC-004 en #97](https://github.com/guille-hash/entenderse/pull/97), lee también las marcas `decisionId` del banco y dice **Propuesto** si reúnen decisiones que ese motor aún separa. Con el contrato nuevo, usa directamente los grupos del motor. Una marca parcial conserva juntos a los hermanos idénticos. El visor rechaza las marcas contradictorias y el uso de una misma marca en distintos ejes. El archivo ya generado conserva lo que se vio al crearlo. Vuelve a generarlo para aplicar un cambio del motor.
+Desde [CC-004 en #97](https://github.com/guille-hash/entenderse/pull/97), el visor usa directamente el contrato y los grupos de `decisionesDe` del motor instalado. Una marca parcial conserva juntos a los hermanos idénticos. El visor rechaza las marcas contradictorias y el uso de una misma marca en distintos ejes. Vuelve a generar el archivo para aplicar una actualización del motor. Los grupos del borrador siguen sujetos a revisión.
 
-Para repetir las [16 capturas del ejemplo](../tests/e2e/capturas/X-238/), ejecuta `npm run test:e2e:app -- --capturas-grupos` tras compilar. Se conservan las [12 capturas anteriores](../tests/e2e/capturas/X-237/). En el banco de arriba, los motores de `60eb958` y `ec4eb7d` dan el mismo archivo salvo por los siete avisos de propuesta y su explicación. Se probaron los 24 enlaces de los grupos y los 30 del índice en ambos temas, a 320 px con letra al 200 % y a 1.366 px, con el navegador desconectado y JavaScript desactivado.
+Para repetir las [16 capturas del ejemplo](../tests/e2e/capturas/X-238/), ejecuta `npm run test:e2e:app -- --capturas-grupos` tras compilar. El recorrido comprueba la numeración, los dos encabezados de nivel 2 y el foco en el desplegable. En el banco de arriba se probaron los 24 enlaces de los grupos y los 30 del índice en ambos temas, a 320 px con letra al 200 % y a 1.366 px, con el navegador desconectado y JavaScript desactivado.
 
 Desde X-235, la cabecera y el nombre del archivo indican la versión y el orden. Para reproducir una lectura, escribe ambos códigos, por ejemplo `node tests/e2e/ver-borrador.mjs 772191a43ae1 01a2b3c4`. Puedes mantener el orden al cambiar de borrador si se conservan los identificadores de las parejas y las opciones. En el código de orden puedes usar mayúsculas o minúsculas. Si omites el segundo código, se hace un nuevo sorteo. Las variantes llevan el nombre de la situación cuando existe en el catálogo del mismo commit. Si falta, se indica el caso y, si hay varias, su número.
 
@@ -196,7 +196,7 @@ Después de compilar, `npm run test:e2e:app` recorre la aplicación con Chromium
 
 ## Comprobar la vista privada de Pages
 
-A-004 autoriza una vista por invitación. **Antes de subir la web**, abre *Settings → Preview access → Manage* en el proyecto de Pages. Revisa en Access los dos destinos y la lista de correos permitidos. El botón *Restrict previews* por sí solo cubre las vistas previas. [Alcance de la opción de Pages](https://developers.cloudflare.com/pages/platform/known-issues/#enable-access-on-your-pagesdev-domain)
+A-004 autoriza una vista por invitación. **Antes de subir la web**, abre *Settings → Preview access → Manage* en el proyecto de Pages. Revisa en Access los dos destinos y la lista de correos permitidos. El botón *Restrict previews* por sí solo protege las vistas previas y deja abierta la dirección principal del proyecto. [Alcance de la opción de Pages](https://developers.cloudflare.com/pages/platform/known-issues/#enable-access-on-your-pagesdev-domain)
 
 En Entenderse se guardaron ambos destinos en **una sola aplicación** el 3 de diciembre de 2026. Se conservó el comodín y se añadió el dominio principal con *Add public hostname*. Para que la misma regla abarque todas las rutas, los campos deben quedar así.
 
@@ -217,13 +217,23 @@ node app/comprobar-access.mjs EQUIPO PROYECTO ALIAS HASH
 
 La orden pide la portada, el icono y la imagen del enlace en cada dirección sin cookies y se detiene en la primera respuesta HTTP. Comprueba el 302 a la entrada de Access del equipo y del dominio consultado. Un 200, un 404 o un fallo de red dejan esa ruta sin verificar. La salida contiene el resultado por ruta y omite las cabeceras y los parámetros de autenticación. La prueba de incógnito se completa revisando la lista de invitados y abriendo la web con una cuenta invitada. [Ejemplo del 302 en Cloudflare](https://developers.cloudflare.com/pages/configuration/debugging-pages/#blocked-http-validation) · [Pruebas con respuestas simuladas](comprobar-access.test.mjs)
 
+**Con la compilación desplegada en `app/dist`**, usa X-120 para comprobar también el HTML, el JavaScript, los estilos, las fuentes y sus licencias. Conserva la carpeta exacta que se subió. El alias y el identificador del despliegue deben ser distintos.
+
+```sh
+node app/comprobar-access.mjs --compilacion EQUIPO PROYECTO ALIAS HASH
+```
+
+La orden comprueba primero los nombres de los archivos. Si cambia la estructura de la web, revisa la lista en [el verificador](comprobar-access.mjs) antes de repetirla. `_headers` configura la respuesta de Pages y queda fuera de las peticiones. Se consulta tanto `/` como `/index.html`. Una redirección confirma que se pide acceso en esa ruta. Por sí sola no demuestra que el archivo exista detrás de Access, que se aplique la política de cabeceras o que un correo concreto pueda entrar.
+
+El 3 de diciembre de 2026 se subió el ejemplo del pueblo del [commit aprobado](https://github.com/guille-hash/entenderse/commit/bfabf6a782c5a05cd8ade43a13d6e02ce2464e31) por [carga directa a una rama de vista previa](https://developers.cloudflare.com/pages/get-started/direct-upload/). Pages mostró un despliegue de tipo *Preview* y ninguno de producción. Las 30 peticiones sin sesión a las tres direcciones reales devolvieron la entrada de Access esperada. La confirmación desde el móvil de Guille queda en [el tablero](../coord/TABLERO-codex.md).
+
 El código de salida indica qué se llegó a comprobar.
 
 | Código | Resultado |
 | --- | --- |
 | 0 | Todas las rutas consultadas respondieron con la entrada de Access esperada. |
 | 1 | Quedó alguna ruta sin verificar. La salida identifica cuál. |
-| 2 | Hay que corregir los argumentos antes de consultar las direcciones. |
+| 2 | Hay que revisar los argumentos o los archivos locales antes de consultar las direcciones. |
 
 Las pruebas ejecutan la orden de Node con respuestas simuladas para los tres resultados, incluido un icono abierto entre nueve rutas. También se comprueba que detecta una imagen del enlace accesible con la portada protegida. Se comprobó el arranque en Windows con Node 24.0.0 y 24.1.0. En cada CI se prueba qué sucede cuando Node omite `import.meta.main`, como en esas dos versiones. Un enlace de directorio temporal permite comprobar que la ruta de entrada y la del módulo identifican el mismo archivo aunque una de ellas pase por el enlace. [Pruebas de arranque y de proceso](comprobar-access.test.mjs)
 
