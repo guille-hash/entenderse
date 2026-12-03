@@ -33,6 +33,7 @@ export {
   MINIMO_EJES_COMPARABLES,
   UMBRAL_ACUERDO,
   UMBRAL_SEPARACION,
+  casosConRespaldoDistinto,
   numeroRomano,
   type Canal,
 } from './comparacion.ts';

@@ -17,10 +17,10 @@ import type {
   Respuesta,
   Resultado,
 } from '../../data/schemas/contrato.ts';
-import { comparar, UMBRAL_ACUERDO, UMBRAL_SEPARACION, valoresPorCaso, type Canal } from './comparacion.ts';
+import { comparar, respaldosPorCaso, UMBRAL_ACUERDO, UMBRAL_SEPARACION, valoresPorCaso, type Canal } from './comparacion.ts';
 import { aportes, posiciones } from './posicion.ts';
 
-export const VERSION_MOTOR = '0.2.0' as const;
+export const VERSION_MOTOR = '0.3.0' as const;
 /** Versión del contrato de datos que espera el motor (data/schemas/contrato.ts). */
 export const VERSION_CONTRATO_MOTOR = '0.3.0' as const;
 /** Semilla fija del remuestreo: el día de las elecciones, 29-11-2026. */
@@ -149,16 +149,19 @@ export function calcular(entrada: EntradaMotor, opciones: OpcionesMotor = {}): R
     if (principal) persona.set(caso.id, { valor: principal.valor, temaId: caso.temaId, ejeId: caso.ejeId });
   }
 
-  const valores = valoresPorCaso(entrada.casos.casos, datos.enunciados.enunciados, datos.posiciones.posiciones, {
+  const opcionesValores = {
     canales: opciones.canales ?? CANALES_DECLARADO,
     soloValidadas: opciones.soloValidadas ?? false,
     ...(opciones.legislaturas ? { legislaturas: opciones.legislaturas } : {}),
-  });
+  };
+  const valores = valoresPorCaso(entrada.casos.casos, datos.enunciados.enunciados, datos.posiciones.posiciones, opcionesValores);
+  // Tres casos por eje con enunciados distintos: una sola declaración no cubre varias escenas (CC-002).
+  const respaldos = respaldosPorCaso(entrada.casos.casos, datos.enunciados.enunciados, datos.posiciones.posiciones, opcionesValores);
   const referencia = datos.referencia ?? datos.candidaturas.candidaturas.map((c) => c.id);
   const candidaturas = [...referencia].sort();
   const bloqueDe = new Map(entrada.ejes.temas.map((t) => [t.id, t.bloqueId]));
   const importancia = new Map(Object.entries(entrada.registro.importancias));
-  const c = comparar(persona, valores, candidaturas, bloqueDe, importancia, { semilla, remuestreos, nivel });
+  const c = comparar(persona, valores, candidaturas, bloqueDe, importancia, { semilla, remuestreos, nivel }, respaldos);
   resultado.comparacion = { candidaturas: c.candidaturas, empate: c.empate, empatadas: c.empatadas };
 
   const aptas = c.candidaturas.filter((x) => x.apta && x.coincidencia !== null);
