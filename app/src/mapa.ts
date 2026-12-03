@@ -1,6 +1,6 @@
 import { planoContinuo, tiraContinua } from '../../design/sistema/componentes.mjs';
 import type { Eje, PosicionPersona, Registro, Resultado } from './contrato';
-import { casos, ejes, ejesResumenEjemplo, invertido, pendientesPueblo, perfil, plaza, pueblo, respuestaDelCaso } from './datos';
+import { casos, ejes, ejesResumenEjemplo, hayRespuestasAntiguas, invertido, pendientesPueblo, perfil, plaza, pueblo, respuestaDelCaso } from './datos';
 import { editorial, escapar, marcado, recuento, rotulo, rotulosHtml, type Idioma, type TextoLocalizado } from './idiomas';
 
 // Distancias desde el primer polo visible. La misma lectura alimenta la tira, la tabla y el plano.
@@ -102,13 +102,15 @@ export function lecturasDelMapa(resultado: Resultado, registro: Registro, idioma
   return ejes.ejes.map(eje => leerEje(eje, posiciones.get(eje.id)!, registro, idioma));
 }
 
-function estadoVacio(resultado: Resultado, registro: Registro, idioma: Idioma) {
+function estadoRespuestas(resultado: Resultado, registro: Registro, idioma: Idioma) {
   // El motor distingue las dudas de las respuestas que permiten calcular una posición.
-  if (resultado.sinComparacion === 'nada-claro') return editorial('vacio.dudas', idioma);
-  if (resultado.sinComparacion !== 'sin-respuestas') return '';
-  if (!registro.respuestas.length) return editorial('vacio.sin-respuestas', idioma);
-  const saltos = casos.casos.some(caso => respuestaDelCaso(caso, registro)?.tipo === 'saltar');
-  return editorial(saltos ? 'vacio.saltos' : 'vacio.version', idioma);
+  const avisos: string[] = [];
+  if (hayRespuestasAntiguas(registro)) avisos.push('vacio.version');
+  if (!registro.respuestas.length) avisos.push('vacio.sin-respuestas');
+  else if (resultado.sinComparacion === 'nada-claro') avisos.push('vacio.dudas');
+  else if (resultado.sinComparacion === 'sin-respuestas'
+    && casos.casos.some(caso => respuestaDelCaso(caso, registro)?.tipo === 'saltar')) avisos.push('vacio.saltos');
+  return avisos.map(id => editorial(id, idioma)).join(' ');
 }
 
 export function mapa(registro: Registro, ejemplo: boolean, idioma: Idioma): string {
@@ -117,7 +119,7 @@ export function mapa(registro: Registro, ejemplo: boolean, idioma: Idioma): stri
   const lecturas = lecturasDelMapa(resultado, registro, idioma);
   const conPosicion = lecturas.filter(eje => eje.punto !== null).length;
   const introduccion = conPosicion ? t('introMapa', { conPosicion, total: lecturas.length }) : t('introVacio');
-  const estado = estadoVacio(resultado, registro, idioma);
+  const estado = estadoRespuestas(resultado, registro, idioma);
   const pendiente = pendientesPueblo(registro)[0];
   const escala = rotulo('explicaEscala', idioma);
   const [horizontal, vertical] = ejesResumenEjemplo.map(id => lecturas.find(eje => eje.id === id));

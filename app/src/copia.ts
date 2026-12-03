@@ -1,7 +1,7 @@
 import { z } from './validacion-local';
 import { Registro } from '../../data/schemas/contrato';
-import { VERSION_CONTRATO_MOTOR } from './contrato';
-import { casos, prepararSesion, pueblo, type SesionCasos } from './datos';
+import { situacionesEjemplo, VERSION_CONTRATO_MOTOR } from './contrato';
+import { casos, ejes, prepararSesion, pueblo, type SesionCasos } from './datos';
 
 // Formato exclusivo del banco ficticio. Versiona juntos la cabecera y los parámetros del cifrado.
 const formato = 'entenderse-pueblo-v1';
@@ -11,31 +11,43 @@ const limite = 1024 * 1024;
 const longitudSal = 16, longitudIv = 12;
 const comienzo = marca.length + longitudSal + longitudIv;
 const porId = new Map(casos.casos.map(caso => [caso.id, caso]));
+const bloques = new Set(ejes.bloques.map(b => b.id));
+const sorteados = new Set(ejes.ejes.filter(e => e.orientacion === 'sorteo').map(e => e.id));
+const grupos = new Map(situacionesEjemplo.situaciones.map(s => [s.id, s.grupo]));
+const esquema = z.strictObject({
+  formato: z.literal(formato), registro: Registro,
+  orden: z.record(z.string().regex(/^CA-\d{3}$/), z.array(z.string())),
+});
 
 export class ErrorCopia extends Error {
   constructor(readonly aviso: 'archivo-mal' | 'contrasena-mal') { super(aviso); }
 }
 
-function validar(sinComprobar: unknown): SesionCasos {
-  // Se consume el mismo contrato que valida el banco.
-  const esquema = z.strictObject({
-    formato: z.literal(formato), registro: Registro,
-    orden: z.record(z.string().regex(/^CA-\d{3}$/), z.array(z.string())),
-  });
-  const { registro, orden } = esquema.parse(sinComprobar);
+// Para descargar basta el contrato. Para restaurar también ha de coincidir el banco.
+export function compatibleConElPueblo(sesion: SesionCasos): boolean {
+  const { registro, orden } = sesion;
   const { meta } = registro;
   if (meta.tipo !== 'registro' || !meta.datosDeEjemplo || meta.contrato !== VERSION_CONTRATO_MOTOR
     || registro.bancoVersion !== casos.meta.version || meta.version !== '0.1.0'
-    || Object.values(registro.importancias).some(p => p > Number.MAX_SAFE_INTEGER)) throw new ErrorCopia('archivo-mal');
+    || Object.entries(registro.importancias).some(([id, p]) => !bloques.has(id) || p > Number.MAX_SAFE_INTEGER)
+    || Object.keys(registro.orientaciones ?? {}).some(id => !sorteados.has(id))
+    || new Set(registro.situaciones).size !== registro.situaciones.length
+    || registro.situaciones.some(id => !grupos.has(id))
+    || registro.situaciones.filter(id => grupos.get(id) === 'horario-trabajo').length > 1) return false;
   for (const respuesta of registro.respuestas) {
     const caso = porId.get(respuesta.casoId);
-    if (!caso || caso.version !== respuesta.casoVersion) throw new ErrorCopia('archivo-mal');
+    if (!caso || caso.version !== respuesta.casoVersion) return false;
     const ids = respuesta.tipo === 'libre' ? respuesta.parecidaA : respuesta.tipo === 'opcion' ? [respuesta.opcionId] : [];
-    if (new Set(ids).size !== ids.length || ids.some(id => !caso.opciones.some(o => o.id === id))) throw new ErrorCopia('archivo-mal');
+    if (new Set(ids).size !== ids.length || ids.some(id => !caso.opciones.some(o => o.id === id))) return false;
   }
   // Un sorteo incompleto o ajeno se rechaza, en vez de cambiar lo que la persona veía.
+  return Object.keys(orden).length === pueblo.length && prepararSesion(sesion) === sesion;
+}
+
+function validar(sinComprobar: unknown): SesionCasos {
+  const { registro, orden } = esquema.parse(sinComprobar);
   const sesion = { registro, orden };
-  if (Object.keys(orden).length !== pueblo.length || prepararSesion(sesion) !== sesion) throw new ErrorCopia('archivo-mal');
+  if (!compatibleConElPueblo(sesion)) throw new ErrorCopia('archivo-mal');
   return sesion;
 }
 
@@ -47,7 +59,7 @@ async function clave(texto: string, salt: Uint8Array<ArrayBuffer>, uso: 'encrypt
 
 export async function crearCopia({ registro, orden }: SesionCasos, contrasena: string): Promise<Blob> {
   const contenido = { formato, registro, orden };
-  validar(contenido);
+  esquema.parse(contenido);
   const datos = codificar.encode(JSON.stringify(contenido));
   if (datos.length + comienzo + 16 > limite) throw new ErrorCopia('archivo-mal');
   if (!contrasena) return new Blob([datos], {type: 'application/json'});

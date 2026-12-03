@@ -156,6 +156,10 @@ export function pendientesPueblo(registro: Registro) {
   return pueblo.filter(({ caso }) => !respuestaDelCaso(caso, registro));
 }
 
+export function hayRespuestasAntiguas(registro: Registro) {
+  return respuestasVigentes(registro.respuestas, porId).length < registro.respuestas.length;
+}
+
 export function turnosGuardados(registro: Registro): string[] {
   return turnos.filter(s => registro.situaciones.includes(s.id)).map(s => s.id);
 }

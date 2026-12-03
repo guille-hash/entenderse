@@ -42,8 +42,8 @@ export async function probarLlegada(navegador, origen, tamano, tema, capturar) {
     await expect(p.locator('h1')).toHaveText('Esta página no existe.');
     await activar(enlace(p, 'Volver a la portada'));
     const largo = p.locator('[data-lectura="pueblo"]');
-    await expect(enlace(p, 'Empezar')).toHaveAccessibleDescription(/Biblioteca · 2 casos/);
-    await expect(largo).toHaveAccessibleDescription(/Pueblo · 9 casos/);
+    await expect(enlace(p, 'Empezar')).toHaveAccessibleDescription('Biblioteca · 2 casos · unos 2 min');
+    await expect(largo).toHaveAccessibleDescription('Pueblo · 9 casos · unos 8 min');
     await captura(p, 'portada');
     await activar(p.locator('.guia-inicio summary'));
     await expect(p.getByText(/No es una encuesta/)).toBeVisible();
@@ -84,7 +84,7 @@ export async function probarLlegada(navegador, origen, tamano, tema, capturar) {
     await dudar(4);
     await dudar(5, 'Ver mi mapa');
     await activar(enlace(p, 'Volver a la portada'));
-    await expect(largo).toHaveAccessibleDescription('Pueblo · 4 de 9 casos');
+    await expect(largo).toHaveAccessibleDescription('Pueblo · 4 de 9 casos vistos');
     await expect(largo).toHaveText('Seguir por el caso 3');
     const anteriores = (await leerSesion(p)).registro.respuestas;
     await activar(largo);
@@ -109,16 +109,46 @@ export async function probarLlegada(navegador, origen, tamano, tema, capturar) {
     await activar(p.locator('.marca'));
     await expect(largo).toHaveText('Revisar los casos del pueblo');
     await expect(largo).toHaveAttribute('href', '#pueblo-1');
-    await expect(largo).toHaveAccessibleDescription('Pueblo · 9 de 9 casos');
-    assert.deepEqual(errores, []);
+    await expect(largo).toHaveAccessibleDescription('Pueblo · 9 de 9 casos vistos');
     // Si las versiones ya no sirven, el mapa explica la ausencia sin contar las dudas antiguas.
     const antigua = await leerSesion(p);
     for (const r of antigua.registro.respuestas) r.casoVersion++;
-    await guardarSesionDePrueba(p, antigua);
-    await mapa.evaluate(() => window.dispatchEvent(new Event('focus')));
-    await expect(estado).toContainText('versión actual');
+    const actualizar = async pagina => {
+      await guardarSesionDePrueba(p, antigua);
+      await pagina.evaluate(() => window.dispatchEvent(new Event('focus')));
+    };
+    await actualizar(mapa);
+    await expect(estado).toContainText('versión anterior');
     await expect(mapa.locator('.ejes')).not.toContainText('duda');
     assert.deepEqual((await leerSesion(mapa)).registro.respuestas, antigua.registro.respuestas);
+    antigua.registro.respuestas[0] = {...respuestas[0], tipo: 'saltar'};
+    await actualizar(mapa);
+    await expect(estado).toContainText('solo has saltado');
+    await expect(estado).toContainText('versión anterior');
+    antigua.registro.respuestas[1] = respuestas[1];
+    await actualizar(mapa);
+    await expect(estado).toContainText('No lo tengo claro');
+    await expect(estado).toContainText('versión anterior');
+    for (const i of [0, 1]) antigua.registro.respuestas[i] = {
+      ...respuestas[i], tipo: 'opcion', opcionId: respuestas[i].casoId + '-a',
+    };
+    await actualizar(mapa);
+    await expect(mapa.locator('[data-eje="D01"] .marca-punto')).toHaveCount(1);
+    await expect(estado).toContainText('versión anterior');
+    await expect(estado).not.toContainText('No lo tengo claro');
+    await captura(mapa, 'version');
+
+    // Desde un enlace al último caso se vuelve al primer hueco antes de pedir los pesos.
+    antigua.registro.respuestas = respuestas.filter(r => !['CA-003', 'CA-009'].includes(r.casoId));
+    await actualizar(p);
+    await expect(largo).toHaveAttribute('href', '#pueblo-3');
+    await p.evaluate(() => { location.hash = 'pueblo-9'; });
+    await dudar(9);
+    await expect(p).toHaveURL(/#pueblo-3$/);
+    await dudar(3);
+    await expect(p.locator('h1')).toHaveText('Lo que más te importa');
+    assert.equal((await leerSesion(p)).registro.respuestas.length, 9);
+    assert.deepEqual(errores, []);
   } finally { await contexto.close(); }
 }
 

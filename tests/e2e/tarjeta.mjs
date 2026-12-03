@@ -83,7 +83,7 @@ export async function probarRespuestaLibre(pagina, origen, activar, tamano, tema
   assert.equal(guardada.propuestaIA, false);
 
   await pagina.goto(origen);
-  const retomar = pagina.getByRole('link', {name:'Retomar en el caso 2'});
+  const retomar = pagina.getByRole('link', {name:/^Seguir por el caso 2 Biblioteca/});
   await expect(retomar).toHaveAttribute('href','#caso-2');
   await pantalla('retomar');
   await activar(retomar);
@@ -172,7 +172,7 @@ export async function probarVersionYOrden(navegador, origen) {
         abrir.onerror = () => reject(abrir.error);
       }));
       await pagina.goto(origen);
-      await pagina.getByRole('link',{name:'Retomar en el caso 1'}).click();
+      await pagina.getByRole('link',{name:/^Seguir por el caso 1 Biblioteca/}).click();
       await expect(pagina.getByRole('heading',{level:1})).toHaveText('¿Qué horario propondrías?');
       await expect(pagina.getByRole('radio',{checked:true})).toHaveCount(0);
       assert.deepEqual((await orden(pagina)).sort(), ['CA-001-a','CA-001-b','CA-001-c','CA-001-d']);
@@ -287,7 +287,7 @@ export async function probarFalloDeGuardado(navegador, origen) {
     await pagina.getByRole('button',{name:'Continuar solo en esta pestaña'}).click();
     await expect(pagina.getByRole('status')).toContainText('hasta que cierres o recargues');
     await expect(pagina.locator('[data-eje="D01"]')).toContainText('0 respuestas · 1 duda');
-    await otra.getByRole('link',{name:'Retomar en el caso 2'}).click();
+    await otra.getByRole('link',{name:/^Seguir por el caso 2 Biblioteca/}).click();
     await radio(otra,'CA-002-a').check();
     await otra.getByRole('button',{name:'Ver mi mapa'}).click();
     await expect(otra.locator('[data-eje="D01"]')).toContainText('1 respuesta · 1 duda');

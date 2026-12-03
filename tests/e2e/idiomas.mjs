@@ -317,7 +317,10 @@ export async function probarCatalogoParcial(navegador) {
     await writeFile(join(carpetaTextos, 'interfaz.json'), JSON.stringify({...interfaz, textos}));
     const recorrido = leerTextosRecorrido().map(t => t.id === 'situacion.titulo' ? {...t, eu: 'Zure egoera'}
       : /^(llegada|vacio)\./.test(t.id) ? {...t, eu: alargar(t.es)} : t);
-    await writeFile(join(carpetaTextos, 'recorrido.json'), JSON.stringify({...interfaz, textos: recorrido}));
+    for (const nombre of ['recorrido', 'informe']) {
+      const fichas = recorrido.filter(t => t.id.startsWith('vacio.') === (nombre === 'informe'));
+      await writeFile(join(carpetaTextos, nombre + '.json'), JSON.stringify({...interfaz, textos: fichas}));
+    }
     const configFile = join(copia, 'app', 'vite.config.mjs');
     const traducciones = { 'comparacion.propuesta': '{letra} < & >', 'comparacion.coincidencia': '{valor} ({desde} – {hasta})',
       'comparacion.cobertura': '{casos} / {ejes} / {minimoCasos}', 'comparacion.tema': '{tema}, {valor} ({casos})',

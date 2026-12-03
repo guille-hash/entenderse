@@ -135,13 +135,7 @@
       "variantes": [
         {
           "situacionId": "turnos-noche",
-          "escena": "Trabajas de noche en otro sitio y la biblioteca te pide opinión sobre su turno.",
-          "opciones": [
-            {
-              "id": "CA-002-d",
-              "texto": "Turnos de noche, como el mío, con descanso entre semana."
-            }
-          ]
+          "escena": "Trabajas de noche en otro sitio y la biblioteca te pide opinión sobre su turno."
         }
       ]
     },

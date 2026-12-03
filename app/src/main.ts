@@ -33,7 +33,7 @@ let editorTurno: ReturnType<typeof prepararTurno> | undefined;
 let editorPesos: ReturnType<typeof prepararPesos> | undefined;
 
 function vistaDeLectura(ruta: string) {
-  if (ruta === 'datos') return tusDatos(idioma, temporal);
+  if (ruta === 'datos') return tusDatos(idioma, temporal, sesion);
   if (ruta === 'situacion') return situacion(idioma);
   if (ruta === 'importancia') return importancia(idioma);
   if (ruta === 'mapa') return mapa(sesion.registro, false, idioma);
@@ -100,7 +100,10 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   editorPesos = undefined;
   if (ruta === 'datos') {
     leerEdicion = undefined;
-    reflejarCambio = () => { document.getElementById('estado-datos')!.hidden = true; };
+    reflejarCambio = () => {
+      document.getElementById('estado-datos')!.hidden = true;
+      actualizarLecturas(aplicacion, tusDatos(idioma, temporal, sesion));
+    };
     prepararDatos(aplicacion.querySelector('main')!, idioma, () => sesion, (actual, accion) => {
       lecturaPendiente++;
       if (accion !== 'cambios-ejemplo') avisarGuardado(accion === 'borrado');
@@ -184,7 +187,8 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
     } else if (!origen && paso.ruta.startsWith('pueblo-')) {
       // Al completar huecos conserva, por ejemplo, las respuestas de la plaza.
       // Al revisar una respuesta existente el avance sigue siendo de caso en caso.
-      const siguiente = pendientesPueblo(sesion.registro).find(p => p.numero > paso.numero);
+      const pendientes = pendientesPueblo(sesion.registro);
+      const siguiente = pendientes.find(p => p.numero > paso.numero) ?? pendientes[0];
       location.hash = siguiente?.ruta ?? 'importancia';
     } else location.hash = paso.siguiente;
   };
