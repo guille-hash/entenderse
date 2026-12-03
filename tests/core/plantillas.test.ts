@@ -98,10 +98,10 @@ describe('plantillas de la comparación a ciegas (C-206)', () => {
     expect(delta.apta).toBe(false);
     // El mínimo es de casos en cada eje: se distinguen los casos en común de los ejes que ya llegan.
     expect(delta.lineas[0]!.texto).toBe(
-      'Sin porcentaje todavía: hacen falta 3\u00a0casos en común en cada uno de al menos 3\u00a0ejes. Ahora hay 2\u00a0casos en común. Ejes con ese mínimo: 0 de 3.',
+      'Hay 2\u00a0casos en común. Hacen falta 3\u00a0casos en común en cada uno de al menos 3\u00a0ejes. Ejes con ese mínimo: 0 de 3.',
     );
     // Conserva los temas con casos documentados, sin porcentaje (spec/metodo.md §3.2).
-    expect(delta.temas.map((l) => l.texto)).toEqual([`${temas.T01}: 1\u00a0caso en común, todavía sin porcentaje.`, `${temas.T02}: 1\u00a0caso en común, todavía sin porcentaje.`]);
+    expect(delta.temas.map((l) => l.texto)).toEqual([`${temas.T01}: 1\u00a0caso en común.`, `${temas.T02}: 1\u00a0caso en común.`]);
     expect(delta.temas.map((l) => l.texto).join(' ')).not.toMatch(/%/);
   });
 
@@ -227,7 +227,7 @@ describe('plantillas de la comparación a ciegas (C-206)', () => {
       expect(t.temas.every((l) => l.id === 'comparacion.tema-sin-porcentaje')).toBe(true);
     }
     // Tres casos de ejes distintos: tres en común, y ningún eje llega aún a tres.
-    expect(c.tarjetas.find((t) => t.candidaturaId === 'ALFA')!.lineas[0]!.texto).toMatch(/Ahora hay 3\u00a0casos en común\. Ejes con ese mínimo: 0 de 3\.$/);
+    expect(c.tarjetas.find((t) => t.candidaturaId === 'ALFA')!.lineas[0]!.texto).toMatch(/^Hay 3\u00a0casos en común\. .*Ejes con ese mínimo: 0 de 3\.$/);
     expect(c.tarjetas.map((t) => t.letra)).toEqual([...c.tarjetas.map((t) => t.letra)].sort());
   });
 
