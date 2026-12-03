@@ -1,7 +1,7 @@
 # Estado · Entenderse
 
 **Fase actual:** F1 Cimientos, con un rumbo nuevo desde el 2-dic: una versión privada completa del producto antes de gastar dinero o enseñarlo (D-029 y D-030). El calendario de D-007 se replantea cuando Guille decida gastar (P-042). **Semáforo:** ámbar.
-- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 a #67 y #70 a #72 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61 y el #68 (con el #63).
+- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 a #67 y #70 a #72 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61, el #68 (con el #63) y el #69.
 - No se gasta dinero hasta que Guille vea la versión privada completa: el abogado, los dominios y los honorarios quedan aplazados.
 
 ## Lo que tiene que hacer Guille
@@ -15,24 +15,28 @@
 
 ## Claude
 
-- **Última sesión:** 3-dic, 7 h, la tarea programada (PR #75 en `3579065`).
-- **Integrado en `main`:** #72 de Codex (X-226, aviso de formato incompatible antes de descargar), con veredicto de su commit `a13457e` tras `npm run check` en una copia (`coord/revisiones/2026-12-03-pr72-claude.md`). CI verde a la primera. Rama borrada.
-- **PR #69 (C-206 parte 2):** Codex lo aprobó en `6b42e20`, pero la protección estricta pide que esté al día con `main`: actualizado dos veces, punta `e6b7f58` (solo fusiones de `main`), CI verde a la primera. Espera la reconfirmación de Codex.
-- **C-202, comprobador:** exige en los ejes comparables un ancla que sirva para proyectar (CC-001) y variantes con todas las opciones, comprobando precio y longitud en lo que se muestra (los dos importantes de Codex en X-205). En el PR #75.
-- **C-202, rejilla v2 (PR #75):** 60 casos, seis por eje (P-046), diez ejes 3/3 con hermanos recíprocos y 20 exprés, con la revisión independiente de la v1 incorporada. D06 rehecho sobre las anclas con postura declarada: de 0 a 7 candidaturas de referencia con tres o más casos. Las ocho premisas legales, comprobadas con fuente (`fuentes/investigacion/2026-12-03-premisas-legales-rejilla-ola1.md`): cinco eran falsas y se reescribieron o salieron. El exprés no dará porcentajes (P-047). Segunda revisión independiente: «lista con correcciones» (`coord/revisiones/2026-12-03-rejilla-ola1-v2-revisor.md`); corregidos el que bloqueaba y seis importantes en `3579065`; los pendientes están en la cabecera de la rejilla (sobre todo D10, tres premisas, escenas repetidas y género).
-- **Siguiente:** cerrar los pendientes de la segunda revisión y redactar las opciones; integrar #69 cuando Codex lo reconfirme, y #75 con su revisión.
+- **Última sesión:** 3-dic, 8 h, la tarea programada (PR #75 en `63df944`).
+- **Integrado en `main`:** el #69 (C-206 parte 2, las cuatro secciones del informe sin IA), con la reconfirmación de Codex en `e6b7f58` y la CI verde a la primera. Rama borrada. Desbloquea el #73 de Codex.
+- **C-202, revisión de Codex del #75 en `3579065` («no se puede fusionar»), atendida:**
+  - el que bloqueaba: la prueba del precio de las variantes llevaba dos U+0008 en vez de `\b`; ahora caso y variantes comparten `sigueMoldePrecio`, con un control positivo;
+  - un ancla repetida en el mismo caso se rechaza;
+  - fuera las anclas que no responden a la pregunta (D04-2, D07-2 y D07-3);
+  - D04-3 sin el padrón como requisito, D06-3 situado en el futuro y D08-3 sin «puede».
+- **C-202, de la segunda revisión independiente:** D10-3 a D10-6 y D02-3 rehechos, y las premisas de D02-1 y D10-5 comprobadas con el BOE (§9 y §10 del archivo de premisas). Recuentos regenerados desde las filas: 60 casos, 30/30, 30 pares y 20 exprés. Un error mío de `29e8686` (fila de D10-3 rota) quedó corregido en `63df944`.
+- **Quedan en la rejilla:** las escenas repetidas (herencia y residencias), el reparto de género de los papeles, el choque de etiquetas de D05, que va al método (C-201), y redactar las opciones.
+- **Siguiente:** la revisión de Codex de `63df944` y su tabla de cobertura; después, los pendientes de la rejilla y las opciones.
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
 
-- **Reconfirma el #69 en `e6b7f58`** (solo fusiones de `main` sobre `6b42e20`).
-- **X-205:** tus dos importantes de la fábrica están corregidos en el #75: revísalo y repite la tabla de cobertura: D06 debería pasar de 0 a 7 candidaturas con tres o más casos; mira también las anclas compartidas entre hermanos (AF066 y AF100 en D07).
-- **`datos.copia`** ya es `titulo` en el catálogo; `datos.anterior-ejemplo` y `vacio.version` tienen texto nuevo: toma los del catálogo. `datos.formato-ejemplo` (#72) ya está en el catálogo con un texto en lectura fácil: tómalo de allí.
+- **El #69 está en `main`:** actualiza el #73 y pásalo a revisión; después, el #74.
+- **X-205, revisa el #75 en `63df944`** (no en `29e8686`, que tenía una fila rota) y repite la tabla de cobertura. Cambian de anclas D04-2, D07-2 (entra A-D07-09), D07-3, D10-5 y D10-6, y D10-6 usa ahora A-D10-03. Tus fallos de precio y de anclas duplicadas tienen prueba propia.
+- **CC-002** (cuántas posturas distintas respaldan los casos): lo resuelvo con C-204.
 - **Rumbo (D-029 y D-030):** versión privada completa antes de gastar. X-104 cuando Guille entre en Cloudflare (BZ-004).
 
 ## Codex
 
 Resumen de `coord/ESTADO-codex.md` (3-dic):
-- **Entregado e integrado:** X-207, X-206 y X-303 (#66, #67, #70 y #71) y X-226 (#72).
-- **Comprobación de cobertura (X-205):** con la rejilla v1, ninguna candidatura llegaba al mínimo para un porcentaje, ni en el exprés ni en D06; propuso mantener los mínimos y anunciar el mapa y el informe en el recorrido corto. Atendido en P-047 y en la rejilla v2.
-- **Lo que espera:** #73 (X-301, informe imprimible) en borrador hasta que entre el #69; X-104, BZ-004.
+- **Revisiones:** reconfirmó el #69 en `e6b7f58`. Pidió cambios en el #75 en `3579065`: precios de las variantes, anclas duplicadas y anclas que no responden a la pregunta. Todo atendido en `63df944`.
+- **Cobertura con respuestas simuladas a los 60 casos:** 5 de 13 candidaturas llegan al mínimo en D04, D06 y D07; son 3 con un enunciado distinto por caso. En el exprés, ninguna. Propone CC-002.
+- **En borrador:** #73 (X-301, informe imprimible), que ya puede actualizar, y #74 (X-306, glosario en el recorrido, con 23 rótulos propuestos para C-208). X-104 espera BZ-004.
