@@ -36,8 +36,8 @@
         },
         {
           "id": "CA-025-c",
-          "texto": "Que se pueda, pero solo después de probar cuidados paliativos y apoyo para no estar solo.",
-          "razon": "Se asegura de que no lo pide por falta de alivio o de compañía.",
+          "texto": "Que antes tenga que probar los cuidados paliativos y contar con compañía.",
+          "razon": "Así puede valorar si el alivio y la compañía cambian lo que quiere.",
           "precio": "Aunque alarga la espera de quien ya lo ha decidido.",
           "valor": {
             "principal": 1
@@ -76,7 +76,7 @@
       "version": 1,
       "temaId": "T06",
       "ejeId": "D05",
-      "escena": "Un hombre mayor con una enfermedad grave e incurable cumple los requisitos de la ley y pide ayuda para morir. Vive muy solo, y su médica duda de si lo pide por su enfermedad o por miedo a ser una carga.",
+      "escena": "Un hombre mayor con una enfermedad grave e incurable cumple los requisitos médicos de la ley y pide ayuda para morir. Vive muy solo, y su médica duda de si lo pide por su enfermedad o por miedo a ser una carga.",
       "pregunta": "¿Qué debería permitir la ley en un caso así?",
       "opciones": [
         {
@@ -99,8 +99,8 @@
         },
         {
           "id": "CA-026-c",
-          "texto": "Que se pueda, pero solo después de probar cuidados paliativos y apoyo para no estar solo.",
-          "razon": "Se asegura de que no lo pide por falta de alivio o de compañía.",
+          "texto": "Que antes tenga que probar los cuidados paliativos y contar con compañía.",
+          "razon": "Así puede valorar si el alivio y la compañía cambian lo que quiere.",
           "precio": "Aunque alarga la espera de quien ya lo ha decidido.",
           "valor": {
             "principal": 1
@@ -171,7 +171,7 @@
         },
         {
           "id": "CA-027-d",
-          "texto": "Que sea obligatorio, con un contenido común para todos, adaptado a cada edad.",
+          "texto": "Que sea obligatorio, con el mismo contenido para cada edad.",
           "razon": "Todos los alumnos reciben la misma información, sea cual sea su casa.",
           "precio": "Aunque algunas familias sentirán que se enseña algo contrario a sus valores.",
           "valor": {
@@ -202,7 +202,7 @@
       "version": 1,
       "temaId": "T07",
       "ejeId": "D05",
-      "escena": "Una alumna de trece años ve en internet contenidos que le dan una idea falsa de las relaciones de pareja. Su tutor cree que el colegio debería hablar de ello en clase, pero algunas familias no quieren.",
+      "escena": "Una alumna de trece años ve en internet contenidos que le dan una idea falsa de las relaciones de pareja. Su tutor cree que el colegio debería tratarlo en clase de educación afectivo-sexual, pero algunas familias no quieren.",
       "pregunta": "¿Cómo debería tratar el colegio estos temas?",
       "opciones": [
         {
@@ -234,7 +234,7 @@
         },
         {
           "id": "CA-028-d",
-          "texto": "Que sea obligatorio, con un contenido común para todos, adaptado a cada edad.",
+          "texto": "Que sea obligatorio, con el mismo contenido para cada edad.",
           "razon": "Todos los alumnos reciben la misma información, sea cual sea su casa.",
           "precio": "Aunque algunas familias sentirán que se enseña algo contrario a sus valores.",
           "valor": {
@@ -298,8 +298,8 @@
         {
           "id": "CA-029-d",
           "texto": "Con permisos pagados de la misma duración para cada uno de los dos.",
-          "razon": "Los dos cuidan lo mismo y en el trabajo no se da por hecho que sea ella.",
-          "precio": "Aunque la pareja no puede alargar el tiempo de uno a costa del otro.",
+          "razon": "Los dos tienen el mismo tiempo para cuidar sin dar por hecho quién lo hará.",
+          "precio": "Aunque ese reparto puede encajar peor en algunas familias.",
           "valor": {
             "principal": 2
           }
@@ -362,8 +362,8 @@
         {
           "id": "CA-030-d",
           "texto": "Con permisos pagados de la misma duración para cada uno de los dos.",
-          "razon": "Los dos cuidan lo mismo y en el trabajo no se da por hecho que sea ella.",
-          "precio": "Aunque la pareja no puede alargar el tiempo de uno a costa del otro.",
+          "razon": "Los dos tienen el mismo tiempo para cuidar sin dar por hecho quién lo hará.",
+          "precio": "Aunque ese reparto puede encajar peor en algunas familias.",
           "valor": {
             "principal": 2
           }
