@@ -228,6 +228,14 @@ async function probarCopia(navegador, origen, catalogo) {
     await pagina.goto(origen + '/?lang=eu#ejemplo');
     await pagina.locator('summary').click();
     await expect(pagina.locator('[data-eje="D01"] .eje-cab > span')).toContainText(catalogo.respuestas.eu.replace('{n}', '3'));
+    await pagina.locator('a[href="#glosario-margen"]').click();
+    const definicion = pagina.locator('#def-margen span');
+    await expect(definicion).toHaveAttribute('lang', 'eu');
+    await expect(definicion).toContainText('<b> &');
+    await expect(pagina.locator('dialog #def-caso span')).toHaveAttribute('lang', 'es');
+    await expect(pagina.locator('dialog summary').first().locator('span')).toHaveAttribute('lang', 'es');
+    await comprobarReflujo(pagina);
+    await pagina.keyboard.press('Escape');
     await expect(pagina.locator('html')).toHaveAttribute('lang', 'eu');
     await expect(pagina.locator('title')).toHaveAttribute('lang', 'eu');
     await expect(pagina).toHaveTitle(catalogo.perfilEjemplo.eu + ' · ' + catalogo.marca.eu);
@@ -316,9 +324,11 @@ export async function probarCatalogoParcial(navegador) {
     await mkdir(carpetaTextos, {recursive: true});
     await writeFile(join(carpetaTextos, 'interfaz.json'), JSON.stringify({...interfaz, textos}));
     const recorrido = leerTextosRecorrido().map(t => t.id === 'situacion.titulo' ? {...t, eu: 'Zure egoera'}
+      : t.id === 'glosario.margen' ? {...t, eu: alargar(t.es) + ' <b> &'}
       : /^(llegada|vacio)\./.test(t.id) ? {...t, eu: alargar(t.es)} : t);
-    for (const nombre of ['recorrido', 'informe']) {
-      const fichas = recorrido.filter(t => t.id.startsWith('vacio.') === (nombre === 'informe'));
+    for (const nombre of ['recorrido', 'informe', 'glosario']) {
+      const archivo = id => id.startsWith('glosario.') ? 'glosario' : id.startsWith('informe.') ? 'informe' : 'recorrido';
+      const fichas = recorrido.filter(t => archivo(t.id) === nombre);
       await writeFile(join(carpetaTextos, nombre + '.json'), JSON.stringify({...interfaz, textos: fichas}));
     }
     const configFile = join(copia, 'app', 'vite.config.mjs');

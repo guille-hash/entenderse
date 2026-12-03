@@ -1,7 +1,14 @@
 import { readFileSync } from 'node:fs';
 import type { Texto } from './src/contrato';
+import { TEXTOS_INFORME } from '../core/src/index.ts';
+import { palabras, type Palabra } from './src/indice-glosario.ts';
 
 const obligatorias = [
+  ...palabras.map(id => 'glosario.' + id),
+  ...TEXTOS_INFORME, 'vacio.informe-pocas', 'datos.imprimir',
+  'datos.anterior-ejemplo', 'llegada.intro-ejemplo', 'llegada.biblioteca-ejemplo', 'llegada.pueblo-ejemplo',
+  'llegada.avance-biblioteca', 'llegada.avance-pueblo', 'llegada.recorrer-ejemplo', 'llegada.seguir-ejemplo',
+  'llegada.casos-ejemplo', 'vacio.dudas', 'vacio.saltos', 'vacio.version',
   'situacion.intro-ejemplo', 'importancia.intro-ejemplo', 'importancia.efecto-ejemplo',
   'datos.clave-ejemplo', 'datos.repetir-ejemplo', 'datos.sin-clave-ejemplo', 'datos.con-clave-ejemplo',
   'datos.distintas-ejemplo', 'datos.cambios-ejemplo', 'datos.fallo-ejemplo', 'datos.temporal-ejemplo',
@@ -17,27 +24,50 @@ const obligatorias = [
   'datos.borrar-confirma', 'datos.borrar-si', 'datos.borrar-no', 'datos.borrado',
 ];
 
-// Rótulos específicos del pueblo propuestos para C-208. El catálogo editorial tiene prioridad.
-const ejemplo = [
+// Rótulos propuestos para C-208. El catálogo editorial tiene prioridad.
+const nombres: Record<Palabra, string> = {
+  caso: 'Caso', eje: 'Eje', polo: 'Polo', posicion: 'Posición', margen: 'Margen de incertidumbre',
+  'comparacion-a-ciegas': 'Comparación a ciegas', coincidencia: 'Coincidencia', cobertura: 'Cobertura',
+  empate: 'Empate', 'criterio-propio': 'Criterio propio', puente: 'Puente', enunciado: 'Enunciado',
+  'posicion-declarada': 'Posición declarada', votacion: 'Votación', legislatura: 'Legislatura',
+  'pendiente-de-validacion': 'Pendiente de validación',
+};
+const propuestas = [
+  { id: 'eje.casos', tipo: 'boton', es: 'Ver casos' },
+  { id: 'eje.calculo', tipo: 'texto', es: 'El punto es una media. En los casos de este eje, dos opciones parecidas cuentan como una respuesta a medio camino entre ambas. Las dudas y los saltos quedan fuera de la media.' },
+  { id: 'eje.otras', tipo: 'texto', es: 'Del eje {origen}. Aquí aparecen solo las opciones que también cuentan en {destino}.' },
+  { id: 'eje.peso-parcial', tipo: 'texto', es: 'En {destino} esta opción tiene menos peso que en {origen}.' },
+  { id: 'eje.libre', tipo: 'texto', es: 'Con palabras propias. Para el mapa cuentan las opciones marcadas.' },
+  { id: 'eje.salto', tipo: 'texto', es: 'Caso saltado' },
+  { id: 'eje.pendiente', tipo: 'texto', es: 'Sin responder' },
+  { id: 'eje.antigua', tipo: 'aviso', es: 'La respuesta de una versión anterior queda fuera del mapa.' },
+  { id: 'eje.sustituir', tipo: 'aviso', es: 'Hay una respuesta de una versión anterior. Si confirmas otra o saltas el caso, la sustituirás. Antes puedes ir a «Tus datos» para guardar una copia.' },
+  { id: 'eje.fuera', tipo: 'texto', es: 'Estos casos quedan fuera del recorrido del pueblo. Aquí son de solo lectura.' },
+  { id: 'eje.procedencia', tipo: 'aviso', es: 'Casos redactados con IA, pendientes de validación humana.' },
+  { id: 'eje.abrir', tipo: 'boton', es: 'Abrir el caso' },
+  { id: 'eje.confirmar', tipo: 'boton', es: 'Guardar y volver' },
+  { id: 'eje.cancelar', tipo: 'boton', es: 'Volver sin guardar' },
+  ...palabras.map(id => ({ id: 'termino.' + id, tipo: 'titulo' as const, es: nombres[id] })),
+  { id: 'guia.titulo', tipo: 'titulo', es: 'Glosario' },
+  { id: 'guia.mapa', tipo: 'titulo', es: 'Casos y mapa' },
+  { id: 'guia.comparacion', tipo: 'titulo', es: 'Comparación' },
+  { id: 'guia.fuentes', tipo: 'titulo', es: 'Fuentes' },
+  { id: 'guia.cerrar', tipo: 'boton', es: 'Cerrar' },
+  { id: 'guia.cobertura', tipo: 'boton', es: '¿Cuándo se muestra un porcentaje?' },
+  { id: 'guia.validacion', tipo: 'boton', es: '¿Qué significa «pendiente de validación»?' },
   { id: 'datos.formato-ejemplo', tipo: 'aviso', es: 'Esta versión del pueblo no puede crear una copia con el formato de estos datos. Para conservarlos, no los borres ni abras otra copia en este navegador.' },
-  { id: 'datos.anterior-ejemplo', tipo: 'aviso', es: 'Tu copia conserva datos que esta versión del pueblo ya no reconoce. Puedes descargarla, pero no podrás abrirla aquí. Sin contraseña, cualquiera puede leerla en un editor de texto.' },
-  { id: 'llegada.intro-ejemplo', tipo: 'texto', es: '¿Cuándo abrirías la biblioteca? Toma dos decisiones y mira tu mapa. Con más casos puedes compararte con varias propuestas a ciegas. Sus nombres solo aparecen si los pides.' },
+  { id: 'informe.leer', tipo: 'boton', es: 'Leer el informe' },
+  { id: 'informe.ejemplo', tipo: 'titulo', es: 'El informe de una persona ficticia' },
+  { id: 'informe.intro-ejemplo', tipo: 'texto', es: 'Estás leyendo un ejemplo resuelto. Las respuestas y las palabras son de una persona inventada.' },
+  { id: 'informe.impresion', tipo: 'aviso', es: 'La versión para imprimir incluye el mapa y la comparación a ciegas. Puede contener tus propias palabras. Si la guardas en PDF, queda sin contraseña y no se borra desde esta web.' },
+  { id: 'informe.impresion-ejemplo', tipo: 'texto', es: 'La versión para imprimir incluye el mapa y la comparación a ciegas de la persona ficticia.' },
+  { id: 'informe.fuentes-ejemplo', tipo: 'texto', es: 'En la web puedes ver los nombres de las propuestas y consultar las fuentes ficticias en cada ficha.' },
   { id: 'llegada.privacidad-ejemplo', tipo: 'texto', es: 'Tus respuestas se quedan en este navegador.' },
-  { id: 'llegada.biblioteca-ejemplo', tipo: 'texto', es: 'Biblioteca · {total} casos · unos {minutos} min' },
-  { id: 'llegada.pueblo-ejemplo', tipo: 'texto', es: 'Pueblo · {total} casos · unos {minutos} min' },
-  { id: 'llegada.avance-biblioteca', tipo: 'texto', es: 'Biblioteca · {vistos} de {total} casos vistos' },
-  { id: 'llegada.avance-pueblo', tipo: 'texto', es: 'Pueblo · {vistos} de {total} casos vistos' },
-  { id: 'llegada.recorrer-ejemplo', tipo: 'boton', es: 'Recorrer el pueblo' },
-  { id: 'llegada.seguir-ejemplo', tipo: 'boton', es: 'Seguir por el caso {actual}' },
-  { id: 'llegada.casos-ejemplo', tipo: 'texto', es: 'El recorrido del pueblo incluye los casos de la biblioteca. Puedes seguir donde lo dejaste sin repetirlos.' },
-  { id: 'vacio.dudas', tipo: 'texto', es: 'Has marcado «No lo tengo claro». Cada duda cuenta en su eje sin situarte en ningún punto.' },
-  { id: 'vacio.saltos', tipo: 'texto', es: 'En este recorrido solo has saltado casos. Puedes volver a ellos cuando quieras.' },
-  { id: 'vacio.version', tipo: 'texto', es: 'Algunas respuestas son de una versión anterior de los casos y ya no cuentan. Vuelve a responderlos para ver tu mapa.' },
 ] satisfies Texto[];
 
 export function leerTextosRecorrido(): Texto[] {
   const porId = new Map<string, Texto>();
-  for (const nombre of ['recorrido', 'informe']) {
+  for (const nombre of ['recorrido', 'informe', 'glosario']) {
     const ruta = new URL(`../content/textos/${nombre}.json`, import.meta.url);
     const archivo: { textos: Texto[] } = JSON.parse(readFileSync(ruta, 'utf8'));
     for (const ficha of archivo.textos) {
@@ -47,8 +77,8 @@ export function leerTextosRecorrido(): Texto[] {
   }
   const textos = obligatorias.map(id => {
     const texto = porId.get(id);
-    if (!texto?.es) throw new Error('Falta el texto del recorrido ' + id);
+    if (!texto?.es.trim()) throw new Error('Falta el texto del recorrido ' + id);
     return texto;
   });
-  return [...textos, ...ejemplo.map(ficha => porId.get(ficha.id) ?? ficha)];
+  return [...textos, ...propuestas.map(ficha => porId.get(ficha.id) ?? ficha)];
 }

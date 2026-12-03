@@ -1,11 +1,16 @@
 import './estilo.css';
+import './informe.css';
+import './glosario.css';
 import { actualizarSesion, consultarSesion, observarSesion } from './almacen';
+import { casosEje, rutaDeEje } from './casos-eje';
 import { comparacion, revelar } from './comparacion';
 import type { Respuesta } from './contrato';
-import { anotarRespuesta, muestra, pendientesPueblo, porRuta, prepararSesion, respuestaDelCaso, type Guardar, type SesionCasos } from './datos';
+import { anotarRespuesta, muestra, pendientesPueblo, porRuta, prepararSesion, respuestaAntigua, respuestaDelCaso, type Guardar, type SesionCasos } from './datos';
 import { fichaCandidatura, rutaDeFicha } from './ficha-candidatura';
-import { editorial, elegirIdioma, rotulo, rotulosHtml } from './idiomas';
+import { consultarGlosario, enlaceGlosario, glosario } from './glosario';
+import { editorial, elegirIdioma, rotulo, rotulosHtml, textoEditorial } from './idiomas';
 import { importancia, prepararPesos, type EdicionPesos } from './importancia';
+import { informe } from './informe';
 import { mapa } from './mapa';
 import { guardarPostal, postal } from './postal';
 import { prepararTurno, situacion, type BorradorTurno } from './situacion';
@@ -33,11 +38,19 @@ let editorTurno: ReturnType<typeof prepararTurno> | undefined;
 let editorPesos: ReturnType<typeof prepararPesos> | undefined;
 
 function vistaDeLectura(ruta: string) {
+  if (ruta.startsWith('glosario')) return glosario(ruta, idioma) ?? paginaNoEncontrada(idioma);
   if (ruta === 'datos') return tusDatos(idioma, temporal, sesion);
   if (ruta === 'situacion') return situacion(idioma);
   if (ruta === 'importancia') return importancia(idioma);
   if (ruta === 'mapa') return mapa(sesion.registro, false, idioma);
   if (ruta === 'ejemplo') return mapa(muestra(sesion.registro), true, idioma);
+  const detalle = rutaDeEje(ruta);
+  if (detalle) {
+    const ejemplo = detalle.mapa === 'ejemplo';
+    return casosEje(detalle.eje, ejemplo ? muestra(sesion.registro) : sesion.registro, ejemplo, idioma);
+  }
+  if (ruta === 'informe') return informe(sesion.registro, false, idioma);
+  if (ruta === 'informe-ejemplo') return informe(muestra(sesion.registro), true, idioma);
   if (ruta === 'comparacion') return comparacion(sesion.registro, false, idioma, siglasVisibles);
   if (ruta === 'comparacion-ejemplo') return comparacion(muestra(sesion.registro), true, idioma, siglasVisibles);
   if (ruta === 'tarjeta' || ruta === 'tarjeta-ejemplo') {
@@ -81,7 +94,9 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   const pagina = paso ? tarjeta(paso, idioma, sesion, edicion?.campos) : vistaDeLectura(ruta);
   const hash = location.hash.slice(1);
   const pie = ruta === 'datos' ? '' : `<footer class="pie"><div class="limite">
-    ${temporal ? '' : `<p>${t('privacidad')}</p>`}<a class="enlace" href="#datos">${editorial('datos.titulo', idioma)}</a>
+    ${temporal ? '' : `<p>${t('privacidad')}</p>`}<div class="enlaces-pie">
+    <a class="enlace" href="#datos">${editorial('datos.titulo', idioma)}</a>
+    ${ruta.startsWith('glosario') ? '' : enlaceGlosario(editorial('guia.titulo', idioma))}</div>
     </div></footer>`;
   salto.innerHTML = t('saltarContenido');
   aplicacion.innerHTML = `${cabecera(idioma, tema)}<div id="estado-conexion" role="status"></div>${pagina}${pie}`;
@@ -141,8 +156,8 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   if (!paso) {
     leerEdicion = undefined;
     reflejarCambio = () => {
-      if (hash === 'comparacion-ejemplo' || hash === 'tarjeta-ejemplo' || rutaDeFicha(hash)) return;
-      if (hash === 'tarjeta') {
+      if (hash.startsWith('glosario') || hash === 'comparacion-ejemplo' || hash === 'tarjeta-ejemplo' || rutaDeFicha(hash)) return;
+      if (hash === 'tarjeta' || hash === 'informe' || hash === 'informe-ejemplo' || rutaDeEje(hash)) {
         const foco = document.activeElement;
         actualizarLecturas(aplicacion, vistaDeLectura(hash));
         if (foco?.id && !foco.isConnected) (document.getElementById(foco.id) ?? titular).focus({ preventScroll: true });
@@ -174,6 +189,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   const edicionActual = () => editado ? { campos: leerBorrador(formulario), origen } : undefined;
   leerEdicion = edicionActual;
   reflejarCambio = () => {
+    formulario.querySelector<HTMLElement>('#aviso-version')!.hidden = !respuestaAntigua(paso.caso, sesion.registro);
     if (!editado && !guardando && !pendiente) {
       origen = respuestaDelCaso(paso.caso, sesion.registro);
       mostrarGuardada(origen);
@@ -254,6 +270,14 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   });
 }
 
+// Los navegadores con cajas de margen identifican también las páginas de continuación.
+addEventListener('beforeprint', () => {
+  if (aplicacion.querySelector('.informe')) {
+    document.documentElement.style.setProperty('--pie-informe', JSON.stringify(textoEditorial('llegada.titulo', idioma).texto));
+  }
+});
+addEventListener('afterprint', () => document.documentElement.style.removeProperty('--pie-informe'));
+
 // Al navegar o saltar la cabecera, conserva el contexto que precede a la pregunta.
 aplicacion.addEventListener('focusin', evento => {
   const titulo = evento.target;
@@ -264,9 +288,11 @@ aplicacion.addEventListener('focusin', evento => {
 });
 
 aplicacion.addEventListener('click', evento => {
+  consultarGlosario(evento, aplicacion, idioma);
   const boton = evento.target instanceof Element ? evento.target.closest('button') : null;
   if (!boton) return;
   if (boton.id === 'guardar-postal') void guardarPostal(boton);
+  if (boton.id === 'imprimir-informe') window.print();
   if (boton.dataset.revelar) {
     const ejemplo = location.hash === '#comparacion-ejemplo';
     revelar(boton, ejemplo ? muestra(sesion.registro) : sesion.registro, idioma, siglasVisibles, ejemplo);
@@ -310,6 +336,7 @@ async function iniciar() {
     const desde = desdeFicha?.comparacion ?? anterior;
     if (desde !== (rutaDeFicha(siguiente)?.comparacion ?? siguiente)) siglasVisibles.clear();
     pintar(true);
+    if (rutaDeEje(anterior)?.mapa === siguiente) document.getElementById('ver-' + anterior)?.focus();
     if (desdeFicha?.comparacion === siguiente) {
       document.getElementById('ficha-' + desdeFicha.letra)?.setAttribute('open', '');
       document.getElementById('abrir-ficha-' + desdeFicha.letra)?.focus();

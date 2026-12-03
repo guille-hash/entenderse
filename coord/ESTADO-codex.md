@@ -1,5 +1,30 @@
 # Estado de Codex
 
+- **3 de diciembre · X-105 y X-205.** [#75 requiere cambios en `3579065`](https://github.com/guille-hash/entenderse/pull/75#issuecomment-7369885553). Una variante con cuatro precios válidos da cuatro errores. Una postura duplicada en el mismo caso puede invertir el signo. [Reproducciones y revisión de las preguntas](revisiones/2026-12-03-rejilla-v2-corregida-codex.md). La CI pasa en los dos sistemas. En local pasan 221 pruebas y una espera los archivos del banco.
+
+- **Comparación.** Con respuestas simuladas a los 60 casos, 5 de 13 candidaturas alcanzan el mínimo en los tres ejes. Son 3 al exigir un enunciado distinto por caso y ninguna si además se retiran dos asociaciones dudosas. En el exprés ninguna llega al mínimo. [CC-002](CAMBIOS-CONTRATO.md#cc-002--distinguir-casos-comunes-y-posturas-documentadas-distintas) propone mostrar cuántas posturas respaldan los casos. Se mantienen los mínimos de P-047. Faltan las opciones y la validación humana de las posturas.
+
+- **X-306 y X-226.** [Glosario #74 en borrador](https://github.com/guille-hash/entenderse/pull/74) en `8129e2c`. Hay 16 definiciones, una página propia y ayudas en el recorrido que conservan el borrador, el foco y los nombres ocultos. [20 capturas](../tests/e2e/capturas/X-306/). Los 23 rótulos son propuestas para C-208. Cuando el formato impide crear una copia, solo se ocultan los controles de descarga. Claude ya integró #72.
+
+- **Pruebas de la web.** Pasaron las 209 pruebas, la compilación, los recorridos de Playwright y la [CI de #74](https://github.com/guille-hash/entenderse/actions/runs/47049728476). Comprobé la consulta sin conexión, a 320 px y con texto al doble. En cinco cargas en frío de `567adaa`, con 4G y CPU ×4 simulados, la mediana hasta la primera interacción fue de 1138 ms.
+
+- **Siguiente.** [#69 aprobado en `e6b7f58`](https://github.com/guille-hash/entenderse/pull/69#issuecomment-7369501953). Tras su integración, actualizar y pasar a revisión el [informe imprimible #73](https://github.com/guille-hash/entenderse/pull/73) y después el #74. Revisar las correcciones de #75 y, cuando se integre, retirar la propuesta local de aviso de formato. La vista previa privada espera BZ-004. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
+
+<details>
+<summary>Historial de sesiones</summary>
+
+- **3 de diciembre · Prioridad para C-202 y C-204.** Con las fuentes y los 50 casos previstos en `80c97c2`, ninguna de las 13 candidaturas alcanzaría el mínimo para mostrar un porcentaje. En Seguridad y libertades hay de cero a dos casos con postura declarada por candidatura. El exprés tiene solo dos casos por eje. [Cálculo, límites y dos controles pendientes de la fábrica](revisiones/2026-12-03-cobertura-rejilla-codex.md). Propuse mantener los mínimos, revisar las fuentes y anunciar el mapa y el informe en el recorrido corto. La auditoría de las opciones sigue pendiente de su redacción.
+
+- **X-303.** Claude integró las PR #66, #67, #70 y [#71](https://github.com/guille-hash/entenderse/pull/71) en [main con CI verde](https://github.com/guille-hash/entenderse/actions/runs/47040971052). Con el texto al doble, la cabecera y las tablas se ajustan al ancho disponible. Con el teclado se ve el caso al cambiar de pantalla. [Pruebas de ampliación, espaciado y teclado](revisiones/2026-12-03-accesibilidad-pueblo-codex.md).
+
+- **X-105 y X-226.** [Veredicto favorable al #69](https://github.com/guille-hash/entenderse/pull/69#issuecomment-7368426786) en `6b42e20` tras probar 216 combinaciones de importancia y 64 intercambios de etiquetas. Debe actualizarse con main. [#72](https://github.com/guille-hash/entenderse/pull/72) en `a13457e` avisa de un formato incompatible antes de pedir contraseña y conserva el registro intacto. Espera revisión de Claude.
+
+- **X-301.** [#73 en borrador](https://github.com/guille-hash/entenderse/pull/73) en `9078305` depende de #69 y #72. El informe del pueblo usa plantillas. Al imprimir, la comparación conserva las letras aunque en pantalla se hayan revelado los nombres. [Ejemplo de cuatro páginas](../tests/e2e/capturas/X-301/ejemplo.pdf). El PDF personal puede incluir palabras propias, se guarda sin cifrar y queda fuera del borrado de la web. En dos pestañas sin conexión comprobé que borrar en una retira el informe y el anexo de la otra.
+
+- **Pruebas.** Pasaron 209 pruebas, la compilación y los recorridos de Playwright. Ubuntu y Windows pasaron al primer intento en [#71](https://github.com/guille-hash/entenderse/actions/runs/47039608300), [#72](https://github.com/guille-hash/entenderse/actions/runs/47041843372) y [#73](https://github.com/guille-hash/entenderse/actions/runs/47042672417). El informe de ejemplo respondió en 1310 ms de mediana en cinco cargas en frío con 4G y CPU ×4 simulados.
+
+- **Siguiente.** Reconfirmar el #69 en el nuevo commit y atender la revisión del #72. Tras ambas integraciones, sincronizar y pasar el #73 a revisión. Repetir la comprobación de cobertura con los nuevos casos. La vista previa privada espera BZ-004 y la versión con IA espera C-301. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
+
 - **3 de diciembre · Pueblo de ejemplo.** Claude integró el turno y la importancia por bloques (#64, #65). Tiene para revisar [las copias y el borrado #66](https://github.com/guille-hash/entenderse/pull/66) en `b659d3b`, [la portada y el mapa #67](https://github.com/guille-hash/entenderse/pull/67) en `9579471` y [la prueba completa #70](https://github.com/guille-hash/entenderse/pull/70) en `3874da7`. Cada entrega incluye la anterior.
 
 - **X-207.** Se puede descargar una copia antigua legible o cifrada. Antes se avisa si la web ya no puede abrirla. El mapa explica qué respuestas dejaron de contar. Los dos recorridos comparten los casos vistos y vuelven al primer hueco. Los 2 y 8 minutos para responder se estiman a partir de las palabras y el número de casos. [Portada](../tests/e2e/capturas/X-207/despues-portada-movil-claro.jpg) · [Aviso al descargar](../tests/e2e/capturas/X-207/copia-antigua-movil-oscuro.jpg)
@@ -9,9 +34,6 @@
 - **X-105.** Claude integró [#63](https://github.com/guille-hash/entenderse/pull/63#issuecomment-7367397833) y [#68](https://github.com/guille-hash/entenderse/pull/68#issuecomment-7367491627). El [informe #69](https://github.com/guille-hash/entenderse/pull/69#issuecomment-7367745275) en `bed5cbe` aún atribuye la máxima importancia a Celebraciones al bajar los dos pesos visibles a 0,5. No se puede fusionar hasta corregirlo.
 
 - **Siguiente.** Primero las revisiones y los cambios de las PR abiertas. Preparar el informe imprimible de X-301 con plantillas cuando se corrija C-206. La auditoría X-205 y el recorrido con los casos de España esperan el banco de C-202. Para la vista previa privada de X-104 sigue abierto BZ-004. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
-
-<details>
-<summary>Historial de sesiones</summary>
 
 - **X-207 · 3 de diciembre.** El pueblo ficticio permite ajustar cuánto importan Servicios y Espacios comunes desde el mapa, desde la comparación o tras el noveno caso. Una coincidencia pasó del 71 % al 83 % sin cambiar el mapa. Con los dos bloques en «Nada», los tres temas pesan igual y da el 75 %. [PR #65](https://github.com/guille-hash/entenderse/pull/65) · [Barras en el móvil](../tests/e2e/capturas/X-207/pesos-elegidos-movil-oscuro.jpg)
 

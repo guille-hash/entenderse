@@ -38,6 +38,14 @@ const pasos = [...biblioteca, ...plaza, ...pueblo];
 export const porRuta = new Map(pasos.map(paso => [paso.ruta, paso]));
 const casosDelRecorrido = new Map(pasos.map(({ caso }) => [caso.id, caso]));
 
+// La revisión individual usa el mismo formulario, orden y registro. No añade pasos al recorrido.
+export const revisiones = new Map(pueblo.map(paso => {
+  const destino = 'mapa-' + paso.caso.ejeId;
+  const revision = { ...paso, ruta: 'revisar-' + paso.numero, anterior: destino, siguiente: destino };
+  porRuta.set(revision.ruta, revision);
+  return [paso.caso.id, revision];
+}));
+
 // Son los temas de los dos recorridos ficticios. El par del banco político depende de C-201.
 export const ejesResumenEjemplo = [biblioteca[0]!.caso.ejeId, plaza[0]!.caso.ejeId] as const;
 
@@ -145,6 +153,10 @@ export function prepararSesion(anterior?: SesionCasos): SesionCasos {
 
 export function respuestaDelCaso(caso: Caso, registro: Registro) {
   return registro.respuestas.find(r => r.casoId === caso.id && respuestasVigentes([r], porId).length > 0);
+}
+
+export function respuestaAntigua(caso: Caso, registro: Registro) {
+  return registro.respuestas.some(r => r.casoId === caso.id) && !respuestaDelCaso(caso, registro);
 }
 
 export function pendientesBiblioteca(registro: Registro) {
