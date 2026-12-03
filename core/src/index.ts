@@ -60,7 +60,9 @@ export {
   redactarInforme,
   TEXTOS_INFORME,
   type EntradaInforme,
+  type FirmezaEje,
   type InformeRedactado,
+  type JuicioFirmeza,
 } from './informe.ts';
 
 export type {
