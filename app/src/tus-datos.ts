@@ -16,10 +16,12 @@ export function tusDatos(idioma: Idioma, temporal: boolean, sesion: SesionCasos)
         <h2 id="cabecera-copia">${t('copia')}</h2>
         <p class="aviso-almacen" data-lectura="aviso-copia" id="aviso-copia" tabindex="-1"
           ${aviso ? '' : 'hidden'} ${aviso === 'formato-ejemplo' ? 'data-no-copiable' : ''}>${aviso ? t(aviso) : ''}</p>
-        <p id="explica-copia">${t('copia-explica')}</p>
-        <label>${t('contrasena')}<input id="clave-nueva" type="password" autocomplete="new-password" aria-describedby="explica-copia"></label>
-        <label hidden>${t('repetir-ejemplo')}<input id="repetir-clave" type="password" autocomplete="new-password"></label>
-        <button class="boton" type="submit" aria-describedby="aviso-copia">${t('sin-clave-ejemplo')}</button>
+        <div class="controles-copia">
+          <p id="explica-copia">${t('copia-explica')}</p>
+          <label>${t('contrasena')}<input id="clave-nueva" type="password" autocomplete="new-password" aria-describedby="explica-copia"></label>
+          <label hidden>${t('repetir-ejemplo')}<input id="repetir-clave" type="password" autocomplete="new-password"></label>
+          <button class="boton" type="submit" aria-describedby="aviso-copia">${t('sin-clave-ejemplo')}</button>
+        </div>
       </form>
       ${temporal ? '' : `<div class="acciones">
         <input id="archivo" type="file" hidden>
