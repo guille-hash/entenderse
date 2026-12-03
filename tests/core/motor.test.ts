@@ -504,4 +504,52 @@ describe('motor: casos con respaldo distinto (CC-002, C-204)', () => {
     for (const id of ['BETA', 'GAMMA', 'DELTA']) expect({ ...comparacionDe(res, id), puestos: null }).toEqual({ ...comparacionDe(antes, id), puestos: null });
     expect(comparacionDe(antes, 'ALFA')).toMatchObject({ apta: true, ejesComparables: 3 });
   });
+
+  describe('identidad de declaraciones (C-204): la misma cita de la misma fuente bajo dos enunciados', () => {
+    const op = { canales: CANALES_DECLARADO, soloValidadas: false };
+    const conCita = (lista: typeof posiciones.posiciones, cambios: Record<string, { fuenteId?: string; cita: string; valor?: number }>, candidatura: string) =>
+      lista.map((p) => {
+        const c = p.candidaturaId === candidatura ? cambios[p.enunciadoId] : undefined;
+        return c ? { ...p, valor: c.valor ?? p.valor, cita: { ...p.cita!, fuenteId: c.fuenteId ?? p.cita!.fuenteId, cita: c.cita } } : p;
+      });
+    const frase = 'Ampliaremos el horario de la biblioteca municipal.';
+
+    it('cuenta como un solo respaldo aunque cambien los espacios: Alfa se queda sin porcentaje, como sin EN009', () => {
+      const lista = conCita(posiciones.posiciones, { EN008: { cita: frase }, EN009: { cita: `  ${frase.replace(' ', '   ')}\n` } }, 'ALFA');
+      const r = respaldosPorCaso(casos.casos, enunciados.enunciados, lista, op).get('ALFA')!;
+      expect([r.get('CA-008'), r.get('CA-009')]).toEqual([['EN008'], ['EN008']]);
+      const res = calcular({ ...entrada(registro(MANO)), candidaturas: { ...datos, posiciones: { ...posiciones, posiciones: lista } } }, { remuestreos: 0 });
+      expect(comparacionDe(res, 'ALFA')).toMatchObject({ apta: false, coincidencia: null, casosComunes: 9, ejesComparables: 2 });
+      // Los valores no cambian si las dos codificaciones coinciden.
+      expect(valoresPorCaso(casos.casos, enunciados.enunciados, lista, op).get('ALFA')).toEqual(valoresPorCaso(casos.casos, enunciados.enunciados, posiciones.posiciones, op).get('ALFA'));
+    });
+
+    it('el mismo texto en otra fuente, o sin texto de cita, son declaraciones distintas', () => {
+      const otraFuente = conCita(posiciones.posiciones, { EN008: { cita: frase }, EN009: { cita: frase, fuenteId: 'F-0002' } }, 'ALFA');
+      const res = calcular({ ...entrada(registro(MANO)), candidaturas: { ...datos, posiciones: { ...posiciones, posiciones: otraFuente } } }, { remuestreos: 0 });
+      expect(comparacionDe(res, 'ALFA')).toMatchObject({ apta: true, ejesComparables: 3 });
+      expect(respaldosPorCaso(casos.casos, enunciados.enunciados, posiciones.posiciones, op).get('ALFA')!.get('CA-008')).toEqual(['EN008', 'EN009']);
+    });
+
+    it('dentro de un caso, una declaración pesa una vez: media de sus anclas y luego media de declaraciones', () => {
+      const tres = { ...casos, casos: casos.casos.map((c) => (c.id === 'CA-008' ? { ...c, anclas: ['EN007', 'EN008', 'EN009'] } : c)) };
+      // Beta: EN007 aporta (−1)·(−1) = 1; EN008 y EN009, la misma cita codificada +1 y −1.
+      const lista = conCita(posiciones.posiciones, { EN008: { cita: frase }, EN009: { cita: frase, valor: -1 } }, 'BETA');
+      const v = valoresPorCaso(tres.casos, enunciados.enunciados, lista, op).get('BETA')!.get('CA-008')!;
+      expect(v).toBeCloseTo((1 + (1 - 1) / 2) / 2, 12);
+      expect(respaldosPorCaso(tres.casos, enunciados.enunciados, lista, op).get('BETA')!.get('CA-008')).toEqual(['EN007', 'EN008']);
+      // No depende del orden de las posiciones ni de las anclas.
+      const alReves = { ...tres, casos: tres.casos.map((c) => ({ ...c, anclas: [...c.anclas].reverse() })) };
+      expect(valoresPorCaso(alReves.casos, enunciados.enunciados, [...lista].reverse(), op).get('BETA')!.get('CA-008')).toBeCloseTo(v, 12);
+      expect(respaldosPorCaso(alReves.casos, enunciados.enunciados, [...lista].reverse(), op).get('BETA')!.get('CA-008')).toEqual(['EN007', 'EN008']);
+    });
+
+    it('intercambio de etiquetas: invertir direcciones y valores conserva respaldos y cobertura', () => {
+      const lista = conCita(posiciones.posiciones, { EN008: { cita: frase }, EN009: { cita: frase } }, 'ALFA');
+      const inv = { ...enunciados, enunciados: enunciados.enunciados.map((e) => ({ ...e, direccion: (-e.direccion) as typeof e.direccion })) };
+      const a = respaldosPorCaso(casos.casos, enunciados.enunciados, lista, op).get('ALFA');
+      const b = respaldosPorCaso(casos.casos, inv.enunciados, lista.map((p) => ({ ...p, valor: p.valor === null ? null : -p.valor })), op).get('ALFA');
+      expect(b).toEqual(a);
+    });
+  });
 });
