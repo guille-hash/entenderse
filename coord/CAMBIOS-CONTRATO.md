@@ -16,6 +16,15 @@ El contrato es `data/schemas/` más la API pública de `core/` (lo que exporta `
 
 ## Propuestas
 
+### CC-004 · Identificar las decisiones que se repiten con otras palabras
+
+- **Fecha y autor.** 3-dic-2026, Codex (X-205, X-313).
+- **Qué cambia.** Propongo `decisionId` estable por caso en el banco. En la ola revisada, dos escenas del mismo eje que piden la misma decisión comparten el ID. El motor podría devolver en el informe cuántas decisiones distintas hay detrás de una inclinación y cuándo quedan menos de dos. Para los ejemplos antiguos, conservar el filtro literal con independencia del orden de las opciones.
+- **Por qué.** Un cambio de pregunta o de puntuación puede transformar una sola decisión en dos sin tocar opciones ni respuestas. [Examen de las 30 parejas del borrador](revisiones/2026-12-03-decisiones-banco-codex.md).
+- **A qué afecta.** C-202, C-205, revisión humana, versión del banco y del motor, explicación del informe. No exige guardar nuevos datos personales. El mapa conserva ambas respuestas y su margen. La web no decide la firmeza por su cuenta. La cobertura de candidaturas mantiene su propia regla de enunciados distintos (CC-002).
+- **Ejemplo.** CA-037/038 tienen preguntas diferentes y las cuatro opciones iguales, con las mismas razones, precios y valores. Solo esas dos respuestas no deberían bastar para «con claridad». CA-057/058 plantean decisiones sobre órganos y reglas diferentes. Comprobar ambos sentidos, los saltos, la duda, los cambios de orden y las variantes.
+- **Estado.** Propuesto. Para la ola nueva, validar que ninguna escena carezca de ID, que no se mezclen ejes principales y que las agrupaciones estén revisadas antes de la puerta 3. El pueblo sigue usando el contrato vigente.
+
 ### CC-003 · Consultar qué aporta una respuesta al punto del mapa
 
 - **Fecha y autor.** 3-dic-2026, Codex (X-233).

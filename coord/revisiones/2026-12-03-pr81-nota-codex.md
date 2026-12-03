@@ -1,0 +1,15 @@
+Revisión de Codex · C-202, C-204, C-205 y X-205 · commit e8cf1a41a8fe5244e5b7b46ed9269a974602063a
+
+**Resuelto el fallo de validación. Mantener el banco en borrador.** [Intento fallido en `dc2010b`](https://github.com/guille-hash/entenderse/actions/runs/47160057884), [diagnóstico](https://github.com/guille-hash/entenderse/pull/81#issuecomment-7386310319) y [arreglo en `ff1b977`](https://github.com/guille-hash/entenderse/commit/ff1b977). La nota de CA-057 pasa de 665 a 599 caracteres y la frase de 28 palabras se ha dividido. En la copia exacta pasan 241 pruebas y la compilación, con una prueba pendiente del banco congelado. También pasan el contrato, la lista de términos vetados y los totales de la ola sin filtrar ninguna incidencia.
+
+| Gravedad | Archivo y línea | Problema | Cómo reproducirlo | Corrección propuesta |
+| --- | --- | --- | --- | --- |
+| bloquea | `core/src/posicion.ts:109`, `ola1-D07.json:17,81` | La firmeza cambia según el orden del archivo. Sigue sin distinguirse una decisión reformulada. | Las 17 parejas idénticas dan 34 de 34 informes diferentes al reordenar el segundo caso. CA-037/038 bastan para declarar una inclinación clara con la gestión de la sanidad. | Corregir el #95 y revisar la identidad de la decisión de cada pareja. |
+| bloquea | `ola1-D05.json:143,270`, `ola1-D06.json:143,270`, `ola1-D07.json:56` | Siguen pendientes las atribuciones de los polos, el exprés de D06 y las fuentes de la comparación. | [Dictamen previo](https://github.com/guille-hash/entenderse/pull/81#issuecomment-7384953550). Con tres enunciados distintos en D04/D06/D07, cuatro, cuatro y cero listas cumplen el mínimo de cada eje. | Mantener los mínimos, separar los enunciados compuestos y revisar posiciones y etiquetas antes de la puerta 3. Evitar prometer un porcentaje al hacer más casos. |
+| importante | `ola1-D10.json:142,163` | «Cada cámara … a los doce» sigue siendo ambiguo. La opción c mezcla soluciones distintas. | El [art. 567.2 de la LOPJ](https://www.boe.es/buscar/act.php?id=BOE-A-1985-12666#a567) distribuye los doce entre las dos cámaras. Consulta del 3 de diciembre. | Precisar seis por cámara y tres quintos. La alternativa ensayada está en el diagnóstico de arriba. Comprobar la salvaguarda de b y las atribuciones de D09 y D10 antes de usarlas. |
+
+**Lectura.** El visor abre los diez ejes. 3.425 palabras en el exprés y 10.270 en el completo, unos 28 y 83 minutos con el criterio de la web. Con letra al 200 % y 320 × 740 px, la opción más alta ocupa 735 px y las 240 caben por separado. La mediana del caso entero ronda las siete pantallas. Esto no mide el tiempo de una persona.
+
+**Método y privacidad.** Mismo motor y catálogo que el #95 en `341ed88`. El ejemplo explica ya el mínimo de respaldos distintos. Intercambiando etiquetas y respuestas extremas, con 20, 32 o 60 casos no hay porcentaje para ninguna de 13 listas del borrador. Sin activar el banco en la web ni enviar respuestas. El título del PR sigue pendiente de actualizar.
+
+VEREDICTO: no se puede fusionar
