@@ -18,9 +18,9 @@
       "opciones": [
         {
           "id": "CA-049-a",
-          "texto": "Que no se aplique: que nadie quede fuera y haya ayudas para cambiar de vehículo.",
+          "texto": "No limitar el acceso y dar ayudas para cambiar de vehículo.",
           "razon": "Quien no puede pagar otra furgoneta no debería perder su trabajo.",
-          "precio": "Aunque sin restricciones la zona apenas reducirá la contaminación.",
+          "precio": "Aunque el aire del centro podría mejorar poco.",
           "valor": {
             "principal": -2
           }
@@ -36,9 +36,9 @@
         },
         {
           "id": "CA-049-c",
-          "texto": "Que se aplique, con plazos amplios y excepciones para autónomos y rentas bajas.",
+          "texto": "Dar más plazo y hacer excepciones para autónomos y rentas bajas.",
           "razon": "El aire mejora y quien vive de su furgoneta tiene tiempo para cambiarla.",
-          "precio": "Aunque con tantas excepciones la mejora del aire tardará más.",
+          "precio": "Aunque con más excepciones el aire puede tardar más en mejorar.",
           "valor": {
             "principal": 1
           }
@@ -46,8 +46,8 @@
         {
           "id": "CA-049-d",
           "texto": "Que se aplique ya a todos, con ayudas para cambiar de vehículo.",
-          "razon": "Quien vive en el centro respira ese aire cada día, sobre todo niños y mayores.",
-          "precio": "Aunque quien no pueda pagar otra furgoneta, aun con ayuda, perderá ese trabajo.",
+          "razon": "El aire importa a quien vive aquí, sobre todo a niños y mayores.",
+          "precio": "Aunque sin dinero para el cambio, el repartidor puede perder clientes.",
           "valor": {
             "principal": 2
           }
@@ -154,7 +154,7 @@
         },
         {
           "id": "CA-051-b",
-          "texto": "Solo en suelo de cultivo si se puede seguir cultivando debajo.",
+          "texto": "En suelo de cultivo, solo si se puede seguir cultivando debajo.",
           "razon": "Se produce energía sin dejar de producir alimento en el mismo sitio.",
           "precio": "Aunque no todos los cultivos se pueden combinar con paneles.",
           "valor": {
