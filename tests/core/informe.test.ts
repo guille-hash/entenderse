@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { calcular, redactarInforme, TEXTOS_INFORME, textosPorId, type EntradaInforme, type InformeRedactado } from '../../core/src/index.ts';
+import { decisionesDe, posicionPorDecisiones } from '../../core/src/posicion.ts';
 import { ArchivoCasos, ArchivoEjes, ArchivoTextos, Registro } from '../../data/schemas/contrato.ts';
 
 const leer = (ruta: string) => JSON.parse(fs.readFileSync(fileURLToPath(new URL(`../../${ruta}`, import.meta.url)), 'utf8'));
@@ -227,6 +228,35 @@ it('lo que la persona no movió pesa como en la web y el motor (1), y solo se no
         for (const c of todas.casos) if (c.ejeId === 'D01') c.decisionId = 'D01-UNA';
         expect(define(resp, todas)).not.toContain('define-D01');
         expect(define([...resp].reverse(), todas)).not.toContain('define-D01');
+      }
+    });
+
+    it('renombrar una decisión no cambia su margen ni su valor, en los dos polos y en cualquier orden (revisión de Codex del #97)', () => {
+      // Cuatro decisiones, como en el ensayo de Codex: dos sin marca, una marcada con dos casos y otra
+      // marcada con uno. Con dos decisiones el remuestreo es simétrico y no delataría el fallo.
+      const [a, b, c] = casosDe('D01') as [ArchivoCasos['casos'][number], ArchivoCasos['casos'][number], ArchivoCasos['casos'][number]];
+      const copiar = (base: typeof a, id: string) => ({ ...structuredClone(base), id, hermanoId: undefined });
+      const extra = [copiar(a, 'CA-091'), copiar(b, 'CA-092')];
+      const marcar = (nombre: string) =>
+        [a, b, c, ...extra].map((x) => {
+          const y = { ...structuredClone(x), hermanoId: undefined };
+          if (y.id === 'CA-003' || y.id === 'CA-091') y.decisionId = nombre;
+          if (y.id === 'CA-092') y.decisionId = 'D01-M';
+          return y;
+        });
+      const opciones = { semilla: 7, remuestreos: 2000, nivel: 0.9 };
+      const medir = (resp: Respuestas, lista: ReturnType<typeof marcar>) =>
+        posicionPorDecisiones('D01', resp, new Map(lista.map((x) => [x.id, x])), decisionesDe(lista), opciones);
+      for (const signo of [1, -1] as const) {
+        // Valores distintos por decisión, para que el orden del remuestreo importe.
+        const resp = [r('CA-001', extremo(a, signo), 0), r('CA-002', b.opciones[1]!.id, 1), r('CA-003', extremo(c, signo), 2), r('CA-091', a.opciones[1]!.id, 3), r('CA-092', extremo(b, -signo as 1 | -1), 4)];
+        const base = medir(resp, marcar('D01-A'));
+        expect(base.agrupadas).toBe(true);
+        expect(base.decisiones).toBe(4);
+        for (const nombre of ['D01-Z', 'D01-0', 'A']) {
+          expect(medir(resp, marcar(nombre))).toEqual(base);
+          expect(medir([...resp].reverse(), marcar(nombre))).toEqual(base);
+        }
       }
     });
 

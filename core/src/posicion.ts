@@ -160,9 +160,11 @@ export function posicionPorDecisiones(
   }
   // Orden fijo por caso dentro de cada decisión: la media no depende del orden en que se respondió.
   for (const xs of grupos.values()) xs.sort((a, b) => a.casoId.localeCompare(b.casoId));
-  const lista: Aporte[] = [...grupos.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([d, xs]) => ({ casoId: d, ejeId, valor: mediaPonderada(xs), peso: xs.reduce((s, x) => s + x.peso, 0) / xs.length }));
+  // Orden fijo de las decisiones por el primer caso que aporta, nunca por su clave: renombrar un
+  // `decisionId` no puede reasignar los índices del remuestreo (revisión de Codex del #97).
+  const lista: Aporte[] = [...grupos.values()]
+    .sort((a, b) => a[0]!.casoId.localeCompare(b[0]!.casoId))
+    .map((xs) => ({ casoId: xs[0]!.casoId, ejeId, valor: mediaPonderada(xs), peso: xs.reduce((s, x) => s + x.peso, 0) / xs.length }));
   const agrupadas = [...grupos.values()].some((xs) => xs.length > 1);
   if (lista.length === 0) return { decisiones: 0, agrupadas, valor: null, intervalo: null };
   const intervalo =
