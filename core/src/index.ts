@@ -28,6 +28,7 @@ export {
 } from './motor.ts';
 export {
   ESCALA,
+  IMPORTANCIA_POR_DEFECTO,
   MINIMO_CASOS_POR_EJE,
   MINIMO_EJES_COMPARABLES,
   UMBRAL_ACUERDO,
@@ -50,6 +51,15 @@ export {
   type Lengua,
   type TarjetaCiega,
 } from './plantillas.ts';
+export {
+  FIRMEZA_SIN_MARGEN,
+  MAXIMO_EJES_DEFINE,
+  MAXIMO_OPCIONES_EJE,
+  redactarInforme,
+  TEXTOS_INFORME,
+  type EntradaInforme,
+  type InformeRedactado,
+} from './informe.ts';
 
 export type {
   ArchivoCandidaturas,
