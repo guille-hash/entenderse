@@ -1,0 +1,46 @@
+// CC-005. Con el motor del #99. Solo datos inventados del pueblo.
+import assert from 'node:assert/strict';
+import {calcular, redactarInforme, textosPorId} from '../../core/src/index.ts';
+import original from '../../data/ejemplo/casos.json' with {type:'json'};
+import ejes from '../../data/ejemplo/ejes.json' with {type:'json'};
+import base from '../../data/ejemplo/registro.json' with {type:'json'};
+import catalogo from '../../content/textos/informe.json' with {type:'json'};
+
+const casos = structuredClone(original);
+const textos = textosPorId(catalogo, 'es');
+for (const c of casos.casos.slice(0, 2)) c.decisionId = 'HORARIO';
+const opcion = (id, letra) => ({
+  tipo:'opcion', casoId:id, casoVersion:casos.casos.find(c => c.id === id).version, opcionId:id + '-' + letra,
+});
+function medir(respuestas, ejeId = 'D01') {
+  const entrada = {casos, ejes, registro:{...base, respuestas}};
+  const resultado = calcular(entrada);
+  const informe = redactarInforme({...entrada, resultado, textos, versionDatos:casos.meta.version, fechaDatos:casos.meta.fecha});
+  return {
+    mapa: resultado.ejes.find(p => p.ejeId === ejeId),
+    juicio: informe.firmeza.find(j => j.ejeId === ejeId),
+    define: informe.define.lineas.some(l => l.id === 'define-' + ejeId),
+  };
+}
+const parcial = ['D02', 'D03'].map(e => medir([opcion('CA-006','b')], e));
+for (const {mapa, juicio} of parcial) console.log(mapa.ejeId, mapa.respuestas, juicio);
+const horarios = letras => medir([...letras].map((l, i) => opcion(casos.casos[i].id, l)));
+for (const letras of ['dd', 'bdc', 'cab']) console.log(letras, horarios(letras));
+const llega = ([a,b]) => a <= 0 && b >= 0;
+const soloMapa = [];
+const soloGrupo = [];
+const juicios = {};
+for (const a of 'abcd') for (const b of 'abcd') for (const c of 'abcd') {
+  const perfil = a+b+c;
+  const {mapa, juicio, define} = horarios(perfil);
+  assert.equal(juicio.decisiones, 2);
+  assert.equal(juicio.agrupadas, true);
+  const m = llega(mapa.intervalo);
+  const g = llega(juicio.intervalo);
+  if (m && !g) soloMapa.push(perfil);
+  if (!m && g) soloGrupo.push(perfil);
+  assert.equal(define, !m && !g && Math.sign(mapa.valor) === Math.sign(juicio.valor));
+  juicios[juicio.juicio] = (juicios[juicio.juicio] ?? 0) + 1;
+}
+console.log({soloMapa, soloGrupo, juicios});
+assert.deepEqual(parcial.map(p => p.juicio.decisiones), [1, 1]);
