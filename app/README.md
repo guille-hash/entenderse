@@ -92,9 +92,11 @@ Si una escritura falla, la tarjeta conserva la respuesta para reintentar. Tambi�
 
 ### El caso según la situación guardada
 
-Cuando el registro ficticio contiene «Trabajo de noche», el segundo caso de la biblioteca cuenta que la persona trabaja de noche en otro sitio. La opción de noche se lee «Turnos de noche, como el mío, con descanso entre semana» tanto al elegirla como al señalarla como parecida. El registro guarda el mismo ID de opción y el motor usa los valores del caso original. Si coinciden dos variantes, se muestra la escena común. [Caso con turno de noche](../tests/e2e/capturas/X-207/despues-turno-movil-claro.jpg)
+Desde la portada, «Tu situación» permite elegir «Trabajo de día», «Trabajo de noche» o «Prefiero no decirlo». Se puede empezar directamente por los casos. En una primera visita el formulario se abre sin ninguna opción marcada. «Saltar este paso» continúa con lo que ya estaba guardado. Confirmar «Prefiero no decirlo» retira el turno de ese registro. [Selector en el móvil](../tests/e2e/capturas/X-207/despues-selector-turno-movil-claro.jpg)
 
-Esta parte de X-207 lee la situación que ya hay en IndexedDB. La pantalla para elegirla queda para la siguiente parte. Playwright prepara el registro con «Trabajo de noche», confirma una respuesta y abre el mismo caso desde el recorrido de comparación. Al cambiar el turno durante la edición, se actualizan las etiquetas y se conservan el borrador, la casilla y el foco. Tras compilar, `npm run test:e2e:app -- --capturas-situacion` regenera las cuatro vistas del caso nocturno. [Antes y después](../tests/e2e/capturas/X-207/)
+El segundo caso de la biblioteca adapta la escena al turno guardado. Si coinciden varias variantes, se lee la escena común. «Ver el caso desde el otro lado» abre otra redacción de la pregunta y las opciones en el mismo orden. Se puede cerrar y volver al borrador. El motor y el registro siguen usando los mismos identificadores del banco. [Las dos perspectivas](../tests/e2e/capturas/X-207/despues-otra-perspectiva-movil-oscuro.jpg)
+
+El guardado conserva las respuestas y las situaciones de otros grupos. Si otra pestaña cambia o borra el turno durante la edición, el formulario conserva la propuesta y pide revisarla antes de escribir. Tras compilar, `npm run test:e2e:app -- --capturas-turno` regenera la portada, el selector y la lectura alternativa en móvil y escritorio, en claro y oscuro. La prueba incluye un recorrido sin conexión, una escritura interrumpida y tres pestañas abiertas. La opción `--capturas-situacion` regenera las cuatro vistas de la variante del caso. [Capturas de X-207](../tests/e2e/capturas/X-207/)
 
 ## Fecha y procedencia del registro personal
 

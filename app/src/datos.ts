@@ -1,12 +1,14 @@
 import {
   asignarLetras, calcular, candidaturasEjemplo, casosEjemplo, ejesEjemplo, enunciadosEjemplo, legislaturaEjemplo,
-  posicionesEjemplo, registroEjemplo, respuestasVigentes, VERSION_CONTRATO_MOTOR,
+  posicionesEjemplo, registroEjemplo, respuestasVigentes, situacionesEjemplo, VERSION_CONTRATO_MOTOR,
   type ArchivoCasos, type ArchivoEjes, type Caso, type DatosCandidaturas, type Eje, type Registro, type Respuesta,
 } from './contrato';
 import type { Idioma } from './idiomas';
 
 export const casos = casosEjemplo as ArchivoCasos;
 export const ejes = ejesEjemplo as ArchivoEjes;
+export const turnos = situacionesEjemplo.situaciones.filter(s => s.grupo === 'horario-trabajo');
+const idsTurno = new Set(turnos.map(s => s.id));
 export const datosDelPueblo: DatosCandidaturas = {
   candidaturas: candidaturasEjemplo as DatosCandidaturas['candidaturas'],
   enunciados: enunciadosEjemplo as DatosCandidaturas['enunciados'],
@@ -140,6 +142,21 @@ export function prepararSesion(anterior?: SesionCasos): SesionCasos {
 
 export function respuestaDelCaso(caso: Caso, registro: Registro) {
   return registro.respuestas.find(r => r.casoId === caso.id && respuestasVigentes([r], porId).length > 0);
+}
+
+export function pendientesBiblioteca(registro: Registro) {
+  return biblioteca.filter(({ caso }) => !respuestaDelCaso(caso, registro));
+}
+
+export function turnosGuardados(registro: Registro): string[] {
+  return turnos.filter(s => registro.situaciones.includes(s.id)).map(s => s.id);
+}
+
+// Cambiar el turno conserva otros grupos de situación, incluso los de un banco anterior.
+export function anotarTurno(sesion: SesionCasos, elegido: string, idioma: Idioma): SesionCasos {
+  const situaciones = sesion.registro.situaciones.filter(id => !idsTurno.has(id));
+  if (idsTurno.has(elegido)) situaciones.push(elegido);
+  return { ...sesion, registro: { ...sesion.registro, meta: metaPersonal(fechaLocal()), situaciones, idioma } };
 }
 
 // La tarjeta adapta la redacción. El motor y el registro siguen usando el caso del banco.

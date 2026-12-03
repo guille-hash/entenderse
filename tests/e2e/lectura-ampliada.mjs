@@ -21,7 +21,7 @@ async function abrir(pagina, origen, ruta, titulo) {
 async function comprobarLineas(pagina) {
   await comprobarReflujo(pagina);
   // El documento puede caber aunque una línea quede recortada en el borde de la ventana.
-  const textos = 'main h1, .ficha b, .horario span, .escena, .opcion strong, .opcion small, #limite-texto, .parecidas label span, .eje .polos > span, .lectura tbody th, .lectura td';
+  const textos = 'main h1, .ficha b, .horario span, .escena, .opcion strong, .opcion small, #limite-texto, .parecidas label span, .eje .polos > span, .lectura tbody th, .lectura td, #aviso-turno, .otra-perspectiva summary, .otra-perspectiva li';
   const lineasFuera = await pagina.locator(textos).evaluateAll(nodos => {
     const ancho = document.documentElement.clientWidth;
     return nodos.filter(n => {
@@ -78,13 +78,16 @@ export async function probarLecturaAmpliada(navegador, origen) {
         assert.ok(Math.abs(separacion - .12) < .001);
       }
       await comprobarLineas(pagina);
-      await pagina.getByRole('link', {name: 'Empezar'}).click();
+      await pagina.getByRole('link', {name: 'Tu situación'}).click();
+      await comprobarLineas(pagina);
+      await pagina.getByRole('link', {name: 'Saltar este paso'}).click();
       await pagina.getByRole('radio', {name: 'Lo diría de otra forma'}).check();
       await pagina.getByRole('textbox').fill('Abrir dos tardes.');
       await pagina.getByRole('checkbox').first().check();
       await comprobarLineas(pagina);
       await pagina.getByRole('button', {name: 'Continuar', exact: true}).click();
       await expect(pagina.getByRole('heading', {level: 1})).toHaveText('¿Qué turno pedirías para el equipo?');
+      await pagina.locator('.otra-perspectiva summary').press('Enter');
       await comprobarLineas(pagina);
       await pagina.getByRole('button', {name: 'Saltar', exact: true}).click();
       await expect(pagina.getByRole('heading', {level: 1})).toHaveText('Tu mapa');

@@ -1,5 +1,5 @@
 import type { Registro } from './contrato';
-import { biblioteca, respuestaDelCaso } from './datos';
+import { biblioteca, pendientesBiblioteca } from './datos';
 import { editorial, escapar, lenguas, rotulo, rotulosHtml, type Idioma, type TextoLocalizado } from './idiomas';
 
 export function cabecera(idioma: Idioma, tema: string): string {
@@ -33,14 +33,15 @@ function ficha(idioma: Idioma): string {
 
 export function portada(idioma: Idioma, registro: Registro): string {
   const t = rotulosHtml(idioma);
-  const pendientes = biblioteca.filter(({ caso }) => !respuestaDelCaso(caso, registro));
+  const pendientes = pendientesBiblioteca(registro);
   const siguiente = pendientes[0];
   const accion = pendientes.length === biblioteca.length ? editorial('boton.empezar', idioma)
     : siguiente ? t('retomar', { actual: siguiente.numero }) : t('verMiMapa');
   return `<main id="contenido" class="limite apertura"><div class="entrada">
     <h1 id="titulo" tabindex="-1">${editorial('llegada.titulo', idioma)}</h1><p class="entradilla">${t('entrada')}</p>
     <div class="acciones"><a class="boton" data-lectura="retomar" href="#${siguiente?.ruta ?? 'mapa'}">${accion}</a>
-      <a class="enlace" href="#ejemplo">${t('verEjemplo')}</a></div>
+      <a class="enlace" href="#ejemplo">${t('verEjemplo')}</a>
+      <a class="enlace" href="#situacion">${editorial('situacion.titulo', idioma)}</a></div>
     </div>${ficha(idioma)}</main>`;
 }
 

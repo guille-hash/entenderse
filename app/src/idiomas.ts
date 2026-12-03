@@ -8,10 +8,11 @@ export type Idioma = Registro['idioma'];
 type Ficha = Pick<Texto, Idioma>;
 export type { ClaveRotulo } from '../rotulos';
 declare const __ROTULOS_ENTENDERSE__: Rotulos;
+declare const __TEXTOS_SITUACION__: Texto[];
 const rotulos = __ROTULOS_ENTENDERSE__;
 export interface TextoLocalizado { texto: string; lang: Idioma }
 type Campos = Record<string, number | TextoLocalizado>;
-const catalogo = new Map<string, Texto>(textosEjemplo.textos.map(texto => [texto.id, texto as Texto]));
+const catalogo = new Map<string, Texto>([...textosEjemplo.textos, ...__TEXTOS_SITUACION__].map(texto => [texto.id, texto as Texto]));
 
 export function elegirIdioma(valor: string | null): Idioma {
   const base = valor?.toLowerCase().split('-')[0];
