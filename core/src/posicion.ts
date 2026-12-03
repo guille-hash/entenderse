@@ -95,6 +95,22 @@ export function posiciones(
 }
 
 /**
+ * Firma literal de la decisión de un caso (C-205): eje, pregunta y opciones (texto, razón, precio y valor),
+ * campo a campo y sin depender del orden de las opciones (se ordenan sus tuplas serializadas, con sus repetidas).
+ * Dos hermanos con la misma firma piden la misma decisión; solo cambia la escena.
+ */
+export function firmaDecision(c: Caso): string {
+  return JSON.stringify([
+    c.ejeId,
+    c.pregunta,
+    c.opciones
+      .map((o) => JSON.stringify([o.texto, o.razon, o.precio, o.valor.principal, o.valor.secundario?.ejeId ?? null, o.valor.secundario?.valor ?? null, o.valor.secundario?.peso ?? null]))
+      .sort(),
+  ]);
+}
+
+
+/**
  * Casos que repiten una misma decisión (C-205). Si el banco marca `decisionId` (CC-004), los casos del
  * mismo eje con el mismo ID son una decisión aunque cambien la pregunta o las opciones. Sin ID, solo dos
  * hermanos del mismo eje con la misma pregunta y las mismas opciones (texto, razón, precio y valor, en
@@ -103,26 +119,18 @@ export function posiciones(
  */
 export function decisionesDe(casos: readonly Caso[]): Map<string, string> {
   const porId = new Map(casos.map((c) => [c.id, c]));
-  // Firma canónica campo a campo: no depende del orden de las claves de los archivos ni del de las
-  // opciones (se ordenan sus tuplas serializadas, conservando las repetidas).
-  const firma = (c: Caso) =>
-    JSON.stringify([
-      c.ejeId,
-      c.pregunta,
-      c.opciones
-        .map((o) => JSON.stringify([o.texto, o.razon, o.precio, o.valor.principal, o.valor.secundario?.ejeId ?? null, o.valor.secundario?.valor ?? null, o.valor.secundario?.peso ?? null]))
-        .sort(),
-    ]);
   const salida = new Map<string, string>();
+  const marcada = (c: Caso) => `decision:${c.ejeId}:${c.decisionId}`;
   for (const c of casos) {
     if (c.decisionId !== undefined) {
-      salida.set(c.id, `decision:${c.ejeId}:${c.decisionId}`);
+      salida.set(c.id, marcada(c));
       continue;
     }
     const h = c.hermanoId ? porId.get(c.hermanoId) : undefined;
-    // La regla literal solo empareja hermanos sin marca: uno marcado ya tiene su decisión.
-    const repite = h !== undefined && h.decisionId === undefined && h.hermanoId === c.id && firma(h) === firma(c);
-    salida.set(c.id, repite && h.id < c.id ? h.id : c.id);
+    const repite = h !== undefined && h.hermanoId === c.id && firmaDecision(h) === firmaDecision(c);
+    // Un hermano idéntico sin marca va con la decisión marcada del otro: marcar solo uno no los separa.
+    if (repite && h.decisionId !== undefined) salida.set(c.id, marcada(h));
+    else salida.set(c.id, repite && h.id < c.id ? h.id : c.id);
   }
   return salida;
 }
@@ -150,6 +158,8 @@ export function posicionPorDecisiones(
       grupos.set(d, [...(grupos.get(d) ?? []), a]);
     }
   }
+  // Orden fijo por caso dentro de cada decisión: la media no depende del orden en que se respondió.
+  for (const xs of grupos.values()) xs.sort((a, b) => a.casoId.localeCompare(b.casoId));
   const lista: Aporte[] = [...grupos.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([d, xs]) => ({ casoId: d, ejeId, valor: mediaPonderada(xs), peso: xs.reduce((s, x) => s + x.peso, 0) / xs.length }));

@@ -16,6 +16,7 @@ import type {
   ArchivoTerminosVetados,
   ArchivoTextos,
 } from './contrato.ts';
+import { firmaDecision } from '../../core/src/posicion.ts';
 
 export interface Conjunto {
   ejes?: ArchivoEjes;
@@ -113,6 +114,9 @@ export function comprobarIntegridad(c: Conjunto): string[] {
       existe(casos, k.hermanoId, 'el caso hermano', donde);
       const hermano = c.casos?.casos.find((h) => h.id === k.hermanoId);
       if (hermano && hermano.hermanoId !== k.id) problemas.push(`${donde}: su hermano ${k.hermanoId} no lo tiene como hermano`);
+      // Dos hermanos idénticos piden la misma decisión: no pueden llevar marcas de decisión distintas (CC-004).
+      if (hermano && hermano.hermanoId === k.id && k.id < hermano.id && k.decisionId !== undefined && hermano.decisionId !== undefined && k.decisionId !== hermano.decisionId && firmaDecision(k) === firmaDecision(hermano))
+        problemas.push(`${donde}: repite la pregunta y las opciones de su hermano ${hermano.id}, pero marca otra decisión (${k.decisionId} y ${hermano.decisionId})`);
     }
     if (k.decisionId !== undefined) {
       // Una decisión repetida es del mismo eje principal (CC-004): si no, no se puede contar una vez en ningún eje.
