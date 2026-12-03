@@ -80,6 +80,34 @@ export interface InformeRedactado {
   abiertos: Apartado;
   preguntas: Apartado;
   comoLeer: { titulo: string; lineas: LineaTexto[] };
+  /**
+   * Con qué se juzgó la firmeza de cada eje (CC-005), en el orden del resultado. Solo cifras: ninguna
+   * respuesta ni texto de la persona. La web lo usa para explicar por qué un punto lejos del centro
+   * puede no salir como firme.
+   */
+  firmeza: FirmezaEje[];
+}
+
+/**
+ * Juicio de firmeza de un eje (CC-005):
+ * - `sin-posicion`: el eje no es informable (menos de `MINIMO_RESPUESTAS_EJE` respuestas);
+ * - `pocas-decisiones`: hay respuestas repetidas y, contando cada decisión una vez, no llegan al mínimo;
+ * - `cruza-centro`: el margen con el que se juzga llega al centro (o cambia de lado al agrupar);
+ * - `define`: firme y en «Lo que te define»;
+ * - `firme-fuera`: firme, pero fuera de los `MAXIMO_EJES_DEFINE` que se muestran.
+ */
+export type JuicioFirmeza = 'sin-posicion' | 'pocas-decisiones' | 'cruza-centro' | 'define' | 'firme-fuera';
+
+export interface FirmezaEje {
+  ejeId: string;
+  /** Decisiones distintas con respuesta en el eje (las repetidas cuentan una vez). */
+  decisiones: number;
+  /** Si alguna decisión se respondió más de una vez; entonces valor e intervalo son los agrupados. */
+  agrupadas: boolean;
+  /** Valor e intervalo con los que se juzgó: los agrupados si `agrupadas`; si no, los del mapa. */
+  valor: number | null;
+  intervalo: [number, number] | null;
+  juicio: JuicioFirmeza;
 }
 
 interface EjeFirme {
@@ -113,15 +141,19 @@ function firmePorDecisiones(
   casos: ReadonlyMap<string, Caso>,
   decisionDe: ReadonlyMap<string, string>,
   semilla: number,
-): boolean {
+): Omit<FirmezaEje, 'juicio'> & { juicio: Exclude<JuicioFirmeza, 'define' | 'firme-fuera'> | 'firme' } {
+  const base = { ejeId: p.ejeId, valor: p.valor, intervalo: p.intervalo };
+  if (!p.informable) return { ...base, decisiones: 0, agrupadas: false, juicio: 'sin-posicion' };
   const g = posicionPorDecisiones(p.ejeId, respuestas, casos, decisionDe, {
     semilla,
     remuestreos: p.intervalo === null ? 0 : REMUESTREOS,
     nivel: NIVEL,
   });
-  if (!g.agrupadas) return true;
-  if (g.decisiones < MINIMO_RESPUESTAS_EJE || g.valor === null || Math.sign(g.valor) !== Math.sign(p.valor as number)) return false;
-  return esFirme({ ...p, valor: g.valor, intervalo: g.intervalo });
+  if (!g.agrupadas) return { ...base, decisiones: g.decisiones, agrupadas: false, juicio: esFirme(p) ? 'firme' : 'cruza-centro' };
+  const agrupado = { ejeId: p.ejeId, decisiones: g.decisiones, agrupadas: true, valor: g.valor, intervalo: g.intervalo };
+  if (g.decisiones < MINIMO_RESPUESTAS_EJE || g.valor === null) return { ...agrupado, juicio: 'pocas-decisiones' };
+  const firme = esFirme(p) && Math.sign(g.valor) === Math.sign(p.valor as number) && esFirme({ ...p, valor: g.valor, intervalo: g.intervalo });
+  return { ...agrupado, juicio: firme ? 'firme' : 'cruza-centro' };
 }
 
 const importanciaDe = (importancias: Registro['importancias'], bloqueId: string) => importancias[bloqueId] ?? IMPORTANCIA_POR_DEFECTO;
@@ -168,8 +200,9 @@ export function redactarInforme(entrada: EntradaInforme): InformeRedactado {
     Math.max(0, ...entrada.ejes.temas.filter((x) => x.ejes.includes(ejeId)).map((x) => importanciaDe(importancias, x.bloqueId)));
 
   const decisionDe = decisionesDe(entrada.casos.casos);
+  const juicios = entrada.resultado.ejes.map((p) => firmePorDecisiones(p, vigentes, casos, decisionDe, entrada.resultado.semilla));
   const firmes: EjeFirme[] = entrada.resultado.ejes
-    .filter((p) => esFirme(p) && firmePorDecisiones(p, vigentes, casos, decisionDe, entrada.resultado.semilla))
+    .filter((_, i) => juicios[i]!.juicio === 'firme')
     .map((p) => {
       const eje = ejePorId.get(p.ejeId);
       if (!eje) throw new Error(`El eje ${p.ejeId} no está en el archivo de ejes`);
@@ -273,5 +306,9 @@ export function redactarInforme(entrada: EntradaInforme): InformeRedactado {
         { id: 'fechas', texto: t('informe.como-leer-fechas', { versionDatos: entrada.versionDatos, fechaDatos: entrada.fechaDatos }) },
       ],
     },
+    firmeza: juicios.map((j) => ({
+      ...j,
+      juicio: j.juicio !== 'firme' ? j.juicio : definen.some((f) => f.eje.id === j.ejeId) ? 'define' : 'firme-fuera',
+    })),
   };
 }

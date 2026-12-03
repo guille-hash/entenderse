@@ -283,3 +283,69 @@ it('lo que la persona no movió pesa como en la web y el motor (1), y solo se no
     expect(a.define.lineas.map((l) => cambiar(l.texto).replace(/Elegiste.*/, ''))).toEqual(b.define.lineas.map((l) => l.texto.replace(/Elegiste.*/, '')));
   });
 });
+
+describe('con qué se juzgó la firmeza (CC-005)', () => {
+  const juicios = (resp: Respuestas, c: ArchivoCasos = casos, e: ArchivoEjes = ejes) =>
+    Object.fromEntries(redactarInforme(entrada(resp, {}, e, c)).firmeza.map((f) => [f.ejeId, f]));
+
+  it('sin respuestas, todos los ejes salen sin posición, en el orden del resultado y sin datos personales', () => {
+    const i = redactarInforme(entrada([]));
+    expect(i.firmeza.map((f) => f.ejeId)).toEqual(ejes.ejes.map((e) => e.id));
+    expect(i.firmeza.every((f) => f.juicio === 'sin-posicion' && f.decisiones === 0 && !f.agrupadas)).toBe(true);
+    for (const f of i.firmeza) expect(Object.keys(f).sort()).toEqual(['agrupadas', 'decisiones', 'ejeId', 'intervalo', 'juicio', 'valor']);
+  });
+
+  it('sin decisiones repetidas, valor e intervalo son los del mapa y «define» coincide con «Lo que te define»', () => {
+    const resp = [...firmeEn('D01', -1), ...firmeEn('D02', 1, 10)];
+    const e = entrada(resp);
+    const i = redactarInforme(e);
+    for (const f of i.firmeza) {
+      const p = e.resultado.ejes.find((x) => x.ejeId === f.ejeId)!;
+      expect([f.valor, f.intervalo, f.agrupadas]).toEqual([p.valor, p.intervalo, false]);
+    }
+    const definidos = i.firmeza.filter((f) => f.juicio === 'define').map((f) => `define-${f.ejeId}`);
+    expect(definidos).toEqual(i.define.lineas.filter((l) => l.id.startsWith('define-')).map((l) => l.id));
+    expect(juicios(resp).D01!.decisiones).toBe(casosDe('D01').length);
+  });
+
+  it('un eje firme que no cabe entre los tres de «Lo que te define» sale como firme-fuera', () => {
+    const resp = ['D01', 'D02', 'D03', 'D04'].flatMap((id, k) => firmeEn(id, k % 2 ? 1 : -1, k * 10));
+    const i = redactarInforme(entrada(resp));
+    const cuenta = (j: string) => i.firmeza.filter((f) => f.juicio === j).length;
+    expect(cuenta('define')).toBe(3);
+    expect(cuenta('firme-fuera')).toBe(1);
+  });
+
+  it('una decisión repetida en dos escenas: agrupada, una sola decisión y pocas-decisiones, en los dos polos', () => {
+    const repetida: ArchivoCasos = structuredClone(casos);
+    for (const c of repetida.casos) if (c.id === 'CA-001' || c.id === 'CA-002') c.decisionId = 'D01-UNA';
+    const [c1, c2] = casosDe('D01');
+    for (const signo of [1, -1] as const) {
+      const f = juicios([r(c1!.id, extremo(c1!, signo), 0), r(c2!.id, extremo(c2!, signo), 1)], repetida).D01!;
+      expect([f.agrupadas, f.decisiones, f.juicio]).toEqual([true, 1, 'pocas-decisiones']);
+      // Con el tercer caso hay dos decisiones: el juicio usa el valor y el margen agrupados.
+      const c3 = casosDe('D01')[2]!;
+      const g = juicios([r(c1!.id, extremo(c1!, signo), 0), r(c2!.id, extremo(c2!, signo), 1), r(c3.id, extremo(c3, signo), 2)], repetida).D01!;
+      expect([g.agrupadas, g.decisiones]).toEqual([true, 2]);
+      expect(Math.sign(g.valor!)).toBe(signo);
+      expect(g.intervalo).not.toBeNull();
+    }
+  });
+
+  it('intercambio de etiquetas: invertir polos y valores conserva los juicios y cambia el signo', () => {
+    const invertido: ArchivoEjes = structuredClone(ejes);
+    for (const e of invertido.ejes) e.polos = { menos2: e.polos.mas2, mas2: e.polos.menos2 };
+    const casosInv: ArchivoCasos = structuredClone(casos);
+    for (const c of casosInv.casos)
+      for (const o of c.opciones) {
+        o.valor.principal = -o.valor.principal;
+        if (o.valor.secundario) o.valor.secundario.valor = -o.valor.secundario.valor;
+      }
+    for (const resp of [[...firmeEn('D01', -1), ...firmeEn('D03', 1, 10)], registro.respuestas]) {
+      const a = redactarInforme(entrada(resp)).firmeza;
+      const b = redactarInforme(entrada(resp, {}, invertido, casosInv)).firmeza;
+      expect(b.map((f) => [f.ejeId, f.juicio, f.decisiones, f.agrupadas])).toEqual(a.map((f) => [f.ejeId, f.juicio, f.decisiones, f.agrupadas]));
+      for (const [k, f] of b.entries()) if (f.valor !== null) expect(f.valor).toBeCloseTo(-a[k]!.valor!, 10);
+    }
+  });
+});
