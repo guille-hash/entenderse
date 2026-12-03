@@ -50,7 +50,10 @@ export function numeroRomano(romano: string | undefined): number {
 /** Valor de cada candidatura en cada caso y los enunciados que lo respaldan. */
 export interface ValorRespaldado {
   valor: number;
-  /** Enunciados con posición admitida que forman el valor, ordenados. */
+  /**
+   * Una etiqueta por cada declaración que forma el valor, ordenadas: el enunciado de id menor cuya posición
+   * la cita (C-204), aunque no sea ancla de este caso. Sin citas repetidas, los enunciados que lo forman.
+   */
   respaldos: string[];
 }
 
