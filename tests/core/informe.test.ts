@@ -157,6 +157,37 @@ it('lo que la persona no movió pesa como en la web y el motor (1), y solo se no
     expect(new Set(citas.map((l) => l.texto)).size).toBe(citas.length);
   });
 
+  describe('firmeza con decisiones repetidas (C-205, revisión de firmeza de Codex)', () => {
+    // CA-002 repite la decisión de CA-001: misma pregunta y mismas opciones; solo cambia la escena.
+    const repetida: ArchivoCasos = structuredClone(casos);
+    const [c1, c2] = repetida.casos.filter((c) => c.ejeId === 'D01') as [ArchivoCasos['casos'][number], ArchivoCasos['casos'][number]];
+    c2.pregunta = c1.pregunta;
+    c2.opciones.forEach((o, k) => Object.assign(o, { texto: c1.opciones[k]!.texto, valor: structuredClone(c1.opciones[k]!.valor) }));
+    const define = (resp: Respuestas, c: ArchivoCasos) => redactarInforme(entrada(resp, {}, ejes, c)).define.lineas.map((l) => l.id);
+
+    it('repetir una sola decisión en dos escenas no da una inclinación clara; dos escenas distintas, sí', () => {
+      for (const signo of [1, -1] as const) {
+        const resp = [r('CA-001', extremo(c1, signo), 0), r('CA-002', extremo(c2, signo), 1)];
+        expect(define(resp, repetida)).not.toContain('define-D01');
+        expect(define(resp, casos)).toContain('define-D01');
+      }
+    });
+
+    it('con dos decisiones distintas del mismo lado sigue siendo firme, en los dos sentidos', () => {
+      for (const signo of [1, -1] as const) {
+        const resp = casosDe('D01').map((c, i) => r(c.id, extremo(repetida.casos.find((x) => x.id === c.id)!, signo), i));
+        expect(define(resp, repetida)).toContain('define-D01');
+      }
+    });
+
+    it('sin remuestreo, la regla agrupada también se aplica', () => {
+      const resp = [r('CA-001', extremo(c1, 1), 0), r('CA-002', extremo(c2, 1), 1)];
+      const reg = { ...registro, respuestas: resp };
+      const sinMargen = { ...entrada(resp, {}, ejes, repetida), resultado: calcular({ ejes, casos: repetida, registro: reg }, { remuestreos: 0 }) };
+      expect(redactarInforme(sinMargen).define.lineas.map((l) => l.id)).not.toContain('define-D01');
+    });
+  });
+
   it('con un solo eje firme la tercera pregunta es general', () => {
     const i = redactarInforme(entrada(firmeEn('D01', 1)));
     expect(i.preguntas.lineas.map((l) => l.id)).toEqual(['pregunta-acercarte', 'pregunta-general-1', 'pregunta-general-2']);

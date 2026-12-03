@@ -93,3 +93,55 @@ export function posiciones(
     return { ...base, informable: true, valor: mediaPonderada(lista), intervalo };
   });
 }
+
+/**
+ * Casos que repiten una misma decisión (C-205): dos hermanos del mismo eje con la misma pregunta
+ * y las mismas opciones (texto y valor, en el mismo orden). Solo cambia la escena. Devuelve, para
+ * cada caso, el id de su decisión: el menor de la pareja si la repiten y el suyo si no.
+ */
+export function decisionesDe(casos: readonly Caso[]): Map<string, string> {
+  const porId = new Map(casos.map((c) => [c.id, c]));
+  const firma = (c: Caso) => JSON.stringify([c.ejeId, c.pregunta, c.opciones.map((o) => [o.texto, o.valor])]);
+  const salida = new Map<string, string>();
+  for (const c of casos) {
+    const h = c.hermanoId ? porId.get(c.hermanoId) : undefined;
+    const repite = h !== undefined && h.hermanoId === c.id && firma(h) === firma(c);
+    salida.set(c.id, repite && h.id < c.id ? h.id : c.id);
+  }
+  return salida;
+}
+
+/**
+ * Posición de un eje contando cada decisión una vez (C-205): los aportes de los casos que repiten
+ * una decisión se promedian en uno, con el peso medio. Devuelve cuántas decisiones hay, si alguna
+ * se repetía, el valor y su intervalo (si se piden remuestreos).
+ */
+export function posicionPorDecisiones(
+  ejeId: string,
+  respuestas: readonly Respuesta[],
+  casos: ReadonlyMap<string, Caso>,
+  decisionDe: ReadonlyMap<string, string>,
+  opciones: OpcionesPosicion,
+): { decisiones: number; agrupadas: boolean; valor: number | null; intervalo: [number, number] | null } {
+  const grupos = new Map<string, Aporte[]>();
+  for (const r of respuestas) {
+    const caso = casos.get(r.casoId);
+    if (!caso) continue;
+    for (const a of aportes(r, caso)) {
+      if (a.ejeId !== ejeId) continue;
+      const d = decisionDe.get(caso.id) ?? caso.id;
+      grupos.set(d, [...(grupos.get(d) ?? []), a]);
+    }
+  }
+  const lista: Aporte[] = [...grupos.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([d, xs]) => ({ casoId: d, ejeId, valor: mediaPonderada(xs), peso: xs.reduce((s, x) => s + x.peso, 0) / xs.length }));
+  const agrupadas = [...grupos.values()].some((xs) => xs.length > 1);
+  if (lista.length === 0) return { decisiones: 0, agrupadas, valor: null, intervalo: null };
+  const intervalo =
+    opciones.remuestreos > 0
+      ? remuestrear(lista.length, (indices) => mediaPonderada(lista, indices), { ...opciones, semilla: semillaDe(opciones.semilla, ejeId), veces: opciones.remuestreos })
+      : null;
+  return { decisiones: lista.length, agrupadas, valor: mediaPonderada(lista), intervalo };
+}
+
