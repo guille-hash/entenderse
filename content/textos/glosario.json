@@ -68,7 +68,7 @@
     {
       "id": "glosario.cobertura",
       "tipo": "glosario",
-      "es": "Los casos en común con una propuesta. Si no hay al menos 3 casos en cada uno de 3 ejes, esa propuesta no recibe porcentaje y se explica qué falta.",
+      "es": "Los casos en común con una propuesta. Si no hay al menos 3 casos en cada uno de 3 ejes, cada uno respaldado por un enunciado distinto de esa propuesta con postura documentada, no recibe porcentaje y se explica qué falta.",
       "contexto": "Cobertura mínima de spec/metodo.md §3.2."
     },
     {

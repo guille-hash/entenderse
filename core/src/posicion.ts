@@ -93,3 +93,65 @@ export function posiciones(
     return { ...base, informable: true, valor: mediaPonderada(lista), intervalo };
   });
 }
+
+/**
+ * Casos que repiten una misma decisión (C-205): dos hermanos del mismo eje con la misma pregunta
+ * y las mismas opciones (texto, razón, precio y valor, en cualquier orden). Solo cambia la escena. Devuelve, para
+ * cada caso, el id de su decisión: el menor de la pareja si la repiten y el suyo si no.
+ */
+export function decisionesDe(casos: readonly Caso[]): Map<string, string> {
+  const porId = new Map(casos.map((c) => [c.id, c]));
+  // Firma canónica campo a campo: no depende del orden de las claves de los archivos ni del de las
+  // opciones (se ordenan sus tuplas serializadas, conservando las repetidas).
+  const firma = (c: Caso) =>
+    JSON.stringify([
+      c.ejeId,
+      c.pregunta,
+      c.opciones
+        .map((o) => JSON.stringify([o.texto, o.razon, o.precio, o.valor.principal, o.valor.secundario?.ejeId ?? null, o.valor.secundario?.valor ?? null, o.valor.secundario?.peso ?? null]))
+        .sort(),
+    ]);
+  const salida = new Map<string, string>();
+  for (const c of casos) {
+    const h = c.hermanoId ? porId.get(c.hermanoId) : undefined;
+    const repite = h !== undefined && h.hermanoId === c.id && firma(h) === firma(c);
+    salida.set(c.id, repite && h.id < c.id ? h.id : c.id);
+  }
+  return salida;
+}
+
+/**
+ * Posición de un eje contando cada decisión una vez (C-205): los aportes de los casos que repiten
+ * una decisión se promedian en uno, con el peso medio. Devuelve cuántas decisiones hay, si alguna
+ * se repetía, el valor y su intervalo (si se piden remuestreos y alguna se repetía; si ninguna se repite,
+ * coincide con el de `posiciones` y no se vuelve a remuestrear).
+ */
+export function posicionPorDecisiones(
+  ejeId: string,
+  respuestas: readonly Respuesta[],
+  casos: ReadonlyMap<string, Caso>,
+  decisionDe: ReadonlyMap<string, string>,
+  opciones: OpcionesPosicion,
+): { decisiones: number; agrupadas: boolean; valor: number | null; intervalo: [number, number] | null } {
+  const grupos = new Map<string, Aporte[]>();
+  for (const r of respuestas) {
+    const caso = casos.get(r.casoId);
+    if (!caso) continue;
+    for (const a of aportes(r, caso)) {
+      if (a.ejeId !== ejeId) continue;
+      const d = decisionDe.get(caso.id) ?? caso.id;
+      grupos.set(d, [...(grupos.get(d) ?? []), a]);
+    }
+  }
+  const lista: Aporte[] = [...grupos.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([d, xs]) => ({ casoId: d, ejeId, valor: mediaPonderada(xs), peso: xs.reduce((s, x) => s + x.peso, 0) / xs.length }));
+  const agrupadas = [...grupos.values()].some((xs) => xs.length > 1);
+  if (lista.length === 0) return { decisiones: 0, agrupadas, valor: null, intervalo: null };
+  const intervalo =
+    agrupadas && opciones.remuestreos > 0
+      ? remuestrear(lista.length, (indices) => mediaPonderada(lista, indices), { ...opciones, semilla: semillaDe(opciones.semilla, ejeId), veces: opciones.remuestreos })
+      : null;
+  return { decisiones: lista.length, agrupadas, valor: mediaPonderada(lista), intervalo };
+}
+

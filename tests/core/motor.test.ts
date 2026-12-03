@@ -23,7 +23,7 @@ import {
   Resultado as EsquemaResultado,
   VERSION_CONTRATO,
 } from '../../data/schemas/contrato.ts';
-import { valoresPorCaso } from '../../core/src/comparacion.ts';
+import { casosConRespaldoDistinto, comparar, respaldosPorCaso, valoresPorCaso } from '../../core/src/comparacion.ts';
 import { CANALES_DECLARADO } from '../../core/src/motor.ts';
 import { resultadoDeEjemplo } from '../../scripts/ejemplo-resultado.ts';
 
@@ -64,8 +64,13 @@ describe('motor: cálculos a mano', () => {
     const v = valoresPorCaso(casos.casos, enunciados.enunciados, posiciones.posiciones, { canales: CANALES_DECLARADO, soloValidadas: false });
     // CA-004 ancla EN004 (dirección −1) y EN005 (+1). Gamma: −1 → +1 y 2 → +2; media 1,5.
     expect(v.get('GAMMA')!.get('CA-004')).toBe(1.5);
-    // Alfa no documenta EN009: en CA-008 solo cuenta EN008 (−1 → −1). Un vacío no es un 0.
-    expect(v.get('ALFA')!.get('CA-008')).toBe(-1);
+    // Si Alfa no documentara EN009, en CA-008 solo contaría EN008 (−1 → −1). Un vacío no es un 0.
+    const sinEn009 = posiciones.posiciones.map((p) =>
+      p.candidaturaId === 'ALFA' && p.enunciadoId === 'EN009' ? { ...p, valor: null, margen: null, confianza: 'sin-evidencia' as const } : p,
+    );
+    const vacio = valoresPorCaso(casos.casos, enunciados.enunciados, sinEn009, { canales: CANALES_DECLARADO, soloValidadas: false });
+    expect(vacio.get('ALFA')!.get('CA-008')).toBe(-1);
+    expect(vacio.get('ALFA')!.get('CA-009')).toBe(-1);
     // Delta solo documenta EN001 y EN004.
     expect([...v.get('DELTA')!.keys()].sort()).toEqual(['CA-001', 'CA-004']);
   });
@@ -419,5 +424,84 @@ describe('motor: correcciones de método de la auditoría X-106 (C-210)', () => 
     }
     // Sin candidaturas (la web sin comparación), el motor sigue calculando la posición de la persona.
     expect(calcular({ ejes, casos, registro: registro(MANO) }, { remuestreos: 0 }).comparacion).toBeNull();
+  });
+});
+
+describe('motor: casos con respaldo distinto (CC-002, C-204)', () => {
+  it('con mapa de respaldos, un caso ausente no tiene respaldo; sin mapa, cada caso es el suyo (revisión de Codex del #95)', () => {
+    const persona = new Map<string, { valor: number; temaId: string; ejeId: string }>();
+    const suyos = new Map<string, number>();
+    for (const eje of ['E1', 'E2', 'E3'])
+      for (let k = 1; k <= 3; k += 1) {
+        persona.set(`${eje}-${k}`, { valor: 0.5, temaId: `T-${eje}`, ejeId: eje });
+        suyos.set(`${eje}-${k}`, 0);
+      }
+    const args = [persona, new Map([['A', suyos]]), ['A'], new Map<string, string>(), new Map<string, number>(), { semilla: 1, remuestreos: 0, nivel: 0.9 }] as const;
+    expect(comparar(...args).candidaturas[0]!.apta).toBe(true);
+    const vacio = comparar(...args, new Map([['A', new Map<string, readonly string[]>()]])).candidaturas[0]!;
+    expect(vacio.apta).toBe(false);
+    expect(vacio.ejesComparables).toBe(0);
+    expect(vacio.casosComunes).toBe(9);
+    expect(comparar(...args, new Map()).candidaturas[0]!.apta).toBe(false);
+  });
+
+  it('emparejamiento: {a,b,c},{d},{d} da dos; {a,b},{a},{c} da tres', () => {
+    expect(casosConRespaldoDistinto([['a', 'b', 'c'], ['d'], ['d']])).toBe(2);
+    expect(casosConRespaldoDistinto([['a', 'b'], ['a'], ['c']])).toBe(3);
+    expect(casosConRespaldoDistinto([])).toBe(0);
+    expect(casosConRespaldoDistinto([[], ['a']])).toBe(1);
+  });
+
+  it('el emparejamiento no depende del orden de los casos ni de los nombres de los enunciados', () => {
+    const azar = generador(7);
+    for (let k = 0; k < 300; k += 1) {
+      const casosAzar = Array.from({ length: 1 + Math.floor(azar() * 6) }, () =>
+        [...new Set(Array.from({ length: Math.floor(azar() * 4) }, () => 'e' + Math.floor(azar() * 5)))],
+      );
+      const base = casosConRespaldoDistinto(casosAzar);
+      const invertido = casosConRespaldoDistinto([...casosAzar].reverse().map((r) => [...r].reverse()));
+      const renombrado = casosConRespaldoDistinto(casosAzar.map((r) => r.map((e) => 'z' + (9 - Number(e.slice(1))))));
+      expect(invertido).toBe(base);
+      expect(renombrado).toBe(base);
+      // Nunca más casos que enunciados distintos, ni más que casos.
+      expect(base).toBeLessThanOrEqual(Math.min(casosAzar.length, new Set(casosAzar.flat()).size));
+    }
+  });
+
+  it('coincide con la búsqueda exhaustiva y cuenta {x},{x},{y},{z} como tres (revisión independiente del #95)', () => {
+    expect(casosConRespaldoDistinto([['x'], ['x'], ['y'], ['z']])).toBe(3);
+    // Fuerza bruta: el mayor número de casos con un enunciado distinto cada uno.
+    const exhaustiva = (listas: string[][], i = 0, usados = new Set<string>()): number => {
+      if (i === listas.length) return 0;
+      let mejor = exhaustiva(listas, i + 1, usados);
+      for (const e of listas[i]!) if (!usados.has(e)) mejor = Math.max(mejor, 1 + exhaustiva(listas, i + 1, new Set([...usados, e])));
+      return mejor;
+    };
+    const azar = generador(11);
+    for (let k = 0; k < 500; k += 1) {
+      const listas = Array.from({ length: 1 + Math.floor(azar() * 6) }, () =>
+        [...new Set(Array.from({ length: Math.floor(azar() * 4) }, () => 'e' + Math.floor(azar() * 5)))],
+      );
+      expect(casosConRespaldoDistinto(listas)).toBe(exhaustiva(listas));
+    }
+  });
+
+  it('respaldos: los enunciados con posición admitida que forman cada valor', () => {
+    const r = respaldosPorCaso(casos.casos, enunciados.enunciados, posiciones.posiciones, { canales: CANALES_DECLARADO, soloValidadas: false });
+    expect(r.get('BETA')!.get('CA-008')).toEqual(['EN008', 'EN009']);
+    expect(r.get('DELTA')!.get('CA-001')).toEqual(['EN001']);
+  });
+
+  it('una sola declaración no da cobertura a varias escenas: sin EN009, Alfa se queda sin porcentaje', () => {
+    // Con EN008 solo, D03 de Alfa respalda CA-007 (EN007 o EN008), CA-008 y CA-009 (EN008): dos casos distintos.
+    const sinEn009 = posiciones.posiciones.map((p) =>
+      p.candidaturaId === 'ALFA' && p.enunciadoId === 'EN009' ? { ...p, valor: null, margen: null, confianza: 'sin-evidencia' as const } : p,
+    );
+    const res = calcular({ ...entrada(registro(MANO)), candidaturas: { ...datos, posiciones: { ...posiciones, posiciones: sinEn009 } } }, { remuestreos: 0 });
+    expect(comparacionDe(res, 'ALFA')).toMatchObject({ apta: false, coincidencia: null, casosComunes: 9, ejesComparables: 2 });
+    // Las demás conservan su cobertura y su porcentaje: la regla mira a cada lista por separado (los puestos sí cambian).
+    const antes = calcular(entrada(registro(MANO)), { remuestreos: 0 });
+    for (const id of ['BETA', 'GAMMA', 'DELTA']) expect({ ...comparacionDe(res, id), puestos: null }).toEqual({ ...comparacionDe(antes, id), puestos: null });
+    expect(comparacionDe(antes, 'ALFA')).toMatchObject({ apta: true, ejesComparables: 3 });
   });
 });

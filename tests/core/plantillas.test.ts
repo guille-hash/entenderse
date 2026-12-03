@@ -93,13 +93,13 @@ describe('plantillas de la comparación a ciegas (C-206)', () => {
     expect(beta.titulo).toBe(`Propuesta ${letras.BETA}`);
     expect(beta.lineas.map((l) => l.texto)).toEqual([
       'Coincidencia con tus respuestas: 67\u00a0%, con un margen de 58\u00a0% a 79\u00a0%.',
-      'Comparada en 9\u00a0casos en común contigo, con 3\u00a0ejes que llegan al mínimo de 3\u00a0casos.',
+      'Comparada en 9\u00a0casos en común contigo, con 3\u00a0ejes que llegan al mínimo de 3\u00a0casos con enunciados distintos con postura documentada.',
     ]);
     const delta = c.tarjetas[3]!;
     expect(delta.apta).toBe(false);
     // El mínimo es de casos en cada eje: se distinguen los casos en común de los ejes que ya llegan.
     expect(delta.lineas[0]!.texto).toBe(
-      'Hay 2\u00a0casos en común. Hacen falta 3\u00a0casos en común en cada uno de al menos 3\u00a0ejes. Ejes con ese mínimo: 0 de 3.',
+      'Hay 2\u00a0casos en común. Hacen falta 3\u00a0casos en común en cada uno de al menos 3\u00a0ejes, cada caso con un enunciado distinto de la propuesta con postura documentada. Ejes con ese mínimo: 0 de 3.',
     );
     // Conserva los temas con casos documentados, sin porcentaje (spec/metodo.md §3.2).
     expect(delta.temas.map((l) => l.texto)).toEqual([`${temas.T01}: 1\u00a0caso en común.`, `${temas.T02}: 1\u00a0caso en común.`]);
@@ -269,7 +269,7 @@ describe('plantillas de la comparación a ciegas (C-206)', () => {
     const c = redactarComparacion(entrada(Resultado.parse(una)));
     expect(c.tarjetas.filter((x) => x.apta).map((x) => x.candidaturaId)).toEqual(['BETA']);
     expect(c.alcance).toBe(
-      'Hay porcentaje para 1 de 4 propuestas. Las demás van al final, sin porcentaje, porque no llegan al mínimo de casos en común. El orden y las lecturas de abajo solo tienen en cuenta las que tienen porcentaje.',
+      'Hay porcentaje para 1 de 4 propuestas. Las demás van al final, sin porcentaje, porque no llegan al mínimo de casos en común, cada uno con un enunciado distinto con postura documentada. El orden y las lecturas de abajo solo tienen en cuenta las que tienen porcentaje.',
     );
     expect(c.criterioPropio?.explicacion).toBe(textos['criterio-propio.explicacion-una']);
     expect(textoVisible(c) + c.alcance).not.toMatch(/más cercana/);
