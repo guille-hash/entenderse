@@ -25,6 +25,7 @@ export async function probarParejas(navegador, capturar = false) {
   const banco = bancoDePrueba();
   const orden = '01a2b3c4';
   const html = visorParejas(banco, orden);
+  assert.equal(visorParejas(banco, orden.toUpperCase()), html);
   const ids = texto => [...texto.matchAll(/<dt><small>(CA-\d+-\w)/g)].map(m => m[1]);
   assert.notDeepEqual(ids(visorParejas(banco, '01a2b3c5')), ids(html));
   assert.throws(() => visorParejas(banco, '../fuera'), /código de orden/);
