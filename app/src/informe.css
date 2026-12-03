@@ -13,7 +13,16 @@
 .pasaje h2 + p, .pasaje p + p, .pasaje li + li { margin-block-start: var(--espacio-3); }
 .pasaje h2 + p, .metodo-informe p, .imprimir p { font-size: 1rem; color: var(--tinta-secundaria); }
 .pasaje .afirmacion { font-weight: var(--peso-accion); }
-.pasaje p + .afirmacion { margin-block-start: var(--espacio-5); }
+.pasaje :is(p, .respaldo) + .afirmacion { margin-block-start: var(--espacio-5); }
+.pasaje > div { min-width: 0; }
+.respaldo { border: 0; margin-top: 8px; font-size: 1rem; }
+.respaldo summary { text-decoration: none; }
+.respaldo[open] summary { margin-bottom: 8px; }
+.pregunta-respaldo { text-decoration: underline; }
+.recuento-respaldo { display: inline-block; margin-inline-start: .5rem; color: var(--tinta-secundaria);
+  font: var(--tipo-dato)/1.5 var(--mono); max-width: calc(100% - .5rem); }
+.respaldo[open] { border-bottom: 1px solid var(--divisor); padding-bottom: var(--espacio-3); }
+.respaldo .valores-eje { margin-block: var(--espacio-4); }
 .cita-personal { border-inline-start: 2px solid var(--trazo); padding-inline-start: var(--espacio-3); }
 .pasaje ol { margin: 0; padding-inline-start: 1.6em; }
 .pasaje li::marker { font-family: var(--mono); font-size: .86em; }
@@ -38,7 +47,7 @@
   [data-lectura="informe"]:not([data-imprimir-palabras]) .sin-citas { display: inline; }
   body:has(.informe) { background: white; color-scheme: light; }
   body:has(.informe) .salto, #aplicacion:has(.informe) > :not(main),
-  .informe :is(.acciones, .imprimir) { display: none; }
+  .informe :is(.acciones, .imprimir, .respaldo) { display: none; }
   #aplicacion:has(.informe) { display: block; container-type: normal; min-height: 0; page: informe; }
   #aplicacion .informe {
     --papel: white; --tinta: #181818; --tinta-secundaria: #353535; --trazo: #555; --divisor: #999;

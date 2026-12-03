@@ -29,6 +29,12 @@ function leerCaso(base: Caso, eje: Eje, registro: Registro) {
 }
 type CasoLeido = ReturnType<typeof leerCaso>;
 
+function filasDelEje(eje: Eje, registro: Registro) {
+  const propios = casos.casos.filter(c => c.ejeId === eje.id);
+  const otros = casos.casos.filter(c => c.opciones.some(o => o.valor.secundario?.ejeId === eje.id));
+  return [...propios, ...otros].map(c => leerCaso(c, eje, registro));
+}
+
 function fila({ caso, respuesta, principal, origen, campos, marcadas }: CasoLeido,
   registro: Registro, ejemplo: boolean, idioma: Idioma, avisoComun: boolean) {
   if (!principal && !marcadas.length) return '';
@@ -64,9 +70,7 @@ function tramo(valor: number, punto: number) {
     </svg>`;
 }
 
-function desglose(punto: number | null, filas: CasoLeido[], invertir: boolean, idioma: Idioma) {
-  if (punto === null) return '<div data-lectura="desglose"></div>';
-  const titulo = textoEditorial('eje.desglose', idioma);
+function tablaDeAportes(punto: number, filas: CasoLeido[], invertir: boolean, idioma: Idioma, encabezados: string) {
   const peso = textoEditorial('eje.peso', idioma);
   const posicion = rotulo('posicion', idioma);
   const conPesos = filas.some(f => f.aporte && f.aporte.peso !== 1);
@@ -85,24 +89,44 @@ function desglose(punto: number | null, filas: CasoLeido[], invertir: boolean, i
       <td role="cell"><div>${marcado(porcentajes(posicion.lang, valor))}${cantidad}</div>
         ${tramo(valor, punto)}</td></tr>`;
   }).join('');
-  return `<details class="desglose-eje" data-lectura="desglose">
-    <summary id="abrir-desglose">${marcado(titulo, { porcentaje: porcentajes(titulo.lang, punto) })}</summary>
-    <p>${editorial('eje.marcas', idioma)} ${editorial(conPesos ? 'eje.pesos' : 'eje.iguales', idioma)}</p>
-    <table role="table" aria-labelledby="titulo abrir-desglose">
+  return `<p>${editorial('eje.marcas', idioma)} ${editorial(conPesos ? 'eje.pesos' : 'eje.iguales', idioma)}</p>
+    <table role="table" aria-labelledby="${encabezados}">
       <thead role="rowgroup" class="solo-lector"><tr role="row"><th role="columnheader" scope="col">${editorial('eje.marcadas', idioma)}</th>
       <th role="columnheader" scope="col">${marcado(posicion)}</th></tr></thead>
-      <tbody role="rowgroup">${respuestas}</tbody></table></details>`;
+      <tbody role="rowgroup">${respuestas}</tbody></table>`;
+}
+
+function desglose(punto: number | null, filas: CasoLeido[], invertir: boolean, idioma: Idioma) {
+  if (punto === null) return '<div data-lectura="desglose"></div>';
+  const titulo = textoEditorial('eje.desglose', idioma);
+  return `<details class="desglose-eje" data-lectura="desglose">
+    <summary id="abrir-desglose">${marcado(titulo, { porcentaje: porcentajes(titulo.lang, punto) })}</summary>
+    ${tablaDeAportes(punto, filas, invertir, idioma, 'titulo abrir-desglose')}</details>`;
+}
+
+// Reutiliza el resultado ya calculado para el informe, incluso si hay aportaciones de otros ejes.
+export function respaldoEje(lectura: ReturnType<typeof lecturasDelMapa>[number], registro: Registro, ejemplo: boolean, idioma: Idioma) {
+  if (lectura.punto === null) return '';
+  const eje = ejes.ejes.find(e => e.id === lectura.id)!;
+  const id = 'respaldo-' + eje.id;
+  const destino = (ejemplo ? 'ejemplo-' : 'mapa-') + eje.id;
+  // Un patrón SVG distinto del de la tira que sale en papel.
+  return `<details class="respaldo desglose-eje" lang="es" data-lectura="${id}">
+    <summary id="${id}"><span class="pregunta-respaldo">${editorial('informe.respaldo', idioma)}</span>
+      <span class="solo-lector" id="eje-${id}">${escapar(eje.nombre)}</span>
+      <span class="recuento-respaldo">${lectura.recuento}</span></summary>
+    ${graficoEje({ ...lectura, id }, idioma, true)}
+    ${tablaDeAportes(lectura.punto, filasDelEje(eje, registro), invertido(eje, registro), idioma, id)}
+    <a class="enlace" id="casos-${id}" href="#${destino}" aria-labelledby="casos-${id} eje-${id}">${editorial('eje.casos', idioma)}</a>
+    </details>`;
 }
 
 export function casosEje(eje: Eje, registro: Registro, ejemplo: boolean, idioma: Idioma) {
   const t = rotulosHtml(idioma);
   const lectura = lecturasDelMapa(perfil(registro), registro, idioma).find(e => e.id === eje.id)!;
-  const propios = casos.casos.filter(c => c.ejeId === eje.id);
-  const otros = casos.casos.filter(c => c.opciones.some(o => o.valor.secundario?.ejeId === eje.id));
-  const fuera = !ejemplo && !propios.some(c => revisiones.has(c.id));
-  const incluidos = [...propios, ...otros];
-  const filas = incluidos.map(c => leerCaso(c, eje, registro));
-  const avisoComun = incluidos.length > 0 && incluidos.every(pendiente);
+  const filas = filasDelEje(eje, registro);
+  const fuera = !ejemplo && !filas.some(f => f.principal && revisiones.has(f.caso.id));
+  const avisoComun = filas.length > 0 && filas.every(f => pendiente(f.caso));
   return `<main id="contenido" class="atlas detalle-eje" lang="es"><div class="limite">
     <div><a class="enlace" href="#${ejemplo ? 'ejemplo' : 'mapa'}">
       <span aria-hidden="true">←</span> ${t(ejemplo ? 'perfilEjemplo' : 'perfil')}</a>

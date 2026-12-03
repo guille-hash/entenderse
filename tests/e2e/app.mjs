@@ -22,6 +22,7 @@ import { probarParejas } from './probar-parejas.mjs';
 import { probarAlcance } from './alcance.mjs';
 import { probarImportancia, probarPesosEntrePestanas } from './importancia.mjs';
 import { probarInforme } from './informe.mjs';
+import { probarRespaldo } from './respaldo.mjs';
 import { probarGlosario } from './glosario.mjs';
 import { probarMetodo } from './metodo.mjs';
 import { probarCasosEje } from './casos-eje.mjs';
@@ -291,6 +292,7 @@ try {
       await probarComparacion(navegador, origen, tamano, tema, process.argv.includes('--capturas-comparacion'));
       await probarImportancia(navegador, origen, tamano, tema, process.argv.includes('--capturas-importancia'));
       await probarInforme(navegador, origen, tamano, tema, process.argv.includes('--capturas-informe') ? 'despues' : undefined);
+      await probarRespaldo(navegador, origen, tamano, tema, process.argv.includes('--capturas-respaldo') ? 'despues' : undefined);
       await probarGlosario(navegador, origen, tamano, tema, process.argv.includes('--capturas-glosario') ? 'despues' : undefined);
       await probarMetodo(navegador, origen, tamano, tema, process.argv.includes('--capturas-metodo') ? 'despues' : undefined);
       await probarCasosEje(navegador, origen, tamano, tema, process.argv.includes('--capturas-eje') ? 'despues' : undefined,
