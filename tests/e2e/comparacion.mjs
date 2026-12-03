@@ -244,12 +244,15 @@ export async function probarComparacion(navegador, origen, tamano, tema, captura
       const elegida = pagina.locator('input[type="radio"][value="' + id + '-' + opcion + '"]');
       await elegida.check();
       if ([2, 5, 6, 7, 8].includes(i)) await captura(id, pagina.locator('.columna-caso'));
-      await pagina.getByRole('button', {name: i === 8 ? 'Ver mi mapa' : 'Continuar', exact: true}).click();
+      await pagina.getByRole('button', {name: 'Continuar', exact: true}).click();
     }
+    await expect(pagina.locator('#titulo')).toHaveText('Lo que más te importa');
+    await pagina.getByRole('button', {name: 'Ver mi mapa'}).click();
     await pagina.getByRole('link', {name: 'Comparar mis respuestas'}).click();
     await expect(pagina.locator('.propuesta .marca-punto')).toHaveCount(3);
     await comprobarCiegas(pagina);
     const propia = await leerSesion(pagina);
+    assert.deepEqual(propia.registro.importancias, registroPrevio.registro.importancias);
     assert.equal(propia.registro.respuestas.length, 9);
     assert.deepEqual(propia.registro.ciegas, registroPrevio.registro.ciegas);
     await pagina.getByRole('button', {name: 'Ver todas las siglas'}).click();

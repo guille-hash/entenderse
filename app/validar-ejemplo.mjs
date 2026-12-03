@@ -6,7 +6,7 @@ import {
 import { comprobarIntegridad } from '../data/schemas/integridad.ts';
 import { revisarRotulos } from './revisar-rotulos.mjs';
 import { prepararRotulos } from './rotulos.ts';
-import { leerTextosSituacion } from './textos-situacion.ts';
+import { leerTextosRecorrido } from './textos-recorrido.ts';
 import terminos from '../content/terminos-vetados.json' with { type: 'json' };
 import comparacion from '../content/textos/comparacion.json' with { type: 'json' };
 import interfaz from '../content/textos/interfaz.json' with { type: 'json' };
@@ -34,7 +34,8 @@ if (referencias.length) throw new Error(referencias.join('\n'));
 const plantillas = ArchivoTextos.parse(comparacion);
 const catalogo = prepararRotulos(ArchivoTextos.parse(interfaz).textos);
 const etiquetasSituacion = situaciones.situaciones.map(s => ({ id: 'situacion.' + s.id, tipo: 'boton', es: s.texto }));
-const textosVisibles = [...textos.textos, ...plantillas.textos, ...leerTextosSituacion(), ...etiquetasSituacion];
+const etiquetasPesos = [...ejes.bloques, ...ejes.temas].map(b => ({ id: 'importancia.' + b.id, tipo: 'titulo', es: b.nombre }));
+const textosVisibles = [...textos.textos, ...plantillas.textos, ...leerTextosRecorrido(), ...etiquetasSituacion, ...etiquetasPesos];
 const problemas = revisarRotulos(ArchivoTerminosVetados.parse(terminos), casos, ejes, { textos: textosVisibles }, catalogo);
 if (problemas.length) throw new Error('Revisar los rótulos: ' + problemas.map(p => p.donde + ' (' + p.motivo + ')').join(', '));
 console.log(`Contrato ${VERSION_CONTRATO}: diez archivos de ejemplo validados y comprobación editorial de los rótulos superada.`);

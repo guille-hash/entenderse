@@ -11,9 +11,19 @@ const muestra = [
   { id: 'situacion.guardar', tipo: 'boton', es: 'Seguir con los casos' },
   { id: 'situacion.otro-lado', tipo: 'boton', es: 'Ver el caso desde el otro lado' },
   { id: 'situacion.otro-lado-explica', tipo: 'texto', es: 'Es el mismo caso, contado desde otra vida. Solo es para mirarlo: tu respuesta no cambia.' },
+  { id: 'importancia.titulo', tipo: 'titulo', es: 'Lo que más te importa' },
+  { id: 'importancia.intro-ejemplo', tipo: 'texto', es: 'Mueve la barra de cada bloque según lo que te importe. Su peso se reparte entre sus temas.' },
+  { id: 'importancia.efecto-ejemplo', tipo: 'aviso', es: 'La importancia no mueve tu posición en el mapa. Sirve para comparar tus respuestas con las propuestas.' },
+  { id: 'importancia.por-defecto', tipo: 'aviso', es: 'Todos los bloques empiezan con el mismo peso. El que no muevas se queda en ese punto de partida.' },
+  { id: 'importancia.poco', tipo: 'texto', es: 'Nada' },
+  { id: 'importancia.mucho', tipo: 'texto', es: 'Mucho' },
+  { id: 'importancia.nada-explica', tipo: 'aviso', es: 'Con «Nada», este bloque no cuenta al comparar. Si todos los bloques que entran en una comparación están en «Nada», todos sus temas cuentan igual.' },
+  { id: 'importancia.valor', tipo: 'texto', es: '{bloque}: {valor} de {maximo}' },
+  { id: 'importancia.igualar', tipo: 'boton', es: 'Dejar todos iguales' },
+  { id: 'importancia.continuar', tipo: 'boton', es: 'Ver mi mapa' },
 ] satisfies Texto[];
 
-export function leerTextosSituacion(): Texto[] {
+export function leerTextosRecorrido(): Texto[] {
   const ruta = new URL('../content/textos/recorrido.json', import.meta.url);
   if (!existsSync(ruta)) return muestra;
   const archivo: { textos: Texto[] } = JSON.parse(readFileSync(ruta, 'utf8'));
@@ -21,8 +31,8 @@ export function leerTextosSituacion(): Texto[] {
   return muestra.map(ficha => {
     const texto = porId.get(ficha.id);
     if (texto?.es) return texto;
-    // La introducción completa anuncia el caso de vivienda, ausente de este banco ficticio.
-    if (ficha.id === 'situacion.intro-ejemplo') return ficha;
+    // El pueblo no incluye vivienda, sanidad ni la selección de temas para la empatía.
+    if (ficha.id.endsWith('-ejemplo')) return ficha;
     throw new Error('Falta el texto del recorrido ' + ficha.id);
   });
 }

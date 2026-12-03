@@ -1,7 +1,7 @@
 import { planoContinuo, tiraContinua } from '../../design/sistema/componentes.mjs';
 import type { Eje, PosicionPersona, Registro, Resultado } from './contrato';
 import { ejes, ejesResumenEjemplo, invertido, perfil, plaza, respuestaDelCaso } from './datos';
-import { escapar, marcado, recuento, rotulo, rotulosHtml, type Idioma, type TextoLocalizado } from './idiomas';
+import { editorial, escapar, marcado, recuento, rotulo, rotulosHtml, type Idioma, type TextoLocalizado } from './idiomas';
 
 // Distancias desde el primer polo visible. La misma lectura alimenta la tira, la tabla y el plano.
 function leerEje(eje: Eje, posicion: PosicionPersona, registro: Registro, idioma: Idioma) {
@@ -124,6 +124,7 @@ export function mapa(registro: Registro, ejemplo: boolean, idioma: Idioma): stri
     <div class="acciones"><a class="boton" href="#${ejemplo ? 'comparacion-ejemplo' : 'comparacion'}">${t(ejemplo ? 'verComparacionEjemplo' : 'verComparacion')}</a>
       <a class="enlace" href="#inicio">${t('volverPortada')}</a>
       <a class="enlace" href="#${ejemplo ? 'tarjeta-ejemplo' : 'tarjeta'}">${t('verTarjeta')}</a>
-      ${ejemplo ? '' : `<a class="enlace" href="#caso-1">${t('revisar')}</a>`}</div>
+      ${ejemplo ? '' : `<a class="enlace" href="#importancia">${editorial('importancia.titulo', idioma)}</a>
+        <a class="enlace" href="#caso-1">${t('revisar')}</a>`}</div>
   </div></main>`;
 }

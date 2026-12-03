@@ -5,14 +5,14 @@ import {
 } from './contrato';
 import { casos, datosDelPueblo, ejes, perfil, pueblo, respuestaDelCaso } from './datos';
 import { fichaDeFuentes } from './ficha-candidatura';
-import { escapar, fecha, marcado, rotulosHtml, type Idioma } from './idiomas';
+import { editorial, escapar, fecha, marcado, rotulosHtml, type Idioma } from './idiomas';
 
-const editorial = catalogo as Parameters<typeof textosPorId>[0];
-const fichas = new Map(editorial.textos.map(f => [f.id, f]));
+const plantillas = catalogo as Parameters<typeof textosPorId>[0];
+const fichas = new Map(plantillas.textos.map(f => [f.id, f]));
 
 export function lecturasPorIdioma(resultado: Resultado, registro: Registro, idioma: Idioma) {
   const redactar = (lang: Idioma) => {
-    const textos = Object.fromEntries(Object.entries(textosPorId(editorial, lang))
+    const textos = Object.fromEntries(Object.entries(textosPorId(plantillas, lang))
       .map(([id, texto]) => [id, marcado({ texto, lang }).replace(/\{(?:valor|desde|hasta)\}/g, '<data>$&</data>')]));
     const nombre = (texto: string) => marcado({ texto, lang: 'es' });
     return redactarComparacion({
@@ -88,6 +88,7 @@ export function comparacion(registro: Registro, ejemplo: boolean, idioma: Idioma
         ${lineas(c => c.comoLeer.lineas).map(texto => `<p>${texto}</p>`).join('')}</details>
       <div class="acciones"><a class="enlace" id="volver-mapa" href="#${ejemplo ? 'ejemplo' : 'mapa'}">${t('volverMapa')}</a>
         <a class="enlace" id="abrir-postal" href="#${ejemplo ? 'tarjeta-ejemplo' : 'tarjeta'}">${t('verTarjeta')}</a>
+        ${ejemplo ? '' : `<a class="enlace" id="ajustar-pesos" href="#importancia">${editorial('importancia.titulo', idioma)}</a>`}
         ${base.sinComparacion ? '' : responder}</div>
     </div></div></main>`;
 }
