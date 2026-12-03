@@ -4,6 +4,16 @@ La interfaz de Entenderse. Es el carril de Codex (`AGENTS.md`). Consume el contr
 
 La portada y los casos usan **Una pregunta**. El mapa usa **Atlas de bolsillo**. Los tokens, las fuentes y los componentes que comparten están en el [sistema de diseño](../design/sistema/README.md).
 
+## Revisar el borrador de España sin activarlo
+
+X-234 permite leer un banco parcial antes de la puerta 3. Desde la raíz, con el commit público disponible en Git, ejecuta `node tests/e2e/ver-borrador.mjs c75b469`. Abre la ruta HTML que aparece en la terminal. Para otro borrador, usa su identificador de commit. El archivo lleva la fecha y la versión de los textos. Se puede abrir sin servidor, sin conexión y sin JavaScript. No se incluye en la web ni en Git. La web sigue usando el pueblo ficticio.
+
+El índice agrupa por eje y abre cada pareja con una pregunta de la primera escena. Si la pregunta, las opciones, sus razones, precios y valores son iguales en ambas, aparecen una sola vez. Las demás parejas dicen «Dos versiones». La marca «Exprés» pertenece a cada escena. El orden de las opciones se sortea al generar el archivo y se mantiene en las dos columnas. Con «Ver los polos asignados y los enunciados» se puede comprobar qué implica cada opción y si el enunciado respalda la condición que se pregunta. No se lee la matriz de candidaturas, no se calcula ninguna afinidad y no hay controles para responder.
+
+En el [borrador del 3 de diciembre](https://github.com/guille-hash/entenderse/tree/c75b4696d0820aa3e47102bb62bd49b8e7fe9678/content/casos/borrador) hay 30 casos y 15 parejas. Once comparten pregunta y opciones con iguales valores. Para revisar el requisito de residencia, abre CA-019 y CA-020. Para los polos de educación y los permisos por cuidar, CA-027 a CA-030. [Observaciones abiertas](../coord/revisiones/2026-12-03-pr81-lectura-codex.md).
+
+El ensayo de Playwright usa la biblioteca del ejemplo y una pareja ficticia creada a partir del caso de la plaza. Se prueba el foco al volver al índice, el cambio de tema, las variantes, la inversión del eje y una diferencia de valor con el mismo texto. Para repetir las [12 capturas](../tests/e2e/capturas/X-234/), ejecuta `npm run test:e2e:app -- --capturas-parejas` tras compilar.
+
 ## Probar la biblioteca
 
 Desde la raíz, `npm run app:build` valida los ejemplos con C-101, comprueba los rótulos con C-108 y compila en `app/dist/`. `npm run app:preview` sirve el resultado en la dirección local indicada en la terminal, con la misma política de seguridad que el archivo `_headers`.
