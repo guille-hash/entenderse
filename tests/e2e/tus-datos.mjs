@@ -154,9 +154,35 @@ export async function probarCopias(navegador, origen, tamano, tema, capturar) {
     await expect(estado).toContainText('lo que guardaste en la copia');
     assert.deepEqual((await leerSesion(p)).registro, inicial.registro);
     await probarDescargaAntigua(p, captura);
+    await probarFormatoDesconocido(p, tamano, tema);
     assert.deepEqual(await p.evaluate(() => window.infracciones), []);
     assert.deepEqual(problemas, []);
   } finally { await p.close(); }
+}
+
+async function probarFormatoDesconocido(p, tamano, tema) {
+  const original = await leerSesion(p);
+  const otra = structuredClone(original);
+  otra.registro.formatoAnterior = true;
+  const aviso = p.locator('#aviso-copia');
+  await copiar(p).focus();
+  await guardarSesionDePrueba(p, otra);
+  await p.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(aviso).toHaveText(textos.get('datos.formato-ejemplo'));
+  await expect(aviso).toBeFocused();
+  await expect(copiar(p)).toHaveCount(0);
+  await expect(p.locator('#clave-nueva')).toBeHidden();
+  await comprobarReflujo(p);
+  if (process.argv.includes('--capturas-formato')) {
+    await p.screenshot({path: join(carpeta, '..', 'X-226', `despues-${tamano}-${tema}.jpg`),
+      fullPage:true, type:'jpeg', quality:87});
+  }
+  // La lectura no elimina el campo que el esquema actual desconoce.
+  assert.deepEqual(await leerSesion(p, false), otra);
+  await guardarSesionDePrueba(p, original);
+  await p.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(copiar(p)).toBeVisible();
+  await expect(p.locator('#clave-nueva')).toBeFocused();
 }
 
 async function probarDescargaAntigua(p, captura) {

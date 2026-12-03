@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
+import { leerTextosRecorrido } from '../../app/textos-recorrido.ts';
 import { comprobarReflujo } from './accesibilidad.mjs';
 import { guardarSesionDePrueba } from './registro.mjs';
 import { leerSesion } from './tarjeta.mjs';
@@ -10,6 +11,7 @@ import { leerSesion } from './tarjeta.mjs';
 const carpeta = fileURLToPath(new URL('./capturas/X-207/', import.meta.url));
 const enlace = (p, name) => p.getByRole('link', {name, exact: true});
 const boton = (p, name) => p.getByRole('button', {name, exact: true});
+const saltos = leerTextosRecorrido().find(t => t.id === 'vacio.saltos').es;
 
 export async function probarLlegada(navegador, origen, tamano, tema, capturar) {
   const movil = tamano === 'movil';
@@ -56,7 +58,7 @@ export async function probarLlegada(navegador, origen, tamano, tema, capturar) {
     await activar(largo);
     await expect(p).toHaveURL(/#pueblo-1$/);
     await activar(boton(p, 'Saltar'));
-    await expect(estado).toContainText('solo has saltado');
+    await expect(estado).toContainText(saltos);
     await expect(seguir).toHaveAttribute('href', '#pueblo-2');
     await expect(seguir).toBeFocused();
     await expect(mapa.locator('.ejes')).not.toContainText('duda');
@@ -123,7 +125,7 @@ export async function probarLlegada(navegador, origen, tamano, tema, capturar) {
     assert.deepEqual((await leerSesion(mapa)).registro.respuestas, antigua.registro.respuestas);
     antigua.registro.respuestas[0] = {...respuestas[0], tipo: 'saltar'};
     await actualizar(mapa);
-    await expect(estado).toContainText('solo has saltado');
+    await expect(estado).toContainText(saltos);
     await expect(estado).toContainText('versión anterior');
     antigua.registro.respuestas[1] = respuestas[1];
     await actualizar(mapa);
