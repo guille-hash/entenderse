@@ -307,7 +307,8 @@ export function comparar(
     // Cobertura por eje: casos en común o, con respaldos, casos con un enunciado distinto cada uno (CC-002).
     const porEje = new Map<string, (readonly string[])[]>();
     for (const x of lista) {
-      const r = respaldos?.get(id)?.get(x.casoId) ?? [x.casoId];
+      // Sin mapa, cada caso es su propio respaldo; con mapa, un caso ausente no tiene respaldo.
+      const r = respaldos ? (respaldos.get(id)?.get(x.casoId) ?? []) : [x.casoId];
       porEje.set(x.ejeId, [...(porEje.get(x.ejeId) ?? []), r]);
     }
     const ejesComparables = [...porEje.values()].filter((r) => casosConRespaldoDistinto(r) >= MINIMO_CASOS_POR_EJE).length;

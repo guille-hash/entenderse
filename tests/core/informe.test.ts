@@ -180,6 +180,17 @@ it('lo que la persona no movió pesa como en la web y el motor (1), y solo se no
       }
     });
 
+    it('reordenar las opciones de un hermano en el archivo no convierte la decisión repetida en dos (revisión de Codex del #95)', () => {
+      for (const signo of [1, -1] as const) {
+        // Primero se eligen las respuestas por ID; después se invierte el orden de las opciones del segundo hermano.
+        const resp = [r('CA-001', extremo(c1, signo), 0), r('CA-002', extremo(c2, signo), 1)];
+        const invertida: ArchivoCasos = structuredClone(repetida);
+        const segundo = invertida.casos.find((c) => c.id === c2.id)!;
+        segundo.opciones = [...segundo.opciones].reverse();
+        expect(define(resp, invertida)).not.toContain('define-D01');
+      }
+    });
+
     it('sin remuestreo, la regla agrupada también se aplica', () => {
       const resp = [r('CA-001', extremo(c1, 1), 0), r('CA-002', extremo(c2, 1), 1)];
       const reg = { ...registro, respuestas: resp };

@@ -96,17 +96,20 @@ export function posiciones(
 
 /**
  * Casos que repiten una misma decisión (C-205): dos hermanos del mismo eje con la misma pregunta
- * y las mismas opciones (texto, razón, precio y valor, en el mismo orden). Solo cambia la escena. Devuelve, para
+ * y las mismas opciones (texto, razón, precio y valor, en cualquier orden). Solo cambia la escena. Devuelve, para
  * cada caso, el id de su decisión: el menor de la pareja si la repiten y el suyo si no.
  */
 export function decisionesDe(casos: readonly Caso[]): Map<string, string> {
   const porId = new Map(casos.map((c) => [c.id, c]));
-  // Firma canónica campo a campo: no depende del orden de las claves de los archivos.
+  // Firma canónica campo a campo: no depende del orden de las claves de los archivos ni del de las
+  // opciones (se ordenan sus tuplas serializadas, conservando las repetidas).
   const firma = (c: Caso) =>
     JSON.stringify([
       c.ejeId,
       c.pregunta,
-      c.opciones.map((o) => [o.texto, o.razon, o.precio, o.valor.principal, o.valor.secundario?.ejeId ?? null, o.valor.secundario?.valor ?? null, o.valor.secundario?.peso ?? null]),
+      c.opciones
+        .map((o) => JSON.stringify([o.texto, o.razon, o.precio, o.valor.principal, o.valor.secundario?.ejeId ?? null, o.valor.secundario?.valor ?? null, o.valor.secundario?.peso ?? null]))
+        .sort(),
     ]);
   const salida = new Map<string, string>();
   for (const c of casos) {
@@ -120,7 +123,8 @@ export function decisionesDe(casos: readonly Caso[]): Map<string, string> {
 /**
  * Posición de un eje contando cada decisión una vez (C-205): los aportes de los casos que repiten
  * una decisión se promedian en uno, con el peso medio. Devuelve cuántas decisiones hay, si alguna
- * se repetía, el valor y su intervalo (si se piden remuestreos).
+ * se repetía, el valor y su intervalo (si se piden remuestreos y alguna se repetía; si ninguna se repite,
+ * coincide con el de `posiciones` y no se vuelve a remuestrear).
  */
 export function posicionPorDecisiones(
   ejeId: string,
@@ -145,7 +149,7 @@ export function posicionPorDecisiones(
   const agrupadas = [...grupos.values()].some((xs) => xs.length > 1);
   if (lista.length === 0) return { decisiones: 0, agrupadas, valor: null, intervalo: null };
   const intervalo =
-    opciones.remuestreos > 0
+    agrupadas && opciones.remuestreos > 0
       ? remuestrear(lista.length, (indices) => mediaPonderada(lista, indices), { ...opciones, semilla: semillaDe(opciones.semilla, ejeId), veces: opciones.remuestreos })
       : null;
   return { decisiones: lista.length, agrupadas, valor: mediaPonderada(lista), intervalo };
