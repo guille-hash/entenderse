@@ -68,3 +68,18 @@ Las 35 cargas quedan por debajo de dos segundos. Hay menos margen que en el prim
 | Abrir la comparación desde el informe | 1692 ms | 1707 ms | 1723 ms |
 
 En [la consulta del método](../../tests/e2e/metodo.mjs) se usaron teclado y tacto, los 25 pares y sus márgenes, entrada directa y consulta sin red desde el mapa o sobre un borrador. La tabla con letra doble a 320 px ya conserva sus títulos y valores. [Capturas](../../app/README.md#probar-cómo-se-calcula-el-mapa). [La prueba entre pestañas](../../tests/e2e/banco-local.mjs) verifica el foco cuando falla un borrado, el aviso al entrar, el reflujo y la descarga limitada a la pestaña. Los tiempos son del pueblo con red simulada desde el servidor local. Faltan la versión de España, un dispositivo físico, el alojamiento y lectores de pantalla.
+
+## Leer el paso actual con alto contraste
+
+En Chrome con los colores forzados del sistema, las nueve marcas se veían vacías. Al simular 60 pasos en una ventana de 320 px, las marcas medían 2 px. Los bordes ocupaban toda la anchura y parecían llenas. El texto «Caso 4 de 9» seguía siendo legible.
+
+Ahora el trazo usa el color de texto del sistema al forzar los colores. A partir de once pasos la barra tiene un solo contorno. El relleno representa el número del caso abierto, incluidos los anteriores aunque se hayan saltado. La descripción accesible de la pregunta mantiene el número de caso y la escena.
+
+La [prueba](../../tests/e2e/progreso.mjs) comprueba 4 de 9 en el pueblo y simula únicamente el indicador para 1 de 20, 16 de 32, 30 de 60 y 59 de 60. En los dos temas, a 320 y 1366 px, con y sin colores forzados, a tamaño normal y con la letra al doble, pasan las 80 combinaciones. Contraste de al menos 3 a 1 y error inferior a medio punto porcentual en la longitud de la barra continua. Tras compilar, `npm run test:e2e:app -- --capturas-progreso` regenera las ocho capturas posteriores.
+
+| Vista | 4 de 9 con colores forzados | 30 de 60 simulados |
+| --- | --- | --- |
+| Móvil · claro | [Antes](../../tests/e2e/capturas/X-303/antes-paso-9-movil-claro.png) · [Después](../../tests/e2e/capturas/X-303/despues-paso-9-movil-claro.png) | [Antes](../../tests/e2e/capturas/X-303/antes-paso-60-movil-claro.png) · [Después](../../tests/e2e/capturas/X-303/despues-paso-60-movil-claro.png) |
+| Móvil · oscuro | [Antes](../../tests/e2e/capturas/X-303/antes-paso-9-movil-oscuro.png) · [Después](../../tests/e2e/capturas/X-303/despues-paso-9-movil-oscuro.png) | [Antes](../../tests/e2e/capturas/X-303/antes-paso-60-movil-oscuro.png) · [Después](../../tests/e2e/capturas/X-303/despues-paso-60-movil-oscuro.png) |
+| Escritorio · claro | [Antes](../../tests/e2e/capturas/X-303/antes-paso-9-escritorio-claro.png) · [Después](../../tests/e2e/capturas/X-303/despues-paso-9-escritorio-claro.png) | [Antes](../../tests/e2e/capturas/X-303/antes-paso-60-escritorio-claro.png) · [Después](../../tests/e2e/capturas/X-303/despues-paso-60-escritorio-claro.png) |
+| Escritorio · oscuro | [Antes](../../tests/e2e/capturas/X-303/antes-paso-9-escritorio-oscuro.png) · [Después](../../tests/e2e/capturas/X-303/despues-paso-9-escritorio-oscuro.png) | [Antes](../../tests/e2e/capturas/X-303/antes-paso-60-escritorio-oscuro.png) · [Después](../../tests/e2e/capturas/X-303/despues-paso-60-escritorio-oscuro.png) |
