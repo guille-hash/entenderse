@@ -291,6 +291,7 @@ try {
       await probarMetodo(navegador, origen, tamano, tema, process.argv.includes('--capturas-metodo') ? 'despues' : undefined);
       await probarCasosEje(navegador, origen, tamano, tema, process.argv.includes('--capturas-eje') ? 'despues' : undefined);
       await probarCobertura(navegador, origen, tamano, tema, process.argv.includes('--capturas-cobertura') ? 'despues'
+        : process.argv.includes('--capturas-catalogo') ? 'catalogo'
         : process.argv.includes('--capturas-opciones') ? 'opciones' : undefined);
       await probarCopias(navegador, origen, tamano, tema, process.argv.includes('--capturas-datos'));
       await probarBancoLocal(navegador, origen, tamano, tema, process.argv.includes('--capturas-banco'));

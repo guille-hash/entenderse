@@ -429,14 +429,14 @@ Las cuatro listas reveladas conservan el orden y los márgenes que tenían a cie
 
 ### Por qué falta un porcentaje
 
-Responde los ocho primeros casos del pueblo y marca **No lo tengo claro** en el noveno. En la comparación, **Mis respuestas por eje** permite abrir Jardines y encontrar esa duda. Al guardar, saltar o volver sin guardar, el foco vuelve al caso. La duda se puede conservar.
+Responde los ocho primeros casos del pueblo y marca **No lo tengo claro** en el noveno. En la comparación, **Tus respuestas por eje** permite abrir Jardines y encontrar esa duda. Al guardar, saltar o volver sin guardar, el foco vuelve al caso. La duda se puede conservar.
 
 Con ocho opciones elegidas no aparece ningún porcentaje. Si eliges una en los nueve casos, tres de las cuatro propuestas del pueblo llegan al mínimo. A la cuarta le faltan posiciones documentadas. Si ninguna pudiese llegar, la web ofrecería volver al mapa. El anexo del informe da las mismas razones sin revelar siglas.
 
 | Vista | Antes | Después |
 | --- | --- | --- |
 | Comparación | [Promesa de porcentaje](../tests/e2e/capturas/X-228/antes-aviso-escritorio-oscuro.jpg) | [Límite y revisión por eje](../tests/e2e/capturas/X-228/despues-por-eje-escritorio-oscuro.jpg) |
-| Propuesta sin porcentaje | [Dos casos en común](../tests/e2e/capturas/X-228/antes-sin-fuentes-movil-claro.jpg) | [Faltan posiciones](../tests/e2e/capturas/X-228/despues-sin-fuentes-movil-claro.jpg) · [Faltan respuestas](../tests/e2e/capturas/X-228/despues-sin-respuestas-movil-claro.jpg) |
+| Propuesta sin porcentaje | [Dos casos en común](../tests/e2e/capturas/X-228/antes-sin-fuentes-movil-claro.jpg) | [Faltan posiciones](../tests/e2e/capturas/X-228/catalogo-sin-fuentes-movil-claro.jpg) · [Faltan opciones elegidas](../tests/e2e/capturas/X-228/catalogo-sin-respuestas-movil-claro.jpg) |
 | Vuelta con teclado | [Título del eje](../tests/e2e/capturas/X-228/antes-regreso-foco-movil-claro.jpg) | [Caso revisado](../tests/e2e/capturas/X-228/despues-foco-movil-claro.jpg) |
 | Informe de ejemplo | [Entradilla](../tests/e2e/capturas/X-228/antes-regreso-informe-movil-oscuro.jpg) | [Alcance del informe](../tests/e2e/capturas/X-228/despues-informe-movil-oscuro.jpg) |
 
@@ -444,7 +444,7 @@ La web consulta el máximo una vez a `calcular`, con las mismas fuentes que la c
 
 Estos límites corresponden al [pueblo inventado](../data/ejemplo/posiciones.json) con el método actual. Al incorporar otro banco, una regla sobre posturas distintas o un filtro de validación, el ensayo deberá usar el mismo recorrido y las mismas reglas que la comparación personal. [Revisión de la cobertura en España](../coord/revisiones/2026-12-03-ampliacion-expres-codex.md)
 
-`npm run test:e2e:app -- --capturas-cobertura` reproduce las [vistas actuales de X-228](../tests/e2e/capturas/X-228/). Las [pruebas con fuentes incompletas](cobertura.test.mjs) intercambian las etiquetas, invierten los signos y apartan votos y posiciones rechazadas. [Prueba de teclado e impresión](../tests/e2e/cobertura.mjs).
+La pantalla y el anexo usan los [moldes de comparación](../content/textos/comparacion.json). La compilación exige los diez rótulos de cobertura y la introducción del informe de ejemplo del [catálogo editorial](../content/textos/recorrido.json). Tras compilar, `npm run test:e2e:app -- --capturas-catalogo` reproduce las [ocho tarjetas con los textos de C-208](../tests/e2e/capturas/X-228/). Las [pruebas con fuentes incompletas](cobertura.test.mjs) intercambian etiquetas, invierten los signos y apartan votos y posiciones rechazadas. [Prueba de teclado e impresión](../tests/e2e/cobertura.mjs).
 
 ### Letra de una propuesta nueva
 

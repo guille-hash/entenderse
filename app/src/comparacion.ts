@@ -6,18 +6,9 @@ import {
 import { casos, datosDelPueblo, ejes, pendientesPueblo, perfil, propuestasConCobertura, pueblo, respuestaDelCaso } from './datos';
 import { fichaDeFuentes } from './ficha-candidatura';
 import { enlaceGlosario } from './glosario';
-import { editorial, escapar, fecha, fichaEditorial, marcado, rotulosHtml, type Idioma } from './idiomas';
+import { editorial, escapar, fecha, marcado, rotulosHtml, type Idioma } from './idiomas';
 
-// Mientras C-206 diga «todavía», los dos moldes de recuento evitan prometer un porcentaje.
-// El motor sigue poniendo cifras, unidades y temas en el idioma de la frase.
-const moldes = new Map([
-  ['comparacion.no-apta', 'cobertura.actual'],
-  ['comparacion.tema-sin-porcentaje', 'cobertura.tema'],
-]);
-const plantillas = { ...catalogo, textos: catalogo.textos.map(f => {
-  const propuesta = moldes.get(f.id);
-  return propuesta ? { ...fichaEditorial(propuesta), id: f.id } : f;
-}) } as Parameters<typeof textosPorId>[0];
+const plantillas = catalogo as Parameters<typeof textosPorId>[0];
 const fichas = new Map(plantillas.textos.map(f => [f.id, f]));
 let posiblesDelPueblo: ReadonlySet<string> | undefined;
 

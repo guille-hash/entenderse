@@ -258,6 +258,9 @@ async function probarCopia(navegador, origen, catalogo) {
     // Falta «unidad.ejes» en el catálogo parcial. La frase de cobertura completa se lee en castellano.
     await expect(primera.locator('p > [lang="es"]').last()).toContainText('Comparada en 9 casos');
     await expect(primera.locator('li [lang="eu"] [lang="es"]').first()).toHaveText('Biblioteca');
+    const sinPorcentaje = pagina.locator('.propuesta').last();
+    await expect(sinPorcentaje.locator('li [lang="eu"]').first()).toContainText('kasu');
+    await expect(sinPorcentaje).toContainText('Ejes con ese mínimo: 0 de 3.');
     await comprobarReflujo(pagina);
     await primera.locator('button').click();
     await primera.locator('summary').press('Enter');
@@ -336,6 +339,7 @@ export async function probarCatalogoParcial(navegador) {
     const configFile = join(copia, 'app', 'vite.config.mjs');
     const traducciones = { 'comparacion.propuesta': '{letra} < & >', 'comparacion.coincidencia': '{valor} ({desde} – {hasta})',
       'comparacion.cobertura': '{casos} / {ejes} / {minimoCasos}', 'comparacion.tema': '{tema}, {valor} ({casos})',
+      'comparacion.tema-sin-porcentaje': '{tema} / {casos}',
       'unidad.caso': 'kasu', 'unidad.casos': 'kasu' };
     const parciales = textosComparacion.textos.map(f => ({...f, eu: traducciones[f.id]}));
     const rutaTextos = join(carpetaTextos, 'comparacion.json');
