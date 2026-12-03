@@ -92,6 +92,7 @@ export function actualizarLecturas(raiz: HTMLElement, html: string) {
   plantilla.innerHTML = html;
   for (const nueva of plantilla.content.querySelectorAll<HTMLElement>('[data-lectura]')) {
     const anterior = raiz.querySelector<HTMLElement>(`[data-lectura="${nueva.dataset.lectura}"]`);
+    if (anterior instanceof HTMLDetailsElement && nueva instanceof HTMLDetailsElement) nueva.open = anterior.open;
     if (!anterior || anterior.isEqualNode(nueva)) continue;
     if (anterior instanceof HTMLAnchorElement && nueva instanceof HTMLAnchorElement) {
       for (const atributo of ['href', 'aria-labelledby', 'aria-describedby']) {

@@ -55,6 +55,18 @@ Los enlaces identifican el eje o el número del caso. El orden del recorrido y e
 
 Para repetir la prueba tras compilar, ejecuta `npm run test:e2e:app -- --capturas-eje`. Sin la opción de capturas se prueban las dos orientaciones de Jardines. [Datos ficticios](../data/ejemplo/casos.json) y [prueba de X-227](../tests/e2e/casos-eje.mjs). Los rótulos `eje.*` son propuestas para el catálogo de Claude.
 
+### De dónde sale el punto
+
+Abre **Ver un mapa de ejemplo → Horarios → Ver casos → ¿De dónde sale el 50 %?**. La raya sitúa cada respuesta en la escala del eje. El punto marca su media. En el ejemplo son 25 %, 50 % y 75 %. La segunda fila reúne dos opciones de un mismo caso y cuenta una sola vez.
+
+En el otro ejemplo, con Jardines orientado hacia Prado silvestre, la respuesta propia vale 100 % y pesa 1. La del festival vale 25 % y pesa 0,25. Solo una de sus dos opciones cuenta en Jardines, con la mitad del peso que tendría sola. La media del motor es `(100 + 25 × 0,25) / 1,25 = 85 %`. Al invertir los polos se lee 15 %. El margen sigue en la tira principal.
+
+La tabla se abre solo si hay punto. Si coinciden los textos de las opciones, identifica cada respuesta por su escena. Omite las palabras libres, las dudas, los saltos y las respuestas de otra versión. Consultarla funciona sin conexión y conserva el registro. Al cambiar otra pestaña las respuestas, la tabla se actualiza. Si desaparece el punto, desaparecen también los valores de la tabla.
+
+[Antes en móvil](../tests/e2e/capturas/X-233/antes-iguales-movil-claro.jpg) · [Horarios en móvil](../tests/e2e/capturas/X-233/despues-iguales-movil-claro.jpg) · [Jardines en móvil](../tests/e2e/capturas/X-233/despues-pesos-movil-claro.jpg) · [Jardines invertido en escritorio](../tests/e2e/capturas/X-233/despues-pesos-escritorio-oscuro.jpg) · [Todas las capturas](../tests/e2e/capturas/X-233/)
+
+Después de compilar, `npm run test:e2e:app -- --capturas-desglose` repite las [pruebas](../tests/e2e/casos-eje.mjs) y genera las imágenes actuales. [CC-003](../coord/CAMBIOS-CONTRATO.md#cc-003--consultar-qué-aporta-una-respuesta-al-punto-del-mapa) propone hacer pública la función del motor que ya usa el adaptador.
+
 ### Consultar el glosario sin interrumpir el recorrido
 
 En el mapa, toca **Posición** o **Margen de incertidumbre**. En la comparación, abre **¿Cuándo se muestra un porcentaje?** y en la ficha, **¿Qué significa «pendiente de validación»?**. La explicación aparece en primer lugar. Puedes abrir otras a la vez. Con **Cerrar** o Escape vuelves al enlace desde el que preguntaste. El pie del recorrido da acceso a las 16 palabras, también mientras escribes una respuesta.
@@ -458,6 +470,17 @@ La web consulta el máximo una vez a `calcular`, con las mismas fuentes que la c
 Estos límites corresponden al [pueblo inventado](../data/ejemplo/posiciones.json) con el método actual. Al incorporar otro banco, una regla sobre posturas distintas o un filtro de validación, el ensayo deberá usar el mismo recorrido y las mismas reglas que la comparación personal. [Revisión de la cobertura en España](../coord/revisiones/2026-12-03-ampliacion-expres-codex.md)
 
 La pantalla y el anexo usan los [moldes de comparación](../content/textos/comparacion.json). La compilación exige los diez rótulos de cobertura y la introducción del informe de ejemplo del [catálogo editorial](../content/textos/recorrido.json). Tras compilar, `npm run test:e2e:app -- --capturas-catalogo` reproduce las [ocho tarjetas con los textos de C-208](../tests/e2e/capturas/X-228/). Las [pruebas con fuentes incompletas](cobertura.test.mjs) intercambian etiquetas, invierten los signos y apartan votos y posiciones rechazadas. [Prueba de teclado e impresión](../tests/e2e/cobertura.mjs).
+
+### Cuántas propuestas entran en la comparación
+
+En el ejemplo, **3 de 4** propuestas tienen porcentaje. El texto que explica a cuáles se refieren el orden, las diferencias y los puentes sale de `redactarComparacion`. Se lee antes de las tarjetas, también al imprimir. Si solo hay una propuesta con porcentaje, se pueden mostrar las diferencias con ella. No se la presenta como la más cercana. Si ninguna llega al mínimo, siguen apareciendo los motivos y el acceso a los casos. Con todas las propuestas comparables se omite el aviso de cobertura parcial.
+
+| Ejemplo | Antes | Ahora | Impresión |
+| --- | --- | --- | --- |
+| Tres de cuatro con empate | [Móvil](../tests/e2e/capturas/X-232/antes-varias-movil-oscuro.jpg) | [Móvil](../tests/e2e/capturas/X-232/despues-varias-movil-oscuro.jpg) · [Escritorio](../tests/e2e/capturas/X-232/despues-varias-escritorio-claro.jpg) | [Tarjetas](../tests/e2e/capturas/X-232/papel-3-3.png) · [Lecturas](../tests/e2e/capturas/X-232/papel-3-4.png) |
+| Una de cuatro | [Criterio propio](../tests/e2e/capturas/X-232/antes-criterio-movil-claro.jpg) | [Criterio propio](../tests/e2e/capturas/X-232/despues-criterio-movil-claro.jpg) · [Escritorio](../tests/e2e/capturas/X-232/despues-una-escritorio-oscuro.jpg) | [Tarjetas](../tests/e2e/capturas/X-232/papel-1-3.png) · [Lecturas](../tests/e2e/capturas/X-232/papel-1-4.png) |
+
+Tras compilar, ejecuta `npm run test:e2e:app -- --capturas-alcance`. Para probar uno y cuatro porcentajes, [Playwright](../tests/e2e/alcance.mjs) compila dos variantes temporales con posiciones ficticias. Comprueba un catálogo con solo el texto singular traducido, la impresión tras revelar las siglas y el registro antes y después. La [comparación personal](../tests/e2e/cobertura.mjs) pasa de cero a tres porcentajes sin recargar. El catálogo de C-208 aporta también los 17 textos del método y los dos avisos sobre la copia temporal y el banco. Si falta cualquiera, la compilación se detiene.
 
 ### Letra de una propuesta nueva
 

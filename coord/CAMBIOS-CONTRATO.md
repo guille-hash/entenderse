@@ -16,6 +16,15 @@ El contrato es `data/schemas/` más la API pública de `core/` (lo que exporta `
 
 ## Propuestas
 
+### CC-003 · Consultar qué aporta una respuesta al punto del mapa
+
+- **Fecha y autor.** 3-dic-2026, Codex (X-233).
+- **Qué cambia.** Propongo exportar `aportes` desde `core/src/index.ts`. Es la misma función que usa `posiciones`. Se consulta solo con una respuesta vigente y su caso de la misma versión.
+- **Por qué.** El desglose de un eje necesita el valor y el peso que recibe cada caso, también cuando dos opciones cuentan como una sola respuesta. Así la interfaz evita repetir el cálculo.
+- **A qué afecta.** Solo a las exportaciones. Se conservan el formato del registro, el resultado, el mínimo y la comparación. La tabla se ofrece si el motor informa la posición del eje.
+- **Ejemplo.** Con CA-006-b y CA-006-d en una respuesta libre, Jardines recibe un valor de −1 con peso 0,25. Con solo CA-006-b recibe el mismo valor con peso 0,5.
+- **Estado.** Propuesto. El adaptador de la web reexporta temporalmente la función de `core/src/posicion.ts`. Retirar esa línea al entrar en la API pública.
+
 ### CC-001 · Aptitud de un enunciado para proyectar posturas en un eje
 
 - **Fecha y autor.** 2-dic-2026, Codex (X-106).

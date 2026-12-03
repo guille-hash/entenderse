@@ -5,9 +5,13 @@ import { casos, ejes, ejesResumenEjemplo, hayRespuestasAntiguas, invertido, pend
 import { editorial, escapar, marcado, recuento, rotulo, rotulosHtml, type Idioma, type TextoLocalizado } from './idiomas';
 
 // Distancias desde el primer polo visible. La misma lectura alimenta la tira, la tabla y el plano.
+export function distanciaDelPolo(valor: number, invertir: boolean) {
+  return (2 + (invertir ? -valor : valor)) / 4;
+}
+
 function leerEje(eje: Eje, posicion: PosicionPersona, registro: Registro, idioma: Idioma) {
   const invertir = invertido(eje, registro);
-  const distancia = (valor: number) => (2 + (invertir ? -valor : valor)) / 4;
+  const distancia = (valor: number) => distanciaDelPolo(valor, invertir);
   const primero = eje.polos[invertir ? 'mas2' : 'menos2'].etiqueta;
   const segundo = eje.polos[invertir ? 'menos2' : 'mas2'].etiqueta;
   const punto = posicion.informable && posicion.valor !== null ? distancia(posicion.valor) : null;

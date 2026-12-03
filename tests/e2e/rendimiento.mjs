@@ -15,6 +15,10 @@ const tareas = {
     await p.locator('#abrir-CA-009').tap();
     await expect(p.getByRole('radio').first()).toBeVisible();
   },
+  'ejemplo-D01': async p => {
+    await p.locator('#abrir-desglose').tap();
+    await expect(p.getByRole('cell').first()).toBeVisible();
+  },
   glosario: async p => {
     await p.locator('summary').first().tap();
     await expect(p.locator('#def-caso')).toBeVisible();
