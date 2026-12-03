@@ -38,7 +38,8 @@ export {
   type Canal,
 } from './comparacion.ts';
 // CC-003: qué aporta una respuesta vigente a cada eje (valor y peso), la misma función que usa la posición.
-export { MINIMO_RESPUESTAS_EJE, aportes, type Aporte } from './posicion.ts';
+// CC-005: qué casos cuentan como una misma decisión (C-205 y CC-004), la regla que usa el informe; para que el visor agrupe igual.
+export { MINIMO_RESPUESTAS_EJE, aportes, decisionesDe, type Aporte } from './posicion.ts';
 export {
   asignarLetras,
   causaDelEmpate,

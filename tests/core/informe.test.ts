@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { calcular, redactarInforme, TEXTOS_INFORME, textosPorId, type EntradaInforme, type InformeRedactado } from '../../core/src/index.ts';
+import { calcular, decisionesDe as decisionesPublicas, redactarInforme, TEXTOS_INFORME, textosPorId, type EntradaInforme, type InformeRedactado } from '../../core/src/index.ts';
 import { decisionesDe, posicionPorDecisiones } from '../../core/src/posicion.ts';
 import { ArchivoCasos, ArchivoEjes, ArchivoTextos, Registro } from '../../data/schemas/contrato.ts';
 import { comprobarIntegridad } from '../../data/schemas/integridad.ts';
@@ -288,6 +288,10 @@ it('lo que la persona no movió pesa como en la web y el motor (1), y solo se no
 describe('con qué se juzgó la firmeza (CC-005)', () => {
   const juicios = (resp: Respuestas, c: ArchivoCasos = casos, e: ArchivoEjes = ejes) =>
     Object.fromEntries(redactarInforme(entrada(resp, {}, e, c)).firmeza.map((f) => [f.ejeId, f]));
+
+  it('la API pública expone la misma regla de decisiones que usa el informe', () => {
+    expect(decisionesPublicas).toBe(decisionesDe);
+  });
 
   it('sin respuestas, todos los ejes salen sin posición, en el orden del resultado y sin datos personales', () => {
     const i = redactarInforme(entrada([]));
