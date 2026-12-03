@@ -1,5 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { ArchivoCasos, ArchivoEjes, ArchivoEnunciados, ArchivoSituaciones } from '../../data/schemas/contrato.ts';
+import { z } from 'zod';
+import { ArchivoCasos, ArchivoEjes, ArchivoEnunciados, ArchivoSituaciones, Caso } from '../../data/schemas/contrato.ts';
+
+// Solo para leer el borrador mientras CC-004 está en revisión. Retirar al integrar el #97.
+// safeExtend conserva las comprobaciones del caso, también las de las variantes.
+export const archivoDelVisor = 'decisionId' in Caso.shape ? ArchivoCasos : ArchivoCasos.safeExtend({
+  casos: Caso.safeExtend({decisionId: z.string().regex(/^[A-Z0-9][A-Z0-9-]{0,39}$/).optional()}).array(),
+});
 
 // Solo datos públicos del mismo commit. Nunca se lee el registro ni la matriz de candidaturas.
 export function leerBorrador(revision) {
@@ -9,7 +16,7 @@ export function leerBorrador(revision) {
   const json = ruta => JSON.parse(git('show', sha + ':' + ruta));
   const archivos = git('ls-tree', '-r', '--name-only', sha, 'content/casos/borrador').split(/\r?\n/)
     .filter(f => /^content\/casos\/borrador\/ola1-D\d\d\.json$/.test(f));
-  const casos = archivos.flatMap(f => ArchivoCasos.parse(json(f)).casos);
+  const casos = archivos.flatMap(f => archivoDelVisor.parse(json(f)).casos);
   if (!casos.length) throw new Error('No hay casos en borrador.');
   const {ejes, temas} = ArchivoEjes.parse(json('data/ejes.json'));
   const {enunciados} = ArchivoEnunciados.parse(json('data/enunciados.json'));
