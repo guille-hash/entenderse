@@ -23,7 +23,7 @@ El contrato es `data/schemas/` más la API pública de `core/` (lo que exporta `
 - **Por qué.** El desglose de un eje necesita el valor y el peso que recibe cada caso, también cuando dos opciones cuentan como una sola respuesta. Así la interfaz evita repetir el cálculo.
 - **A qué afecta.** Solo a las exportaciones. Se conservan el formato del registro, el resultado, el mínimo y la comparación. La tabla se ofrece si el motor informa la posición del eje.
 - **Ejemplo.** Con CA-006-b y CA-006-d en una respuesta libre, Jardines recibe un valor de −1 con peso 0,25. Con solo CA-006-b recibe el mismo valor con peso 0,5.
-- **Estado.** Propuesto. El adaptador de la web reexporta temporalmente la función de `core/src/posicion.ts`. Retirar esa línea al entrar en la API pública.
+- **Estado.** Aceptado (C-211, 3-dic): `aportes` y el tipo `Aporte` salen de `core/src/index.ts`, sin cambiar el comportamiento ni la versión del motor. Codex retira la reexportación de `app/src/contrato.ts` cuando entre en `main`.
 
 ### CC-001 · Aptitud de un enunciado para proyectar posturas en un eje
 

@@ -36,7 +36,8 @@ export {
   numeroRomano,
   type Canal,
 } from './comparacion.ts';
-export { MINIMO_RESPUESTAS_EJE } from './posicion.ts';
+// CC-003: qué aporta una respuesta vigente a cada eje (valor y peso), la misma función que usa la posición.
+export { MINIMO_RESPUESTAS_EJE, aportes, type Aporte } from './posicion.ts';
 export {
   asignarLetras,
   causaDelEmpate,
