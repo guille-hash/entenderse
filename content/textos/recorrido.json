@@ -1,7 +1,7 @@
 {
   "meta": {
     "tipo": "textos",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "contrato": "0.3.0",
     "fecha": "2026-12-03",
     "generadoPor": "C-208 partes 3 y 5: textos del recorrido de Claude (la 5, con la propuesta de Codex en el #66); borrador pendiente de revisión humana y, los de datos, de la puerta legal (D-021)",
@@ -52,7 +52,56 @@
     {
       "id": "llegada.saber-mas",
       "tipo": "boton",
-      "es": "Cómo se hace"
+      "es": "Qué es y qué no es"
+    },
+    {
+      "id": "llegada.intro-ejemplo",
+      "tipo": "texto",
+      "es": "¿Cuándo abrirías la biblioteca? Toma dos decisiones y mira tu mapa. Con más casos puedes compararte con varias propuestas a ciegas: sus nombres solo aparecen si los pides.",
+      "contexto": "Propuesta de Codex en el #67, con los ajustes de la revisión de Claude."
+    },
+    {
+      "id": "llegada.avance-biblioteca",
+      "tipo": "texto",
+      "es": "Biblioteca · {vistos} de {total} casos vistos",
+      "contexto": "Recuento, no posición: por eso «vistos»."
+    },
+    {
+      "id": "llegada.avance-pueblo",
+      "tipo": "texto",
+      "es": "Pueblo · {vistos} de {total} casos vistos"
+    },
+    {
+      "id": "llegada.recorrer-ejemplo",
+      "tipo": "boton",
+      "es": "Recorrer el pueblo"
+    },
+    {
+      "id": "llegada.seguir-ejemplo",
+      "tipo": "boton",
+      "es": "Seguir por el caso {actual}"
+    },
+    {
+      "id": "llegada.casos-ejemplo",
+      "tipo": "texto",
+      "es": "El recorrido del pueblo incluye los casos de la biblioteca. Puedes seguir donde lo dejaste sin repetirlos."
+    },
+    {
+      "id": "vacio.dudas",
+      "tipo": "texto",
+      "es": "Has marcado «No lo tengo claro». Cada duda cuenta en su eje sin situarte en ningún punto.",
+      "contexto": "Mapa sin posiciones (#67)."
+    },
+    {
+      "id": "vacio.saltos",
+      "tipo": "texto",
+      "es": "En este recorrido solo has saltado casos. Puedes volver a ellos cuando quieras.",
+      "contexto": "Solo si no hay otras respuestas; con respuestas de otra versión se añade vacio.version."
+    },
+    {
+      "id": "vacio.version",
+      "tipo": "texto",
+      "es": "Algunas respuestas son de una versión anterior de los casos y ya no cuentan. Vuelve a responderlos para ver tu mapa."
     },
     {
       "id": "situacion.titulo",
