@@ -26,6 +26,40 @@
       "contexto": "Molde fijo para cualquier perfil: «Defiendes…, te importa… y no quieres…» (spec/producto-v2.md §6.3). El contenido es de C-206 o de C-301."
     },
     {
+      "id": "informe.frase-defiendes",
+      "tipo": "texto",
+      "es": "te inclinas hacia «{polo}»",
+      "contexto": "Partes de la frase (core/src/informe.ts), unidas con comas y «y», con las que haya. {polo}: el polo hacia el que te inclinas en tu eje más firme. Verbos de inclinación, no «defiendes» ni «no quieres» (P-045)."
+    },
+    {
+      "id": "informe.frase-importa",
+      "tipo": "texto",
+      "es": "te importa sobre todo «{bloque}»",
+      "contexto": "Solo si diste a un bloque más importancia que a todos los demás."
+    },
+    {
+      "id": "informe.frase-no-quieres",
+      "tipo": "texto",
+      "es": "te alejas de «{polo}»",
+      "contexto": "{polo}: el polo contrario de tu segundo eje más firme."
+    },
+    {
+      "id": "informe.frase-y",
+      "tipo": "texto",
+      "es": "y"
+    },
+    {
+      "id": "informe.sin-frase",
+      "tipo": "texto",
+      "es": "Aún no hay respuestas suficientes para resumir tu pensamiento en una frase."
+    },
+    {
+      "id": "informe.frase-mixta",
+      "tipo": "texto",
+      "es": "En los ejes que ya se pueden mostrar, ninguna inclinación destaca con claridad.",
+      "contexto": "Con posición en algún eje pero ninguno firme: no es que falten respuestas."
+    },
+    {
       "id": "informe.seccion-define",
       "tipo": "titulo",
       "es": "Lo que te define"
@@ -36,9 +70,32 @@
       "es": "Tus posiciones más firmes, con tus razones y tus palabras. Si diste más peso a algunos temas, van primero."
     },
     {
+      "id": "informe.define-eje",
+      "tipo": "texto",
+      "es": "En {eje}, te inclinas con claridad hacia «{polo}».",
+      "contexto": "Firme: el margen de tu posición no cruza el centro (spec/metodo.md §4.2)."
+    },
+    {
+      "id": "informe.define-opcion",
+      "tipo": "texto",
+      "es": "Elegiste «{opcion}». Su mejor razón: «{razon}».",
+      "contexto": "{razon} es la mejor razón de la opción, la misma para todas; se presenta como razón de la opción, no como la tuya."
+    },
+    {
+      "id": "informe.define-palabras",
+      "tipo": "texto",
+      "es": "Con tus palabras: «{texto}»"
+    },
+    {
       "id": "informe.sin-define",
       "tipo": "texto",
       "es": "Aún no hay respuestas suficientes para destacar posiciones firmes."
+    },
+    {
+      "id": "informe.sin-firmes",
+      "tipo": "texto",
+      "es": "En los ejes que ya se pueden mostrar, ninguna posición destaca como firme. Es una forma de pensar tan válida como cualquier otra.",
+      "contexto": "Con posición en algún eje pero ninguno firme."
     },
     {
       "id": "informe.seccion-abiertos",
@@ -50,6 +107,21 @@
       "tipo": "texto",
       "es": "Los temas en los que has marcado «No lo tengo claro». Tener temas abiertos es normal.",
       "contexto": "spec/metodo.md §2: «No lo tengo claro» alimenta los temas abiertos. Si C-206 añade otro criterio, se cambia aquí."
+    },
+    {
+      "id": "informe.abierto",
+      "tipo": "texto",
+      "es": "«{tema}»: {n} {unidad} con «No lo tengo claro»."
+    },
+    {
+      "id": "informe.unidad-caso",
+      "tipo": "texto",
+      "es": "caso"
+    },
+    {
+      "id": "informe.unidad-casos",
+      "tipo": "texto",
+      "es": "casos"
     },
     {
       "id": "informe.sin-abiertos",
@@ -65,6 +137,40 @@
       "id": "informe.seccion-preguntas-explica",
       "tipo": "texto",
       "es": "Tres preguntas para hacerte a ti o para hablar con otra persona. Sirven para escuchar, no para ganar una discusión."
+    },
+    {
+      "id": "informe.pregunta-acercarte",
+      "tipo": "texto",
+      "es": "En {eje}, ¿qué tendría que pasar para que te acercaras a «{polo}»?",
+      "contexto": "{polo}: el contrario del eje más firme."
+    },
+    {
+      "id": "informe.pregunta-decidirte",
+      "tipo": "texto",
+      "es": "¿Qué te ayudaría a decidirte en el tema «{tema}»?",
+      "contexto": "El tema abierto con más dudas."
+    },
+    {
+      "id": "informe.pregunta-escuchar",
+      "tipo": "texto",
+      "es": "Piensa en alguien que prefiere «{polo}». ¿Qué le preocupa? ¿Hay algo que tú quizá no ves?",
+      "contexto": "{polo}: el contrario de tu segundo eje firme. Con uno solo, entra una pregunta general."
+    },
+    {
+      "id": "informe.pregunta-general-1",
+      "tipo": "texto",
+      "es": "¿Qué caso te costó más decidir, y por qué?",
+      "contexto": "Las generales completan las tres preguntas, en este orden."
+    },
+    {
+      "id": "informe.pregunta-general-2",
+      "tipo": "texto",
+      "es": "¿En qué caso cambiarías tu respuesta si tu vida fuera distinta?"
+    },
+    {
+      "id": "informe.pregunta-general-3",
+      "tipo": "texto",
+      "es": "¿Con quién te gustaría hablar de alguno de estos temas, y qué le preguntarías?"
     },
     {
       "id": "informe.como-leer",

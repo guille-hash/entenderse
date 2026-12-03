@@ -1,7 +1,7 @@
 {
   "meta": {
     "tipo": "textos",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "contrato": "0.3.0",
     "fecha": "2026-12-03",
     "generadoPor": "C-208 partes 3 y 5: textos del recorrido de Claude (la 5, con la propuesta de Codex en el #66); borrador pendiente de revisión humana y, los de datos, de la puerta legal (D-021)",
@@ -52,7 +52,68 @@
     {
       "id": "llegada.saber-mas",
       "tipo": "boton",
-      "es": "Cómo se hace"
+      "es": "Qué es y qué no es"
+    },
+    {
+      "id": "llegada.intro-ejemplo",
+      "tipo": "texto",
+      "es": "¿Cuándo abrirías la biblioteca? Toma dos decisiones y mira tu mapa. Con más casos puedes compararte con varias propuestas a ciegas: sus nombres solo aparecen si los pides.",
+      "contexto": "Propuesta de Codex en el #67, con los ajustes de la revisión de Claude."
+    },
+    {
+      "id": "llegada.avance-biblioteca",
+      "tipo": "texto",
+      "es": "Biblioteca · {vistos} de {total} casos vistos",
+      "contexto": "Recuento, no posición: por eso «vistos»."
+    },
+    {
+      "id": "llegada.avance-pueblo",
+      "tipo": "texto",
+      "es": "Pueblo · {vistos} de {total} casos vistos"
+    },
+    {
+      "id": "llegada.recorrer-ejemplo",
+      "tipo": "boton",
+      "es": "Recorrer el pueblo"
+    },
+    {
+      "id": "llegada.seguir-ejemplo",
+      "tipo": "boton",
+      "es": "Seguir por el caso {actual}"
+    },
+    {
+      "id": "llegada.casos-ejemplo",
+      "tipo": "texto",
+      "es": "El recorrido del pueblo incluye los casos de la biblioteca. Puedes seguir donde lo dejaste sin repetirlos."
+    },
+    {
+      "id": "llegada.biblioteca-ejemplo",
+      "tipo": "texto",
+      "es": "Biblioteca · {total} casos · unos {minutos} min",
+      "contexto": "Propuesta de Codex en el #67. {minutos} es una estimación por palabras y número de casos, no un límite."
+    },
+    {
+      "id": "llegada.pueblo-ejemplo",
+      "tipo": "texto",
+      "es": "Pueblo · {total} casos · unos {minutos} min"
+    },
+    {
+      "id": "vacio.dudas",
+      "tipo": "texto",
+      "es": "Has marcado «No lo tengo claro». Cada duda cuenta en su eje sin situarte en ningún punto.",
+      "contexto": "Mapa sin posiciones (#67)."
+    },
+    {
+      "id": "vacio.saltos",
+      "tipo": "texto",
+      "es": "En este recorrido solo has saltado casos. Puedes volver a ellos cuando quieras.",
+      "contexto": "Solo si no hay otras respuestas; con respuestas de otra versión se añade vacio.version."
+    },
+    {
+      "id": "vacio.version",
+      "tipo": "texto",
+      "es": "Algunas respuestas son de una versión anterior de los casos y ya no cuentan. Vuelve a responderlos para actualizar tu mapa.",
+      "contexto": "Puede haber ya una posición con otras respuestas: por eso «actualizar» (propuesta de Codex en el #67)."
     },
     {
       "id": "situacion.titulo",
@@ -191,6 +252,12 @@
       "es": "Descargar una copia"
     },
     {
+      "id": "datos.anterior-ejemplo",
+      "tipo": "aviso",
+      "es": "Tu copia conserva datos que esta versión del pueblo ya no reconoce. Puedes descargarla, pero no podrás abrirla aquí. Si la descargas sin contraseña, cualquiera podrá leerla con un editor de texto.",
+      "contexto": "Antes de descargar, si el registro tiene respuestas de una versión anterior (propuesta de Codex en el #66)."
+    },
+    {
       "id": "datos.copia-explica",
       "tipo": "texto",
       "es": "Es un archivo con todo lo que has guardado: respuestas, situación y textos. Sin contraseña, cualquiera que tenga el archivo puede leer tus respuestas. Con contraseña, el archivo queda cifrado; si la olvidas, no podrás abrirlo."
@@ -250,7 +317,7 @@
     {
       "id": "datos.borrar-confirma",
       "tipo": "aviso",
-      "es": "Vas a borrar de este navegador tus respuestas, tu situación, lo que te importa cada bloque y lo que escribiste con tus palabras. Las copias que descargaste no se borran. No se puede deshacer."
+      "es": "Vas a borrar de este navegador tus respuestas, tu situación, lo que te importa cada bloque y lo que escribiste con tus palabras. Lo que descargaste (copias, imágenes o informes) no se borra. No se puede deshacer."
     },
     {
       "id": "datos.borrar-si",
@@ -265,7 +332,7 @@
     {
       "id": "datos.borrado",
       "tipo": "aviso",
-      "es": "Hecho. Hemos borrado todo lo que Entenderse guardaba en este navegador. Las copias o PDF que descargaste siguen donde los guardaste."
+      "es": "Hecho. Hemos borrado todo lo que Entenderse guardaba en este navegador. Lo que descargaste (copias, imágenes o informes) sigue donde lo guardaste."
     },
     {
       "id": "datos.clave-ejemplo",

@@ -23,6 +23,8 @@ export const MINIMO_EJES_COMPARABLES = 3;
 export const UMBRAL_ACUERDO = 1;
 /** «Te separas»: una diferencia de dos puntos o más. */
 export const UMBRAL_SEPARACION = 2;
+/** Importancia de un bloque que la persona no ha movido: la web y el motor la leen igual (`?? 1`). */
+export const IMPORTANCIA_POR_DEFECTO = 1;
 const TOLERANCIA = 1e-9;
 
 export interface OpcionesValores {
@@ -124,7 +126,7 @@ function pesosDeTemas(temasPresentes: ReadonlySet<string>, bloqueDe: ReadonlyMap
   const pesos = new Map<string, number>();
   for (const t of temasPresentes) {
     const b = bloqueDe.get(t) ?? '';
-    pesos.set(t, (importancia.get(b) ?? 1) / (temasPorBloque.get(b) as number));
+    pesos.set(t, (importancia.get(b) ?? IMPORTANCIA_POR_DEFECTO) / (temasPorBloque.get(b) as number));
   }
   const total = [...pesos.values()].reduce((s, p) => s + p, 0);
   if (total <= 0) for (const t of temasPresentes) pesos.set(t, 1);
