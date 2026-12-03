@@ -451,6 +451,24 @@ describe('motor: casos con respaldo distinto (CC-002, C-204)', () => {
     }
   });
 
+  it('coincide con la búsqueda exhaustiva y cuenta {x},{x},{y},{z} como tres (revisión independiente del #95)', () => {
+    expect(casosConRespaldoDistinto([['x'], ['x'], ['y'], ['z']])).toBe(3);
+    // Fuerza bruta: el mayor número de casos con un enunciado distinto cada uno.
+    const exhaustiva = (listas: string[][], i = 0, usados = new Set<string>()): number => {
+      if (i === listas.length) return 0;
+      let mejor = exhaustiva(listas, i + 1, usados);
+      for (const e of listas[i]!) if (!usados.has(e)) mejor = Math.max(mejor, 1 + exhaustiva(listas, i + 1, new Set([...usados, e])));
+      return mejor;
+    };
+    const azar = generador(11);
+    for (let k = 0; k < 500; k += 1) {
+      const listas = Array.from({ length: 1 + Math.floor(azar() * 6) }, () =>
+        [...new Set(Array.from({ length: Math.floor(azar() * 4) }, () => 'e' + Math.floor(azar() * 5)))],
+      );
+      expect(casosConRespaldoDistinto(listas)).toBe(exhaustiva(listas));
+    }
+  });
+
   it('respaldos: los enunciados con posición admitida que forman cada valor', () => {
     const r = respaldosPorCaso(casos.casos, enunciados.enunciados, posiciones.posiciones, { canales: CANALES_DECLARADO, soloValidadas: false });
     expect(r.get('BETA')!.get('CA-008')).toEqual(['EN008', 'EN009']);

@@ -96,12 +96,18 @@ export function posiciones(
 
 /**
  * Casos que repiten una misma decisión (C-205): dos hermanos del mismo eje con la misma pregunta
- * y las mismas opciones (texto y valor, en el mismo orden). Solo cambia la escena. Devuelve, para
+ * y las mismas opciones (texto, razón, precio y valor, en el mismo orden). Solo cambia la escena. Devuelve, para
  * cada caso, el id de su decisión: el menor de la pareja si la repiten y el suyo si no.
  */
 export function decisionesDe(casos: readonly Caso[]): Map<string, string> {
   const porId = new Map(casos.map((c) => [c.id, c]));
-  const firma = (c: Caso) => JSON.stringify([c.ejeId, c.pregunta, c.opciones.map((o) => [o.texto, o.valor])]);
+  // Firma canónica campo a campo: no depende del orden de las claves de los archivos.
+  const firma = (c: Caso) =>
+    JSON.stringify([
+      c.ejeId,
+      c.pregunta,
+      c.opciones.map((o) => [o.texto, o.razon, o.precio, o.valor.principal, o.valor.secundario?.ejeId ?? null, o.valor.secundario?.valor ?? null, o.valor.secundario?.peso ?? null]),
+    ]);
   const salida = new Map<string, string>();
   for (const c of casos) {
     const h = c.hermanoId ? porId.get(c.hermanoId) : undefined;

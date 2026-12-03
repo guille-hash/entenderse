@@ -8,7 +8,7 @@
  * respaldo y el informe de quien no la use.
  */
 import type { ArchivoCasos, ArchivoEjes, Caso, Eje, Registro, Resultado } from '../../data/schemas/contrato.ts';
-import { NIVEL, REMUESTREOS, respuestasVigentes, SEMILLA } from './motor.ts';
+import { NIVEL, REMUESTREOS, respuestasVigentes } from './motor.ts';
 import type { Apartado, LineaTexto } from './plantillas.ts';
 import { rellenar } from './plantillas.ts';
 import { aportes, decisionesDe, MINIMO_RESPUESTAS_EJE, posicionPorDecisiones } from './posicion.ts';
@@ -104,16 +104,17 @@ function esFirme(p: Resultado['ejes'][number]): boolean {
  * Firmeza con decisiones repetidas (C-205): si dos hermanos repiten la misma decisión, el eje solo es
  * firme si además lo es contando cada decisión una vez, con al menos dos decisiones distintas y del
  * mismo lado. Repetir una elección en otra escena no es una prueba nueva. Sin decisiones repetidas
- * no cambia nada. El intervalo agrupado usa la semilla, los remuestreos y el nivel del motor.
+ * no cambia nada. El intervalo agrupado usa la semilla del resultado y los remuestreos y el nivel por defecto del motor.
  */
 function firmePorDecisiones(
   p: Resultado['ejes'][number],
   respuestas: readonly Registro['respuestas'][number][],
   casos: ReadonlyMap<string, Caso>,
   decisionDe: ReadonlyMap<string, string>,
+  semilla: number,
 ): boolean {
   const g = posicionPorDecisiones(p.ejeId, respuestas, casos, decisionDe, {
-    semilla: SEMILLA,
+    semilla,
     remuestreos: p.intervalo === null ? 0 : REMUESTREOS,
     nivel: NIVEL,
   });
@@ -167,7 +168,7 @@ export function redactarInforme(entrada: EntradaInforme): InformeRedactado {
 
   const decisionDe = decisionesDe(entrada.casos.casos);
   const firmes: EjeFirme[] = entrada.resultado.ejes
-    .filter((p) => esFirme(p) && firmePorDecisiones(p, vigentes, casos, decisionDe))
+    .filter((p) => esFirme(p) && firmePorDecisiones(p, vigentes, casos, decisionDe, entrada.resultado.semilla))
     .map((p) => {
       const eje = ejePorId.get(p.ejeId);
       if (!eje) throw new Error(`El eje ${p.ejeId} no está en el archivo de ejes`);

@@ -162,7 +162,7 @@ it('lo que la persona no movió pesa como en la web y el motor (1), y solo se no
     const repetida: ArchivoCasos = structuredClone(casos);
     const [c1, c2] = repetida.casos.filter((c) => c.ejeId === 'D01') as [ArchivoCasos['casos'][number], ArchivoCasos['casos'][number]];
     c2.pregunta = c1.pregunta;
-    c2.opciones.forEach((o, k) => Object.assign(o, { texto: c1.opciones[k]!.texto, valor: structuredClone(c1.opciones[k]!.valor) }));
+    c2.opciones.forEach((o, k) => Object.assign(o, { texto: c1.opciones[k]!.texto, razon: c1.opciones[k]!.razon, precio: c1.opciones[k]!.precio, valor: structuredClone(c1.opciones[k]!.valor) }));
     const define = (resp: Respuestas, c: ArchivoCasos) => redactarInforme(entrada(resp, {}, ejes, c)).define.lineas.map((l) => l.id);
 
     it('repetir una sola decisión en dos escenas no da una inclinación clara; dos escenas distintas, sí', () => {
