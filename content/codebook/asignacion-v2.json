@@ -1,0 +1,31 @@
+{
+  "version": "2.0.0-borrador",
+  "tarea": "C-201",
+  "criterio": "Capa de correcciones de la asignación de los enunciados del manual del 29-N a los ejes del codebook v2. Cada cambio lleva su motivo y su origen. Solo entran sin el politólogo los que no tocan los ejes comparables (spec/metodo.md §7); el resto espera su revisión. La fábrica la aplica al generar data/enunciados.json y se para si un cambio no encuentra su enunciado o ya no hace nada.",
+  "noAptos": {
+    "A-D03-03": {
+      "motivo": "Un bono mensual para pagar el alquiler es una transferencia que se gasta en el mercado privado, la misma lógica que A-D03-12 y A-D03-15, codificados al revés: con su dirección actual el eje se contradice. No se cambia la dirección ni el eje sin el politólogo.",
+      "origen": "coord/revisiones/2026-12-02-c201-asignacion-revision.md (bloquea)"
+    },
+    "A-D03-04": {
+      "motivo": "Aplazar desahucios limita al propietario privado y no dice quién presta un servicio. No se traslada a D01 porque AF004 ya mide allí el mismo asunto y contaría dos veces. Si el politólogo decide que son asuntos distintos, pasará a D01 con su propio peso.",
+      "origen": "coord/revisiones/2026-12-02-c201-asignacion-revision.md (bloquea) y revisión de Codex del PR #49"
+    },
+    "A-D01-05": {
+      "motivo": "No ordena: que el sector público impulse la construcción de vivienda privada lo pueden apoyar los dos polos del eje.",
+      "origen": "coord/revisiones/2026-12-02-c201-asignacion-revision.md (importante)"
+    },
+    "AF028": {
+      "motivo": "No ordena: bajar el IVA de los productos básicos se puede defender desde los dos polos, como rebaja de impuestos o como alivio para los hogares de menos renta, que dedican a esos productos una parte mayor de su gasto [no verificado: falta una fuente con datos de la encuesta de presupuestos familiares del INE].",
+      "origen": "coord/revisiones/2026-12-02-c201-asignacion-revision.md (importante)"
+    },
+    "AF029": {
+      "motivo": "No ordena: las 10 candidaturas con posición declarada en data/posiciones.json lo apoyan (canal síntesis, consultado el 3-dic); de las demás no hay posición. Además mide gasto en pensiones más que impuestos. La unanimidad sola no basta para descartar un enunciado (A-D03-02, AF006 o AF003 también la tienen y siguen aptos): lo decide que no ordene en su eje.",
+      "origen": "coord/revisiones/2026-12-02-c201-asignacion-revision.md (importante)"
+    },
+    "AF097": {
+      "motivo": "No ordena: una prestación universal por hijo, sin depender de la renta, la pueden apoyar posturas que no buscan redistribuir.",
+      "origen": "coord/revisiones/2026-12-02-c201-asignacion-revision.md (importante)"
+    }
+  }
+}

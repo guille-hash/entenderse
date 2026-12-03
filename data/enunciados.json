@@ -138,12 +138,14 @@
       "procedencia": {
         "codificacion": "ia",
         "modelos": [
-          "manual del 29-N: Claude y Codex"
+          "manual del 29-N: Claude y Codex",
+          "no apto en la asignación 2.0.0-borrador: Claude"
         ],
         "validacion": {
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "El Estado ayudaría a crear vivienda de titularidad privada.\nEl instrumento podría ser financiero o urbanístico.",
       "argumentos": {
         "aFavor": "La financiación y el suelo públicos permiten iniciar promociones que el mercado por sí solo demora.",
@@ -1118,12 +1120,14 @@
       "procedencia": {
         "codificacion": "ia",
         "modelos": [
-          "manual del 29-N: Claude y Codex"
+          "manual del 29-N: Claude y Codex",
+          "no apto en la asignación 2.0.0-borrador: Claude"
         ],
         "validacion": {
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "El bono aporta dinero al hogar que cumple los requisitos.\nCon oferta limitada una parte podría trasladarse a los precios.",
       "argumentos": {
         "aFavor": "La ayuda llega a quien ya tiene que pagar el próximo recibo y puede adaptarse a su situación económica.",
@@ -1146,12 +1150,14 @@
       "procedencia": {
         "codificacion": "ia",
         "modelos": [
-          "manual del 29-N: Claude y Codex"
+          "manual del 29-N: Claude y Codex",
+          "no apto en la asignación 2.0.0-borrador: Claude"
         ],
         "validacion": {
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "La suspensión terminaría al encontrar una alternativa.\nEl plazo efectivo depende de la disponibilidad de alojamiento.",
       "argumentos": {
         "aFavor": "El desalojo deja de traducirse en pérdida inmediata de techo para una familia vulnerable.",
@@ -5086,12 +5092,14 @@
       "procedencia": {
         "codificacion": "ia",
         "modelos": [
-          "manual del 29-N: Claude y Codex"
+          "manual del 29-N: Claude y Codex",
+          "no apto en la asignación 2.0.0-borrador: Claude"
         ],
         "validacion": {
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Rebajar el IVA abarata la cesta básica para todos, pero beneficia también a los hogares acomodados y reduce la recaudación frente a ayudas dirigidas a quien menos tiene.",
       "argumentos": {
         "aFavor": "Hay que bajar el IVA de los bienes y servicios básicos, atendiendo prioritariamente a los productos esenciales y de primera necesidad, para tener un IVA más justo.",
@@ -5114,12 +5122,14 @@
       "procedencia": {
         "codificacion": "ia",
         "modelos": [
-          "manual del 29-N: Claude y Codex"
+          "manual del 29-N: Claude y Codex",
+          "no apto en la asignación 2.0.0-borrador: Claude"
         ],
         "validacion": {
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Se enfrentan el poder adquisitivo de los pensionistas y la sostenibilidad de un gasto que crece con el envejecimiento de la población.",
       "argumentos": {
         "aFavor": "Hay que evitar que las pensiones pierdan poder adquisitivo, revalorizándolas cada año conforme al IPC frente al aumento del coste de la vida, y mejorar las mínimas y las no contributivas.",
@@ -6963,12 +6973,14 @@
       "procedencia": {
         "codificacion": "ia",
         "modelos": [
-          "manual del 29-N: Claude y Codex"
+          "manual del 29-N: Claude y Codex",
+          "no apto en la asignación 2.0.0-borrador: Claude"
         ],
         "validacion": {
           "estado": "pendiente"
         }
       },
+      "aptoProyeccion": false,
       "explicacion": "Una ayuda universal llega a todos los niños pobres, pero cuesta más y también beneficia a familias acomodadas; las alternativas son deducciones fiscales o ayudas focalizadas.",
       "argumentos": {
         "aFavor": "España dedica al apoyo a las familias mucho menos que la mayoría de países europeos: una prestación universal de 200 euros al mes por cada menor serviría para erradicar la pobreza infantil.",
