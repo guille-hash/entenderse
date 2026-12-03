@@ -248,14 +248,20 @@
     },
     {
       "id": "datos.copia",
-      "tipo": "boton",
+      "tipo": "titulo",
       "es": "Descargar una copia"
     },
     {
       "id": "datos.anterior-ejemplo",
       "tipo": "aviso",
-      "es": "Tu copia conserva datos que esta versión del pueblo ya no reconoce. Puedes descargarla, pero no podrás abrirla aquí. Si la descargas sin contraseña, cualquiera podrá leerla con un editor de texto.",
+      "es": "Tus datos incluyen respuestas que esta versión del pueblo ya no reconoce. Puedes descargarlos, pero no podrás abrir la copia aquí.",
       "contexto": "Antes de descargar, si el registro tiene respuestas de una versión anterior (propuesta de Codex en el #66)."
+    },
+    {
+      "id": "datos.formato-ejemplo",
+      "tipo": "aviso",
+      "es": "Esta versión del pueblo no puede hacer una copia de tus datos, porque están guardados con otro formato. Para no perderlos, no los borres ni abras otra copia en este navegador.",
+      "contexto": "En lugar de la descarga, si el registro guardado no cumple el formato actual (X-226, PR #72)."
     },
     {
       "id": "datos.copia-explica",
