@@ -49,3 +49,22 @@ Quedan por comprobar las nuevas pantallas, el banco de España, el servicio de a
 | Informe ficticio, abrir la comparación | 1684 ms | 1724 ms | 1735 ms |
 
 Las 35 cargas quedan por debajo de dos segundos. Hay menos margen que en el primer ensayo. La medición incluye la espera y la activación del control por Playwright. Conviene repetirla al incorporar los datos de España. La [prueba del desglose](../../tests/e2e/cobertura.mjs) cubre también el retorno del foco, la letra doble a 320 px y el anexo a ciegas. Se comprobaron dos impresiones A4 etiquetadas de tres y cuatro páginas. Las tarjetas se mantienen enteras y ambas indican el motivo de los porcentajes ausentes.
+
+## Dos ensayos más con la explicación interactiva del mapa
+
+**3 de diciembre de 2026.** Misma prueba de uso con Chrome 157, pantalla de móvil simulada, 150 ms de latencia, 1,6 Mbit/s y CPU ×4. [X-311](https://github.com/guille-hash/entenderse/pull/80) añade una octava ruta. Al abrir `#metodo` se toca la barra del horario y se espera a que el punto cambie al 62,5 %. En las cinco cargas de esa ruta se tardó entre 1614 y 1665 ms, mediana de 1656 ms. Ninguna de las 40 cargas superó los 1721 ms.
+
+**Segunda medición tras [la separación de los registros en X-229](https://github.com/guille-hash/entenderse/pull/82), `97eb986`.** Se vuelve a medir cada ruta con una base vacía.
+
+| Acción | Mínimo | Mediana | Máximo |
+| --- | ---: | ---: | ---: |
+| Revelar una sigla | 1623 ms | 1632 ms | 1666 ms |
+| Abrir el noveno caso desde Jardines | 1644 ms | 1660 ms | 1712 ms |
+| Leer una definición | 1617 ms | 1631 ms | 1642 ms |
+| Cambiar el punto con una barra | 1605 ms | 1642 ms | 1648 ms |
+| Marcar la primera opción desde la portada | 1662 ms | 1686 ms | 1730 ms |
+| Abrir la tabla del mapa | 1624 ms | 1631 ms | 1646 ms |
+| Abrir el diálogo de borrado | 1615 ms | 1628 ms | 1655 ms |
+| Abrir la comparación desde el informe | 1692 ms | 1707 ms | 1723 ms |
+
+En [la consulta del método](../../tests/e2e/metodo.mjs) se usaron teclado y tacto, los 25 pares y sus márgenes, entrada directa y consulta sin red desde el mapa o sobre un borrador. La tabla con letra doble a 320 px ya conserva sus títulos y valores. [Capturas](../../app/README.md#probar-cómo-se-calcula-el-mapa). [La prueba entre pestañas](../../tests/e2e/banco-local.mjs) verifica el foco cuando falla un borrado, el aviso al entrar, el reflujo y la descarga limitada a la pestaña. Los tiempos son del pueblo con red simulada desde el servidor local. Faltan la versión de España, un dispositivo físico, el alojamiento y lectores de pantalla.
