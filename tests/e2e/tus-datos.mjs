@@ -11,7 +11,8 @@ import { guardarSesionDePrueba } from './registro.mjs';
 import { interrumpirSiguienteGuardado, leerSesion } from './tarjeta.mjs';
 
 const carpeta = fileURLToPath(new URL('./capturas/X-207/', import.meta.url));
-const fallo = leerTextosRecorrido().find(t => t.id === 'datos.fallo-ejemplo').es;
+const textos = new Map(leerTextosRecorrido().map(t => [t.id, t.es]));
+const fallo = textos.get('datos.fallo-ejemplo');
 const subir = (p, buffer, name = 'pueblo.enc') => p.locator('#archivo').setInputFiles({name, buffer, mimeType: 'application/octet-stream'});
 const boton = (p, name) => p.getByRole('button', {name, exact: true});
 const copiar = p => p.getByRole('button', {name: /Descargar (con|sin) contraseña/});
@@ -55,7 +56,7 @@ export async function probarCopias(navegador, origen, tamano, tema, capturar) {
   });
   const captura = async (nombre, modal = false) => {
     await comprobarReflujo(p);
-    if (!capturar) return;
+    if (!capturar && !(process.argv.includes('--capturas-antiguas') && ['copia-antigua', 'clave-con-foco'].includes(nombre))) return;
     await mkdir(carpeta, {recursive: true});
     await p.screenshot({path: join(carpeta, [nombre, tamano, tema].join('-') + '.jpg'),
       fullPage: !modal, type: 'jpeg', quality: 87, animations: 'disabled'});
@@ -99,7 +100,7 @@ export async function probarCopias(navegador, origen, tamano, tema, capturar) {
     assert.notDeepEqual(otra.subarray(cabecera + 16, cabecera + 28), cifrada.subarray(cabecera + 16, cabecera + 28));
 
     await boton(p, 'Borrar todo').click();
-    await expect(p.getByRole('dialog')).toHaveAccessibleDescription(/Las copias que descargaste no se borran/);
+    await expect(p.getByRole('dialog')).toHaveAccessibleDescription(textos.get('datos.borrar-confirma'));
     await expect(cancelar(p)).toBeFocused();
     await captura('confirmar-borrado', true);
     await cancelar(p).press('Escape');
@@ -118,16 +119,16 @@ export async function probarCopias(navegador, origen, tamano, tema, capturar) {
     const [selector] = await Promise.all([p.waitForEvent('filechooser'), boton(p, 'Abrir una copia').click()]);
     await selector.setFiles({name: 'pueblo.enc', buffer: cifrada, mimeType: 'application/octet-stream'});
     await expect(p.getByRole('dialog')).toHaveAccessibleDescription(/sustituye lo que tienes/);
-    await expect(cancelar(p)).toBeFocused();
-    await captura('confirmar-copia', true);
     const contrasena = p.getByLabel('Contraseña de la copia');
+    await expect(contrasena).toBeFocused();
+    await captura('clave-con-foco', true);
     await contrasena.fill('Otra frase');
     await abrir(p).click();
     await expect(p.getByRole('alert')).toContainText('o el archivo está dañado');
     await expect(contrasena).toBeFocused();
     assert.equal(await contarRegistros(p), 0);
     await contrasena.fill(clave);
-    await abrir(p).click();
+    await contrasena.press('Enter');
     await expect(estado).toBeFocused();
     await expect(estado).toContainText('lo que guardaste en la copia');
     const {reinicio, ...resto} = await leerSesion(p);
@@ -152,9 +153,51 @@ export async function probarCopias(navegador, origen, tamano, tema, capturar) {
     await abrir(p).click();
     await expect(estado).toContainText('lo que guardaste en la copia');
     assert.deepEqual((await leerSesion(p)).registro, inicial.registro);
+    await probarDescargaAntigua(p, captura);
     assert.deepEqual(await p.evaluate(() => window.infracciones), []);
     assert.deepEqual(problemas, []);
   } finally { await p.close(); }
+}
+
+async function probarDescargaAntigua(p, captura) {
+  const original = await leerSesion(p);
+  for (const cambiar of [
+    r => { r.bancoVersion = '0.0.9'; },
+    r => { r.respuestas[1].casoVersion++; },
+  ]) {
+    const antigua = structuredClone(original);
+    cambiar(antigua.registro);
+    await guardarSesionDePrueba(p, antigua);
+    await p.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(copiar(p)).toHaveAccessibleDescription(textos.get('datos.anterior-ejemplo'));
+    if (antigua.registro.bancoVersion === '0.0.9') await captura('copia-antigua');
+    const bytes = await descargar(p, false);
+    const copia = JSON.parse(bytes.toString());
+    assert.deepEqual(copia.registro, antigua.registro);
+    assert.deepEqual(copia.orden, antigua.orden);
+    assert.ok(!('reinicio' in copia));
+    await subir(p, bytes, 'anterior.json');
+    await abrir(p).click();
+    await expect(p.getByRole('alert')).toContainText('No podemos abrir este archivo');
+    await cancelar(p).click();
+    assert.deepEqual(await leerSesion(p), antigua);
+    if (antigua.registro.bancoVersion === '0.0.9') {
+      const cifrada = await descargar(p, true);
+      // Lectura independiente en Node aunque esta versión de la web no la pueda restaurar.
+      const marca = Buffer.from('entenderse-pueblo-v1\n');
+      const iv = marca.length + 16, inicio = iv + 12;
+      assert.deepEqual(cifrada.subarray(0, marca.length), marca);
+      const material = await crypto.subtle.importKey('raw', Buffer.from(clave), 'PBKDF2', false, ['deriveKey']);
+      const llave = await crypto.subtle.deriveKey({name: 'PBKDF2', iterations: 600000, hash: 'SHA-256',
+        salt: cifrada.subarray(marca.length, iv)}, material, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+      const contenido = await crypto.subtle.decrypt({name: 'AES-GCM', iv: cifrada.subarray(iv, inicio),
+        additionalData: marca}, llave, cifrada.subarray(inicio));
+      assert.deepEqual(Buffer.from(contenido), bytes);
+    }
+    await guardarSesionDePrueba(p, original);
+    await p.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(p.locator('#aviso-copia')).toBeHidden();
+  }
 }
 
 export async function probarArchivosInvalidos(navegador, origen) {
@@ -173,6 +216,12 @@ export async function probarArchivosInvalidos(navegador, origen) {
       c => { c.registro.respuestas = [{tipo: 'opcion', casoId: 'CA-001', casoVersion: 1, opcionId: 'CA-001-e'}]; },
       c => { c.registro.ciegas.letras.BETA = c.registro.ciegas.letras.ALFA; },
       c => { c.orden['CA-001'].pop(); },
+      c => { c.registro.situaciones = ['inexistente']; },
+      c => { c.registro.situaciones = ['turnos-dia', 'turnos-dia']; },
+      c => { c.registro.situaciones = ['turnos-dia', 'turnos-noche']; },
+      c => { c.registro.importancias.B77 = 5; },
+      c => { c.registro.orientaciones.D01 = 'invertida'; },
+      c => { c.registro.orientaciones.D99 = 'directa'; },
     ]) {
       const c = JSON.parse(copia.toString());
       cambiar(c);

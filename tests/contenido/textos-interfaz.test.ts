@@ -75,16 +75,21 @@ describe('catálogo de la interfaz', () => {
 
 // Revisión de Codex del #61 (menor): el recorrido también lleva campos que no pueden perderse al traducir,
 // como el {contacto} para salir de la beta.
-describe('catálogo del recorrido', () => {
-  const recorrido = ArchivoTextos.parse(leer('content/textos/recorrido.json'));
+// Los catálogos que la web aún no compila (C-208 partes 3 y 4): mismas comprobaciones de llaves y campos.
+describe.each(['recorrido', 'informe'])('catálogo %s', (nombre) => {
+  const textos = ArchivoTextos.parse(leer(`content/textos/${nombre}.json`)).textos;
 
   it('no repite identificadores', () => {
-    expect(new Set(recorrido.textos.map((t) => t.id)).size).toBe(recorrido.textos.length);
+    expect(new Set(textos.map((t) => t.id)).size).toBe(textos.length);
   });
 
   it('las llaves y los campos de cada lengua son correctos', () => {
-    expect(erroresDelCatalogo(recorrido.textos)).toEqual([]);
+    expect(erroresDelCatalogo(textos)).toEqual([]);
   });
+});
+
+describe('catálogo del recorrido', () => {
+  const recorrido = ArchivoTextos.parse(leer('content/textos/recorrido.json'));
 
   it('detecta un campo cambiado al traducir y una llave suelta', () => {
     const roto = recorrido.textos.map((t) => {
