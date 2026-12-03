@@ -2,8 +2,19 @@ import { expect, it, vi } from 'vitest';
 import interfaz from '../content/textos/interfaz.json';
 import registro from '../data/ejemplo/registro.json';
 import { prepararRotulos } from './rotulos.ts';
-import { datosDelPueblo, perfil, propuestasConCobertura } from './src/datos.ts';
+import { datosDelPueblo, perfil, propuestasConCobertura, pueblo } from './src/datos.ts';
 import { leerTextosRecorrido } from './textos-recorrido.ts';
+
+it('toda opción del recorrido aporta al eje de su caso, incluida la primera usada para medir la cobertura', () => {
+  for (const {caso} of pueblo) {
+    for (const opcion of caso.opciones) {
+      const respuestas = [{tipo: 'opcion', casoId: caso.id, casoVersion: caso.version, opcionId: opcion.id}];
+      const {ejes} = perfil({...registro, respuestas});
+      expect(Number.isFinite(opcion.valor.principal), opcion.id).toBe(true);
+      expect(ejes.find(e => e.ejeId === caso.ejeId).respuestas, opcion.id).toBe(1);
+    }
+  }
+});
 
 it('el límite sigue a la documentación al intercambiar las etiquetas y los polos', () => {
   const datos = structuredClone(datosDelPueblo);

@@ -39,7 +39,7 @@ const propuestas = [
   { id: 'cobertura.declarado', tipo: 'texto', es: 'Aquí se compara lo declarado. Las votaciones se consultan por separado en cada ficha.' },
   { id: 'cobertura.sin', tipo: 'texto', es: 'Sin porcentaje' },
   { id: 'cobertura.posiciones', tipo: 'texto', es: 'Faltan posiciones documentadas, incluso si respondes a todos los casos.' },
-  { id: 'cobertura.respuestas', tipo: 'texto', es: 'Faltan respuestas en casos donde se conoce la posición de esta propuesta.' },
+  { id: 'cobertura.respuestas', tipo: 'texto', es: 'Faltan opciones elegidas en casos donde se conoce la posición de esta propuesta.' },
   { id: 'cobertura.posible', tipo: 'texto', es: 'Ninguna candidatura tiene posiciones documentadas en suficientes casos de los que has respondido. Con una opción elegida en cada caso, habría porcentaje para {posibles} de {total} propuestas.' },
   { id: 'cobertura.imposible', tipo: 'texto', es: 'Ninguna candidatura llega al mínimo con las posiciones documentadas, aunque respondas a todos los casos. Puedes seguir con tu mapa.' },
   { id: 'cobertura.revisar', tipo: 'boton', es: 'Mis respuestas por eje' },
