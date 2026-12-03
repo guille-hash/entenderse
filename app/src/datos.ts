@@ -4,6 +4,7 @@ import {
   type ArchivoCasos, type ArchivoEjes, type Caso, type DatosCandidaturas, type Eje, type Registro, type Respuesta,
 } from './contrato';
 import type { Idioma } from './idiomas';
+import { exigirBanco } from './banco-local';
 
 export const casos = casosEjemplo as ArchivoCasos;
 export const ejes = ejesEjemplo as ArchivoEjes;
@@ -16,6 +17,7 @@ export const datosDelPueblo: DatosCandidaturas = {
   referencia: legislaturaEjemplo.referencia,
 };
 const modelo = registroEjemplo as Registro;
+exigirBanco(casos, ejes, modelo, situacionesEjemplo, legislaturaEjemplo);
 const porId = new Map(casos.casos.map(caso => [caso.id, caso]));
 
 function pasosDeCasos(prefijo: string, ids: string[], destino = 'mapa') {
@@ -95,6 +97,7 @@ function letrasPersonales(anteriores: Registro['ciegas']): NonNullable<Registro[
 
 // Cuando la muestra no trae un sorteo, se lee con los mismos polos que el mapa de quien la abre.
 export function muestra(registro: Registro): Registro {
+  exigirBanco(casos, registro);
   return { ...modelo, orientaciones: { ...registro.orientaciones, ...modelo.orientaciones } };
 }
 
@@ -133,6 +136,8 @@ function actualizarProcedencia(registro: Registro): Registro {
 }
 
 export function prepararSesion(anterior?: SesionCasos): SesionCasos {
+  // Comprobar antes de migrar una cabecera antigua o completar el sorteo.
+  if (anterior) exigirBanco(casos, anterior.registro);
   const registro: Registro = anterior ? actualizarProcedencia(anterior.registro) : {
     meta: metaPersonal(fechaLocal()), idioma: 'es',
     bancoVersion: casos.meta.version, respuestas: [], importancias: {}, situaciones: [],
@@ -152,6 +157,7 @@ export function prepararSesion(anterior?: SesionCasos): SesionCasos {
 }
 
 export function respuestaDelCaso(caso: Caso, registro: Registro) {
+  exigirBanco(casos, registro);
   return registro.respuestas.find(r => r.casoId === caso.id && respuestasVigentes([r], porId).length > 0);
 }
 
@@ -169,6 +175,7 @@ export function pendientesPueblo(registro: Registro) {
 }
 
 export function hayRespuestasAntiguas(registro: Registro) {
+  exigirBanco(casos, registro);
   return respuestasVigentes(registro.respuestas, porId).length < registro.respuestas.length;
 }
 
@@ -178,12 +185,14 @@ export function turnosGuardados(registro: Registro): string[] {
 
 // Cambiar el turno conserva otros grupos de situación, incluso los de un banco anterior.
 export function anotarTurno(sesion: SesionCasos, elegido: string, idioma: Idioma): SesionCasos {
+  exigirBanco(casos, sesion.registro);
   const situaciones = sesion.registro.situaciones.filter(id => !idsTurno.has(id));
   if (idsTurno.has(elegido)) situaciones.push(elegido);
   return { ...sesion, registro: { ...sesion.registro, meta: metaPersonal(fechaLocal()), situaciones, idioma } };
 }
 
 export function anotarPesos(sesion: SesionCasos, cambios: Registro['importancias'], idioma: Idioma): SesionCasos {
+  exigirBanco(casos, sesion.registro);
   const importancias = { ...sesion.registro.importancias, ...cambios };
   return { ...sesion, registro: { ...sesion.registro, meta: metaPersonal(fechaLocal()), importancias, idioma } };
 }
@@ -217,6 +226,7 @@ export function invertido(eje: Eje, registro: Registro): boolean {
 
 export function anotarRespuesta(sesion: SesionCasos, respuesta: Respuesta, idioma: Idioma): SesionCasos {
   const registro = sesion.registro;
+  exigirBanco(casos, registro);
   const respuestas = registro.respuestas.filter(r => r.casoId !== respuesta.casoId);
   respuestas.push(respuesta);
   return {
@@ -225,7 +235,13 @@ export function anotarRespuesta(sesion: SesionCasos, respuesta: Respuesta, idiom
   };
 }
 
+function comprobarEntrada(registro: Registro, datos?: DatosCandidaturas) {
+  exigirBanco(casos, ejes, registro);
+  if (datos) exigirBanco(casos, datos.candidaturas, datos.enunciados, datos.posiciones);
+}
+
 export function perfil(registro: Registro, candidaturas?: DatosCandidaturas) {
+  comprobarEntrada(registro, candidaturas);
   const respuestas = respuestasVigentes(registro.respuestas, porId).sort((a, b) => a.casoId.localeCompare(b.casoId));
   return calcular({ ejes, casos, registro: { ...registro, respuestas }, ...(candidaturas ? { candidaturas } : {}) });
 }
@@ -239,6 +255,7 @@ export function propuestasConCobertura(candidaturas: DatosCandidaturas): Readonl
       tipo: 'opcion', casoId: caso.id, casoVersion: caso.version, opcionId: caso.opciones[0]!.id,
     })),
   };
+  comprobarEntrada(registro, candidaturas);
   const { comparacion } = calcular({ ejes, casos, registro, candidaturas }, { remuestreos: 0 });
   return new Set(comparacion?.candidaturas.filter(c => c.apta).map(c => c.candidaturaId));
 }

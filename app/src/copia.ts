@@ -23,11 +23,16 @@ export class ErrorCopia extends Error {
   constructor(readonly aviso: 'archivo-mal' | 'contrasena-mal') { super(aviso); }
 }
 
-// Para descargar basta el contrato. Para restaurar también ha de coincidir el banco.
+// El formato v1 solo admite registros del pueblo. Para descargar se permiten
+// versiones anteriores del mismo banco, aunque ya no se puedan restaurar.
+function esDelPueblo(registro: SesionCasos['registro']) {
+  return casos.meta.datosDeEjemplo === true && registro.meta.datosDeEjemplo === true;
+}
+
 function compatibleConElPueblo(sesion: SesionCasos): boolean {
   const { registro, orden } = sesion;
   const { meta } = registro;
-  if (meta.tipo !== 'registro' || !meta.datosDeEjemplo || meta.contrato !== VERSION_CONTRATO_MOTOR
+  if (meta.tipo !== 'registro' || !esDelPueblo(registro) || meta.contrato !== VERSION_CONTRATO_MOTOR
     || registro.bancoVersion !== casos.meta.version || meta.version !== '0.1.0'
     || Object.entries(registro.importancias).some(([id, p]) => !bloques.has(id) || p > Number.MAX_SAFE_INTEGER)
     || Object.keys(registro.orientaciones ?? {}).some(id => !sorteados.has(id))
@@ -46,7 +51,7 @@ function compatibleConElPueblo(sesion: SesionCasos): boolean {
 
 export function avisoDeCopia(sesion: SesionCasos) {
   const { registro, orden } = sesion;
-  if (!esquema.safeParse({ formato, registro, orden }).success) return 'formato-ejemplo';
+  if (!esquema.safeParse({ formato, registro, orden }).success || !esDelPueblo(registro)) return 'formato-ejemplo';
   return compatibleConElPueblo(sesion) ? null : 'anterior-ejemplo';
 }
 
@@ -66,6 +71,7 @@ async function clave(texto: string, salt: Uint8Array<ArrayBuffer>, uso: 'encrypt
 export async function crearCopia({ registro, orden }: SesionCasos, contrasena: string): Promise<Blob> {
   const contenido = { formato, registro, orden };
   esquema.parse(contenido);
+  if (!esDelPueblo(registro)) throw new ErrorCopia('archivo-mal');
   const datos = codificar.encode(JSON.stringify(contenido));
   if (datos.length + comienzo + 16 > limite) throw new ErrorCopia('archivo-mal');
   if (!contrasena) return new Blob([datos], {type: 'application/json'});

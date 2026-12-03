@@ -3,6 +3,7 @@
 .consultar i { flex: none; }
 .consultar > span { min-width: 0; }
 .leyenda { row-gap: 0; }
+.perfil > .consultar { margin-inline-end: auto; font-size: 1rem; }
 .comparacion .consultar, .dossier .consultar { font-size: 1rem; margin-block: var(--espacio-2); }
 .glosario { overflow-wrap: anywhere; }
 main.glosario .definiciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
@@ -33,11 +34,43 @@ dialog.glosario[open] { display: flex; flex-direction: column; }
   gap: 0 var(--espacio-3); padding: var(--espacio-3) var(--lado); background: var(--superficie); }
 .barra-guia strong { font-size: 1.45rem; letter-spacing: -.03em; }
 .barra-guia button { font-size: 1rem; text-underline-offset: .23em; }
-dialog .definiciones { overflow: auto; padding: var(--espacio-5) var(--lado); scroll-padding-block: 8px; }
+dialog :is(.definiciones, .ejemplo-metodo) { overflow: auto; padding: var(--espacio-5) var(--lado); scroll-padding-block: 8px; }
 dialog .definiciones section + section { margin-top: var(--espacio-6); }
+dialog.guia-metodo { width: min(64rem, 94vw); max-width: 94vw; }
+main.guia-metodo .ejemplo-metodo { margin-block: var(--espacio-6); }
+.ejemplo-metodo { display: grid; gap: var(--espacio-6) var(--espacio-7);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: start; }
+.ejemplo-metodo p, .ejemplo-metodo li { font-size: 1rem; }
+.ejemplo-metodo h2 { font-size: 1.45rem; line-height: 1.25; }
+.ejemplo-metodo .polos { margin-block: var(--espacio-4) var(--espacio-2); }
+.ejemplo-metodo .bloque-peso { padding: 0; border: none; }
+.ejemplo-metodo .nombre-peso { font-size: 1.1rem; }
+.ejemplo-metodo .nombre-peso > span { font: 1rem/1.4 var(--mono); }
+.ejemplo-metodo input { --carril: var(--superficie); }
+#resultado-metodo { container-type: inline-size; margin-block: var(--espacio-3); border-top: 2px solid var(--trazo); padding-top: var(--espacio-2); }
+#resultado-metodo .tira-continua { width: calc(100% - 1.6rem); margin-inline: .8rem; }
+#resultado-metodo :is(th, td) { padding: .35rem 0; font-size: 1rem; }
+#resultado-metodo th { font-weight: var(--peso-accion); }
+#resultado-metodo th i { display: inline-block; margin-right: .5em; }
+#resultado-metodo td { font-family: var(--mono); text-align: end; }
+@container (max-width: 16rem) {
+  .guia-metodo .barra-guia { padding-block: .25rem; }
+  .guia-metodo .barra-guia strong { font-size: 1rem; }
+  #resultado-metodo :is(table, tbody, tr, th, td) { display: block; }
+  #resultado-metodo th { border: none; padding-bottom: 0; }
+  #resultado-metodo td { text-align: start; padding-top: 0; }
+}
+.pasos-metodo { border-top: 2px solid var(--trazo); }
+.pasos-metodo details { border-bottom: 1px solid var(--divisor); }
+.pasos-metodo summary { font-weight: var(--peso-accion); }
+.pasos-metodo details[open] summary { margin-bottom: var(--espacio-2); }
+.pasos-metodo h3 { font-size: 1.1rem; }
+.pasos-metodo ul { padding-inline-start: 1.4em; }
+.pasos-metodo :is(p, ul) { margin-bottom: var(--espacio-3); }
+.pasos-metodo > p, .pasos-metodo [data-procedencia] { color: var(--tinta-secundaria); margin-top: var(--espacio-4); }
 @media (max-height: 30rem) {
   dialog.glosario[open] { display: block; }
-  dialog .definiciones { overflow: visible; }
+  dialog :is(.definiciones, .ejemplo-metodo) { overflow: visible; }
 }
 @media print {
   dialog.glosario[open], :is(.comparacion, .dossier, .pie) .consultar { display: none; }

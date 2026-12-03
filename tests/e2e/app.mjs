@@ -9,6 +9,7 @@ import terminos from '../../content/terminos-vetados.json' with { type: 'json' }
 import { comprobarVetados } from '../../factory/vetados.ts';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
 import { probarAyudas } from './ayudas.mjs';
+import { probarBancoLocal } from './banco-local.mjs';
 import { probarComparacion, probarIntercambio, probarLetraNueva } from './comparacion.mjs';
 import { capturarEntrada, generarPortadaSocial, probarFichaYPostal, probarPrivacidadPostal } from './compartir.mjs';
 import { probarBorradoConBorrador, probarBorradoDelNavegador, probarSaltarTrasBorrado, probarSaltoConRespuestaNueva } from './borrado.mjs';
@@ -19,6 +20,7 @@ import { probarReflujoIntermedio } from './reflujo.mjs';
 import { probarImportancia, probarPesosEntrePestanas } from './importancia.mjs';
 import { probarInforme } from './informe.mjs';
 import { probarGlosario } from './glosario.mjs';
+import { probarMetodo } from './metodo.mjs';
 import { probarCasosEje } from './casos-eje.mjs';
 import { probarCobertura } from './cobertura.mjs';
 import { probarConexionTemporal, probarLlegada } from './llegada.mjs';
@@ -285,10 +287,12 @@ try {
       await probarImportancia(navegador, origen, tamano, tema, process.argv.includes('--capturas-importancia'));
       await probarInforme(navegador, origen, tamano, tema, process.argv.includes('--capturas-informe') ? 'despues' : undefined);
       await probarGlosario(navegador, origen, tamano, tema, process.argv.includes('--capturas-glosario') ? 'despues' : undefined);
+      await probarMetodo(navegador, origen, tamano, tema, process.argv.includes('--capturas-metodo') ? 'despues' : undefined);
       await probarCasosEje(navegador, origen, tamano, tema, process.argv.includes('--capturas-eje') ? 'despues' : undefined);
       await probarCobertura(navegador, origen, tamano, tema, process.argv.includes('--capturas-cobertura') ? 'despues'
         : process.argv.includes('--capturas-opciones') ? 'opciones' : undefined);
       await probarCopias(navegador, origen, tamano, tema, process.argv.includes('--capturas-datos'));
+      await probarBancoLocal(navegador, origen, tamano, tema, process.argv.includes('--capturas-banco'));
       const capturarPostal = process.argv.includes('--capturas-postal');
       await probarFichaYPostal(navegador, origen, tamano, tema, capturarPostal, process.argv.includes('--capturas-lectura-png'));
       if (capturarPostal) await capturarEntrada(navegador, origen, tamano, tema, 'despues');

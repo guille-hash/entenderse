@@ -2,16 +2,19 @@ import './estilo.css';
 import './informe.css';
 import './glosario.css';
 import { actualizarSesion, consultarSesion, observarSesion } from './almacen';
+import { BancoIncompatible } from './banco-local';
 import { casosEje, rutaDeEje } from './casos-eje';
 import { comparacion, revelar } from './comparacion';
+import { consultar } from './consultas';
 import type { Respuesta } from './contrato';
 import { anotarRespuesta, muestra, pendientesPueblo, porRuta, prepararSesion, respuestaAntigua, respuestaDelCaso, type Guardar, type SesionCasos } from './datos';
 import { fichaCandidatura, rutaDeFicha } from './ficha-candidatura';
-import { consultarGlosario, enlaceGlosario, glosario } from './glosario';
+import { enlaceGlosario, enlaceMetodo, glosario } from './glosario';
 import { editorial, elegirIdioma, rotulo, rotulosHtml, textoEditorial } from './idiomas';
 import { importancia, prepararPesos, type EdicionPesos } from './importancia';
 import { informe } from './informe';
 import { mapa } from './mapa';
+import { metodo, prepararMetodo } from './metodo';
 import { guardarPostal, postal } from './postal';
 import { prepararTurno, situacion, type BorradorTurno } from './situacion';
 import { confirmar, leerBorrador, mismaSeleccion, prepararCampos, tarjeta, type Borrador } from './tarjeta';
@@ -25,6 +28,7 @@ let idioma = elegirIdioma(url.searchParams.get('lang'));
 let tema = 'sistema';
 let sesion: SesionCasos;
 let temporal = false;
+let bancoIncompatible = false;
 let lecturaPendiente = 0;
 let reflejarCambio: () => void;
 // Las identidades abiertas pertenecen solo a esta visita a la comparación.
@@ -38,8 +42,9 @@ let editorTurno: ReturnType<typeof prepararTurno> | undefined;
 let editorPesos: ReturnType<typeof prepararPesos> | undefined;
 
 function vistaDeLectura(ruta: string) {
+  if (ruta === 'metodo') return metodo(idioma);
   if (ruta.startsWith('glosario')) return glosario(ruta, idioma) ?? paginaNoEncontrada(idioma);
-  if (ruta === 'datos') return tusDatos(idioma, temporal, sesion);
+  if (ruta === 'datos') return tusDatos(idioma, temporal, sesion, bancoIncompatible);
   if (ruta === 'situacion') return situacion(idioma);
   if (ruta === 'importancia') return importancia(idioma);
   if (ruta === 'mapa') return mapa(sesion.registro, false, idioma);
@@ -77,7 +82,8 @@ function avisarConexion() {
   const mensaje = navigator.onLine === false
     ? editorial(temporal ? 'vacio.sin-conexion-temporal' : 'vacio.sin-conexion', idioma)
     : temporal ? rotulosHtml(idioma)('temporal') : '';
-  zona.innerHTML = mensaje ? `<p class="limite aviso-almacen">${mensaje}</p>` : '';
+  const aviso = temporal && bancoIncompatible ? editorial('datos.banco-ejemplo', idioma) + ' ' : '';
+  zona.innerHTML = mensaje ? `<p class="limite aviso-almacen">${aviso}${mensaje}</p>` : '';
 }
 
 function actualizarTitulo(titular: HTMLElement) {
@@ -96,10 +102,13 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   const pie = ruta === 'datos' ? '' : `<footer class="pie"><div class="limite">
     ${temporal ? '' : `<p>${t('privacidad')}</p>`}<div class="enlaces-pie">
     <a class="enlace" href="#datos">${editorial('datos.titulo', idioma)}</a>
+    ${['metodo', 'mapa', 'ejemplo'].includes(hash) ? '' : enlaceMetodo(idioma)}
     ${ruta.startsWith('glosario') ? '' : enlaceGlosario(editorial('guia.titulo', idioma))}</div>
     </div></footer>`;
   salto.innerHTML = t('saltarContenido');
+  const anteriorMetodo = ruta === 'metodo' ? aplicacion.querySelector<HTMLElement>('main.guia-metodo') : null;
   aplicacion.innerHTML = `${cabecera(idioma, tema)}<div id="estado-conexion" role="status"></div>${pagina}${pie}`;
+  if (ruta === 'metodo') prepararMetodo(aplicacion.querySelector('main')!, idioma, anteriorMetodo);
   avisarConexion();
   const titular = document.getElementById('titulo')!;
   actualizarTitulo(titular);
@@ -119,7 +128,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
       const foco = document.activeElement;
       const enCopia = foco?.closest('#descargar-copia');
       document.getElementById('estado-datos')!.hidden = true;
-      actualizarLecturas(aplicacion, tusDatos(idioma, temporal, sesion));
+      actualizarLecturas(aplicacion, tusDatos(idioma, temporal, sesion, bancoIncompatible));
       if (enCopia && foco && !foco.getClientRects().length) {
         const aviso = document.getElementById('aviso-copia')!;
         (aviso.hidden ? document.getElementById('clave-nueva')! : aviso).focus();
@@ -156,7 +165,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   if (!paso) {
     leerEdicion = undefined;
     reflejarCambio = () => {
-      if (hash.startsWith('glosario') || hash === 'comparacion-ejemplo' || hash === 'tarjeta-ejemplo' || rutaDeFicha(hash)) return;
+      if (hash === 'metodo' || hash.startsWith('glosario') || hash === 'comparacion-ejemplo' || hash === 'tarjeta-ejemplo' || rutaDeFicha(hash)) return;
       if (hash === 'tarjeta' || hash === 'informe' || hash === 'informe-ejemplo' || rutaDeEje(hash)) {
         const foco = document.activeElement;
         actualizarLecturas(aplicacion, vistaDeLectura(hash));
@@ -288,7 +297,7 @@ aplicacion.addEventListener('focusin', evento => {
 });
 
 aplicacion.addEventListener('click', evento => {
-  consultarGlosario(evento, aplicacion, idioma);
+  consultar(evento, aplicacion, idioma);
   const boton = evento.target instanceof Element ? evento.target.closest('button') : null;
   if (!boton) return;
   if (boton.id === 'guardar-postal') void guardarPostal(boton);
@@ -324,7 +333,8 @@ async function iniciar() {
     history.replaceState(history.state, '', url);
   }
   try { sesion = await consultarSesion(); }
-  catch {
+  catch (error) {
+    bancoIncompatible = error instanceof BancoIncompatible;
     sesion = prepararSesion();
     temporal = true;
   }
@@ -370,7 +380,11 @@ async function guardarVigente(aplicar: (base: SesionCasos) => SesionCasos) {
   const actual = await actualizarSesion(sesion, previa => {
     vigente = true;
     return aplicar(previa);
+  }).catch(error => {
+    bancoIncompatible = error instanceof BancoIncompatible;
+    throw error;
   });
+  bancoIncompatible = false;
   if (!vigente) {
     mostrarSesion(actual);
     throw new Error('Se ha sustituido el registro');
