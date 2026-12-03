@@ -23,7 +23,7 @@ import {
   Resultado as EsquemaResultado,
   VERSION_CONTRATO,
 } from '../../data/schemas/contrato.ts';
-import { casosConRespaldoDistinto, respaldosPorCaso, valoresPorCaso } from '../../core/src/comparacion.ts';
+import { casosConRespaldoDistinto, comparar, respaldosPorCaso, valoresPorCaso } from '../../core/src/comparacion.ts';
 import { CANALES_DECLARADO } from '../../core/src/motor.ts';
 import { resultadoDeEjemplo } from '../../scripts/ejemplo-resultado.ts';
 
@@ -428,6 +428,23 @@ describe('motor: correcciones de método de la auditoría X-106 (C-210)', () => 
 });
 
 describe('motor: casos con respaldo distinto (CC-002, C-204)', () => {
+  it('con mapa de respaldos, un caso ausente no tiene respaldo; sin mapa, cada caso es el suyo (revisión de Codex del #95)', () => {
+    const persona = new Map<string, { valor: number; temaId: string; ejeId: string }>();
+    const suyos = new Map<string, number>();
+    for (const eje of ['E1', 'E2', 'E3'])
+      for (let k = 1; k <= 3; k += 1) {
+        persona.set(`${eje}-${k}`, { valor: 0.5, temaId: `T-${eje}`, ejeId: eje });
+        suyos.set(`${eje}-${k}`, 0);
+      }
+    const args = [persona, new Map([['A', suyos]]), ['A'], new Map<string, string>(), new Map<string, number>(), { semilla: 1, remuestreos: 0, nivel: 0.9 }] as const;
+    expect(comparar(...args).candidaturas[0]!.apta).toBe(true);
+    const vacio = comparar(...args, new Map([['A', new Map<string, readonly string[]>()]])).candidaturas[0]!;
+    expect(vacio.apta).toBe(false);
+    expect(vacio.ejesComparables).toBe(0);
+    expect(vacio.casosComunes).toBe(9);
+    expect(comparar(...args, new Map()).candidaturas[0]!.apta).toBe(false);
+  });
+
   it('emparejamiento: {a,b,c},{d},{d} da dos; {a,b},{a},{c} da tres', () => {
     expect(casosConRespaldoDistinto([['a', 'b', 'c'], ['d'], ['d']])).toBe(2);
     expect(casosConRespaldoDistinto([['a', 'b'], ['a'], ['c']])).toBe(3);
