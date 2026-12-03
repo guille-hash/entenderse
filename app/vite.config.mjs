@@ -2,16 +2,19 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { escapar } from '../design/sistema/componentes.mjs';
-import rotulos from './src/rotulos.json' with { type: 'json' };
+import interfaz from '../content/textos/interfaz.json' with { type: 'json' };
+import { prepararRotulos } from './rotulos.ts';
 
 const cabeceras = Object.fromEntries(readFileSync(new URL('./public/_headers', import.meta.url), 'utf8')
   .split(/\r?\n/).filter(linea => linea.startsWith('  ')).map(linea => {
     const separador = linea.indexOf(':');
     return [linea.slice(0, separador).trim(), linea.slice(separador + 1).trim()];
   }));
+const rotulos = prepararRotulos(interfaz.textos);
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   base: './',
+  define: { __ROTULOS_ENTENDERSE__: JSON.stringify(rotulos) },
   build: { target: 'es2020', assetsInlineLimit: 0 },
   preview: { headers: cabeceras },
   plugins: [{

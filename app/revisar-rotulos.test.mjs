@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { revisarRotulos } from './revisar-rotulos.mjs';
+import { prepararRotulos } from './rotulos.ts';
+import interfaz from '../content/textos/interfaz.json' with {type: 'json'};
 
 const lista = {terminos: [{id: 'prueba', termino: 'Palabra de prueba', variantes: [], alcance: 'principal'}]};
 
@@ -8,6 +10,22 @@ function revisar(catalogo, ejes = []) {
 }
 
 describe('Rótulos del prototipo', () => {
+  it('identifica el rótulo obligatorio que falta antes de compilar las vistas', () => {
+    const textos = interfaz.textos.filter(t => t.id !== 'interfaz.leer-ficha');
+    expect(() => prepararRotulos(textos)).toThrow('Falta el rótulo en castellano interfaz.leer-ficha');
+  });
+
+  it('comprueba las dos formas de cada traducción antes de entregarlas al mapa', () => {
+    const traducir = gl => interfaz.textos.map(t => t.id === 'interfaz.dudas' ? {...t, gl} : t);
+    expect(() => prepararRotulos(traducir('{n} dúbidas'))).toThrow('interfaz.dudas (gl)');
+    const catalogo = prepararRotulos(traducir('{n} dúbida | {n} dúbidas'));
+    expect(catalogo.duda.gl).toBe('{n} dúbida');
+    expect(catalogo.dudas.gl).toBe('{n} dúbidas');
+    expect(revisar(prepararRotulos(traducir('{n} dúbida | {x} dúbidas')))).toEqual([
+      {donde: 'app/dudas.gl', motivo: 'falta {n}'}, {donde: 'app/dudas.gl', motivo: 'sobra {x}'},
+    ]);
+  });
+
   it.each(['es', 'ca', 'eu', 'gl'])('revisa las nuevas acciones en %s como títulos', idioma => {
     const ficha = {es: 'Tema', [idioma]: 'Palabra de prueba'};
     expect(revisar({botonNuevo: ficha, entrada: ficha})).toEqual([{donde: 'app/botonNuevo.' + idioma, motivo: 'prueba'}]);

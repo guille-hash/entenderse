@@ -1,12 +1,14 @@
 import { textosEjemplo, type Texto, type Registro } from './contrato';
 import { escapar } from '../../design/sistema/componentes.mjs';
-import rotulos from './rotulos.json';
+import type { ClaveRotulo, Rotulos } from '../rotulos';
 
 export { escapar };
 export const lenguas = { es: 'Castellano', ca: 'Català / Valencià', eu: 'Euskara', gl: 'Galego' } as const;
 export type Idioma = Registro['idioma'];
 type Ficha = Pick<Texto, Idioma>;
-export type ClaveRotulo = keyof typeof rotulos;
+export type { ClaveRotulo } from '../rotulos';
+declare const __ROTULOS_ENTENDERSE__: Rotulos;
+const rotulos = __ROTULOS_ENTENDERSE__;
 export interface TextoLocalizado { texto: string; lang: Idioma }
 type Campos = Record<string, number | TextoLocalizado>;
 const catalogo = new Map<string, Texto>(textosEjemplo.textos.map(texto => [texto.id, texto as Texto]));
@@ -23,6 +25,13 @@ function localizar(ficha: Ficha, idioma: Idioma): TextoLocalizado {
 
 export function rotulo(clave: ClaveRotulo, idioma: Idioma): TextoLocalizado {
   return localizar(rotulos[clave], idioma);
+}
+
+export function recuento(clave: 'respuestas' | 'dudas', n: number, idioma: Idioma): string {
+  const plural = rotulo(clave, idioma);
+  const forma = new Intl.PluralRules(plural.lang).select(n) === 'one'
+    ? rotulo(clave === 'respuestas' ? 'respuesta' : 'duda', plural.lang) : plural;
+  return marcado(forma, { n });
 }
 
 export function fecha(iso: string, idioma: Idioma) {
