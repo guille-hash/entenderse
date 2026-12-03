@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
+import { duracion } from '../../app/src/duracion.ts';
 
 const sha = process.argv[2] ?? '';
 if (!/^[a-f0-9]{7,40}$/.test(sha)) throw new Error('Falta el commit del borrador.');
@@ -12,9 +13,7 @@ const archivos = git('ls-tree', '-r', '--name-only', sha, 'content/casos/borrado
 const casos = archivos.flatMap(f => JSON.parse(git('show', sha + ':' + f)).casos);
 if (!casos.length) throw new Error('No hay casos en borrador.');
 for (const grupo of [casos.filter(c => c.expres), casos]) {
-  const palabras = grupo.reduce((n,c) => n + [c.escena, c.pregunta,
-    ...c.opciones.flatMap(o => [o.texto, o.razon, o.precio])].join(' ').trim().split(/\s+/).length, 0);
-  console.log({casos: grupo.length, palabras, minutos: Math.round(palabras / 150 + grupo.length / 4)});
+  console.log({casos: grupo.length, ...duracion(grupo)});
 }
 
 const servidor = await preview({configFile: 'app/vite.config.mjs', preview: {host: '127.0.0.1', port: 0}});

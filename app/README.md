@@ -83,6 +83,19 @@ Con cero respuestas, solo saltos, dudas o respuestas de una versión antigua, la
 
 Tras compilar, `npm run test:e2e:app -- --capturas-llegada` repite la [prueba de las dos pestañas](../tests/e2e/llegada.mjs) y guarda dieciséis capturas, incluido el [aviso de versión junto al mapa](../tests/e2e/capturas/X-207/despues-version-movil-claro.jpg). En cinco cargas locales de Chrome a 360 px, sin caché, con 150 ms de latencia, 1,6 Mbit/s y CPU ×4, abrir «Recorrer el pueblo» y marcar una opción llevó entre 1153 y 1202 ms (mediana 1163 ms).
 
+### Cuánto queda al retomar
+
+La portada estima el tiempo de los casos pendientes con la [misma regla](src/duracion.ts) que al empezar. Usa los textos comunes del banco. Para una misma lista de casos pendientes, el tiempo es igual cualquiera que sea la opción, el turno o la fecha guardada. No hay cronómetro. Tras los dos casos de la biblioteca quedan unos 6 minutos para los siete del pueblo. Cuando se han visto todos, desaparece la estimación.
+
+Una duda o un salto confirmado cuenta como caso visto. Una respuesta antigua queda pendiente. En la biblioteca y la plaza, si la segunda respuesta ya está guardada, completar la primera lleva al mapa y conserva la segunda, incluida su fecha. Si se revisa una respuesta vigente, sigue siendo posible pasar a la siguiente.
+
+| Portada | Antes | Ahora |
+| --- | --- | --- |
+| Falta el primer caso de la biblioteca | [Móvil claro](../tests/e2e/capturas/X-231/antes-pausa-movil-claro.jpg) | [Móvil claro](../tests/e2e/capturas/X-231/despues-pausa-movil-claro.jpg) · [Escritorio oscuro](../tests/e2e/capturas/X-231/despues-pausa-escritorio-oscuro.jpg) |
+| Biblioteca terminada | [Escritorio claro](../tests/e2e/capturas/X-231/antes-biblioteca-escritorio-claro.jpg) | [Escritorio claro](../tests/e2e/capturas/X-231/despues-biblioteca-escritorio-claro.jpg) · [Móvil oscuro](../tests/e2e/capturas/X-231/despues-biblioteca-movil-oscuro.jpg) |
+
+Tras compilar, ejecuta `npm run test:e2e:app -- --capturas-pausa` para repetir las [pruebas](../tests/e2e/llegada.mjs) y guardar las ocho vistas actuales. Se comprueban el nombre y la descripción accesibles, la actualización desde otra pestaña sin conexión, el foco y la lectura a 320 px con letra doble. Con seis de nueve vistos, tres casos cortos dejan 2 minutos y tres largos dejan 3.
+
 ### Recorrido completo sin IA
 
 La [prueba de X-206](../tests/e2e/recorrido.mjs) empieza con una sesión nueva. Elige un turno, abre la otra perspectiva, responde con palabras propias y dos opciones cercanas, retoma los siete casos restantes y ajusta el peso de Servicios. Comprueba tres posiciones en el mapa, cuatro propuestas a ciegas, puentes en tres temas y la ficha de una lista al revelarla. Después descarga la imagen y la copia, borra los datos y vuelve al mapa. El almacén debe seguir vacío.

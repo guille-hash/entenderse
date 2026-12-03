@@ -174,6 +174,16 @@ export function pendientesPueblo(registro: Registro) {
   return pueblo.filter(({ caso }) => !respuestaDelCaso(caso, registro));
 }
 
+export function siguientePendiente(paso: Paso, registro: Registro): string {
+  const recorrido = [biblioteca, plaza, pueblo].find(lista => lista.includes(paso));
+  if (!recorrido) return paso.siguiente; // La revisión individual vuelve al eje.
+  const pendientes = recorrido.filter(p => !respuestaDelCaso(p.caso, registro));
+  // El pueblo completa los huecos anteriores antes de pedir los pesos.
+  // Los recorridos cortos terminan con «Ver mi mapa», incluso desde un enlace directo.
+  const siguiente = pendientes.find(p => p.numero > paso.numero) ?? (recorrido === pueblo ? pendientes[0] : undefined);
+  return siguiente?.ruta ?? recorrido.at(-1)!.siguiente;
+}
+
 export function hayRespuestasAntiguas(registro: Registro) {
   exigirBanco(casos, registro);
   return respuestasVigentes(registro.respuestas, porId).length < registro.respuestas.length;

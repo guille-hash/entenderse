@@ -24,7 +24,7 @@ import { probarGlosario } from './glosario.mjs';
 import { probarMetodo } from './metodo.mjs';
 import { probarCasosEje } from './casos-eje.mjs';
 import { probarCobertura } from './cobertura.mjs';
-import { probarConexionTemporal, probarLlegada } from './llegada.mjs';
+import { probarConexionTemporal, probarLlegada, probarPausa } from './llegada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
 import { comprobarVigilancia, probarRecorridoSinIA } from './recorrido.mjs';
@@ -283,6 +283,7 @@ try {
     for (const tema of ['claro','oscuro']) {
       await recorrido(navegador, origen, tamano, tema);
       await probarLlegada(navegador, origen, tamano, tema, process.argv.includes('--capturas-llegada'));
+      await probarPausa(navegador, origen, tamano, tema, process.argv.includes('--capturas-pausa') ? 'despues' : undefined);
       await probarRecorridoSinIA(navegador, origen, tamano, tema, process.argv.includes('--capturas-recorrido'));
       await probarComparacion(navegador, origen, tamano, tema, process.argv.includes('--capturas-comparacion'));
       await probarImportancia(navegador, origen, tamano, tema, process.argv.includes('--capturas-importancia'));

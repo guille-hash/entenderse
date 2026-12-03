@@ -114,3 +114,13 @@ Sin desbordamiento horizontal. Cada caso sigue necesitando desplazamiento vertic
 | --- | --- | --- |
 | Móvil de 320 px | [Antes](../../tests/e2e/capturas/X-303/antes-opcion-movil-claro.png) · [Después](../../tests/e2e/capturas/X-303/despues-opcion-movil-claro.png) | [Antes](../../tests/e2e/capturas/X-303/antes-opcion-movil-oscuro.png) · [Después](../../tests/e2e/capturas/X-303/despues-opcion-movil-oscuro.png) |
 | Escritorio con ventana de 480 px | [Antes](../../tests/e2e/capturas/X-303/antes-opcion-escritorio-claro.png) · [Después](../../tests/e2e/capturas/X-303/despues-opcion-escritorio-claro.png) | [Antes](../../tests/e2e/capturas/X-303/antes-opcion-escritorio-oscuro.png) · [Después](../../tests/e2e/capturas/X-303/despues-opcion-escritorio-oscuro.png) |
+
+### Comprobación con la pareja de vivienda corregida
+
+La [nueva punta del #81](2026-12-03-pr81-vivienda-codex.md) tiene 1327 y 3939 palabras en los ocho casos cortos y los 24 completos. La proyección para 20 y 60 pasa a 27 y 81 minutos. Las 96 opciones siguen cabiendo a 320 × 740 px con letra doble. La mediana del caso ocupa 5075 px y la opción más alta, 735 px.
+
+**Rendimiento de la web del pueblo.** En la punta del [#83](https://github.com/guille-hash/entenderse/pull/83), Chrome 157 en Windows, se repitió `node tests/e2e/rendimiento.mjs` con el mismo servidor local, caché fría, CPU ×4, 150 ms de latencia y 1,6 Mbit/s. Cinco cargas por ruta. En las 40 la interacción acabó entre 1605 y 1746 ms. Medianas en milisegundos, por acción.
+
+| Revelar | Abrir el caso desde el eje | Ver una definición | Mover la barra | Marcar una opción | Abrir la tabla | Abrir el borrado | Comparar desde el informe |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1622 | 1646 | 1621 | 1629 | 1674 | 1639 | 1618 | 1697 |

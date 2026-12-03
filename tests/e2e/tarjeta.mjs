@@ -108,7 +108,11 @@ export async function probarDosPestanas(navegador, origen) {
     await radio(segunda,'CA-002-d').check();
     await Promise.all([primera.getByRole('button',{name:'Continuar',exact:true}).click(),
       segunda.getByRole('button',{name:'Ver mi mapa'}).click()]);
-    await Promise.all([primera.waitForURL('**/#caso-2'), segunda.waitForURL('**/#mapa')]);
+    await Promise.all([primera.waitForURL(/#(?:caso-2|mapa)$/), segunda.waitForURL('**/#mapa')]);
+    // El orden de las transacciones determina si quedaba un caso al guardar el primero.
+    const ids = (await leerSesion(primera)).registro.respuestas.map(r => r.casoId);
+    assert.deepEqual([...ids].sort(), ['CA-001', 'CA-002']);
+    assert.equal(new URL(primera.url()).hash, ids[0] === 'CA-001' ? '#caso-2' : '#mapa');
     await primera.close();
     await segunda.close();
 
@@ -181,6 +185,8 @@ export async function probarVersionYOrden(navegador, origen) {
         assert.deepEqual(actualizada.orden[id].sort(), ['a','b','c','d'].map(letra => id+'-'+letra));
       }
       await pagina.getByRole('button',{name:'Saltar',exact:true}).click();
+      await expect(pagina).toHaveURL(/#mapa$/);
+      await pagina.goto(origen + '/#caso-2');
       await expect(radio(pagina,'no-claro')).toBeChecked();
     } finally { await pagina.close(); }
   }

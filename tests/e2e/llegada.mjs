@@ -13,6 +13,70 @@ const enlace = (p, name) => p.getByRole('link', {name, exact: true});
 const boton = (p, name) => p.getByRole('button', {name, exact: true});
 const saltos = leerTextosRecorrido().find(t => t.id === 'vacio.saltos').es;
 
+export async function probarPausa(navegador, origen, tamano, tema, etapa) {
+  const movil = tamano === 'movil';
+  const contexto = await navegador.newContext({
+    viewport: movil ? {width: 360, height: 800} : {width: 1366, height: 900},
+    colorScheme: tema === 'claro' ? 'light' : 'dark', hasTouch: movil, locale: 'es', reducedMotion: 'reduce',
+  });
+  try {
+    const p = await contexto.newPage();
+    const otra = await contexto.newPage();
+    const corto = p.locator('#ir-corto');
+    const largo = p.locator('#ir-largo');
+    const captura = async nombre => {
+      if (!etapa) return;
+      const destino = fileURLToPath(new URL('./capturas/X-231/', import.meta.url));
+      await mkdir(destino, {recursive: true});
+      await p.evaluate(() => window.scrollTo(0, 0));
+      await p.screenshot({path: join(destino, [etapa, nombre, tamano, tema].join('-') + '.jpg'),
+        type: 'jpeg', quality: 85, fullPage: true, animations: 'disabled'});
+    };
+    await p.goto(origen);
+    await corto.focus();
+    await otra.goto(origen + '/#caso-2');
+    await otra.locator('input[value="no-claro"]').check();
+    await Promise.all([p, otra].map(pagina => pagina.evaluate(() => document.fonts.ready)));
+    await contexto.setOffline(true);
+    await boton(otra, 'Ver mi mapa').click();
+    await expect(corto).toHaveText('Seguir por el caso 1');
+    await expect(corto).toBeFocused();
+    const previa = (await leerSesion(p)).registro.respuestas[0];
+    await otra.close();
+    await captura('pausa');
+    if (etapa !== 'antes') {
+      await expect(corto).toHaveAccessibleName('Seguir por el caso 1 Biblioteca · 1 de 2 casos vistos');
+      await expect(corto).toHaveAccessibleDescription('Queda cerca de un minuto');
+      await expect(largo).toHaveAccessibleName('Seguir por el caso 1 Pueblo · 1 de 9 casos vistos');
+      await expect(largo).toHaveAccessibleDescription('Quedan unos 7 min');
+    }
+    // El primer caso quedó pendiente. Al confirmarlo, el segundo conserva incluso su fecha.
+    await (movil ? corto.tap() : corto.press('Enter'));
+    await p.locator('input[type=radio][value="CA-001-a"]').check();
+    await boton(p, 'Continuar').click();
+    await expect(p).toHaveURL(etapa === 'antes' ? /#caso-2$/ : /#mapa$/);
+    assert.deepEqual((await leerSesion(p)).registro.respuestas[0], previa);
+    await p.locator('.marca').click();
+    await expect(largo).toHaveAttribute('href', '#pueblo-3');
+    await expect(corto).toHaveAccessibleDescription('Biblioteca · 2 de 2 casos vistos');
+    await captura('biblioteca');
+    if (etapa === 'antes') return;
+    await expect(largo).toHaveAccessibleDescription('Pueblo · 2 de 9 casos vistos Quedan unos 6 min');
+    if (!movil) assert.equal((await corto.boundingBox()).height, (await largo.boundingBox()).height);
+    await p.setViewportSize({width: 320, height: 740});
+    await p.evaluate(() => document.documentElement.style.fontSize = '200%');
+    await comprobarReflujo(p);
+    await p.evaluate(() => { location.hash = 'plaza-2'; });
+    await boton(p, 'Saltar').click();
+    await expect(p).toHaveURL(/#mapa$/);
+    const salto = (await leerSesion(p)).registro.respuestas.at(-1);
+    await p.locator('a[href="#plaza-1"]').click();
+    await boton(p, 'Saltar').click();
+    await expect(p).toHaveURL(/#mapa$/);
+    assert.deepEqual((await leerSesion(p)).registro.respuestas.at(-2), salto);
+  } finally { await contexto.close(); }
+}
+
 export async function probarLlegada(navegador, origen, tamano, tema, capturar) {
   const movil = tamano === 'movil';
   const contexto = await navegador.newContext({
@@ -86,7 +150,7 @@ export async function probarLlegada(navegador, origen, tamano, tema, capturar) {
     await dudar(4);
     await dudar(5, 'Ver mi mapa');
     await activar(enlace(p, 'Volver a la portada'));
-    await expect(largo).toHaveAccessibleDescription('Pueblo · 4 de 9 casos vistos');
+    await expect(largo).toHaveAccessibleDescription('Pueblo · 4 de 9 casos vistos Quedan unos 4 min');
     await expect(largo).toHaveText('Seguir por el caso 3');
     const anteriores = (await leerSesion(p)).registro.respuestas;
     await activar(largo);
@@ -139,6 +203,15 @@ export async function probarLlegada(navegador, origen, tamano, tema, capturar) {
     await expect(estado).toContainText('versión anterior');
     await expect(estado).not.toContainText('No lo tengo claro');
     await captura(mapa, 'version');
+
+    // Mismo número de casos pendientes, distinta extensión. Una versión antigua sigue pendiente.
+    for (const [ids, minutos] of [[['CA-003', 'CA-005', 'CA-009'], 2], [['CA-001', 'CA-002', 'CA-006'], 3]]) {
+      antigua.registro.respuestas = respuestas.map(r => ids.includes(r.casoId) ? {...r, casoVersion: r.casoVersion + 1} : r);
+      await actualizar(p);
+      await expect(p.locator('#largo')).toHaveText('Pueblo · 6 de 9 casos vistos');
+      await expect(p.locator('#tiempo-largo')).toHaveText(`Quedan unos ${minutos} min`);
+      assert.deepEqual((await leerSesion(p)).registro.respuestas, antigua.registro.respuestas);
+    }
 
     // Desde un enlace al último caso se vuelve al primer hueco antes de pedir los pesos.
     antigua.registro.respuestas = respuestas.filter(r => !['CA-003', 'CA-009'].includes(r.casoId));
