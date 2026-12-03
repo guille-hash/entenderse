@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { expect } from '@playwright/test';
+import ejemplo from '../../data/ejemplo/casos.json' with {type: 'json'};
+import ejes from '../../data/ejemplo/ejes.json' with {type: 'json'};
+import enunciados from '../../data/ejemplo/enunciados.json' with {type: 'json'};
+import { comprobarReflujo } from './accesibilidad.mjs';
+import { visorParejas } from './visor-parejas.mjs';
+
+function bancoDePrueba() {
+  const casos = structuredClone(ejemplo.casos.slice(0, 2));
+  const a = structuredClone(ejemplo.casos[3]);
+  a.hermanoId = 'CA-005';
+  const b = {...structuredClone(a), id: a.hermanoId, hermanoId: a.id, expres: false,
+    escena: 'Vives en la plaza. Un grupo de vecinos quiere tocar música allí los viernes.'};
+  for (const o of b.opciones) o.id = o.id.replace(a.id, b.id);
+  casos.push(a, b);
+  return {...ejes, casos, enunciados: enunciados.enunciados};
+}
+
+export async function probarParejas(navegador, capturar = false) {
+  const banco = bancoDePrueba();
+  const html = visorParejas(banco, 'plaza');
+  const espejo = structuredClone(banco);
+  for (const {polos} of espejo.ejes) [polos.mas2, polos.menos2] = [polos.menos2, polos.mas2];
+  for (const c of espejo.casos) for (const {valor} of c.opciones.reverse()) {
+    valor.principal *= -1;
+    if (valor.secundario) valor.secundario.valor *= -1;
+  }
+  assert.equal(visorParejas(espejo, 'plaza'), html);
+  const cambio = structuredClone(banco);
+  cambio.casos[3].opciones[0].valor.principal = .5;
+  const distinto = visorParejas(cambio, 'plaza');
+  assert.ok(!distinto.includes('En ambas escenas') && distinto.includes('25 % del recorrido'));
+  assert.throws(() => visorParejas({...banco, casos: banco.casos.slice(1)}), /Revisar pareja/);
+  cambio.casos[0].pregunta = '<b>Lectura</b>';
+  assert.ok(visorParejas(cambio).includes('&lt;b&gt;Lectura&lt;/b&gt;'));
+
+  const destino = 'tests/e2e/capturas/X-234';
+  if (capturar) mkdirSync(destino, {recursive: true});
+  mkdirSync('test-results', {recursive: true});
+  const carpeta = mkdtempSync('test-results/parejas-');
+  const archivo = join(carpeta, 'casos.html');
+  writeFileSync(archivo, html);
+  const url = pathToFileURL(archivo).href;
+  const pagina = await navegador.newPage({locale: 'es', javaScriptEnabled: false});
+  const problemas = [];
+  pagina.on('request', r => { if (r.url() !== url && !r.url().startsWith('data:')) problemas.push(r.url()); });
+  pagina.on('console', m => { if (m.type() === 'error') problemas.push(m.text()); });
+  try {
+    await pagina.context().setOffline(true);
+    for (const [tamano, width] of [['movil', 360], ['escritorio', 1366]]) for (const tema of ['claro','oscuro']) {
+      await pagina.setViewportSize({width, height: 800});
+      await pagina.goto(url);
+      await pagina.locator('#tema').selectOption(tema);
+      await expect(pagina.locator('html')).toHaveCSS('color-scheme', tema === 'claro' ? 'light' : 'dark');
+      const ver = async nombre => {
+        await comprobarReflujo(pagina);
+        if (capturar) await pagina.screenshot({path: join(destino, [nombre,tamano,tema].join('-') + '.jpg'),
+          fullPage: true, type: 'jpeg', quality: 84});
+      };
+      await expect(pagina.locator('article:visible,form,script,input,textarea')).toHaveCount(0);
+      await ver('indice');
+      await pagina.locator('#indice-CA-001').press('Enter');
+      const par = pagina.locator('article:visible');
+      await expect(par).toBeFocused();
+      await expect(par.locator('.escenas .lista-opciones li')).toHaveCount(8);
+      await expect(par.locator('dd:visible')).toHaveCount(0);
+      await ver('distintas');
+      await par.locator('summary').first().press('Space');
+      await expect(par.getByText(banco.casos[1].variantes[0].escena)).toBeVisible();
+      await par.getByRole('link', {name: /Siguiente/}).press('Enter');
+      await expect(par).toHaveId('CA-004');
+      await expect(par.locator('.comunes li')).toHaveCount(4);
+      await par.locator('summary').press('Space');
+      await expect(par.locator('dt:visible')).toHaveCount(4);
+      await ver('comunes');
+      await par.getByRole('link', {name: 'Índice'}).last().press('Enter');
+      await expect(pagina.locator('#indice-CA-004')).toBeFocused();
+    }
+    await pagina.setViewportSize({width: 320, height: 740});
+    await pagina.evaluate(() => document.documentElement.style.fontSize = '200%');
+    await comprobarReflujo(pagina);
+    await pagina.locator('#indice-CA-004').press('Enter');
+    await comprobarReflujo(pagina);
+    assert.deepEqual(problemas, []);
+  } finally {
+    await pagina.close();
+    unlinkSync(archivo);
+    rmdirSync(carpeta);
+  }
+}
