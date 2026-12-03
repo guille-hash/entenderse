@@ -74,6 +74,7 @@ Primera versión preparada por Claude el 1-dic; a partir de aquí lo mantiene Co
 | X-307 | P0 | **Aviso a testers y condiciones de la beta** en la interfaz, con los textos de Claude, antes del 15-ene | C-111, C-501 | e2e y capturas | pendiente |
 | X-308 | P0 | **Leer el PNG del perfil en el móvil** al ajustarlo a 320 px de ancho | X-305 | Se leen los polos, las cifras, los puentes y la fecha con letra equivalente a 16 px o más. La descarga conserva el texto completo en ambos temas y con una traducción larga | hecho. [PR #56](https://github.com/guille-hash/entenderse/pull/56) · [Lectura a 320 px](../app/README.md#leer-la-imagen-en-el-móvil) |
 | X-309 | P0 | **Comprobar las fuentes de las fichas antes de compilar la web** (revisión de #55) | X-305 | Si una cita de programa o de votación apunta a una fuente ausente, la compilación identifica la posición y la fuente. Con el catálogo correcto se genera la web | hecho. [PR #57](https://github.com/guille-hash/entenderse/pull/57) |
+| X-310 | P0 | **Alinear los porcentajes de la tarjeta para compartir** (revisión de #56) | X-308 | El 0 % y el 100 % quedan en la misma fila debajo de ambos polos en la web y el PNG, incluso con nombres de varias líneas. Prueba en Chrome y capturas en ambos temas | en curso. [Antes y después](../tests/e2e/capturas/X-310/) |
 
 ## F5 · Beta privada (15 ene–7 feb)
 

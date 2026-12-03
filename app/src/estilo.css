@@ -112,6 +112,8 @@ button { cursor: pointer; }
 .postal h2 { margin-top: .55rem; }
 .eje-postal, .puentes-postal { padding-block: .85rem; border-bottom: 1px solid var(--divisor); }
 .postal .polos, .eje-postal p, .puentes-postal p, .puentes-postal li { font-size: var(--tipo-nota); }
+.postal .polos, .postal .polos dd { margin: 0; }
+.postal .polos > div { display: flex; flex-direction: column; justify-content: space-between; }
 .eje-postal p, .puentes-postal p { margin-top: .3rem; }
 .puentes-postal ul { padding-inline-start: 1.2rem; }
 .postal footer { margin-block-start: .8rem; }
