@@ -30,14 +30,20 @@ ul { list-style: none; padding: 0; }
 #indice a:hover { background: var(--superficie); }
 #indice li span { margin-top: auto; font-size: 1rem; font-weight: 400; color: var(--tinta-secundaria); }
 #decisiones[open] > summary { margin-bottom: 1rem; inline-size: fit-content; }
-#decisiones > p + p { margin-top: .5rem; font-size: 1rem; color: var(--tinta-secundaria); }
+#decisiones h2 { margin-block: 1.5rem .5rem; font-size: var(--tipo-entrada); }
+#decisiones h2 + p { font-size: 1rem; color: var(--tinta-secundaria); }
+#iguales { border: 0; background: var(--superficie); border-radius: var(--radio-opcion); padding-inline: min(4vw, 1.25rem); }
+#iguales[open] > summary { margin-bottom: 1rem; }
+#iguales a { background: var(--papel); }
+#iguales a:hover { text-decoration: underline; }
 .grupo { margin-top: 1rem; background: var(--superficie); padding: min(4vw, 1.25rem); border-radius: var(--radio-opcion); }
-.grupo h2 { font-size: var(--tipo-entrada); }
+.grupo h3 { font-size: var(--tipo-entrada); margin: 0; }
 .grupo .dos { margin-block: 1rem .5rem; gap: 1rem var(--espacio-5); }
 .enlaces-grupo { display: flex; gap: .5rem 1rem; flex-wrap: wrap; }
 .enlaces-grupo a { min-height: var(--area-tactil); padding-block: .65rem; font-weight: var(--peso-accion); scroll-margin-top: 50vh; }
 .volver-grupo { display: none; }
-main:has(#decisiones[open]) .volver-grupo { display: inline-block; }
+main:has(#decisiones[open]) .volver-grupo:not(.igual),
+main:has(#decisiones[open] #iguales[open]) .volver-grupo.igual { display: inline-block; }
 .par > h2 { font-weight: 400; color: var(--tinta-secundaria); }
 .dos, .comunes ul { display: grid; gap: var(--espacio-5); grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); }
 .escenas { margin-block: var(--espacio-5); }
