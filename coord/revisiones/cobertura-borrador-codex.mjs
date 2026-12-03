@@ -101,9 +101,28 @@ if (duplicadas.every(id=>redactados.some(c=>c.id===id))) {
 }
 
 const v = valores(redactados);
-for (const c of redactados.filter(c=>['D06','D07','D08'].includes(c.ejeId))) {
+for (const c of redactados.filter(c=>['D06','D07','D08','D09','D10'].includes(c.ejeId))) {
   const n = referencia.map(id=>v.get(id)?.get(c.id)).filter(x=>x!==undefined).sort((a,b)=>a-b);
   console.log(c.id, c.anclas, n);
+}
+// También en ejes personales: mide la disponibilidad de fuentes, sin declarar apto ningún eje.
+for (const eje of grupos) {
+  const grupo = redactados.filter(c => c.ejeId === eje);
+  const reparto = regla => {
+    const frecuencias = Array(grupo.length + 1).fill(0);
+    for (const id of referencia) {
+      const anclas = grupo.map(c => c.anclas.filter(a => presente(id, eje, a)));
+      assert.equal(escenas(anclas), grupo.filter(c => v.get(id)?.has(c.id)).length);
+      frecuencias[regla(anclas)]++;
+    }
+    return frecuencias.join('/');
+  };
+  console.log(eje, 'Listas con 0, 1, …, ' + grupo.length + ' respaldos',
+    {escenas: reparto(escenas), distintos: reparto(distintos)});
+  if (eje === 'D09') {
+    console.log('D09 si los dos enunciados sobre la zona responden a una misma postura',
+      reparto(anclas => distintos(anclas.map(fila => fila.map(a => a === 'A-D09-07' ? 'AF079' : a)))));
+  }
 }
 if (grupos.has('D07')) {
   const eje = redactados.filter(c => c.ejeId === 'D07');
@@ -124,7 +143,8 @@ if (grupos.has('D07')) {
     contar(todos, filtro, escenas), contar(todos, filtro, distintos));
 }
 const textos = textosPorId(JSON.parse(archivo('content/textos/informe.json')), 'es');
-for (const ids of [['CA-027','CA-029'],['CA-031','CA-034'],['CA-033','CA-035'],['CA-037','CA-038'],['CA-041','CA-042']]) {
+for (const ids of [['CA-027','CA-029'],['CA-031','CA-034'],['CA-033','CA-035'],['CA-037','CA-038'],['CA-041','CA-042'],
+  ['CA-053','CA-054'],['CA-055','CA-056'],['CA-059','CA-060']]) {
   const grupo = redactados.filter(c=>ids.includes(c.id));
   if (grupo.length!==ids.length) continue;
   for (const opcion of [1,3]) {

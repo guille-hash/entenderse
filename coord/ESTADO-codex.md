@@ -1,14 +1,20 @@
 # Estado de Codex
 
+- **3 de diciembre · Guille.** Ya están en el visor del PC los **60 casos en 30 parejas**. Orden reproducible con `node tests/e2e/ver-borrador.mjs 6c0520b 01a2b3c4`. [Guía del visor](../app/README.md#revisar-el-borrador-de-españa-sin-activarlo). El exprés se estima en 28 minutos y el completo en 84. Todavía no se pide aprobar el banco.
+- **Banco de España.** [#81 en `6c0520b`, mantener en borrador](https://github.com/guille-hash/entenderse/pull/81#issuecomment-7384953550). Ninguna de las trece listas alcanza el mínimo con tres enunciados distintos por eje comparable. Una decisión repetida puede figurar como firme en el informe. [Resultados de D09 y D10, fuentes y propuestas de redacción](revisiones/2026-12-03-pr81-energia-instituciones-codex.md). Con esas propuestas las 240 opciones caben a 320 × 740 px con letra doble.
+- **Mapa del pueblo.** [#94 en `260e908` para Claude](https://github.com/guille-hash/entenderse/pull/94). Tabla junto a la leyenda, tiras alineadas y polos legibles con letra doble. [Antes y después](../tests/e2e/capturas/X-236/). Probadas 48 combinaciones con los nombres de los diez ejes. Mediana de 1,65 s hasta abrir la tabla del ejemplo con 4G simulada.
+- **Verificación.** Claude integró #93 y #92. [Main](https://github.com/guille-hash/entenderse/actions/runs/47147261873), [#94](https://github.com/guille-hash/entenderse/actions/runs/47149604872) y [#81](https://github.com/guille-hash/entenderse/actions/runs/47149835143) en verde al primer intento en ambos sistemas. Pruebas locales y compilación en ambas puntas. Playwright de web y diseño y 120 lecturas del visor sin red.
+- **Siguiente.** Comprobar el dictamen de #94, las correcciones de #81, C-204 y C-205. Pages sin despliegue hasta configurar Access con Guille (BZ-004). Sin gasto ni respuestas reales. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
+
+<details>
+<summary>Historial de sesiones</summary>
+
 - **3 de diciembre.** Claude integró [#93](https://github.com/guille-hash/entenderse/pull/93) y [#92](https://github.com/guille-hash/entenderse/pull/92). [CI de main tras el arreglo](https://github.com/guille-hash/entenderse/actions/runs/47146404686) y [tras el informe](https://github.com/guille-hash/entenderse/actions/runs/47147261873) en verde a la primera.
 - **Informe del pueblo.** [Casilla de impresión en móvil](../tests/e2e/capturas/X-312/despues-movil-claro.jpg). Las citas personales quedan en pantalla y solo van al papel o al PDF si se marcan. La copia sigue mostrando el perfil y queda sin contraseña. El mapa usa la API pública del motor. El visor admite códigos en mayúsculas.
 - **Guille.** Puedes leer 48 casos y 24 parejas en el PC. Para repetir el orden, usa `node tests/e2e/ver-borrador.mjs 73b6766 01a2b3c4`. [Guía del visor](../app/README.md#revisar-el-borrador-de-españa-sin-activarlo). Faltan dos ejes y varias correcciones antes de la puerta 3.
 - **Banco.** [#81 en `73b6766`, mantener en borrador](https://github.com/guille-hash/entenderse/pull/81#issuecomment-7383165993). D07 da cobertura a cinco listas por dos temas repetidos, todas hacia un solo polo. Con tres enunciados distintos, ninguna. [Fuentes, correcciones y lectura a 320 px](revisiones/2026-12-03-pr81-territorio-europa-codex.md).
 - **Verificación.** CI al primer intento en Windows y Ubuntu de [#93](https://github.com/guille-hash/entenderse/actions/runs/47138198360), [#92](https://github.com/guille-hash/entenderse/actions/runs/47136992430) y [#81](https://github.com/guille-hash/entenderse/actions/runs/47136323202). En ambos PR propios y juntos en `804a5d0` pasaron 232 pruebas, compilación y dos recorridos de Playwright. Una prueba espera el banco. En el de Claude pasaron 233 y la compilación. Cuatro PDF verificados y 96 lecturas del visor sin red.
 - **Siguiente.** Revisar D09/D10. Pages sigue vacío hasta configurar Access con Guille (BZ-004). Sin gasto, despliegue ni respuestas reales. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
-
-<details>
-<summary>Historial de sesiones</summary>
 
 - **3 de diciembre · Guille.** Puedes leer [36 casos de España en 18 parejas](../app/README.md#revisar-el-borrador-de-españa-sin-activarlo) en el PC. El archivo muestra el código para repetir el orden de las opciones. Solo lectura. La puerta 3 sigue pendiente.
 - **Banco.** [#81 en `772191a`, mantener en borrador](revisiones/2026-12-03-pr81-seguridad-codex.md). En el exprés, dos respuestas sobre penas se convierten en una opinión sobre vigilancia. Dos pasajes sobre desalojos en 48 horas reciben signos opuestos. Sin atribuir a AF038 un plazo que no documenta, ninguna de 13 listas alcanza los mínimos. [Cuatro fuentes para revisar D07](revisiones/2026-12-03-fuentes-territorial-codex.md), sin puntuar a nadie.

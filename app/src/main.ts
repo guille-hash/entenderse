@@ -372,6 +372,11 @@ async function iniciar() {
     if (revisado?.siguiente === siguiente) document.getElementById('abrir-' + revisado.caso.id)?.focus();
     const desdeEje = rutaDeEje(anterior);
     if (desdeEje?.mapa === siguiente) document.getElementById('ver-' + anterior)?.focus();
+    if (desdeEje && siguiente === (desdeEje.mapa === 'ejemplo' ? 'informe-ejemplo' : 'informe')) {
+      const enlace = document.getElementById('casos-respaldo-' + desdeEje.eje.id);
+      enlace?.closest('details')?.setAttribute('open', '');
+      enlace?.focus();
+    }
     if (desdeEje?.mapa === 'mapa' && siguiente === 'comparacion') {
       const enlace = document.getElementById('revisar-' + desdeEje.eje.id);
       enlace?.closest('details')?.setAttribute('open', '');
