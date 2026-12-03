@@ -21,7 +21,8 @@ export function postal(registro: Registro, ejemplo: boolean, idioma: Idioma) {
   const origen = rotulo('origenPostal', idioma);
   const dia = fecha(datosDelPueblo.posiciones.meta.fecha, origen.lang);
   const escala = rotulo('poloEscala', idioma);
-  const polo = (nombre: string, valor: number) => marcado(escala, { polo: { texto: nombre, lang: 'es' }, porcentaje: porcentajes(escala.lang, valor) });
+  const polo = (nombre: string, valor: number) =>
+    `<div><dt>${escapar(nombre)}</dt><dd>${marcado(porcentajes(escala.lang, valor))}</dd></div>`;
   const posicion = rotulo('posicion', idioma);
   const margen = rotulo('margenTabla', idioma);
   const filas = ejes.map(e => {
@@ -30,7 +31,7 @@ export function postal(registro: Registro, ejemplo: boolean, idioma: Idioma) {
       marcado(posicion) + ' ' + marcado(porcentajes(posicion.lang, e.punto)) + ' · ' + intervalo;
     return `<li class="eje-postal"><h3>${escapar(e.nombre)}</h3>
       ${e.punto === null ? '' : tiraContinua('postal-' + e.id, e.punto, e.banda) +
-        `<div class="polos">${polo(e.primero, 0)}${polo(e.segundo, 1)}</div>`}<p>${valores}</p></li>`;
+        `<dl class="polos">${polo(e.primero, 0)}${polo(e.segundo, 1)}</dl>`}<p>${valores}</p></li>`;
   });
   return `<main id="contenido" lang="es" class="atlas"><div class="limite">${titulo}
     <div class="vista-postal" data-lectura="postal"><div class="opciones-postal">
@@ -130,9 +131,12 @@ function imagenDePostal(articulo: HTMLElement) {
           g.beginPath(); g.arc(borde + x(punto, 'cx'), y + .5, 4, 0, 2 * Math.PI); g.fill();
         }
         y += 8;
-        const polos = eje.querySelector('.polos')!;
-        y = Math.max(texto(contenido(polos.firstElementChild!), y, 16, 400, secundaria, 'primero'),
-          texto(contenido(polos.lastElementChild!), y, 16, 400, secundaria, 'segundo'));
+        // La fila de porcentajes empieza donde termina el nombre más largo de los dos.
+        for (const campo of ['dt', 'dd']) {
+          const extremos = eje.querySelectorAll('.polos ' + campo);
+          y = Math.max(texto(contenido(extremos.item(0)), y, 16, 400, secundaria, 'primero'),
+            texto(contenido(extremos.item(1)), y, 16, 400, secundaria, 'segundo'));
+        }
       }
       y = texto(contenido(eje.querySelector('p')!), y + 4, 16, 400);
     }

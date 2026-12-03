@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
@@ -254,6 +254,8 @@ async function probarCopia(navegador, origen, catalogo) {
     await comprobarReflujo(pagina);
     await pagina.goto(origen + '/?lang=eu#tarjeta-ejemplo');
     await expect(pagina.locator('#guardar-postal')).toHaveText(catalogo.guardarImagen.eu);
+    const escala = await pagina.evaluate(() => [0, 1].map(new Intl.NumberFormat(['eu', 'es'], {style: 'percent'}).format));
+    await expect(pagina.locator('.postal .polos').first().locator('dd > [lang="eu"]')).toHaveText(escala);
     await expect(pagina.locator('.puentes-postal li').first()).toContainText('Biblioteca, en 1 caso.');
     await comprobarReflujo(pagina);
     await comprobarLecturaPng(pagina);
@@ -280,6 +282,15 @@ export async function probarCatalogoParcial(navegador) {
       'core/src', 'data/ejemplo', 'design/sistema', 'design/direcciones/fuentes']) {
       await cp(join(raiz, ruta), join(copia, ruta), {recursive: true});
     }
+    // Horarios empieza con un nombre largo y Jardines acaba con otro.
+    const rutaEjes = join(copia, 'data', 'ejemplo', 'ejes.json');
+    const ejes = JSON.parse(await readFile(rutaEjes, 'utf8'));
+    const horarios = ejes.ejes.find(eje => eje.id === 'D01');
+    horarios.polos.menos2.etiqueta = 'Abrir todas las mañanas desde muy temprano';
+    const jardines = ejes.ejes.find(eje => eje.id === 'D03');
+    jardines.orientacion = 'invertida';
+    jardines.polos.menos2.etiqueta = 'Cuidar el césped y las flores de los jardines del pueblo';
+    await writeFile(rutaEjes, JSON.stringify(ejes));
     const carpetaTextos = join(copia, 'content', 'textos');
     await mkdir(carpetaTextos, {recursive: true});
     await writeFile(join(carpetaTextos, 'interfaz.json'), JSON.stringify({...interfaz, textos}));
