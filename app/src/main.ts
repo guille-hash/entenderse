@@ -292,7 +292,18 @@ addEventListener('beforeprint', () => {
     document.documentElement.style.setProperty('--pie-informe', JSON.stringify(textoEditorial('llegada.titulo', idioma).texto));
   }
 });
-addEventListener('afterprint', () => document.documentElement.style.removeProperty('--pie-informe'));
+// La elección vale solo para este informe. Al reemplazar la lectura se pierde también el permiso.
+function omitirCitas() {
+  const casilla = aplicacion.querySelector<HTMLInputElement>('#imprimir-palabras');
+  if (!casilla) return;
+  casilla.checked = false;
+  casilla.closest('[data-lectura="informe"]')!.removeAttribute('data-imprimir-palabras');
+}
+addEventListener('pagehide', omitirCitas);
+addEventListener('afterprint', () => {
+  omitirCitas();
+  document.documentElement.style.removeProperty('--pie-informe');
+});
 
 // Al navegar o saltar la cabecera, conserva el contexto que precede a la pregunta.
 aplicacion.addEventListener('focusin', evento => {
@@ -318,6 +329,10 @@ aplicacion.addEventListener('click', evento => {
 // Cambiar las preferencias conserva la entrada actual del historial.
 aplicacion.addEventListener('change', evento => {
   const campo = evento.target;
+  if (campo instanceof HTMLInputElement && campo.id === 'imprimir-palabras') {
+    campo.closest('[data-lectura="informe"]')!.toggleAttribute('data-imprimir-palabras', campo.checked);
+    return;
+  }
   if (!(campo instanceof HTMLSelectElement)) return;
   if (campo.id === 'tema') {
     tema = campo.value;

@@ -10,6 +10,58 @@ const carpeta = new URL('./capturas/X-301/', import.meta.url);
 const destino = nombre => fileURLToPath(new URL(nombre, carpeta));
 const palabras = 'Abriría pronto para que se pueda estudiar antes de trabajar.';
 
+async function comprobarImpresionPersonal(p, tamano, tema) {
+  const inicial = await leerSesion(p);
+  const permiso = p.getByRole('checkbox', {name:'Incluir mis propias palabras en esta impresión'});
+  const imprimir = p.locator('#imprimir-informe');
+  const foto = async estado => {
+    if (!process.argv.includes('--capturas-citas')) return;
+    const carpeta = new URL('./capturas/X-312/', import.meta.url);
+    await mkdir(carpeta, {recursive:true});
+    await p.locator('.imprimir').scrollIntoViewIfNeeded();
+    await p.screenshot({path:fileURLToPath(new URL([estado,tamano,tema].join('-')+'.jpg',carpeta)),
+      type:'jpeg', quality:87, animations:'disabled'});
+  };
+  const enPapel = async incluir => {
+    // También si se imprime desde el navegador, sin pasar por el botón.
+    await p.emulateMedia({media:'print'});
+    const texto = await p.locator('main').innerText();
+    assert.equal(texto.includes(palabras), incluir);
+    assert.equal(texto.includes('con tus razones y tus palabras'), incluir);
+    assert.match(texto, /Turno de mañana/);
+    assert.doesNotMatch(texto, /ALFA|BETA|GAMMA|DELTA|Incluir mis propias palabras/i);
+    await expect(p.locator('.mapa-impreso')).toBeVisible();
+    await expect(p.locator('.anexo')).toBeVisible();
+    await p.emulateMedia({media:'screen'});
+    await expect(p.locator('.cita-personal')).toBeVisible();
+  };
+  await expect(permiso).not.toBeChecked();
+  await expect(permiso).toHaveAccessibleDescription(/sin contraseña/);
+  await foto('despues');
+  await enPapel(false);
+  await imprimir.focus();
+  await p.keyboard.press('Shift+Tab');
+  await expect(permiso).toBeFocused();
+  await p.keyboard.press('Space');
+  await foto('incluir');
+  await enPapel(true);
+  await permiso.uncheck();
+  await enPapel(false);
+  await permiso.check();
+  if (tamano === 'escritorio' && tema === 'oscuro') {
+    await p.emulateMedia({media:null});
+    await p.pdf({format:'A4', tagged:true});
+  } else {
+    await p.evaluate(() => dispatchEvent(new Event('afterprint')));
+  }
+  await expect(permiso).not.toBeChecked();
+  await enPapel(false);
+  await permiso.check();
+  await p.evaluate(() => dispatchEvent(new Event('pagehide')));
+  await expect(permiso).not.toBeChecked();
+  assert.deepEqual(await leerSesion(p), inicial);
+}
+
 export async function probarInforme(navegador, origen, tamano, tema, etapa) {
   if (etapa) await mkdir(carpeta, {recursive:true});
   const movil = tamano === 'movil';
@@ -38,6 +90,7 @@ export async function probarInforme(navegador, origen, tamano, tema, etapa) {
     await expect(informe.locator('.entradilla')).toContainText(/no te dice qué pensar ni a quién votar/i);
     await expect(informe.locator('ol li')).toHaveCount(3);
     await expect(informe).toContainText('«Fiestas»');
+    await expect(p.locator('#imprimir-palabras')).toHaveCount(0);
     await expect(p.locator('.anexo')).toBeHidden();
     await capturar('ejemplo');
     await p.locator('#comparar-informe').click();
@@ -92,16 +145,22 @@ export async function probarInforme(navegador, origen, tamano, tema, etapa) {
     await actualizar();
     await expect(informe).toContainText(palabras);
     await expect(informe.locator('.frase')).not.toContainText('Celebraciones');
-    await expect(imprimir).toHaveAccessibleDescription(/tus propias palabras.*sin contraseña/);
+    await expect(imprimir).toHaveAccessibleDescription(/comparación a ciegas.*sin contraseña/);
     await capturar('personal');
 
     await p.context().setOffline(true);
+    await comprobarImpresionPersonal(p, tamano, tema);
+    await p.locator('#imprimir-palabras').check();
     await imprimir.focus();
     libre.texto = 'Lectura <em>en casa</em> & {tema} ' + 'a'.repeat(950);
     await actualizar();
     await expect(informe.locator('.cita-personal')).toContainText(libre.texto);
     await expect(informe.locator('em')).toHaveCount(0);
     await expect(imprimir).toBeFocused();
+    await expect(p.locator('#imprimir-palabras')).not.toBeChecked();
+    await p.emulateMedia({media:'print'});
+    await expect(informe.locator('.cita-personal')).toBeHidden();
+    await p.emulateMedia({media:'screen'});
     await p.selectOption('#idioma','eu');
     await expect(informe).toHaveAttribute('lang', 'es');
     await p.setViewportSize({width:320, height:740});
@@ -112,5 +171,6 @@ export async function probarInforme(navegador, origen, tamano, tema, etapa) {
     await actualizar();
     await expect(p.locator('main')).toContainText('versión anterior');
     await expect(p.locator('.cita-personal')).toHaveCount(0);
+    await expect(p.locator('#imprimir-palabras')).toHaveCount(0);
   } finally { await p.close(); }
 }
