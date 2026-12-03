@@ -120,6 +120,7 @@ La comparación, el criterio propio, las coincidencias lejanas, los puentes y «
 - **`redactarComparacion(entrada)`:** devuelve el texto ya escrito.
   - Cada tarjeta lleva «Propuesta A, B…», la coincidencia con su margen, la cobertura y una línea por tema. La cobertura distingue los casos en común de los ejes que ya llegan al mínimo de casos (§3.2).
   - Las tarjetas van de más a menos coincidencia; a igual valor, por letra, y las que no llegan a la cobertura mínima, al final y sin porcentaje, explicando qué falta: el mínimo es de casos en cada eje. Conservan sus temas con el número de casos en común, sin porcentaje.
+  - Si solo algunas tienen porcentaje, `alcance` dice cuántas de cuántas, y que el orden y las lecturas solo cuentan esas. Los superlativos («la más cercana», «las más lejanas») se acotan a las que tienen porcentaje, y con una sola no hay superlativo: el criterio propio se explica frente a «la única propuesta con porcentaje» (revisión de Codex del PR #81).
   - El empate nombra las letras, dice su causa y que no hay un partido tuyo. La causa sale del resultado, como la decide el motor (§4): los márgenes calculados se solapan con el de la primera, las tres formas de medir no coinciden en cuál va primera, o las dos cosas (`causaDelEmpate`). Si comparten la puntuación sin márgenes calculados (sin remuestreo), se dice que tienen la misma coincidencia y no se habla de márgenes.
   - Sin comparación, el motivo no se atribuye a todos los casos: con dudas, saltos o casos pendientes, el texto dice que aún no hay respuestas con una opción elegida. Si ninguna candidatura llega a la cobertura, se dice y se enseñan sus tarjetas sin porcentaje.
   - Revelar las siglas es cosa de la web y no cambia nada.
@@ -128,6 +129,7 @@ La comparación, el criterio propio, las coincidencias lejanas, los puentes y «
   - el orden de entrada no cambia nada;
   - todas las tarjetas aptas tienen el mismo molde;
   - del motor al texto, con perfiles del pueblo ficticio: empate por métodos con márgenes separados, cobertura insuficiente, y mezcla de dudas y saltos;
+  - con una sola propuesta con porcentaje, ningún texto dice «más cercana»;
   - no quedan huecos, no hay ganadores ni etiquetas («moderado», «radical», «extremo»), ni recomendación de voto;
   - pasan las reglas de términos vetados de C-108.
 - **Pendiente:** nada de la comparación; las cuatro secciones personales están en §4.2.
