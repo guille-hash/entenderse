@@ -2,6 +2,7 @@ import { respaldoEje } from './casos-eje';
 import { comparacionImpresa } from './comparacion';
 import { redactarInforme, TEXTOS_INFORME, type Registro } from './contrato';
 import { casos, datosDelPueblo, ejes, hayRespuestasAntiguas, pendientesPueblo, perfil, pueblo } from './datos';
+import { explicarFirmeza } from './firmeza';
 import { editorial, escapar, fecha, rotulosHtml, textoEditorial, type Idioma } from './idiomas';
 import { lecturasDelMapa, tarjetaEje } from './mapa';
 import { apartado, hayCitas, linea } from './pasajes';
@@ -29,7 +30,8 @@ export function informe(registro: Registro, ejemplo: boolean, idioma: Idioma) {
   const lectura = redactarInforme({ resultado, registro, ejes, casos, textos,
     versionDatos: casos.meta.version, fechaDatos: fecha(casos.meta.fecha, lang) });
   const mapa = lecturasDelMapa(resultado, registro, idioma);
-  const tiras = mapa.map(e => tarjetaEje(e, idioma)).join('');
+  const firmeza = explicarFirmeza(lectura, mapa, idioma);
+  const tiras = mapa.map(e => tarjetaEje(e, idioma, undefined, firmeza.notas.get(e.id))).join('');
   const respaldo = (id: string) => {
     const eje = mapa.find(e => e.id === id);
     return eje ? respaldoEje(eje, registro, ejemplo, idioma) : '';
@@ -42,13 +44,13 @@ export function informe(registro: Registro, ejemplo: boolean, idioma: Idioma) {
   return pantalla(`<article lang="${lang}" data-autoria="plantilla" aria-labelledby="titulo">
     <p class="entradilla">${intro}</p>
     <section class="frase"><h2>${escapar(lectura.frase.titulo)}</h2><p>${escapar(lectura.frase.texto)}</p></section>
-    ${apartado(lectura.define, { respaldo, sinCitas: citas ? ed('informe.sin-citas') : '' })}
+    ${apartado(lectura.define, { respaldo, firmeza: firmeza.detalle, sinCitas: citas ? ed('informe.sin-citas') : '' })}
     ${apartado(lectura.abiertos)}${apartado(lectura.preguntas, { preguntas: true })}
     <div class="acciones">
       <a class="boton" id="comparar-informe" href="#${ejemplo ? 'comparacion-ejemplo' : 'comparacion'}">${t(ejemplo ? 'verComparacionEjemplo' : 'verComparacion')}</a>
       ${volver}</div>
     <section class="mapa-impreso solo-papel" lang="es">${firma}
-      <h2>${t(ejemplo ? 'perfilEjemplo' : 'perfil')}</h2><ul class="ejes">${tiras}</ul></section>
+      <h2>${t(ejemplo ? 'perfilEjemplo' : 'perfil')}</h2>${firmeza.regla}<ul class="ejes">${tiras}</ul></section>
     <section class="metodo-informe pasaje"><div><h2>${escapar(lectura.comoLeer.titulo)}</h2>
       <p>${escapar(lectura.autoria)}</p></div>
       <div>${lectura.comoLeer.lineas.map(l => linea(l)).join('')}</div></section>

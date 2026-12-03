@@ -19,6 +19,7 @@ export function apartado(seccion: Apartado, opciones: {
   preguntas?: boolean;
   sinCitas?: string;
   respaldo?: (ejeId: string) => string;
+  firmeza?: string;
 } = {}) {
   const { preguntas, sinCitas, respaldo } = opciones;
   let lineas = '', detalle = '';
@@ -34,6 +35,6 @@ export function apartado(seccion: Apartado, opciones: {
   return `<section class="pasaje">
     <div><h2>${escapar(seccion.titulo)}</h2><p>${sinCitas && seccion.lineas.some(esCita)
       ? `<span class="con-citas">${explicacion}</span><span class="sin-citas">${sinCitas}</span>` : explicacion}</p></div>
-    ${preguntas ? `<ol>${lineas}</ol>` : `<div>${lineas}${detalle}</div>`}
+    ${preguntas ? `<ol>${lineas}</ol>` : `<div>${lineas}${detalle}${opciones.firmeza ?? ''}</div>`}
     </section>`;
 }

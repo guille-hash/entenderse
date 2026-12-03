@@ -14,19 +14,28 @@ function rutasCompiladas() {
     'assets/ibm-plex-mono-latin.woff2', 'assets/source-sans-3-latin.woff2',
   ]);
   const rutas = ['/'];
-  const error = () => new Error('Revisa app/dist y la lista de archivos esperados. Compila con npm run app:build.');
-  if (!lstatSync(new URL('./dist', import.meta.url), {throwIfNoEntry:false})?.isDirectory()) throw error();
+  const error = motivo => new Error(motivo + ' Revisa app/dist y compila con npm run app:build.');
   for (const carpeta of ['', 'assets/', 'licencias/']) {
+    // Sin barra final, lstat distingue una carpeta de un enlace a ella.
+    const directorio = 'dist' + (carpeta ? '/' + carpeta.slice(0, -1) : '');
+    if (!lstatSync(new URL(directorio, import.meta.url), {throwIfNoEntry:false})?.isDirectory()) {
+      throw error('Se esperaba la carpeta app/' + directorio + '.');
+    }
     for (const archivo of readdirSync(new URL(carpeta, dist), {withFileTypes:true})) {
       if (!carpeta && archivo.isDirectory() && ['assets', 'licencias'].includes(archivo.name)) continue;
-      if (!archivo.isFile()) throw error();
       const ruta = carpeta + archivo.name;
       const clave = carpeta === 'assets/' ? ruta.replace(/-[\w-]{8}(?=\.[^.]+$)/, '') : ruta;
-      if ((carpeta === 'assets/' && clave === ruta) || !archivos.delete(clave)) throw error();
+      if (!archivo.isFile() || (carpeta === 'assets/' && clave === ruta) || !archivos.delete(clave)) {
+        throw error('Recurso inesperado ' + JSON.stringify(ruta) + '.');
+      }
       if (ruta !== '_headers') rutas.push('/' + ruta);
     }
   }
-  if (archivos.size) throw error();
+  if (archivos.size) {
+    const [clave] = archivos;
+    const nombre = clave.startsWith('assets/') ? clave.replace(/(\.[^.]+)$/, '-XXXXXXXX$1') : clave;
+    throw error('Falta ' + nombre + (clave.startsWith('assets/') ? ' (XXXXXXXX son los ocho caracteres del hash).' : '.'));
+  }
   return rutas.sort();
 }
 
