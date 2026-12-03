@@ -71,6 +71,7 @@ Primera versión preparada por Claude el 1-dic; a partir de aquí lo mantiene Co
 | X-305 | P0 | **Ficha de candidatura** con las fuentes de cada posición tras el revelado, tarjeta para compartir (perfil y puentes, nunca la comparación con partidos) y metadatos para compartir | X-204 | e2e y capturas | en revisión por Claude. [PR #55](https://github.com/guille-hash/entenderse/pull/55) · [Ficha y capturas](../app/README.md#fuentes-y-tarjeta-para-compartir) |
 | X-306 | P0 | **Páginas de método, glosario y legales del lanzamiento,** con los textos de Claude | C-208, C-603 | e2e y capturas | pendiente |
 | X-307 | P0 | **Aviso a testers y condiciones de la beta** en la interfaz, con los textos de Claude, antes del 15-ene | C-111, C-501 | e2e y capturas | pendiente |
+| X-308 | P0 | **Leer el PNG del perfil en el móvil** al ajustarlo a 320 px de ancho | X-305 | Se leen los polos, las cifras, los puentes y la fecha con letra equivalente a 16 px o más. La descarga conserva el texto completo en ambos temas y con una traducción larga | en curso |
 
 ## F5 · Beta privada (15 ene–7 feb)
 
