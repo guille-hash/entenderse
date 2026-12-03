@@ -10,7 +10,7 @@
   },
   "actuales": {
     "contrato": "0.3.0",
-    "motor": "0.3.0",
+    "motor": "0.4.0",
     "banco": "0.1.0",
     "datos": "0.1.0",
     "textos": "0.1.0"
@@ -51,6 +51,12 @@
       "pieza": "motor",
       "version": "0.3.0",
       "que": "Un eje solo es comparable con tres casos respaldados por enunciados distintos: una sola declaración no cubre varias escenas (CC-002, C-204). El informe solo dice «con claridad» si el eje es firme también contando una vez cada decisión repetida por dos hermanos (C-205), o por los casos que el banco marque con el mismo `decisionId`, un campo opcional y compatible del contrato 0.3.0 (CC-004)."
+    },
+    {
+      "fecha": "2026-12-03",
+      "pieza": "motor",
+      "version": "0.4.0",
+      "que": "Dos enunciados cuya posición cita el mismo fragmento literal de la misma fuente son una sola declaración de la candidatura: cuentan como un solo respaldo para la cobertura y, dentro de un caso, pesan una vez en su valor (C-204)."
     }
   ]
 }
