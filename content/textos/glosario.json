@@ -32,7 +32,7 @@
     {
       "id": "glosario.margen",
       "tipo": "glosario",
-      "es": "El tramo en el que podría estar tu posición. Sale de repetir el cálculo con muestras de tus respuestas. Con pocas respuestas, el margen es ancho.",
+      "es": "El tramo en el que podría estar tu posición. Sale de repetir el cálculo con muestras de tus respuestas, así que depende de cuánto varían entre sí. Con dos respuestas iguales puede quedarse en un punto; con una sola todavía no se muestra.",
       "contexto": "Intervalo del 90 % por remuestreo (spec/metodo.md §3.3)."
     },
     {
@@ -63,7 +63,7 @@
     {
       "id": "glosario.coincidencia",
       "tipo": "glosario",
-      "es": "Cuánto se parecen tus respuestas a las de una propuesta, de 0 % a 100 %, en los casos que tenéis en común. Cada tema pesa lo que tú le diste."
+      "es": "Cuánto se parecen tus respuestas a las de una propuesta, de 0 % a 100 %, en los casos que tenéis en común. La importancia que das a cada bloque se reparte a partes iguales entre sus temas con datos."
     },
     {
       "id": "glosario.cobertura",
@@ -89,7 +89,7 @@
     {
       "id": "glosario.pendiente-de-validacion",
       "tipo": "glosario",
-      "es": "Un dato que ha preparado una IA y que todavía no ha comprobado una persona. Se marca así hasta que alguien lo revise."
+      "es": "Un dato que todavía no ha revisado una persona distinta de quien lo preparó. Se marca así hasta esa revisión, y al lado se dice quién lo preparó: una persona o una IA."
     }
   ]
 }

@@ -473,6 +473,21 @@ describe('migración del 29-N', () => {
       expect(e.procedencia.modelos, id).toContain(`no apto en la asignación ${capa.version}: Claude`);
       expect(comparables.has(e.ejeId), id).toBe(false);
     }
+    // En los dos sentidos (revisión de Codex del #58): una exclusión retirada de la capa con los datos anteriores
+    // deja una marca huérfana, y la CI pública no tiene el paquete para regenerar. Las 36 del manual van fijadas
+    // aquí porque el manual del 29-N está congelado; si cambia, se actualiza esta lista con la migración.
+    const delManual = [
+      'A-D01-01', 'A-D01-18', 'A-D02-02', 'A-D02-03', 'A-D02-05', 'A-D02-06', 'A-D03-01', 'A-D03-05', 'A-D03-06',
+      'A-D03-07', 'A-D03-08', 'A-D03-09', 'A-D03-16', 'A-D04-09', 'A-D06-01', 'A-D06-02', 'A-D08-01', 'A-D08-05',
+      'A-D08-08', 'A-D08-10', 'A-D09-03', 'A-D09-08', 'A-D09-10', 'A-D10-01', 'AF011', 'AF015', 'AF026', 'AF058',
+      'AF059', 'AF062', 'AF083', 'AF093', 'AF103', 'AF104', 'AF116', 'AF119',
+    ];
+    const deLaCapa = Object.keys(capa.noAptos).sort();
+    const marcados = datos.filter((e) => (e.procedencia?.modelos ?? []).some((m: string) => m.startsWith('no apto en la asignación')));
+    expect(marcados.map((e) => e.id).sort()).toEqual(deLaCapa);
+    for (const e of marcados) expect(e.procedencia.modelos).toContain(`no apto en la asignación ${capa.version}: Claude`);
+    const noAptos = datos.filter((e) => e.aptoProyeccion === false).map((e) => e.id).sort();
+    expect(noAptos).toEqual([...delManual, ...deLaCapa].sort());
   });
 
   it('antes de escribir, ningún polo ni ancla lleva un término vetado', () => {
