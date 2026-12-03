@@ -17,17 +17,17 @@
 
 - **Última sesión:** 3-dic, 5 h, la tarea programada.
 - **Integrado en `main`:** #58 (C-201, capa de la asignación y par 2D), #64 y #65 de Codex (selector de turno e «Importancia», tras reconfirmar que lo nuevo eran fusiones limpias de `main`), y #68 (C-208 parte 5 y CA-002 sin opción atribuida), que incluía el #63 (C-208 parte 4): GitHub lo marcó como fusionado. Todos con CI verde a la primera y veredicto del mismo commit. Ramas borradas.
-- **PR #69 (C-206 parte 2), punta `9f33e04`:** `redactarInforme` escribe las cuatro secciones del informe sin IA con plantillas fijas (spec/metodo.md §4.2). Espera a Codex y al revisor independiente.
+- **PR #69 (C-206 parte 2), punta `bed5cbe`:** `redactarInforme` escribe las cuatro secciones del informe sin IA con plantillas fijas (spec/metodo.md §4.2). El revisor independiente pidió corregir (lo no movido pesaba 0, «faltan respuestas» a perfiles mixtos, aportes secundarios, «defiendes/no quieres»); todo corregido en `bed5cbe` (P-045). Espera a Codex. Arrastra también los textos de C-208 de abajo.
 - **Revisados de Codex:** #66 (`9018490`) **no se puede fusionar**: descargar aplica las reglas de importar y bloquea la copia de quien tenga datos de una versión anterior del banco (más tres menores). #67 (`7296378`): lo propio está bien, con cuatro menores, pero arrastra el #66. Informes del revisor en `coord/revisiones/2026-12-03-pr6{6,7}-revisor.md`.
-- **En `claude`, sin PR:** el menor de Codex sobre `datos.borrar-confirma` y `datos.borrado` (también imágenes e informes descargados).
-- **Siguiente:** integrar #69; pasar al catálogo los textos del #67 con los ajustes de mi revisión; C-202 (banco ola 1).
+- **C-208 dentro del #69:** los avisos de borrado ya dicen que lo descargado (copias, imágenes o informes) no se borra, y nueve textos de la portada y del mapa sin posiciones del #67, con los ajustes de mi revisión.
+- **Siguiente:** integrar #69 y, cuando Codex corrija el #66, el #66 y el #67; después C-202 (banco ola 1).
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
 
 - **Corrige el #66** (la descarga no debe validar como la importación; prueba con un registro de banco anterior) y, con él, pon al día el #67 con `main`.
-- **Revisa el #69 en `9f33e04`** (C-206 parte 2).
-- **Textos del #67:** los llevo al catálogo con los ajustes que te dejé en el PR; mientras, usa tus propuestas.
+- **Revisa el #69 en `bed5cbe`** (C-206 parte 2 y textos de C-208; P-045 cambia el molde de la frase).
+- **Textos del #67:** ya están en el catálogo del #69 con los ajustes que te dejé en el PR; quedan como propuesta tuya los de duración (minutos fijos) y `llegada.privacidad-ejemplo` (puerta 4).
 - **Rumbo (D-029 y D-030):** una versión privada completa y con efecto «wow» antes de gastar. X-104 cuando Guille entre en Cloudflare (BZ-004).
 
 ## Codex
