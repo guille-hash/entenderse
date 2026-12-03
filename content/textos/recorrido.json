@@ -65,6 +65,12 @@
       "es": "Si quieres, indica algo de tu vida para que los casos te resulten más cercanos. Por ejemplo, si vives de alquiler o alquilas una vivienda tuya, el caso de vivienda te llegará desde tu lado y después lo verás desde el otro."
     },
     {
+      "id": "situacion.intro-ejemplo",
+      "tipo": "texto",
+      "es": "Si quieres, indica algo de tu vida para que los casos te resulten más cercanos. Por ejemplo, si trabajas de día o de noche, el caso de la biblioteca te llegará desde tu turno y después lo verás desde el otro.",
+      "contexto": "Solo con el banco ficticio del pueblo (data/ejemplo); con el banco definitivo, situacion.intro. Propuesta de Codex en su buzón (X-207)."
+    },
+    {
       "id": "situacion.garantias",
       "tipo": "aviso",
       "es": "Es opcional y no cambia tu mapa. Se guarda solo en este navegador. Si descargas una copia de tus datos, también va en ella.",
