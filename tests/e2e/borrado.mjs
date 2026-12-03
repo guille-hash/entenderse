@@ -8,13 +8,33 @@ import { leerSesion } from './tarjeta.mjs';
 const carpeta = fileURLToPath(new URL('./capturas/X-211/', import.meta.url));
 const palabras = 'Abrir la biblioteca dos tardes.';
 
-export async function borrarBaseDelEjemplo(pagina) {
-  await pagina.evaluate(() => new Promise((resolve, reject) => {
-    const solicitud = indexedDB.deleteDatabase('entenderse-ejemplo');
-    solicitud.onsuccess = () => resolve();
-    solicitud.onerror = () => reject(solicitud.error);
-    solicitud.onblocked = () => reject(new Error('La base de prueba sigue abierta'));
-  }));
+export async function borrarBaseDelEjemplo(pagina, retenerConexion = false) {
+  const huboBloqueo = await pagina.evaluate(async retener => {
+    const nombre = 'entenderse-ejemplo';
+    // Solo en la regresión. Esta conexión se suelta al recibir el aviso real de IndexedDB.
+    const testigo = retener ? await new Promise((resolve, reject) => {
+      const abrir = indexedDB.open(nombre);
+      abrir.onsuccess = () => resolve(abrir.result);
+      abrir.onerror = () => reject(abrir.error);
+    }) : null;
+    const solicitud = indexedDB.deleteDatabase(nombre);
+    let bloqueada = false;
+    let limite;
+    try {
+      await new Promise((resolve, reject) => {
+        limite = setTimeout(() => reject(new Error('El borrado de IndexedDB no terminó en 5 s')), 5000);
+        // Al navegar puede haber una lectura en curso. "blocked" deja el borrado pendiente.
+        solicitud.onblocked = () => { bloqueada = true; testigo?.close(); };
+        solicitud.onsuccess = () => resolve();
+        solicitud.onerror = () => reject(solicitud.error);
+      });
+      return bloqueada;
+    } finally {
+      clearTimeout(limite);
+      testigo?.close();
+    }
+  }, retenerConexion);
+  if (retenerConexion) assert.equal(huboBloqueo, true);
   assert.deepEqual(await pagina.evaluate(() => indexedDB.databases()), []);
 }
 
@@ -72,7 +92,7 @@ export async function probarBorradoDelNavegador(navegador, origen, tamano, tema,
     assert.deepEqual((await leerSesion(pagina)).registro.respuestas[0], registro.respuestas[0]);
     await pagina.getByRole('link', { name: 'Volver a los casos de la biblioteca' }).click();
     await expect(pagina.getByRole('textbox')).toHaveValue(palabras);
-    await borrarBaseDelEjemplo(pagina);
+    await borrarBaseDelEjemplo(pagina, tamano === 'movil' && tema === 'oscuro');
     await pagina.getByRole('button', { name: 'Continuar', exact: true }).click();
     const aviso = pagina.getByText('La respuesta guardada ha cambiado.', { exact: false });
     await expect(aviso).toBeFocused();
