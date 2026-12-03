@@ -250,7 +250,7 @@
     {
       "id": "datos.borrar-confirma",
       "tipo": "aviso",
-      "es": "Vas a borrar de este navegador tus respuestas, tu situación, lo que te importa cada bloque y lo que escribiste con tus palabras. Las copias que descargaste no se borran. No se puede deshacer."
+      "es": "Vas a borrar de este navegador tus respuestas, tu situación, lo que te importa cada bloque y lo que escribiste con tus palabras. Lo que descargaste (copias, imágenes o informes) no se borra. No se puede deshacer."
     },
     {
       "id": "datos.borrar-si",
@@ -265,7 +265,7 @@
     {
       "id": "datos.borrado",
       "tipo": "aviso",
-      "es": "Hecho. Hemos borrado todo lo que Entenderse guardaba en este navegador. Las copias o PDF que descargaste siguen donde los guardaste."
+      "es": "Hecho. Hemos borrado todo lo que Entenderse guardaba en este navegador. Lo que descargaste (copias, imágenes o informes) sigue donde lo guardaste."
     },
     {
       "id": "datos.clave-ejemplo",
