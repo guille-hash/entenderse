@@ -414,6 +414,13 @@ export const ComparacionCandidatura = z.strictObject({
   intervalo: Intervalo.nullable(),
   casosComunes: entero(),
   ejesComparables: entero(),
+  coberturaPorEje: z
+    .array(z.strictObject({ ejeId: IdEje, casos: entero(), conRespaldo: entero() }))
+    .optional()
+    .meta({
+      description:
+        'CC-006: por cada eje comparable, en el orden del archivo de ejes y con ceros, los casos en común y cuántos tienen respaldo distinto. Un eje cuenta en ejesComparables si conRespaldo llega al mínimo. Opcional: los resultados anteriores al motor 0.5.0 no lo traen.',
+    }),
   porTema: z.array(z.strictObject({ temaId: IdTema, coincidencia: z.number().min(0).max(100).nullable(), casos: entero() })),
   puestos: z
     .strictObject({ principal: entero(1), euclidea: entero(1), acuerdos: entero(1) })

@@ -1,14 +1,14 @@
 {
   "meta": {
     "tipo": "resultado",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "contrato": "0.3.0",
     "fecha": "2026-12-01",
     "generadoPor": "core: calcular()",
     "datosDeEjemplo": true
   },
   "versiones": {
-    "motor": "0.4.0",
+    "motor": "0.5.0",
     "contrato": "0.3.0",
     "banco": "0.1.0",
     "datos": "0.1.0"
@@ -69,6 +69,23 @@
         ],
         "casosComunes": 9,
         "ejesComparables": 3,
+        "coberturaPorEje": [
+          {
+            "ejeId": "D01",
+            "casos": 3,
+            "conRespaldo": 3
+          },
+          {
+            "ejeId": "D02",
+            "casos": 3,
+            "conRespaldo": 3
+          },
+          {
+            "ejeId": "D03",
+            "casos": 3,
+            "conRespaldo": 3
+          }
+        ],
         "porTema": [
           {
             "temaId": "T01",
@@ -102,6 +119,23 @@
         ],
         "casosComunes": 9,
         "ejesComparables": 3,
+        "coberturaPorEje": [
+          {
+            "ejeId": "D01",
+            "casos": 3,
+            "conRespaldo": 3
+          },
+          {
+            "ejeId": "D02",
+            "casos": 3,
+            "conRespaldo": 3
+          },
+          {
+            "ejeId": "D03",
+            "casos": 3,
+            "conRespaldo": 3
+          }
+        ],
         "porTema": [
           {
             "temaId": "T01",
@@ -132,6 +166,23 @@
         "intervalo": null,
         "casosComunes": 2,
         "ejesComparables": 0,
+        "coberturaPorEje": [
+          {
+            "ejeId": "D01",
+            "casos": 1,
+            "conRespaldo": 1
+          },
+          {
+            "ejeId": "D02",
+            "casos": 1,
+            "conRespaldo": 1
+          },
+          {
+            "ejeId": "D03",
+            "casos": 0,
+            "conRespaldo": 0
+          }
+        ],
         "porTema": [
           {
             "temaId": "T01",
@@ -156,6 +207,23 @@
         ],
         "casosComunes": 9,
         "ejesComparables": 3,
+        "coberturaPorEje": [
+          {
+            "ejeId": "D01",
+            "casos": 3,
+            "conRespaldo": 3
+          },
+          {
+            "ejeId": "D02",
+            "casos": 3,
+            "conRespaldo": 3
+          },
+          {
+            "ejeId": "D03",
+            "casos": 3,
+            "conRespaldo": 3
+          }
+        ],
         "porTema": [
           {
             "temaId": "T01",
