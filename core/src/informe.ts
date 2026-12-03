@@ -101,7 +101,8 @@ function esFirme(p: Resultado['ejes'][number]): boolean {
 }
 
 /**
- * Firmeza con decisiones repetidas (C-205): si dos hermanos repiten la misma decisión, el eje solo es
+ * Firmeza con decisiones repetidas (C-205): si la persona respondió a dos o más casos de una misma decisión
+ * (hermanos idénticos o casos con el mismo `decisionId`, CC-004), el eje solo es
  * firme si además lo es contando cada decisión una vez, con al menos dos decisiones distintas y del
  * mismo lado. Repetir una elección en otra escena no es una prueba nueva. Sin decisiones repetidas
  * no cambia nada. El intervalo agrupado usa la semilla del resultado y los remuestreos y el nivel por defecto del motor.

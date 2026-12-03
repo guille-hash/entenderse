@@ -293,6 +293,14 @@ export const Caso = z
     pregunta: texto(300),
     opciones: z.array(Opcion).min(4).max(5),
     hermanoId: IdCaso.optional().meta({ description: 'Caso hermano, con la perspectiva cruzada.' }),
+    decisionId: z
+      .string()
+      .regex(/^[A-Z0-9][A-Z0-9-]{0,39}$/, 'Un ID de decisión va en mayúsculas, cifras y guiones')
+      .optional()
+      .meta({
+        description:
+          'Decisión que pide el caso (CC-004). Dos casos del mismo eje con el mismo ID piden la misma decisión con otras palabras y, para la firmeza del informe, cuentan una vez. Sin ID, solo se agrupan dos hermanos con la misma pregunta y las mismas opciones.',
+      }),
     anclas: z.array(IdEnunciado).meta({ description: 'Enunciados documentados que lo anclan.' }),
     variantes: z.array(Variante).optional(),
     expres: z.boolean().meta({ description: 'Forma parte del conjunto fijo de la versión exprés.' }),
