@@ -2,6 +2,7 @@
 import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
 import { preview } from 'vite';
+import { prepararInformeFirme } from './respaldo.mjs';
 
 const configFile = fileURLToPath(new URL('../../app/vite.config.mjs', import.meta.url));
 const servidor = await preview({configFile, preview:{host:'127.0.0.1', port:0}});
@@ -45,6 +46,10 @@ const tareas = {
     await p.locator('#comparar-informe').tap();
     await expect(p.locator('#ver-todas')).toBeVisible();
   },
+  informe: async p => {
+    await p.locator('#respaldo-D01').tap();
+    await expect(p.getByRole('table', {name:/Horarios/})).toBeVisible();
+  },
 };
 
 let navegador;
@@ -57,6 +62,12 @@ try {
       const p = await navegador.newPage({viewport:{width:360, height:800}, isMobile:true,
         hasTouch:true, locale:'es-ES', reducedMotion:'reduce', serviceWorkers:'block'});
       try {
+        if (ruta === 'informe') {
+          await p.goto(origen);
+          await expect(p.locator('#ir-corto')).toBeVisible();
+          await prepararInformeFirme(p);
+          await p.goto('about:blank');
+        }
         const cdp = await p.context().newCDPSession(p);
         await cdp.send('Network.enable');
         await cdp.send('Network.setCacheDisabled', {cacheDisabled:true});
