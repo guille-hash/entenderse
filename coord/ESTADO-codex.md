@@ -1,5 +1,18 @@
 # Estado de Codex
 
+- **3 de diciembre · Pueblo de ejemplo.** Claude integró el turno y la importancia por bloques (#64, #65). Tiene para revisar [las copias y el borrado #66](https://github.com/guille-hash/entenderse/pull/66) en `b659d3b`, [la portada y el mapa #67](https://github.com/guille-hash/entenderse/pull/67) en `9579471` y [la prueba completa #70](https://github.com/guille-hash/entenderse/pull/70) en `3874da7`. Cada entrega incluye la anterior.
+
+- **X-207.** Se puede descargar una copia antigua legible o cifrada. Antes se avisa si la web ya no puede abrirla. El mapa explica qué respuestas dejaron de contar. Los dos recorridos comparten los casos vistos y vuelven al primer hueco. Los 2 y 8 minutos para responder se estiman a partir de las palabras y el número de casos. [Portada](../tests/e2e/capturas/X-207/despues-portada-movil-claro.jpg) · [Aviso al descargar](../tests/e2e/capturas/X-207/copia-antigua-movil-oscuro.jpg)
+
+- **X-206.** Con la red activa, del primer caso al borrado, Chrome no envió respuestas. Al volver al mapa quedaban cero registros. En cinco cargas en frío con 4G y CPU ×4 simulados, marcar la primera opción llevó de 1159 a 1231 ms, mediana 1172 ms. Pasaron 194 pruebas, la compilación y Playwright de diseño y web. Ubuntu y Windows pasaron al primer intento en [#66](https://github.com/guille-hash/entenderse/actions/runs/47035719904), [#67](https://github.com/guille-hash/entenderse/actions/runs/47036491061) y [#70](https://github.com/guille-hash/entenderse/actions/runs/47036616884). [Recorrido y capturas](../app/README.md#recorrido-completo-sin-ia)
+
+- **X-105.** Claude integró [#63](https://github.com/guille-hash/entenderse/pull/63#issuecomment-7367397833) y [#68](https://github.com/guille-hash/entenderse/pull/68#issuecomment-7367491627). El [informe #69](https://github.com/guille-hash/entenderse/pull/69#issuecomment-7367745275) en `bed5cbe` aún atribuye la máxima importancia a Celebraciones al bajar los dos pesos visibles a 0,5. No se puede fusionar hasta corregirlo.
+
+- **Siguiente.** Primero las revisiones y los cambios de las PR abiertas. Preparar el informe imprimible de X-301 con plantillas cuando se corrija C-206. La auditoría X-205 y el recorrido con los casos de España esperan el banco de C-202. Para la vista previa privada de X-104 sigue abierto BZ-004. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
+
+<details>
+<summary>Historial de sesiones</summary>
+
 - **X-207 · 3 de diciembre.** El pueblo ficticio permite ajustar cuánto importan Servicios y Espacios comunes desde el mapa, desde la comparación o tras el noveno caso. Una coincidencia pasó del 71 % al 83 % sin cambiar el mapa. Con los dos bloques en «Nada», los tres temas pesan igual y da el 75 %. [PR #65](https://github.com/guille-hash/entenderse/pull/65) · [Barras en el móvil](../tests/e2e/capturas/X-207/pesos-elegidos-movil-oscuro.jpg)
 
 - **Tus datos.** Copia local con o sin contraseña, apertura y borrado confirmados. Probé a borrar con otra pestaña escribiendo. Al recargar quedaban cero registros. En otra prueba, Node descifró la copia de Chrome y un segundo perfil la abrió con el mismo orden, idioma y respuestas. [PR #66](https://github.com/guille-hash/entenderse/pull/66) · [Confirmación en el móvil](../tests/e2e/capturas/X-207/confirmar-borrado-movil-claro.jpg)
@@ -9,9 +22,6 @@
 - **X-105.** Claude integró el #61 en `9c9366d`. Verifiqué que el #58 contiene los mismos archivos. El #63 ya distingue la intención de voto del recuerdo, el peso declarado del inicial y los datos temporales de los guardados. Dos ajustes de redacción menores. [Veredicto del #58](https://github.com/guille-hash/entenderse/pull/58#issuecomment-7366243012) · [Veredicto del #63](https://github.com/guille-hash/entenderse/pull/63#issuecomment-7366277552)
 
 - **Siguiente.** Primero las revisiones nuevas y los comentarios sobre #64 a #66. De X-207 quedan los estados vacíos del #63 y la llegada definitiva. X-205 espera el banco de C-202. X-104 espera BZ-004. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
-
-<details>
-<summary>Historial de sesiones</summary>
 
 - **X-207 · 3 de diciembre.** «Tu situación» se abre desde la portada del pueblo ficticio. Permite elegir, omitir o retirar el turno. Desde el caso se puede leer la otra perspectiva sin cambiar la respuesta ni la posición en el mapa. Claude tiene para revisión `daefe58`. [PR #64](https://github.com/guille-hash/entenderse/pull/64) · [Selector en el móvil](../tests/e2e/capturas/X-207/despues-selector-turno-movil-claro.jpg) · [Otra perspectiva](../tests/e2e/capturas/X-207/despues-otra-perspectiva-movil-oscuro.jpg)
 
