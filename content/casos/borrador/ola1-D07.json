@@ -1,0 +1,392 @@
+{
+  "meta": {
+    "tipo": "casos",
+    "version": "0.1.0",
+    "contrato": "0.3.0",
+    "fecha": "2026-12-03",
+    "generadoPor": "C-202: opciones de D07 de Claude sobre la rejilla v2; borrador fuera del banco hasta completar los diez ejes",
+    "datosDeEjemplo": false
+  },
+  "casos": [
+    {
+      "id": "CA-037",
+      "version": 1,
+      "temaId": "T06",
+      "ejeId": "D07",
+      "escena": "Dos vecinas viven a pocos kilómetros, pero en comunidades distintas. A una le ofrecen una prueba para detectar pronto una enfermedad; la sanidad de la otra no la hace.",
+      "pregunta": "¿Quién debería decidir qué pruebas ofrece la sanidad pública?",
+      "opciones": [
+        {
+          "id": "CA-037-a",
+          "texto": "Que el Estado vuelva a gestionar la sanidad y lo decida para toda España.",
+          "razon": "Vivir en un sitio u otro no debería cambiar la atención que recibes.",
+          "precio": "Aunque se decidirá lejos de cada centro de salud y de quien lo conoce.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-037-b",
+          "texto": "Que el Estado lo fije para todos y la comunidad siga gestionando la sanidad.",
+          "razon": "Lo básico queda igual en todas partes y alguien cercano lo organiza.",
+          "precio": "Aunque la comunidad pierde margen para adaptarlo a su población.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-037-c",
+          "texto": "Que lo decida la comunidad, cumpliendo unos mínimos comunes exigentes.",
+          "razon": "Cada comunidad lo adapta a su gente y nadie baja de lo básico.",
+          "precio": "Aunque por encima de esos mínimos seguirá habiendo diferencias entre vecinos.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-037-d",
+          "texto": "Que lo decida cada comunidad según su población, sin mínimos nuevos.",
+          "razon": "Quien gestiona de cerca sabe qué necesita su gente y en qué gastar.",
+          "precio": "Aunque dos vecinos a pocos kilómetros tendrán una atención distinta.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "AF066",
+        "A-D07-09"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-038",
+      "porQueMide": "Enfrenta devolver al Estado la gestión de la sanidad para que todos reciban la misma (AF066 y A-D07-09 de acuerdo, −2) con que cada comunidad decida según su población (+2). Las intermedias siguen las opciones razonadas de AF066: el Estado fija lo básico y la comunidad gestiona (−1); la comunidad decide con mínimos comunes más exigentes (+1). Otra decisión que la del hermano: aquí qué se ofrece; en CA-038, cómo se organiza.",
+      "riesgoSesgo": "La diferencia entre vecinas empuja hacia −2: la razón de adaptar el gasto a cada población va en su versión fuerte en la d y la escena no dice cuál de las dos comunidades acierta. Sin enfermedad concreta, para no evocar una campaña real. Dos mujeres aquí y una mujer en el hermano: cambiar si la revisión de papeles lo pide."
+    },
+    {
+      "id": "CA-038",
+      "version": 1,
+      "temaId": "T06",
+      "ejeId": "D07",
+      "escena": "La gerente de salud de una comarca muy envejecida organizó visitas a casa para quienes viven solos. Con unas reglas iguales en toda España, tendría que ajustarlas a un modelo pensado para ciudades.",
+      "pregunta": "¿Quién debería decidir cómo se organizan esos servicios?",
+      "opciones": [
+        {
+          "id": "CA-038-a",
+          "texto": "Que el Estado vuelva a gestionar la sanidad y lo decida para toda España.",
+          "razon": "Vivir en un sitio u otro no debería cambiar la atención que recibes.",
+          "precio": "Aunque se decidirá lejos de cada centro de salud y de quien lo conoce.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-038-b",
+          "texto": "Que el Estado lo fije para todos y la comunidad siga gestionando la sanidad.",
+          "razon": "Lo básico queda igual en todas partes y alguien cercano lo organiza.",
+          "precio": "Aunque la comunidad pierde margen para adaptarlo a su población.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-038-c",
+          "texto": "Que lo decida la comunidad, cumpliendo unos mínimos comunes exigentes.",
+          "razon": "Cada comunidad lo adapta a su gente y nadie baja de lo básico.",
+          "precio": "Aunque por encima de esos mínimos seguirá habiendo diferencias entre vecinos.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-038-d",
+          "texto": "Que lo decida cada comunidad según su población, sin mínimos nuevos.",
+          "razon": "Quien gestiona de cerca sabe qué necesita su gente y en qué gastar.",
+          "precio": "Aunque dos vecinos a pocos kilómetros tendrán una atención distinta.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "AF066",
+        "A-D07-09"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-037",
+      "porQueMide": "Mismas opciones y anclas que CA-037 sobre otra decisión: cómo se organiza un servicio, no qué se ofrece. AF066 y A-D07-09 responden a quién gestiona la sanidad: de acuerdo, −2; en contra, +2. Sin A-D07-02 (modelo federal), que no responde a la pregunta.",
+      "riesgoSesgo": "La iniciativa de la gerente empuja hacia +2: la igualdad entre comunidades va como razón fuerte de la a y el precio de la d dice lo que pierde quien vive al otro lado de la raya. «Un modelo pensado para ciudades» es la objeción de la escena, no un hecho: ninguna opción lo da por cierto."
+    },
+    {
+      "id": "CA-039",
+      "version": 1,
+      "temaId": "T07",
+      "ejeId": "D07",
+      "escena": "Una familia se muda de comunidad con dos hijos en primaria. En el nuevo colegio ya han dado cosas que ellos aún no han visto, y repiten otras que ya sabían.",
+      "pregunta": "¿Cuánta parte del temario debería ser igual en toda España?",
+      "opciones": [
+        {
+          "id": "CA-039-a",
+          "texto": "Casi todo, fijado por el Estado para todos los colegios.",
+          "razon": "Un niño que se muda sigue el curso sin perder el hilo.",
+          "precio": "Aunque cada comunidad apenas podrá adaptar lo que enseña.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-039-b",
+          "texto": "Más que ahora, dejando a cada comunidad una parte menor.",
+          "razon": "Lo esencial coincide en todas partes y aún queda margen propio.",
+          "precio": "Aunque las comunidades pierden parte de lo que hoy deciden.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-039-c",
+          "texto": "La misma que ahora, con apoyo para quien llega de otra comunidad.",
+          "razon": "Cada comunidad conserva su margen y el niño recibe ayuda para ponerse al día.",
+          "precio": "Aunque quien se mude seguirá encontrando huecos y repeticiones.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-039-d",
+          "texto": "Menos que ahora, para que cada comunidad decida más.",
+          "razon": "Cada comunidad ajusta lo que se enseña a su entorno.",
+          "precio": "Aunque mudarse será más difícil para quien está estudiando.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D07-08"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-040",
+      "porQueMide": "Enfrenta aumentar la parte del temario que fija el Estado (A-D07-08 de acuerdo, −2) con reducirla (muy en contra, +2). La c, mantenerla como está con apoyo al que llega, es estar algo en contra del aumento; la b, aumentarla dejando margen, algo a favor. Sin A-D07-14 (prueba de acceso a la universidad), que no responde a la pregunta.",
+      "riesgoSesgo": "La mudanza empuja hacia −2: el margen de cada comunidad va como razón fuerte de la d y la c ofrece una salida al problema de la familia sin cambiar el reparto. Solo contenidos: ni lenguas ni ninguna comunidad concreta."
+    },
+    {
+      "id": "CA-040",
+      "version": 1,
+      "temaId": "T07",
+      "ejeId": "D07",
+      "escena": "En un instituto, el claustro quiere dedicar más horas a la historia y la geografía de su comunidad. El temario común les deja poco margen en el horario.",
+      "pregunta": "¿Quién debería fijar cuántas horas se dedican a eso?",
+      "opciones": [
+        {
+          "id": "CA-040-a",
+          "texto": "El Estado, con un temario común que ocupe casi todo el horario.",
+          "razon": "Todos los alumnos aprenden lo mismo, vivan donde vivan.",
+          "precio": "Aunque el instituto apenas podrá enseñar lo de su entorno.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-040-b",
+          "texto": "El Estado, ampliando la parte común y dejando algo de margen.",
+          "razon": "Lo común pesa más y aún quedan horas para lo cercano.",
+          "precio": "Aunque el claustro tendrá todavía menos horas para su propuesta.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-040-c",
+          "texto": "La comunidad, dentro de la parte común que hay ahora.",
+          "razon": "Se respeta lo común y la comunidad decide su parte.",
+          "precio": "Aunque el claustro seguirá con poco margen para su propuesta.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-040-d",
+          "texto": "La comunidad y el instituto, con una parte común menor.",
+          "razon": "Quien enseña conoce mejor lo que necesita su alumnado.",
+          "precio": "Aunque un alumno que se mude encontrará otro temario.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D07-08"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-039",
+      "porQueMide": "Misma ancla que CA-039 desde el otro lado: A-D07-08 de acuerdo (−2) amplía la parte común; muy en contra (+2) la reduce. La c deja la parte común como está y la b la amplía con margen, como en el hermano. Otra pregunta que la del hermano: quién fija las horas, no cuánta parte es común.",
+      "riesgoSesgo": "La propuesta del claustro empuja hacia +2: que todos aprendan lo mismo va como razón fuerte de la a y el precio de la d es el del hermano. «Historia de la comunidad» puede leerse como identidad: no se cita ninguna comunidad ni lengua."
+    },
+    {
+      "id": "CA-041",
+      "version": 1,
+      "temaId": "T13",
+      "ejeId": "D07",
+      "escena": "Una mujer sin ingresos lleva meses esperando a que le resuelvan la ayuda estatal que pidió. Su comunidad, que ya gestiona ayudas parecidas, pide encargarse de esa.",
+      "pregunta": "¿Quién debería gestionar las ayudas para quien no tiene ingresos?",
+      "opciones": [
+        {
+          "id": "CA-041-a",
+          "texto": "El Estado, con una sola ayuda y las mismas reglas en toda España.",
+          "razon": "Nadie recibe un trato distinto según la comunidad donde viva.",
+          "precio": "Aunque quien la pide tratará con una oficina lejana que no conoce su caso.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-041-b",
+          "texto": "El Estado, con comunidades y ayuntamientos que ayuden a tramitarlas.",
+          "razon": "Las reglas son iguales y alguien cercano ayuda a pedirlas.",
+          "precio": "Aunque intervienen más oficinas y el trámite se puede alargar.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-041-c",
+          "texto": "Las comunidades que lo pidan, con requisitos y cuantías que fije el Estado.",
+          "razon": "Se tramitan cerca y nadie cobra distinto por dónde viva.",
+          "precio": "Aunque la rapidez dependerá de cómo lo haga cada comunidad.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-041-d",
+          "texto": "Las comunidades, juntando en una ventanilla las suyas y las del Estado.",
+          "razon": "Una ventanilla cercana evita pedir dos veces casi lo mismo.",
+          "precio": "Aunque los requisitos y los plazos cambiarán al mudarse de comunidad.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "AF100"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-042",
+      "porQueMide": "Enfrenta mantener en el Estado la ayuda para hogares sin ingresos (AF100 muy en contra, −2) con pasarla a las comunidades y unirla a sus ayudas (muy a favor, +2). Las intermedias siguen las opciones razonadas de AF100: el Estado con apoyo de comunidades y ayuntamientos (−1); las comunidades que lo pidan con requisitos y cuantía del Estado (+1).",
+      "riesgoSesgo": "La espera de meses empuja hacia +2: el riesgo de requisitos distintos según dónde vivas va como precio de la d y como razón de la a. La escena no afirma que la comunidad lo haría más rápido. Una mujer aquí y un hombre en el hermano."
+    },
+    {
+      "id": "CA-042",
+      "version": 1,
+      "temaId": "T13",
+      "ejeId": "D07",
+      "escena": "Un hombre cobraba de su comunidad una ayuda para personas sin ingresos. Se muda a otra por trabajo y tiene que pedirla desde cero, con otros requisitos y otro plazo.",
+      "pregunta": "¿Quién debería gestionar las ayudas para quien no tiene ingresos?",
+      "opciones": [
+        {
+          "id": "CA-042-a",
+          "texto": "El Estado, con una sola ayuda y las mismas reglas en toda España.",
+          "razon": "Nadie recibe un trato distinto según la comunidad donde viva.",
+          "precio": "Aunque quien la pide tratará con una oficina lejana que no conoce su caso.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-042-b",
+          "texto": "El Estado, con comunidades y ayuntamientos que ayuden a tramitarlas.",
+          "razon": "Las reglas son iguales y alguien cercano ayuda a pedirlas.",
+          "precio": "Aunque intervienen más oficinas y el trámite se puede alargar.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-042-c",
+          "texto": "Las comunidades que lo pidan, con requisitos y cuantías que fije el Estado.",
+          "razon": "Se tramitan cerca y nadie cobra distinto por dónde viva.",
+          "precio": "Aunque la rapidez dependerá de cómo lo haga cada comunidad.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-042-d",
+          "texto": "Las comunidades, juntando en una ventanilla las suyas y las del Estado.",
+          "razon": "Una ventanilla cercana evita pedir dos veces casi lo mismo.",
+          "precio": "Aunque los requisitos y los plazos cambiarán al mudarse de comunidad.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "AF100"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-041",
+      "porQueMide": "Misma pregunta, opciones y ancla que CA-041, a propósito: cuenta como una sola decisión. AF100 responde a si la ayuda estatal pasa a las comunidades; la a (una sola ayuda del Estado) es lo que pide quien está muy en contra.",
+      "riesgoSesgo": "La mudanza empuja hacia −2: la cercanía de quien conoce cada caso va como razón fuerte de la d y el precio de la a dice lo que se pierde. Sin nombrar ninguna ayuda autonómica concreta."
+    }
+  ]
+}
