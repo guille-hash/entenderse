@@ -10,7 +10,7 @@ body { overflow-wrap: anywhere; }
 :is(.par, #indice):focus-visible > h1 { outline: 3px solid var(--foco); outline-offset: .15em; }
 .aviso, nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; }
 .aviso { padding-block: 1rem; font-size: 1rem; }
-nav a, summary { min-height: var(--area-tactil); padding-block: .65rem; font-weight: var(--peso-accion); }
+nav a, summary, .atajo { min-height: var(--area-tactil); padding-block: .65rem; font-weight: var(--peso-accion); }
 nav, summary, .aviso, small, .codigo { color: var(--tinta-secundaria); }
 small, .codigo { display: block; font: var(--tipo-dato)/1.5 var(--mono); letter-spacing: 0; }
 h1 { inline-size: fit-content; max-inline-size: min(23ch, 100%); font-size: clamp(2rem, 5vw, 4rem); margin-block: 1rem; }
@@ -32,7 +32,9 @@ ul { list-style: none; padding: 0; }
 #decisiones[open] > summary { margin-bottom: 1rem; inline-size: fit-content; }
 #decisiones h2 { margin-block: 1.5rem .5rem; font-size: var(--tipo-entrada); }
 #decisiones h2 + p { font-size: 1rem; color: var(--tinta-secundaria); }
-#iguales { border: 0; background: var(--superficie); border-radius: var(--radio-opcion); padding-inline: min(4vw, 1.25rem); }
+.atajo { display: inline-block; }
+#leer-iguales { scroll-margin-block-start: 40vh; }
+#iguales { border: 0; background: var(--superficie); border-radius: var(--radio-opcion); padding-inline: min(4vw, 1.25rem); margin-block: 1rem 0; }
 #iguales[open] > summary { margin-bottom: 1rem; }
 #iguales a { background: var(--papel); }
 #iguales a:hover { text-decoration: underline; }

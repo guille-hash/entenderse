@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { decisionesDe } from '../../core/src/posicion.ts';
 import { comprobarIntegridad } from '../../data/schemas/integridad.ts';
 import { escapar as h } from '../../design/sistema/componentes.mjs';
-import { propuestasDelVisor } from './leer-borrador.mjs';
 
 const leer = ruta => readFileSync(new URL(ruta, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const hash = texto => createHash('sha256').update(texto).digest('base64');
@@ -39,12 +38,11 @@ function opciones(c) {
 
 // El motor decide cómo agrupar. Aquí solo separamos las parejas que se pueden leer
 // en una versión de los grupos en los que hay que contrastar varias.
-function compararDecisiones(pares, ejes, claves, marcas) {
+function compararDecisiones(pares, ejes, claves) {
   const porClave = new Map();
   const vuelta = new Map();
   for (const par of pares) for (const caso of par.escenas) {
-    const decision = claves.get(caso.id);
-    const clave = marcas.has(decision) ? 'propuesta:' + marcas.get(decision) : decision;
+    const clave = claves.get(caso.id);
     if (!porClave.has(clave)) porClave.set(clave, []);
     porClave.get(clave).push({par, caso});
   }
@@ -59,14 +57,13 @@ function compararDecisiones(pares, ejes, claves, marcas) {
     vuelta.set(par, (vuelta.get(par) ?? '') + volver);
     return `<a id="${id}" href="#${h(par.id)}">${texto}</a>`;
   };
-  const propuesta = g => g.some(x => claves.get(x.caso.id) !== claves.get(g[0].caso.id));
   const filas = versiones.map((grupo, i) => {
     const preguntas = grupo.map(({caso}) =>
       `<p><small>${h(caso.id)}</small>${h(caso.pregunta)}</p>`).join('');
     const enlaces = [...new Set(grupo.map(x => x.par))].map(par =>
       enlace(grupo, par, i+1, 'Leer ' + h(par.escenas.map(c => c.id).join(' y ')))).join('');
     return `<div class="grupo">
-      <h3><small>Grupo ${i+1}${propuesta(grupo) ? ' · Propuesto' : ''}</small>${h(ejes.get(grupo[0].par.eje).nombre)}</h3>
+      <h3><small>Grupo ${i+1}</small>${h(ejes.get(grupo[0].par.eje).nombre)}</h3>
       <div class="dos">${preguntas}</div><div class="enlaces-grupo">${enlaces}</div>
     </div>`;
   });
@@ -80,13 +77,15 @@ function compararDecisiones(pares, ejes, claves, marcas) {
   const cantidad = n => n === 1 ? '1 grupo' : n + ' grupos';
   const indice = `<details id="decisiones">
     <summary>Comparar preguntas · ${cantidad(grupos.length)}</summary>
-    <p>Al valorar si una inclinación es firme, el informe cuenta una sola vez cada decisión repetida. El mapa conserva cada respuesta.${versiones.some(propuesta) ? ' Los grupos marcados como «Propuesto» siguen pendientes.' : ''}</p>
-    ${tarjetas.length ? `<details id="iguales"${filas.length ? '' : ' open'}>
-      <summary>Una versión · ${cantidad(tarjetas.length)}</summary>
-      <p>En cada pareja coinciden la pregunta, las opciones y sus valores. Abre las escenas para ver qué cambia.</p>
-      <ul role="list">${tarjetas.join('')}</ul></details>` : ''}
+    <p>Al valorar si una inclinación es firme, el informe cuenta una sola vez cada decisión repetida. El mapa conserva cada respuesta.</p>
+    ${filas.length && tarjetas.length ? '<a class="atajo" href="#leer-iguales">Ir a «Una versión»</a>' : ''}
     ${filas.length ? `<h2>Varias versiones · ${cantidad(filas.length)}</h2>
       <p>¿Piden decidir lo mismo? Abre las escenas para comparar las opciones.</p>${filas.join('')}` : ''}
+    ${tarjetas.length ? `<h2>Una versión · ${cantidad(tarjetas.length)}</h2>
+      <p>En cada pareja coinciden la pregunta, las opciones y sus valores. Abre las escenas para ver qué cambia.</p>
+      <details id="iguales"${filas.length ? '' : ' open'}>
+      <summary id="leer-iguales">Preguntas de una versión</summary>
+      <ul role="list">${tarjetas.join('')}</ul></details>` : ''}
     </details>`;
   return {indice, vuelta};
 }
@@ -149,8 +148,7 @@ export function visorParejas(banco, semilla) {
   const ejes = new Map(banco.ejes.map(e => [e.id, e]));
   const problemas = comprobarIntegridad({casos: {casos}});
   if (problemas.length) throw new Error(problemas.join('\n'));
-  const claves = decisionesDe(casos);
-  const grupos = compararDecisiones(pares, ejes, claves, propuestasDelVisor(casos, claves));
+  const grupos = compararDecisiones(pares, ejes, decisionesDe(casos));
   const enunciados = new Map(banco.enunciados.map(e => [e.id, e]));
   const temas = new Map(banco.temas.map(t => [t.id, t.nombre]));
   const situaciones = new Map(banco.situaciones?.map(s => [s.id, s.texto]));

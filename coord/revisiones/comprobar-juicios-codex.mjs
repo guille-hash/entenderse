@@ -1,6 +1,7 @@
 // CC-005. Con el motor del #99. Solo datos inventados del pueblo.
 import assert from 'node:assert/strict';
-import {calcular, redactarInforme, textosPorId} from '../../core/src/index.ts';
+import {calcular, redactarInforme, textosPorId, NIVEL, REMUESTREOS} from '../../core/src/index.ts';
+import {decisionesDe, posicionPorDecisiones} from '../../core/src/posicion.ts';
 import {ArchivoCasos} from '../../data/schemas/contrato.ts';
 import {comprobarIntegridad} from '../../data/schemas/integridad.ts';
 import original from '../../data/ejemplo/casos.json' with {type:'json'};
@@ -20,6 +21,8 @@ function medir(respuestas, ejeId = 'D01') {
   const informe = redactarInforme({...entrada, resultado, textos, versionDatos:casos.meta.version, fechaDatos:casos.meta.fecha});
   return {
     mapa: resultado.ejes.find(p => p.ejeId === ejeId),
+    grupo: posicionPorDecisiones(ejeId, respuestas, new Map(casos.casos.map(c => [c.id, c])),
+      decisionesDe(casos.casos), {semilla:resultado.semilla, nivel:NIVEL, remuestreos:REMUESTREOS}),
     juicio: informe.firmeza.find(j => j.ejeId === ejeId),
     define: informe.define.lineas.some(l => l.id === 'define-' + ejeId),
   };
@@ -34,14 +37,19 @@ const soloGrupo = [];
 const juicios = {};
 for (const a of 'abcd') for (const b of 'abcd') for (const c of 'abcd') {
   const perfil = a+b+c;
-  const {mapa, juicio, define} = horarios(perfil);
+  const {mapa, grupo, juicio, define} = horarios(perfil);
   assert.equal(juicio.decisiones, 2);
   assert.equal(juicio.agrupadas, true);
   const m = llega(mapa.intervalo);
-  const g = llega(juicio.intervalo);
+  const g = llega(grupo.intervalo);
   if (m && !g) soloMapa.push(perfil);
   if (!m && g) soloGrupo.push(perfil);
-  assert.equal(define, !m && !g && Math.sign(mapa.valor) === Math.sign(juicio.valor));
+  assert.equal(define, !m && !g && Math.sign(mapa.valor) === Math.sign(grupo.valor));
+  const cifras = m ? mapa : grupo;
+  assert.equal(juicio.segun, m ? 'mapa' : 'decisiones');
+  assert.equal(juicio.medida, 'margen');
+  assert.deepEqual([juicio.valor, juicio.intervalo], [cifras.valor, cifras.intervalo]);
+  if (m) assert.equal(juicio.juicio, 'centro-mapa');
   juicios[juicio.juicio] = (juicios[juicio.juicio] ?? 0) + 1;
 }
 console.log({soloMapa, soloGrupo, juicios});
@@ -63,6 +71,8 @@ for (const [a,b] of [['d','a'], ['a','d']]) {
   const {mapa, juicio, define} = horarios(a.repeat(18) + b.repeat(6));
   console.log(mapa.intervalo, juicio.intervalo, juicio.juicio);
   assert.equal(juicio.decisiones, 7);
+  assert.equal(juicio.juicio, 'cambia-de-lado');
+  assert.equal(juicio.segun, 'decisiones');
   assert.ok(!llega(mapa.intervalo) && !llega(juicio.intervalo));
   assert.ok(mapa.valor * juicio.valor < 0 && !define);
 }

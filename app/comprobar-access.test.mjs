@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -79,6 +79,7 @@ it('sin import.meta.main identifica el mismo archivo a ambos lados de un enlace 
 const pagesSimulado = `globalThis.fetch = async direccion => {
   const {hostname, pathname} = new URL(direccion);
   if (hostname.startsWith('abierta.') && pathname === '/marca.svg') return new Response(null);
+  if (hostname.startsWith('parcial.') && pathname.endsWith('.js')) return new Response(null);
   return Response.redirect('${entrada}' + hostname + '?kid=ficticio', 302);
 };`;
 const transporte = 'data:text/javascript,' + encodeURIComponent(pagesSimulado);
@@ -99,4 +100,46 @@ it.each([
   ]);
   if (codigo === 2) expect(salida.stderr).toMatch(/Uso:/);
   expect(salida.stdout).not.toContain('kid=');
+});
+
+it('comprueba cada archivo servido y se detiene antes de consultar si cambia la compilación', () => {
+  const carpeta = mkdtempSync(join(tmpdir(), 'entenderse-pages-'));
+  const copia = join(carpeta, 'comprobar-access.mjs');
+  const dist = join(carpeta, 'dist');
+  const recursos = ['index.html', 'marca.svg', 'vista-previa.png', 'assets/index-Zy-aB_c0.js',
+    'assets/index-01234567.css', 'assets/ibm-plex-mono-latin-ffcc1122.woff2',
+    'assets/source-sans-3-latin-ggdd3344.woff2', 'licencias/OFL-ibm-plex-mono.txt', 'licencias/OFL-source-sans-3.txt'];
+  const ejecutar = (alias = 'prueba') => {
+    const salida = spawnSync(process.execPath, ['--import', transporte, copia, '--compilacion',
+      equipo, 'pueblo-ficticio', alias, 'a123b456'], {encoding:'utf8'});
+    expect(salida.error).toBeUndefined();
+    expect(salida.stdout).not.toContain('kid=');
+    return salida;
+  };
+  const detener = (alias) => {
+    const salida = ejecutar(alias);
+    expect(salida.status).toBe(2);
+    expect(salida.stdout).toBe('');
+  };
+  try {
+    copyFileSync(orden, copia);
+    detener();
+    for (const d of ['assets', 'licencias']) mkdirSync(join(dist,d), {recursive:true});
+    for (const recurso of recursos) writeFileSync(join(dist, recurso), '');
+    detener(); // Falta la configuración de cabeceras, que no tiene URL propia.
+    writeFileSync(join(dist, '_headers'), '');
+    detener('A123B456'); // Dos grafías del mismo subdominio.
+    const correcta = ejecutar();
+    expect(correcta.status).toBe(0);
+    const urls = correcta.stdout.trim().split(/\r?\n/).map(linea => linea.split(' · ')[0]);
+    expect(urls).toEqual(['', 'prueba.', 'a123b456.'].flatMap(prefijo =>
+      ['', ...recursos].sort().map(r => 'https://' + prefijo + principal + '/' + r)));
+    const parcial = ejecutar('parcial');
+    expect(parcial.status).toBe(1);
+    expect(parcial.stdout.split(/\r?\n/).filter(linea => linea.includes('sin verificar'))).toEqual([
+      'https://parcial.' + principal + '/assets/index-Zy-aB_c0.js · HTTP 200 · entrada de Access sin verificar',
+    ]);
+    writeFileSync(join(dist, 'assets', 'inesperado.txt'), '');
+    detener();
+  } finally { rmSync(carpeta, {recursive:true, force:true}); }
 });
