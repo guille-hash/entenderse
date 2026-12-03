@@ -1,10 +1,13 @@
-import { prepararSesion, type SesionCasos } from './datos';
+import { almacenDelBanco, exigirBanco } from './banco-local';
+import { casos, prepararSesion, type SesionCasos } from './datos';
+
+const nombre = almacenDelBanco(casos);
 
 // Solo se comunica la confirmación de la escritura. Cada pestaña lee los datos de IndexedDB.
 export function observarSesion(alCambiar: () => void, olvidarTemporal: () => void) {
   let canal: BroadcastChannel | undefined;
   try {
-    canal = new BroadcastChannel('entenderse-ejemplo');
+    canal = new BroadcastChannel(nombre);
     canal.onmessage = e => {
       if (e.data === 'borrado') olvidarTemporal();
       alCambiar();
@@ -23,7 +26,7 @@ export function observarSesion(alCambiar: () => void, olvidarTemporal: () => voi
 
 function abrir(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const solicitud = indexedDB.open('entenderse-ejemplo', 1);
+    const solicitud = indexedDB.open(nombre, 1);
     let bloqueada = false;
     solicitud.onupgradeneeded = () => {
       // Una base recién creada guarda el sorteo. Tras «Borrar todo» el almacén existe y está vacío.
@@ -61,8 +64,12 @@ async function transaccionDeSesion(aplicar: (previa: SesionCasos) => SesionCasos
       let actualizada: SesionCasos;
       lectura.onsuccess = () => {
         try {
-          const previa: SesionCasos = lectura.result ?? sinGuardar();
+          const previa: SesionCasos = lectura.result === undefined ? sinGuardar() : lectura.result;
+          // Comprobar en la transacción, incluso si otra pestaña cambió el
+          // registro después de abrir un caso o el diálogo de borrado.
+          exigirBanco(casos, previa?.registro);
           const cambio = aplicar(previa);
+          if (cambio) exigirBanco(casos, cambio.registro);
           if (!cambio) {
             almacen.clear();
             vacia = undefined;
@@ -90,6 +97,7 @@ export function consultarSesion() {
 }
 
 export function actualizarSesion(origen: SesionCasos, aplicar: (previa: SesionCasos) => SesionCasos) {
+  exigirBanco(casos, origen.registro);
   return transaccionDeSesion(previa => {
     if (origen.reinicio !== previa.reinicio || (previa.reinicio === 'borrada' && previa !== origen)) return previa;
     return aplicar(prepararSesion(previa));
@@ -97,6 +105,8 @@ export function actualizarSesion(origen: SesionCasos, aplicar: (previa: SesionCa
 }
 
 export async function sustituirSesion(origen: SesionCasos, nueva: SesionCasos | null, vigente: () => boolean) {
+  exigirBanco(casos, origen.registro);
+  if (nueva) exigirBanco(casos, nueva.registro);
   let confirmado = false;
   const actual = await transaccionDeSesion(previa => {
     if (!vigente() || JSON.stringify(origen) !== JSON.stringify(previa)) return previa;
