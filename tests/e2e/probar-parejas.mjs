@@ -9,7 +9,6 @@ import enunciados from '../../data/ejemplo/enunciados.json' with {type: 'json'};
 import situaciones from '../../data/ejemplo/situaciones.json' with {type: 'json'};
 import { ArchivoCasos } from '../../data/schemas/contrato.ts';
 import { comprobarReflujo } from './accesibilidad.mjs';
-import { archivoDelVisor } from './leer-borrador.mjs';
 import { visorParejas } from './visor-parejas.mjs';
 
 function bancoDePrueba() {
@@ -24,7 +23,7 @@ function bancoDePrueba() {
 }
 
 function probarMarcas(banco, orden) {
-  const leer = casos => archivoDelVisor.parse({...ejemplo, casos}).casos;
+  const leer = casos => ArchivoCasos.parse({...ejemplo, casos}).casos;
   const montar = casos => visorParejas({...banco, casos: leer(casos)}, orden);
   const casos = structuredClone(banco.casos);
   const literal = montar(casos);
@@ -44,7 +43,7 @@ function probarMarcas(banco, orden) {
   }
   casos[1].decisionId = 'HORARIO';
   const html = montar(casos);
-  assert.equal(html.includes(' · Propuesto<'), archivoDelVisor !== ArchivoCasos);
+  assert.doesNotMatch(html, / · Propuesto</);
   casos[0].decisionId = casos[1].decisionId = 'OTRO-NOMBRE';
   assert.equal(montar(casos), html);
   casos[2].decisionId = casos[0].decisionId;
@@ -68,6 +67,7 @@ export async function probarParejas(navegador, capturar = false, capturarGrupos 
   const html = visorParejas(banco, orden);
   const conMarcas = probarMarcas(banco, orden);
   assert.match(html, /<details id="iguales" open>/);
+  assert.doesNotMatch(html, /href="#leer-iguales"/);
   assert.equal(probarMarcas(banco, orden.toUpperCase()), conMarcas);
   assert.equal(visorParejas(banco, orden.toUpperCase()), html);
   const ids = texto => [...texto.matchAll(/<dt><small>(CA-\d+-\w)/g)].map(m => m[1]);
@@ -175,6 +175,7 @@ export async function probarParejas(navegador, capturar = false, capturarGrupos 
         await pagina.screenshot({path:join(grupos, `indice-${tamano}-${tema}.jpg`), fullPage:true, type:'jpeg',quality:88});
       }
       await abrir.press('Space');
+      await expect(comparar.getByRole('heading', {level:2})).toHaveText(['Varias versiones · 1 grupo', 'Una versión · 1 grupo']);
       await expect(literal).toBeHidden();
       await expect(comparar.locator('.dos > p')).toHaveCount(2);
       await comprobarReflujo(pagina);
@@ -191,8 +192,11 @@ export async function probarParejas(navegador, capturar = false, capturarGrupos 
       await expect(vueltas).toHaveCount(2);
       await (tema === 'claro' ? vueltas.first() : vueltas.last()).press('Enter');
       await expect(enlace).toBeFocused();
-      await repetidas.press('Space');
+      await comparar.getByRole('link', {name:'Ir a «Una versión»'}).press('Enter');
+      await expect(repetidas).toBeFocused();
+      await pagina.keyboard.press('Space');
       await expect(literal).toBeVisible();
+      await expect(comparar.locator('h3 small, li small')).toHaveText(['Grupo 1', 'Grupo 2 · CA-004 · CA-005']);
       await expect(literal).toContainText('Grupo 2');
       await comprobarReflujo(pagina);
       await capturarComparacion('iguales');
