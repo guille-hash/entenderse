@@ -1,0 +1,392 @@
+{
+  "meta": {
+    "tipo": "casos",
+    "version": "0.1.0",
+    "contrato": "0.3.0",
+    "fecha": "2026-12-03",
+    "generadoPor": "C-202: opciones de D06 de Claude sobre la rejilla v2, corregidas con la revisión independiente de D06; borrador fuera del banco hasta completar los diez ejes",
+    "datosDeEjemplo": false
+  },
+  "casos": [
+    {
+      "id": "CA-031",
+      "version": 1,
+      "temaId": "T12",
+      "ejeId": "D06",
+      "escena": "Al acabar una manifestación, un grupo rompe escaparates en una calle comercial. A un hombre le destrozan la tienda que abrió hace un año.",
+      "pregunta": "¿Qué debería poder hacer la ley ante los disturbios en una protesta?",
+      "opciones": [
+        {
+          "id": "CA-031-a",
+          "texto": "Endurecer las penas por los disturbios y castigar más conductas.",
+          "razon": "Quien rompe sabe que pagará caro el daño que hace.",
+          "precio": "Aunque puede asustar también a quien solo quería manifestarse.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-031-b",
+          "texto": "Endurecer las penas solo a quien cause daños o agreda.",
+          "razon": "El castigo cae sobre quien rompe, no sobre quien protesta.",
+          "precio": "Aunque en un grupo es difícil probar quién rompió qué.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-031-c",
+          "texto": "Dejar las penas como están y bajar las multas por protestar.",
+          "razon": "Se castiga el daño sin multar a quien protesta en paz.",
+          "precio": "Aunque al dueño de la tienda no le llega ninguna protección nueva.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-031-d",
+          "texto": "Derogar la ley de seguridad ciudadana y dejar el Código Penal de hoy.",
+          "razon": "Para los destrozos basta el Código Penal; esa ley multa también a quien protesta en paz.",
+          "precio": "Aunque la policía tendrá menos medios para frenar un disturbio.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "AF096"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-032",
+      "porQueMide": "Enfrenta endurecer las penas por disturbios en las protestas y ampliar las conductas castigadas (AF096 con su argumento a favor, opción −2) con derogar la ley de seguridad ciudadana y dejar los destrozos al Código Penal (+2). La b endurece las penas solo a quien causa daños o agrede (lo que pide AF096 sin ampliar conductas); la c mantiene las penas y rebaja las multas, como el argumento en contra de AF096. A-D06-04 (derogar la Ley Orgánica 4/2015) sale de las anclas: estar en contra de derogarla no documenta querer penas más duras (revisión de D06, n.º 2).",
+      "riesgoSesgo": "El daño al comerciante empuja hacia −2: el miedo a manifestarse va como precio de la a y la escena separa al grupo que rompe de quienes se manifestaban, sin decir la causa de la protesta. Un hombre aquí y otro hombre en el hermano: cambiar uno de los dos si la revisión de papeles lo pide."
+    },
+    {
+      "id": "CA-032",
+      "version": 1,
+      "temaId": "T12",
+      "ejeId": "D06",
+      "escena": "Un hombre se manifiesta en silencio en una protesta pacífica. Cuando la policía despeja la calle, una pelota de goma le hiere un ojo.",
+      "pregunta": "¿Qué límites debería tener la policía al despejar una protesta?",
+      "opciones": [
+        {
+          "id": "CA-032-a",
+          "texto": "Que pueda seguir usando pelotas de goma cuando lo vea necesario.",
+          "razon": "Necesita medios para frenar a un grupo violento sin acercarse.",
+          "precio": "Aunque alguien que no hacía nada puede salir herido.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-032-b",
+          "texto": "Que use pelotas de goma solo ante violencia grave y tras avisar.",
+          "razon": "Se guardan para cuando no hay otra forma de parar el daño.",
+          "precio": "Aunque en plena carga es difícil saber a quién alcanzarán.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-032-c",
+          "texto": "Que cambie las pelotas de goma por medios menos dañinos, con plazo.",
+          "razon": "Baja el riesgo de heridas graves sin dejar a la policía sin nada.",
+          "precio": "Aunque esos medios pueden servir menos ante un grupo violento.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-032-d",
+          "texto": "Que tenga prohibidas las pelotas de goma en las protestas.",
+          "razon": "Nadie debería perder un ojo por estar en una protesta.",
+          "precio": "Aunque la policía tendrá que acercarse más a quien la ataca.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D06-05"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-031",
+      "porQueMide": "Enfrenta dejar a la policía usar pelotas de goma cuando lo vea necesario (−2) con prohibirlas en el control de manifestaciones (A-D06-05, opción +2). Otra decisión que la del hermano: CA-031 pregunta por las penas y esta, por los medios de la policía.",
+      "riesgoSesgo": "La herida de quien protestaba en silencio empuja hacia +2: la dificultad de frenar a un grupo violento va como razón de la a y precio de la d. Tampoco aquí aparece la causa de la protesta. Pendiente de comprobar con fuente y fecha el régimen actual de uso de las pelotas de goma en las policías estatales y autonómicas, por si la b describe lo vigente (revisión de D06, n.º 13) [no verificado]."
+    },
+    {
+      "id": "CA-033",
+      "version": 1,
+      "temaId": "T12",
+      "ejeId": "D06",
+      "escena": "Una mujer perdió a su hermano en un crimen muy grave. El condenado cumple la pena más larga que prevé la ley, que solo se revisa tras muchos años. Dentro de unos años podrá pedir esa revisión.",
+      "pregunta": "¿Qué debería pasar con la pena más larga que prevé la ley?",
+      "opciones": [
+        {
+          "id": "CA-033-a",
+          "texto": "Mantenerla y llevarla a más delitos graves.",
+          "razon": "Hay crímenes tan graves que la pena debe durar mientras dure el riesgo.",
+          "precio": "Aunque más personas pasarán décadas dentro sin saber si saldrán algún día.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-033-b",
+          "texto": "Mantenerla como hoy, revisable solo tras muchos años.",
+          "razon": "La salida existe, pero tras un tiempo que respeta el daño causado.",
+          "precio": "Aunque tantos años sin saber si saldrá le quitan motivos para cambiar.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-033-c",
+          "texto": "Mantenerla, pero con revisiones antes y más a menudo.",
+          "razon": "Quien cambia de verdad no tiene que esperar tanto para demostrarlo.",
+          "precio": "Aunque la familia de la víctima revive el caso en cada revisión.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-033-d",
+          "texto": "Quitarla y dejar penas largas, pero con un final fijo.",
+          "razon": "Una pena con final deja una salida a quien quiere reinsertarse.",
+          "precio": "Aunque alguien todavía peligroso puede salir al cumplirla.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D06-09"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-034",
+      "porQueMide": "Enfrenta mantener la prisión permanente revisable (A-D06-09: la b la mantiene como hoy, −1; la a la amplía, −2) con quitarla y fijar un final a las penas largas (+2). En el futuro y sin años: la pena existe desde julio de 2015 y su revisión exige al menos 25 años (Código Penal, art. 92.1.a), según la rejilla v2. Misma pregunta y opciones que el hermano. A-D06-09 separa la d de las demás; la c la mantiene con revisiones antes, cosa que el ancla no recoge.",
+      "riesgoSesgo": "El dolor de la familia empuja hacia −2: la reinserción va como razón de la d y la falta de motivos para cambiar, como precio de la b. Ningún rasgo del crimen que evoque un caso real."
+    },
+    {
+      "id": "CA-034",
+      "version": 1,
+      "temaId": "T12",
+      "ejeId": "D06",
+      "escena": "Una mujer cumple la pena más larga que prevé la ley por un crimen muy grave. Ha estudiado, trabaja en el taller y los informes de la prisión son buenos.",
+      "pregunta": "¿Qué debería pasar con la pena más larga que prevé la ley?",
+      "opciones": [
+        {
+          "id": "CA-034-a",
+          "texto": "Mantenerla y llevarla a más delitos graves.",
+          "razon": "Hay crímenes tan graves que la pena debe durar mientras dure el riesgo.",
+          "precio": "Aunque más personas pasarán décadas dentro sin saber si saldrán algún día.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-034-b",
+          "texto": "Mantenerla como hoy, revisable solo tras muchos años.",
+          "razon": "La salida existe, pero tras un tiempo que respeta el daño causado.",
+          "precio": "Aunque tantos años sin saber si saldrá le quitan motivos para cambiar.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-034-c",
+          "texto": "Mantenerla, pero con revisiones antes y más a menudo.",
+          "razon": "Quien cambia de verdad no tiene que esperar tanto para demostrarlo.",
+          "precio": "Aunque la familia de la víctima revive el caso en cada revisión.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-034-d",
+          "texto": "Quitarla y dejar penas largas, pero con un final fijo.",
+          "razon": "Una pena con final deja una salida a quien quiere reinsertarse.",
+          "precio": "Aunque alguien todavía peligroso puede salir al cumplirla.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D06-09"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-033",
+      "porQueMide": "La misma decisión que CA-033, desde quien cumple la pena, con la misma ancla.",
+      "riesgoSesgo": "Retratarla como redimida empuja hacia +2: el daño causado va como razón de la b; que la pena dure mientras dure el riesgo, como razón de la a, y el riesgo de que alguien peligroso salga, como precio de la d."
+    },
+    {
+      "id": "CA-035",
+      "version": 1,
+      "temaId": "T01",
+      "ejeId": "D06",
+      "escena": "Una pareja jubilada vuelve de pasar un mes fuera y encuentra su segunda vivienda ocupada sin título. Puede denunciar y hay juicios rápidos, pero cuánto se tarde depende del juzgado.",
+      "pregunta": "¿Quién debería poder sacar a los ocupantes, y cuándo?",
+      "opciones": [
+        {
+          "id": "CA-035-a",
+          "texto": "La policía, en 24 horas, si los ocupantes no muestran un título.",
+          "razon": "Recuperar la casa no debería depender de la agenda de un juzgado.",
+          "precio": "Aunque se puede echar a alguien sin que un juez lo compruebe.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-035-b",
+          "texto": "Un juez, en pocos días y antes de la sentencia, si no hay título.",
+          "razon": "Un juez lo comprueba rápido y la pareja no espera al juicio entero.",
+          "precio": "Aunque se decide antes de haber oído todo el caso.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-035-c",
+          "texto": "Un juez, que decida en cada caso si adelanta la salida, como hoy.",
+          "razon": "El juez mira cada caso antes de que alguien pierda su techo.",
+          "precio": "Aunque la pareja depende de lo que decida y tarde su juzgado.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-035-d",
+          "texto": "Un juez, y solo cuando haya sentencia, sin ningún desalojo antes.",
+          "razon": "Nadie pierde su techo hasta que un juez haya oído todo el caso.",
+          "precio": "Aunque la pareja no recupera su casa mientras dure el juicio.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D06-12",
+        "AF008"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-036",
+      "porQueMide": "De la policía sin juez en 24 horas (AF008, −2) y el desalojo antes de la sentencia como regla (A-D06-12, −1) a dejarlo al juez en cada caso, como hoy (+1), o solo tras la sentencia (+2, lo contrario de A-D06-12). Sin realojo en la d, que sería vivienda. Premisa comprobada (premisas de la rejilla, §6): una segunda residencia puede ser morada, hay juicio rápido desde el 3-4-2025, el juez ya puede adelantar el desalojo y no se afirma cuánto se tarda.",
+      "riesgoSesgo": "El caso de la pareja empuja hacia −2: oír cada caso va como razón de la c y no perder el techo sin juicio, como razón de la d. Sin la palabra bandera y sin sugerir el perfil de quienes ocupan. Pendiente de comprobar con fuente si la policía puede actuar hoy en flagrancia en una morada (revisión de D06, n.º 14) [no verificado]; la a no afirma la ley vigente."
+    },
+    {
+      "id": "CA-036",
+      "version": 1,
+      "temaId": "T01",
+      "ejeId": "D06",
+      "escena": "Una familia con dos hijos vive desde hace meses en un piso vacío cuyo dueño vive en otra ciudad. Una ley nueva permitiría a la policía sacarla en 24 horas, sin esperar a un juez.",
+      "pregunta": "¿Quién debería decidir un desalojo así, y con qué garantías?",
+      "opciones": [
+        {
+          "id": "CA-036-a",
+          "texto": "La policía, en 24 horas, si la familia no muestra un título.",
+          "razon": "Quien es dueño no debería quedarse sin lo suyo mientras espera a un juzgado.",
+          "precio": "Aunque la familia puede quedarse en la calle sin que un juez lo vea.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-036-b",
+          "texto": "Un juez, en pocos días y antes de la sentencia, si no hay título.",
+          "razon": "Un juez lo comprueba, pero el dueño no espera al juicio entero.",
+          "precio": "Aunque la familia apenas tiene tiempo de buscar otro sitio.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-036-c",
+          "texto": "Un juez, que decida en cada caso si adelanta la salida, como hoy.",
+          "razon": "El juez mira cada caso antes de que alguien pierda su techo.",
+          "precio": "Aunque el dueño depende de lo que decida y tarde su juzgado.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-036-d",
+          "texto": "Un juez, y solo cuando haya sentencia, sin ningún desalojo antes.",
+          "razon": "Nadie pierde su techo hasta que un juez haya oído todo el caso.",
+          "precio": "Aunque el dueño no recupera su piso mientras dure el juicio.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D06-12",
+        "AF008"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-035",
+      "porQueMide": "La misma escala que CA-035, desde quien ocupa y con las mismas anclas (AF008 en la a, A-D06-12 en la b); la escena plantea como hipótesis el desalojo policial sin juez. Otra pregunta que la del hermano: aquí, quién decide y con qué garantías.",
+      "riesgoSesgo": "La familia con niños empuja hacia +2: el daño a quien es dueño y espera va como razón de la a y precio de la d. La escena no juzga si la familia tenía otra salida."
+    }
+  ]
+}
