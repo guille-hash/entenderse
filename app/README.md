@@ -8,9 +8,53 @@ La portada y los casos usan **Una pregunta**. El mapa usa **Atlas de bolsillo**.
 
 Desde la raíz, `npm run app:build` valida los ejemplos con C-101, comprueba los rótulos con C-108 y compila en `app/dist/`. `npm run app:preview` sirve el resultado en la dirección local indicada en la terminal, con la misma política de seguridad que el archivo `_headers`.
 
-La portada ofrece dos casos del banco ficticio. El mapa personal usa las respuestas que la persona confirma en este navegador. «Ver un mapa de ejemplo» abre el perfil de un registro ficticio de once respuestas. Tanto el punto como el margen proceden de `core.calcular`. La tabla usa los mismos valores y la misma orientación que el dibujo.
+La portada ofrece dos casos de la biblioteca o los nueve comparables del pueblo ficticio. El mapa personal usa las respuestas que la persona confirma en este navegador. «Ver un mapa de ejemplo» abre el perfil de un registro ficticio de once respuestas. Tanto el punto como el margen proceden de `core.calcular`. La tabla usa los mismos valores y la misma orientación que el dibujo.
 
 El mapa también da acceso a la [comparación a ciegas](#comparar-las-respuestas-del-pueblo).
+
+### Elegir recorrido y leer un mapa sin posiciones
+
+Los tiempos de la portada son estimaciones para responder a los casos del pueblo. Se calculan al contar las palabras de escenas, preguntas, opciones, razones y costes. Se redondean a 2 y 8 minutos a partir de unas 213 y 828 palabras, a razón de 150 palabras por minuto y 15 segundos para decidir en cada caso. La estimación excluye la lectura del resultado y está pendiente de contraste con personas. Al retomar se indica cuántos casos se han visto. El recorrido largo incluye los de la biblioteca y la plaza. Si ya se vieron el primero, el segundo, el cuarto y el quinto, se pasa del tercero al sexto. Si se llega al final con algún hueco anterior, se vuelve al primero. Al revisar una respuesta guardada se avanza de caso en caso.
+
+Con cero respuestas, solo saltos, dudas o respuestas de una versión antigua, la introducción del mapa explica la situación. Con una opción elegida, el mapa indica que hacen falta al menos dos aportes al eje. Hasta entonces se conservan los recuentos y no se pinta ningún punto. Con nueve dudas la portada ofrece revisar los casos. El aviso de conexión se actualiza con la señal del navegador, sin peticiones de prueba. Si el guardado falla, distingue los cambios temporales de los ya guardados.
+
+| Pantalla | Antes en móvil | Ahora en móvil | Ahora en escritorio |
+| --- | --- | --- | --- |
+| Portada | [Claro](../tests/e2e/capturas/X-207/antes-portada-movil-claro.jpg) | [Claro](../tests/e2e/capturas/X-207/despues-portada-movil-claro.jpg) | [Oscuro](../tests/e2e/capturas/X-207/despues-portada-escritorio-oscuro.jpg) |
+| Sin respuestas | [Claro](../tests/e2e/capturas/X-207/antes-sin-respuestas-movil-claro.jpg) | [Claro](../tests/e2e/capturas/X-207/despues-sin-respuestas-movil-claro.jpg) | [Oscuro](../tests/e2e/capturas/X-207/despues-sin-respuestas-escritorio-oscuro.jpg) |
+| Dos dudas | [Oscuro](../tests/e2e/capturas/X-207/antes-dudas-movil-oscuro.jpg) | [Oscuro](../tests/e2e/capturas/X-207/despues-dudas-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-207/despues-dudas-escritorio-claro.jpg) |
+
+Tras compilar, `npm run test:e2e:app -- --capturas-llegada` repite la [prueba de las dos pestañas](../tests/e2e/llegada.mjs) y guarda dieciséis capturas, incluido el [aviso de versión junto al mapa](../tests/e2e/capturas/X-207/despues-version-movil-claro.jpg). En cinco cargas locales de Chrome a 360 px, sin caché, con 150 ms de latencia, 1,6 Mbit/s y CPU ×4, abrir «Recorrer el pueblo» y marcar una opción llevó entre 1153 y 1202 ms (mediana 1163 ms).
+
+### Recorrido completo sin IA
+
+La [prueba de X-206](../tests/e2e/recorrido.mjs) empieza con una sesión nueva. Elige un turno, abre la otra perspectiva, responde con palabras propias y dos opciones cercanas, retoma los siete casos restantes y ajusta el peso de Servicios. Comprueba tres posiciones en el mapa, cuatro propuestas a ciegas, puentes en tres temas y la ficha de una lista al revelarla. Después descarga la imagen y la copia, borra los datos y vuelve al mapa. El almacén debe seguir vacío.
+
+La red sigue activa. Playwright permite los archivos locales de la compilación al entrar. Luego solo admite el icono fijo, que Chromium puede volver a pedir. La prueba falla si observa otra petición, un WebSocket, una infracción de la política de contenidos o un error de la web. En un contexto separado se comprueba que detecta una petición local del icono con un parámetro y una consulta bloqueada por la política.
+
+Para repetir las [16 capturas](../tests/e2e/capturas/X-206/), compila la web y ejecuta `npm run test:e2e:app -- --capturas-recorrido`. Las letras y los polos se sortean en cada sesión. [Retomar en móvil](../tests/e2e/capturas/X-206/retomar-movil-claro.jpg) · [Mapa en oscuro](../tests/e2e/capturas/X-206/mapa-movil-oscuro.jpg) · [Comparación en escritorio](../tests/e2e/capturas/X-206/comparacion-escritorio-claro.jpg) · [Tras borrar](../tests/e2e/capturas/X-206/borrado-escritorio-oscuro.jpg)
+
+## Guardar, recuperar y borrar los datos del pueblo
+
+«Tus datos», al pie de cada pantalla, permite guardar en un archivo las respuestas confirmadas, el texto libre, el turno, los pesos, las letras, el idioma y el orden de las opciones. Al introducir una contraseña, el botón pasa de «Descargar sin contraseña» a «Descargar con contraseña». Hay que repetirla. En una pestaña temporal se puede descargar lo que hay en ella. Para abrir o borrar hace falta acceso al almacén del navegador.
+
+El formato `entenderse-pueblo-v1` admite el banco ficticio actual y archivos de hasta 1 MiB. La copia sin cifrar es JSON legible. En el archivo cifrado, la cabecera de formato termina en LF. Le siguen 16 bytes de sal, 12 de vector de inicialización y el JSON cifrado con su etiqueta de autenticación de 16 bytes. WebCrypto genera la sal y el vector de nuevo en cada descarga, deriva una clave no extraíble de 256 bits con PBKDF2-HMAC-SHA-256 (600 000 iteraciones) y usa AES-GCM con la cabecera como datos autenticados. Un fallo al cifrar detiene la descarga. La contraseña y la marca interna de sustitución del registro quedan fuera del archivo. Referencias consultadas el 3 de diciembre de 2026 para [el coste de la derivación](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#pbkdf2) y [los parámetros de AES-GCM](https://developer.mozilla.org/en-US/docs/Web/API/AesGcmParams).
+
+Antes de abrir una copia se valida el registro con el esquema del contrato, las versiones de los casos, sus opciones y el sorteo. El diálogo avisa de la sustitución. La transacción comprueba que el registro sigue siendo el que había al abrir el diálogo. Al borrar se vacía todo el almacén, incluidos los sorteos. El nuevo orden vive en memoria hasta la siguiente confirmación. Las pestañas con comunicación local descartan sus borradores. Una escritura pendiente sobre el registro anterior se descarta incluso sin ese canal. Las copias y las imágenes que hayas guardado fuera del navegador permanecen en tu dispositivo.
+
+La [prueba de Chrome](../tests/e2e/tus-datos.mjs) abre ambas copias sin red. Comprueba un byte alterado, otra contraseña, un fallo del cifrado, quince archivos inválidos, escrituras interrumpidas y cero registros tras borrar, consultar el mapa y recargar. Las pruebas incluyen una escritura concurrente, cancelación con el teclado y letra doble a 320 px. En cinco cargas en frío a 360 px con 150 ms de latencia, 1,6 Mbit/s y CPU ×4, abrir el diálogo de borrado llevó de 1054 a 1090 ms (mediana 1072 ms). Para repetir las capturas de la pantalla y los diálogos tras compilar, ejecuta `npm run test:e2e:app -- --capturas-datos`.
+
+Se pueden descargar también versiones anteriores del banco y de los casos, tanto legibles como cifradas. Antes de descargar se avisa si esta versión de la web no puede restaurar el archivo. Al importar se comprueban además los turnos, los bloques, las orientaciones de sorteo y los ID del banco actual. Una copia ajena o antigua deja intacto el registro que ya había. En el diálogo de una copia cifrada, el campo de la clave recibe el foco y permite confirmar con Intro. El borrado mantiene el foco inicial en «No, volver».
+
+Playwright prueba el banco 0.0.9 y una versión distinta de una respuesta. Comprueba que el archivo legible conserva el registro y el orden. Node descifra por separado el archivo antiguo y compara sus bytes con el legible. Tras compilar, `npm run test:e2e:app -- --capturas-antiguas` guarda ocho vistas. [Aviso al descargar](../tests/e2e/capturas/X-207/copia-antigua-movil-oscuro.jpg) · [Foco al importar](../tests/e2e/capturas/X-207/clave-con-foco-escritorio-claro.jpg)
+
+| Pantalla | Móvil claro | Móvil oscuro | Escritorio claro | Escritorio oscuro |
+| --- | --- | --- | --- | --- |
+| Pie anterior | [Ver](../tests/e2e/capturas/X-207/antes-abrir-datos-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/antes-abrir-datos-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/antes-abrir-datos-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/antes-abrir-datos-escritorio-oscuro.jpg) |
+| Nuevo acceso | [Ver](../tests/e2e/capturas/X-207/despues-abrir-datos-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/despues-abrir-datos-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/despues-abrir-datos-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/despues-abrir-datos-escritorio-oscuro.jpg) |
+| Tus datos | [Ver](../tests/e2e/capturas/X-207/datos-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/datos-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/datos-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/datos-escritorio-oscuro.jpg) |
+| Abrir una copia cifrada | [Ver](../tests/e2e/capturas/X-207/confirmar-copia-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-copia-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-copia-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-copia-escritorio-oscuro.jpg) |
+| Borrar todo | [Ver](../tests/e2e/capturas/X-207/confirmar-borrado-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-borrado-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-borrado-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-borrado-escritorio-oscuro.jpg) |
 
 ## Dar importancia a los bloques
 

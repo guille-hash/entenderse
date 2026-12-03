@@ -21,7 +21,7 @@ async function abrir(pagina, origen, ruta, titulo) {
 async function comprobarLineas(pagina) {
   await comprobarReflujo(pagina);
   // El documento puede caber aunque una línea quede recortada en el borde de la ventana.
-  const textos = 'main h1, .ficha b, .horario span, .escena, .opcion strong, .opcion small, #limite-texto, .parecidas label span, .eje .polos > span, .lectura tbody th, .lectura td, #aviso-turno, .otra-perspectiva summary, .otra-perspectiva li';
+  const textos = 'main h1, .recorridos span, .inicio-perfil span, .ficha b, .horario span, .escena, .opcion strong, .opcion small, #limite-texto, .parecidas label span, .eje .polos > span, .lectura tbody th, .lectura td, #aviso-turno, .otra-perspectiva summary, .otra-perspectiva li';
   const lineasFuera = await pagina.locator(textos).evaluateAll(nodos => {
     const ancho = document.documentElement.clientWidth;
     return nodos.filter(n => {

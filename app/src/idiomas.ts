@@ -3,7 +3,7 @@ import { escapar } from '../../design/sistema/componentes.mjs';
 import type { ClaveRotulo, Rotulos } from '../rotulos';
 
 export { escapar };
-export const lenguas = { es: 'Castellano', ca: 'Català / Valencià', eu: 'Euskara', gl: 'Galego' } as const;
+export const lenguas = { es: 'Castellano', ca: 'Català/Valencià', eu: 'Euskara', gl: 'Galego' } as const;
 export type Idioma = Registro['idioma'];
 type Ficha = Pick<Texto, Idioma>;
 export type { ClaveRotulo } from '../rotulos';
@@ -60,6 +60,6 @@ export function textoEditorial(id: string, idioma: Idioma): TextoLocalizado {
   return localizar(ficha, idioma);
 }
 
-export function editorial(id: string, idioma: Idioma): string {
-  return marcado(textoEditorial(id, idioma));
+export function editorial(id: string, idioma: Idioma, campos?: Campos): string {
+  return marcado(textoEditorial(id, idioma), campos);
 }

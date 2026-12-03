@@ -3,7 +3,7 @@ import catalogo from '../../content/textos/comparacion.json';
 import {
   causaDelEmpate, redactarComparacion, textosPorId, type ComparacionRedactada, type LineaTexto, type Registro, type Resultado,
 } from './contrato';
-import { casos, datosDelPueblo, ejes, perfil, pueblo, respuestaDelCaso } from './datos';
+import { casos, datosDelPueblo, ejes, pendientesPueblo, perfil, pueblo } from './datos';
 import { fichaDeFuentes } from './ficha-candidatura';
 import { editorial, escapar, fecha, marcado, rotulosHtml, type Idioma } from './idiomas';
 
@@ -72,7 +72,7 @@ export function comparacion(registro: Registro, ejemplo: boolean, idioma: Idioma
   const quedan = base.tarjetas.some(c => !visibles.has(c.candidaturaId));
   const acciones = tarjetas.length ? `<div class="revelado"><p>${en('comparacion.ver-aviso').botones.aviso}</p>
     <button class="boton" type="button" data-revelar="todas" id="ver-todas"${quedan ? '' : ' hidden'}>${en('comparacion.ver-todas').botones.verTodas}</button></div>` : '';
-  const pendiente = pueblo.find(({ caso }) => !respuestaDelCaso(caso, registro));
+  const pendiente = pendientesPueblo(registro)[0];
   const responder = ejemplo ? '' : `<a class="enlace" id="responder-pueblo" href="#${(pendiente ?? pueblo[0]!).ruta}">
     ${t(pendiente ? 'continuarPueblo' : 'revisarPueblo')}</a>`;
   const aviso = resultado.sinComparacion ? en('sin-comparacion.' + resultado.sinComparacion).sinComparacion
