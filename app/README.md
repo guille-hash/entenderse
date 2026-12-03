@@ -459,6 +459,17 @@ Estos límites corresponden al [pueblo inventado](../data/ejemplo/posiciones.jso
 
 La pantalla y el anexo usan los [moldes de comparación](../content/textos/comparacion.json). La compilación exige los diez rótulos de cobertura y la introducción del informe de ejemplo del [catálogo editorial](../content/textos/recorrido.json). Tras compilar, `npm run test:e2e:app -- --capturas-catalogo` reproduce las [ocho tarjetas con los textos de C-208](../tests/e2e/capturas/X-228/). Las [pruebas con fuentes incompletas](cobertura.test.mjs) intercambian etiquetas, invierten los signos y apartan votos y posiciones rechazadas. [Prueba de teclado e impresión](../tests/e2e/cobertura.mjs).
 
+### Cuántas propuestas entran en la comparación
+
+En el ejemplo, **3 de 4** propuestas tienen porcentaje. El texto que explica a cuáles se refieren el orden, las diferencias y los puentes sale de `redactarComparacion`. Se lee antes de las tarjetas, también al imprimir. Si solo hay una propuesta con porcentaje, se pueden mostrar las diferencias con ella. No se la presenta como la más cercana. Si ninguna llega al mínimo, siguen apareciendo los motivos y el acceso a los casos. Con todas las propuestas comparables se omite el aviso de cobertura parcial.
+
+| Ejemplo | Antes | Ahora | Impresión |
+| --- | --- | --- | --- |
+| Tres de cuatro con empate | [Móvil](../tests/e2e/capturas/X-232/antes-varias-movil-oscuro.jpg) | [Móvil](../tests/e2e/capturas/X-232/despues-varias-movil-oscuro.jpg) · [Escritorio](../tests/e2e/capturas/X-232/despues-varias-escritorio-claro.jpg) | [Tarjetas](../tests/e2e/capturas/X-232/papel-3-3.png) · [Lecturas](../tests/e2e/capturas/X-232/papel-3-4.png) |
+| Una de cuatro | [Criterio propio](../tests/e2e/capturas/X-232/antes-criterio-movil-claro.jpg) | [Criterio propio](../tests/e2e/capturas/X-232/despues-criterio-movil-claro.jpg) · [Escritorio](../tests/e2e/capturas/X-232/despues-una-escritorio-oscuro.jpg) | [Tarjetas](../tests/e2e/capturas/X-232/papel-1-3.png) · [Lecturas](../tests/e2e/capturas/X-232/papel-1-4.png) |
+
+Tras compilar, ejecuta `npm run test:e2e:app -- --capturas-alcance`. Para probar uno y cuatro porcentajes, [Playwright](../tests/e2e/alcance.mjs) compila dos variantes temporales con posiciones ficticias. Comprueba un catálogo con solo el texto singular traducido, la impresión tras revelar las siglas y el registro antes y después. La [comparación personal](../tests/e2e/cobertura.mjs) pasa de cero a tres porcentajes sin recargar. El catálogo de C-208 aporta también los 17 textos del método y los dos avisos sobre la copia temporal y el banco. Si falta cualquiera, la compilación se detiene.
+
 ### Letra de una propuesta nueva
 
 Al recuperar una comparación, las candidaturas que siguen en ella conservan su letra. Cada incorporación recibe por sorteo una de las letras que quedan libres de la A a la Z. El navegador guarda ese reparto para la siguiente visita.

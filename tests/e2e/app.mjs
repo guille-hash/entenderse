@@ -18,6 +18,7 @@ import { capturarApariencia, capturarAvisos, comprobarPorcentajes, probarCatalog
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
 import { probarOpcionLarga, probarReflujoIntermedio } from './reflujo.mjs';
 import { probarProgreso } from './progreso.mjs';
+import { probarAlcance } from './alcance.mjs';
 import { probarImportancia, probarPesosEntrePestanas } from './importancia.mjs';
 import { probarInforme } from './informe.mjs';
 import { probarGlosario } from './glosario.mjs';
@@ -332,6 +333,7 @@ try {
   await probarAyudas(navegador, origen, process.argv.includes('--capturas-ayudas') ? 'despues' : undefined);
   await comprobarPorcentajes(navegador, origen, process.argv.includes('--capturas-idiomas') ? 'despues' : undefined);
   await probarCatalogoParcial(navegador);
+  await probarAlcance(navegador, origen, process.argv.includes('--capturas-alcance') ? 'despues' : undefined);
   if (process.argv.includes('--capturas-apariencia')) await capturarApariencia(navegador, origen, 'despues');
   if (process.argv.includes('--capturas-validacion')) await capturarAvisos(navegador, origen, 'despues');
   if (process.argv.includes('--capturas-casillas')) await capturarAvisos(navegador, origen, 'despues', 'parecidas');

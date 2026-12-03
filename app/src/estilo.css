@@ -181,6 +181,7 @@ button { cursor: pointer; }
 .resumen .enlace { margin-top: var(--espacio-2); }
 .comparacion { overflow-wrap: anywhere; }
 .comparacion .apertura-mapa { align-items: center; }
+.comparacion .alcance { margin-top: var(--espacio-4); max-width: 60ch; text-wrap: pretty; }
 .aviso-comparacion { max-width: 72ch; border-inline-start: .25rem solid var(--tinta); padding: .65rem 1rem; }
 #cobertura-ejes { border-block-start: 1px solid var(--divisor); }
 #cobertura-ejes summary { font-weight: var(--peso-accion); }

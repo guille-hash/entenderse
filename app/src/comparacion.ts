@@ -15,7 +15,11 @@ let posiblesDelPueblo: ReadonlySet<string> | undefined;
 export function lecturasPorIdioma(resultado: Resultado, registro: Registro, idioma: Idioma) {
   const redactar = (lang: Idioma) => {
     const textos = Object.fromEntries(Object.entries(textosPorId(plantillas, lang))
-      .map(([id, texto]) => [id, marcado({ texto, lang }).replace(/\{(?:valor|desde|hasta)\}/g, '<data>$&</data>')]));
+      .map(([id, texto]) => {
+        const molde = marcado({ texto, lang });
+        return [id, id === 'comparacion.alcance' ? molde.replace(/\{(?:aptas|total)\}/g, '<strong>$&</strong>')
+          : molde.replace(/\{(?:valor|desde|hasta)\}/g, '<data>$&</data>')];
+      }));
     const nombre = (texto: string) => marcado({ texto, lang: 'es' });
     return redactarComparacion({
       resultado, textos, letras: registro.ciegas!.letras,
@@ -78,8 +82,11 @@ function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo:
   const posibles = posiblesDelPueblo ??= propuestasConCobertura(datosDelPueblo);
   const h = visibles ? 'h2' : 'h3';
   const lista = (textos: string[]) => `<ul>${textos.map(texto => `<li>${texto}</li>`).join('')}</ul>`;
+  // El motor elige el molde. Consultar la traducción de ese mismo molde aunque falte la otra.
+  const una = base.tarjetas.filter(t => t.apta).length === 1;
   const apartado = (campo: 'criterioPropio' | 'lejanas' | 'puentes', prefijo: string) => base[campo] ? `<section class="apartado-comparacion">
-    <div><${h}>${en(prefijo + '.titulo')[campo]!.titulo}</${h}><p>${en(prefijo + '.explicacion')[campo]!.explicacion}</p></div>
+    <div><${h}>${en(prefijo + '.titulo')[campo]!.titulo}</${h}>
+      <p>${en(prefijo + (una && campo === 'criterioPropio' ? '.explicacion-una' : '.explicacion'))[campo]!.explicacion}</p></div>
     ${lista(lineas(c => c[campo]!.lineas))}</section>` : '';
 
   const porId = new Map(resultado.comparacion?.candidaturas.map(c => [c.candidaturaId, c]));
@@ -99,18 +106,20 @@ function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo:
       ${accion ? `<div class="identidad">${accion}</div>` : ''}</article>`;
   });
   const titulo = ejemplo ? t('comparacionEjemplo') : en('comparacion.titulo').titulo;
-  const explicacion = en('comparacion.explicacion').explicacion + ' ' + editorial('cobertura.orden', idioma);
+  const orden = editorial('cobertura.orden', idioma);
+  const alcance = base.alcance ? `<p class="alcance">${en('comparacion.alcance').alcance}</p>` : '';
+  const explicacion = en('comparacion.explicacion').explicacion + (alcance ? '' : ' ' + orden);
   const insuficiente = resultado.sinComparacion === 'cobertura-insuficiente';
   const limite = posibles.size ? '' : editorial('cobertura.imposible', idioma);
   const aviso = insuficiente ? limite || editorial('cobertura.posible', idioma, { posibles: posibles.size, total: tarjetas.length })
     : resultado.sinComparacion ? [en('sin-comparacion.' + resultado.sinComparacion).sinComparacion, limite].join(' ')
     : base.empate && en(causaDelEmpate(resultado)).empate;
   const apartados = apartado('criterioPropio', 'criterio-propio') + apartado('lejanas', 'lejanas') + apartado('puentes', 'puentes');
-  const metodo = [editorial('cobertura.declarado', idioma), ...lineas(c => c.comoLeer.lineas)]
+  const metodo = [editorial('cobertura.declarado', idioma), ...(alcance ? [orden] : []), ...lineas(c => c.comoLeer.lineas)]
     .map(texto => `<p>${texto}</p>`).join('');
   const propuestas = tarjetas.length ? `<div class="propuestas">${tarjetas.join('')}</div>` : '';
   if (!visibles) return `<section class="comparacion-impresa">
-    <h2>${titulo}</h2><p>${explicacion}</p>${aviso ? `<p class="aviso-comparacion">${aviso}</p>` : ''}
+    <h2>${titulo}</h2><p>${explicacion}</p>${alcance}${aviso ? `<p class="aviso-comparacion">${aviso}</p>` : ''}
     ${propuestas}
     ${apartados ? `<p class="firma-informe"><b>${t('marca')}</b> · ${editorial('aviso.ejemplo', idioma)}</p>` + apartados : ''}
     <section class="metodo-impreso"><h3>${en('como-leer.titulo').comoLeer.titulo}</h3>${metodo}</section>
@@ -126,7 +135,7 @@ function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo:
     : responder + (insuficiente ? revisarEjes(registro, idioma) : '');
   return `<main id="contenido" class="atlas comparacion" lang="es"><div class="limite">
     <div class="apertura-mapa"><h1 id="titulo" tabindex="-1">${titulo}</h1>
-      <div><p class="entradilla">${explicacion}</p>
+      <div><div data-lectura="explicacion-comparacion"><p class="entradilla">${explicacion}</p>${alcance}</div>
         ${enlaceGlosario(editorial('guia.cobertura', idioma), 'cobertura')}</div></div>
     <div data-lectura="comparacion">
       ${aviso ? `<div class="aviso-comparacion"><p>${aviso}</p>${seguir}</div>` : ''}

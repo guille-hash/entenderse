@@ -62,6 +62,7 @@ export async function probarCobertura(navegador, origen, tamano, tema, etapa) {
     pagina.on('request', r => { if (r.url() !== origen + '/marca.svg' || r.method() !== 'GET') peticiones.push(r.url()); });
     await pagina.context().setOffline(true);
     await expect(aviso).toContainText('3 de 4 propuestas');
+    await expect(pagina.locator('.alcance')).toHaveCount(0);
     await expect(propuesta('C')).toContainText('Faltan posiciones documentadas');
     await expect(propuesta('C')).toContainText('Ejes con ese mínimo: 0 de 3.');
     for (const letra of ['A', 'B', 'D']) {
@@ -115,6 +116,8 @@ export async function probarCobertura(navegador, origen, tamano, tema, etapa) {
     sesion.registro.respuestas = structuredClone(muestra.respuestas);
     await actualizar();
     await expect(tarjetas.locator('.marca-punto')).toHaveCount(3);
+    await expect(pagina.locator('.alcance')).toContainText('Hay porcentaje para 3 de 4 propuestas');
+    const alcance = await pagina.locator('.alcance').innerText();
     await expect(propuesta('C')).toContainText('Faltan posiciones documentadas');
     await expect(detalle).toHaveCount(0);
     assert.doesNotMatch(await pagina.locator('main').innerHTML(), identidades);
@@ -124,6 +127,7 @@ export async function probarCobertura(navegador, origen, tamano, tema, etapa) {
     await activar(pagina.locator('#abrir-informe'));
     await pagina.emulateMedia({media: 'print'});
     await expect(anexo.locator('.marca-punto')).toHaveCount(3);
+    await expect(anexo.locator('.alcance')).toHaveText(alcance);
     await expect(anexo.locator('.propuesta h3')).toHaveText(letras);
     assert.doesNotMatch(await anexo.innerHTML(), identidades);
     assert.deepEqual(peticiones, []);

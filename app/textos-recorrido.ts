@@ -4,6 +4,11 @@ import { TEXTOS_INFORME } from '../core/src/index.ts';
 import { palabras, type Palabra } from './src/indice-glosario.ts';
 
 const obligatorias = [
+  'datos.copia-temporal-ejemplo', 'datos.banco-ejemplo', 'metodo.titulo', 'metodo.probar',
+  'metodo.apertura', 'metodo.turno', 'metodo.opciones', 'metodo.centro',
+  'metodo.banda', 'metodo.sorteos', 'metodo.medias', 'metodo.limite',
+  'metodo.reto', 'metodo.mapa', 'metodo.respuestas', 'metodo.comparacion',
+  'metodo.distancia', 'metodo.empate', 'metodo.version',
   ...palabras.map(id => 'glosario.' + id),
   ...TEXTOS_INFORME, 'informe.intro-ejemplo', 'vacio.informe-pocas', 'datos.imprimir',
   'cobertura.sin', 'cobertura.posiciones', 'cobertura.respuestas', 'cobertura.posible', 'cobertura.imposible',
@@ -35,25 +40,6 @@ const nombres: Record<Palabra, string> = {
   'pendiente-de-validacion': 'Pendiente de validación',
 };
 const propuestas = [
-  { id: 'datos.copia-temporal-ejemplo', tipo: 'texto', es: 'La copia solo incluye los datos de esta pestaña. Sin contraseña, cualquiera que tenga el archivo puede leer tus respuestas. Con contraseña, el archivo queda cifrado. Si la olvidas, no podrás abrirlo.' },
-  { id: 'datos.banco-ejemplo', tipo: 'aviso', es: 'No hemos podido comprobar que los datos guardados sean de este pueblo. Los dejamos intactos. Puedes descargar las respuestas de esta pestaña en «Tus datos».' },
-  { id: 'metodo.titulo', tipo: 'titulo', es: 'Cómo se calcula' },
-  { id: 'metodo.probar', tipo: 'texto', es: 'Mueve las barras de dos respuestas inventadas. Fíjate en el punto y en la banda rayada. Tu mapa no cambia.' },
-  { id: 'metodo.apertura', tipo: 'texto', es: 'Horario de la biblioteca' },
-  { id: 'metodo.turno', tipo: 'texto', es: 'Turno del equipo' },
-  { id: 'metodo.opciones', tipo: 'boton', es: '¿Qué opciones representan las barras?' },
-  { id: 'metodo.centro', tipo: 'texto', es: 'A medio camino entre estas dos opciones.' },
-  { id: 'metodo.banda', tipo: 'boton', es: '¿De dónde sale la banda?' },
-  { id: 'metodo.sorteos', tipo: 'texto', es: 'Aquí las dos respuestas pesan igual. El programa forma {veces} parejas por sorteo y calcula sus medias. En cada pareja puede repetirse una respuesta. Con los mismos datos, el sorteo siempre da el mismo resultado.' },
-  { id: 'metodo.medias', tipo: 'texto', es: 'Si salen las dos, la media es {punto}. Si se repite la primera, es {primera}. Si se repite la segunda, es {segunda}.' },
-  { id: 'metodo.limite', tipo: 'texto', es: 'La banda va de un extremo al otro del {nivel} central de las medias. Con respuestas iguales se queda en un punto. Eso no garantiza que pienses igual en otros casos.' },
-  { id: 'metodo.reto', tipo: 'texto', es: 'Prueba a poner las dos barras en el centro y luego una en cada extremo. El punto queda en el mismo sitio. Lo que cambia es el margen.' },
-  { id: 'metodo.mapa', tipo: 'boton', es: '¿Qué cuenta en mi mapa?' },
-  { id: 'metodo.respuestas', tipo: 'texto', es: 'Solo cuentan las opciones que marcas en la versión actual de cada caso. Si marcas dos parecidas, se toma el punto medio en el eje del caso. Saltar un caso o cambiar «Tu situación» no añade ningún valor.' },
-  { id: 'metodo.comparacion', tipo: 'boton', es: '¿Cómo se mide la coincidencia?' },
-  { id: 'metodo.distancia', tipo: 'texto', es: 'Solo entran los ejes comparables. En cada tema se mide la distancia media entre tus respuestas y las posturas documentadas de una propuesta. Cuanto menor es la distancia, mayor es la coincidencia.' },
-  { id: 'metodo.empate', tipo: 'texto', es: 'Se comprueba el orden con otras dos medidas. Hay empate si cambia el primer puesto o si el margen de la primera propuesta se solapa con el de otra.' },
-  { id: 'metodo.version', tipo: 'texto', es: 'Versión {version} del motor de cálculo.' },
   { id: 'eje.casos', tipo: 'boton', es: 'Ver casos' },
   { id: 'eje.calculo', tipo: 'texto', es: 'El punto es una media. En los casos de este eje, dos opciones parecidas cuentan como una respuesta a medio camino entre ambas. Las dudas y los saltos quedan fuera de la media.' },
   { id: 'eje.otras', tipo: 'texto', es: 'Del eje {origen}. Aquí aparecen solo las opciones que también cuentan en {destino}.' },
