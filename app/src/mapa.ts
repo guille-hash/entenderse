@@ -1,7 +1,7 @@
 import { planoContinuo, tiraContinua } from '../../design/sistema/componentes.mjs';
 import type { Eje, PosicionPersona, Registro, Resultado } from './contrato';
 import { ejes, ejesResumenEjemplo, invertido, perfil, plaza, respuestaDelCaso } from './datos';
-import { escapar, marcado, rotulo, rotulosHtml, type Idioma, type TextoLocalizado } from './idiomas';
+import { escapar, marcado, recuento, rotulo, rotulosHtml, type Idioma, type TextoLocalizado } from './idiomas';
 
 // Distancias desde el primer polo visible. La misma lectura alimenta la tira, la tabla y el plano.
 function leerEje(eje: Eje, posicion: PosicionPersona, registro: Registro, idioma: Idioma) {
@@ -17,11 +17,11 @@ function leerEje(eje: Eje, posicion: PosicionPersona, registro: Registro, idioma
     banda = [Math.min(a, b), Math.max(a, b)];
   }
   const t = rotulosHtml(idioma);
-  const recuento = [t(posicion.respuestas === 1 ? 'respuesta' : 'respuestas', { n: posicion.respuestas })];
-  if (posicion.noClaro > 0) recuento.push(t(posicion.noClaro === 1 ? 'duda' : 'dudas', { n: posicion.noClaro }));
+  const recuentos = [recuento('respuestas', posicion.respuestas, idioma)];
+  if (posicion.noClaro > 0) recuentos.push(recuento('dudas', posicion.noClaro, idioma));
   return {
     id: eje.id, nombre: eje.nombre, primero, segundo, punto, banda,
-    uso: t(eje.uso), recuento: recuento.join(' · '),
+    uso: t(eje.uso), recuento: recuentos.join(' · '),
   };
 }
 type Lectura = ReturnType<typeof leerEje>;
