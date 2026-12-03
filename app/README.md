@@ -12,6 +12,23 @@ La portada ofrece dos casos del banco ficticio. El mapa personal usa las respues
 
 El mapa también da acceso a la [comparación a ciegas](#comparar-las-respuestas-del-pueblo).
 
+## Dar importancia a los bloques
+
+Tras los nueve casos del pueblo se abre «Lo que más te importa». También se puede entrar desde el mapa y la comparación personales. Los recorridos de dos casos llevan directamente al mapa. El ejemplo resuelto mantiene sus pesos originales.
+
+La escala va de 0 a 2 en pasos de 0,5 y empieza en 1, el valor que usa el motor cuando no hay una preferencia. «Dejar todos iguales» devuelve cada control a 1. «Ver mi mapa» confirma los cambios. Cada barra nombra los temas de su bloque. Solo aparecen los bloques con casos en este recorrido. Si un registro previo trae valores mayores, la escala se amplía por igual en todas las barras. Los pesos que no se editan se conservan.
+
+En la [prueba de Chrome](../tests/e2e/importancia.mjs), con las [respuestas ficticias](../data/ejemplo/registro.json), la propuesta D coincide un 71 % con bloques iguales y un 83 % al poner Servicios en «Nada». Si ambos bloques están en «Nada», los tres temas pesan igual y la coincidencia es del 75 %. El motor hace todo el cálculo. Se coteja el HTML del mapa en cada paso y se comprueba el cambio de lengua, una escritura interrumpida y la edición simultánea del mismo bloque y de bloques distintos. Cinco cargas en frío a 360 px con 150 ms de latencia, 1,6 Mbit/s y CPU ×4 dieron entre 766 y 871 ms hasta cambiar la primera barra (mediana 839 ms).
+
+Para repetir las capturas de las barras tras compilar, ejecuta `npm run test:e2e:app -- --capturas-importancia`.
+
+| Pantalla | Móvil claro | Móvil oscuro | Escritorio claro | Escritorio oscuro |
+| --- | --- | --- | --- | --- |
+| Mapa anterior | [Ver](../tests/e2e/capturas/X-207/antes-abrir-pesos-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/antes-abrir-pesos-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/antes-abrir-pesos-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/antes-abrir-pesos-escritorio-oscuro.jpg) |
+| Acceso desde el mapa | [Ver](../tests/e2e/capturas/X-207/despues-abrir-pesos-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/despues-abrir-pesos-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/despues-abrir-pesos-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/despues-abrir-pesos-escritorio-oscuro.jpg) |
+| Al llegar | [Ver](../tests/e2e/capturas/X-207/pesos-iniciales-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/pesos-iniciales-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/pesos-iniciales-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/pesos-iniciales-escritorio-oscuro.jpg) |
+| Al mover dos barras | [Ver](../tests/e2e/capturas/X-207/pesos-elegidos-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/pesos-elegidos-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/pesos-elegidos-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/pesos-elegidos-escritorio-oscuro.jpg) |
+
 La compilación cruza las citas de la ficha con el catálogo de fuentes del pueblo. Si falta una fuente, indica la candidatura, el enunciado, el canal y el identificador que falta. En una votación también indica la legislatura. [Pruebas con las dos citas ficticias](validar-ejemplo.test.mjs)
 
 El banco de ejemplo aporta los textos de los casos y el catálogo de C-208 aporta los rótulos de la interfaz. Cada entrada tiene texto en castellano y admite traducciones al catalán, euskera y gallego. Se pueden probar con `?lang=ca`, `?lang=eu` y `?lang=gl`. La ficha de biblioteca es una ilustración original en HTML y CSS. La compilación incluye las licencias de ambas fuentes locales. [Catálogo editorial](../content/textos/interfaz.json)

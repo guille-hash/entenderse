@@ -8,11 +8,11 @@ export type Idioma = Registro['idioma'];
 type Ficha = Pick<Texto, Idioma>;
 export type { ClaveRotulo } from '../rotulos';
 declare const __ROTULOS_ENTENDERSE__: Rotulos;
-declare const __TEXTOS_SITUACION__: Texto[];
+declare const __TEXTOS_RECORRIDO__: Texto[];
 const rotulos = __ROTULOS_ENTENDERSE__;
 export interface TextoLocalizado { texto: string; lang: Idioma }
 type Campos = Record<string, number | TextoLocalizado>;
-const catalogo = new Map<string, Texto>([...textosEjemplo.textos, ...__TEXTOS_SITUACION__].map(texto => [texto.id, texto as Texto]));
+const catalogo = new Map<string, Texto>([...textosEjemplo.textos, ...__TEXTOS_RECORRIDO__].map(texto => [texto.id, texto as Texto]));
 
 export function elegirIdioma(valor: string | null): Idioma {
   const base = valor?.toLowerCase().split('-')[0];
@@ -54,8 +54,12 @@ export function rotulosHtml(idioma: Idioma) {
   return (clave: ClaveRotulo, campos?: Campos) => marcado(rotulo(clave, idioma), campos);
 }
 
-export function editorial(id: string, idioma: Idioma): string {
+export function textoEditorial(id: string, idioma: Idioma): TextoLocalizado {
   const ficha = catalogo.get(id);
   if (!ficha) throw new Error('Falta el texto de la interfaz ' + id);
-  return marcado(localizar(ficha, idioma));
+  return localizar(ficha, idioma);
+}
+
+export function editorial(id: string, idioma: Idioma): string {
+  return marcado(textoEditorial(id, idioma));
 }

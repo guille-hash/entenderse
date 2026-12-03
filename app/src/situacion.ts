@@ -1,5 +1,5 @@
 import type { Registro } from './contrato';
-import { anotarTurno, pendientesBiblioteca, turnos, turnosGuardados, type SesionCasos } from './datos';
+import { anotarTurno, pendientesBiblioteca, turnos, turnosGuardados, type Guardar } from './datos';
 import { editorial, escapar, rotulosHtml, type Idioma } from './idiomas';
 
 export function situacion(idioma: Idioma): string {
@@ -23,7 +23,6 @@ export function situacion(idioma: Idioma): string {
 }
 
 export interface BorradorTurno { elegido: string; origen: string[]; revisar: boolean }
-type Guardar = (aplicar: (previa: SesionCasos) => SesionCasos, soloPestana: boolean) => Promise<SesionCasos>;
 
 export function prepararTurno(formulario: HTMLFormElement, idioma: Idioma, registro: Registro, guardar: Guardar, edicion?: BorradorTurno) {
   const radios = [...formulario.querySelectorAll<HTMLInputElement>('[name="turno"]')];

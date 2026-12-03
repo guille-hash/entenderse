@@ -6,7 +6,7 @@ import { expect } from '@playwright/test';
 import { build, preview } from 'vite';
 import interfaz from '../../content/textos/interfaz.json' with {type: 'json'};
 import { prepararRotulos } from '../../app/rotulos.ts';
-import { leerTextosSituacion } from '../../app/textos-situacion.ts';
+import { leerTextosRecorrido } from '../../app/textos-recorrido.ts';
 import textosComparacion from '../../content/textos/comparacion.json' with {type: 'json'};
 import { comprobarAnchoSelector, comprobarReflujo } from './accesibilidad.mjs';
 import { comprobarLecturaPng } from './compartir.mjs';
@@ -282,7 +282,7 @@ export async function probarCatalogoParcial(navegador) {
   assert.equal(dirname(copia), dirname(join(raiz, 'app')));
   let servidor;
   try {
-    for (const ruta of ['app/index.html', 'app/vite.config.mjs', 'app/rotulos.ts', 'app/textos-situacion.ts', 'app/public', 'app/src',
+    for (const ruta of ['app/index.html', 'app/vite.config.mjs', 'app/rotulos.ts', 'app/textos-recorrido.ts', 'app/public', 'app/src',
       'core/src', 'data/ejemplo', 'design/sistema', 'design/direcciones/fuentes']) {
       await cp(join(raiz, ruta), join(copia, ruta), {recursive: true});
     }
@@ -312,7 +312,7 @@ export async function probarCatalogoParcial(navegador) {
     const carpetaTextos = join(copia, 'content', 'textos');
     await mkdir(carpetaTextos, {recursive: true});
     await writeFile(join(carpetaTextos, 'interfaz.json'), JSON.stringify({...interfaz, textos}));
-    const recorrido = leerTextosSituacion().map(t => t.id === 'situacion.titulo' ? {...t, eu: 'Zure egoera'} : t);
+    const recorrido = leerTextosRecorrido().map(t => t.id === 'situacion.titulo' ? {...t, eu: 'Zure egoera'} : t);
     await writeFile(join(carpetaTextos, 'recorrido.json'), JSON.stringify({...interfaz, textos: recorrido}));
     const configFile = join(copia, 'app', 'vite.config.mjs');
     const traducciones = { 'comparacion.propuesta': '{letra} < & >', 'comparacion.coincidencia': '{valor} ({desde} – {hasta})',

@@ -18,21 +18,21 @@ export const datosDelPueblo: DatosCandidaturas = {
 const modelo = registroEjemplo as Registro;
 const porId = new Map(casos.casos.map(caso => [caso.id, caso]));
 
-function pasosDeCasos(prefijo: string, ids: string[]) {
+function pasosDeCasos(prefijo: string, ids: string[], destino = 'mapa') {
   return ids.map((id, i) => {
     const caso = porId.get(id);
     if (!caso) throw new Error('Falta el caso de ejemplo ' + id);
     return {
       caso, numero: i + 1, total: ids.length, ruta: `${prefijo}-${i + 1}`,
       anterior: i > 0 ? `${prefijo}-${i}` : null,
-      siguiente: i + 1 < ids.length ? `${prefijo}-${i + 2}` : 'mapa',
+      siguiente: i + 1 < ids.length ? `${prefijo}-${i + 2}` : destino,
     };
   });
 }
 export const biblioteca = pasosDeCasos('caso', ['CA-001', 'CA-002']);
 export const plaza = pasosDeCasos('plaza', ['CA-004', 'CA-005']);
 const ejesComparables = new Set(ejes.ejes.filter(eje => eje.uso === 'comparable').map(eje => eje.id));
-export const pueblo = pasosDeCasos('pueblo', casos.casos.filter(caso => ejesComparables.has(caso.ejeId)).map(caso => caso.id));
+export const pueblo = pasosDeCasos('pueblo', casos.casos.filter(caso => ejesComparables.has(caso.ejeId)).map(caso => caso.id), 'importancia');
 export type Paso = (typeof biblioteca)[number];
 const pasos = [...biblioteca, ...plaza, ...pueblo];
 export const porRuta = new Map(pasos.map(paso => [paso.ruta, paso]));
@@ -95,6 +95,7 @@ export interface SesionCasos {
   registro: Registro;
   orden: Record<string, string[]>;
 }
+export type Guardar = (aplicar: (previa: SesionCasos) => SesionCasos, soloPestana: boolean) => Promise<SesionCasos>;
 
 function fechaLocal(fecha = new Date()): string {
   const mes = String(fecha.getMonth() + 1).padStart(2, '0');
@@ -157,6 +158,11 @@ export function anotarTurno(sesion: SesionCasos, elegido: string, idioma: Idioma
   const situaciones = sesion.registro.situaciones.filter(id => !idsTurno.has(id));
   if (idsTurno.has(elegido)) situaciones.push(elegido);
   return { ...sesion, registro: { ...sesion.registro, meta: metaPersonal(fechaLocal()), situaciones, idioma } };
+}
+
+export function anotarPesos(sesion: SesionCasos, cambios: Registro['importancias'], idioma: Idioma): SesionCasos {
+  const importancias = { ...sesion.registro.importancias, ...cambios };
+  return { ...sesion, registro: { ...sesion.registro, meta: metaPersonal(fechaLocal()), importancias, idioma } };
 }
 
 // La tarjeta adapta la redacción. El motor y el registro siguen usando el caso del banco.

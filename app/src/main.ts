@@ -2,9 +2,10 @@ import './estilo.css';
 import { actualizarSesion, observarSesion } from './almacen';
 import { comparacion, revelar } from './comparacion';
 import type { Respuesta } from './contrato';
-import { anotarRespuesta, muestra, porRuta, prepararSesion, respuestaDelCaso, type SesionCasos } from './datos';
+import { anotarRespuesta, muestra, porRuta, prepararSesion, respuestaDelCaso, type Guardar, type SesionCasos } from './datos';
 import { fichaCandidatura, rutaDeFicha } from './ficha-candidatura';
 import { elegirIdioma, rotulo, rotulosHtml } from './idiomas';
+import { importancia, prepararPesos, type EdicionPesos } from './importancia';
 import { mapa } from './mapa';
 import { guardarPostal, postal } from './postal';
 import { prepararTurno, situacion, type BorradorTurno } from './situacion';
@@ -28,9 +29,11 @@ interface Edicion {
 }
 let leerEdicion: (() => Edicion | undefined) | undefined;
 let editorTurno: ReturnType<typeof prepararTurno> | undefined;
+let editorPesos: ReturnType<typeof prepararPesos> | undefined;
 
 function vistaDeLectura(ruta: string) {
   if (ruta === 'situacion') return situacion(idioma);
+  if (ruta === 'importancia') return importancia(idioma);
   if (ruta === 'mapa') return mapa(sesion.registro, false, idioma);
   if (ruta === 'ejemplo') return mapa(muestra(sesion.registro), true, idioma);
   if (ruta === 'comparacion') return comparacion(sesion.registro, false, idioma, siglasVisibles);
@@ -59,7 +62,7 @@ function actualizarTitulo(titular: HTMLElement) {
   document.title = titular.textContent + ' · ' + rotulo('marca', elegirIdioma(lengua)).texto;
 }
 
-function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?: BorradorTurno) {
+function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?: BorradorTurno, pesos?: EdicionPesos) {
   const t = rotulosHtml(idioma);
   const ruta = location.hash.slice(1);
   const paso = porRuta.get(ruta);
@@ -80,19 +83,22 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
     window.scrollTo(0, 0);
   }
   editorTurno = undefined;
-  if (ruta === 'situacion') {
+  editorPesos = undefined;
+  if (ruta === 'situacion' || ruta === 'importancia') {
     leerEdicion = undefined;
-    const formulario = document.querySelector<HTMLFormElement>('#elegir-turno')!;
-    const editor = prepararTurno(formulario, idioma, sesion.registro, async (aplicar, soloPestana) => {
+    const formulario = document.querySelector<HTMLFormElement>('main form')!;
+    const guardar: Guardar = async (aplicar, soloPestana) => {
       if (soloPestana) temporal = true;
       const actual = temporal ? aplicar(sesion) : await actualizarSesion(previa => aplicar(prepararSesion(previa)));
       lecturaPendiente++;
       if (!temporal) avisarGuardado();
-      if (formulario.isConnected && location.hash === '#situacion') sesion = actual;
+      if (formulario.isConnected && location.hash === '#' + ruta) sesion = actual;
       else mostrarSesion(actual);
       return actual;
-    }, turno);
-    editorTurno = editor;
+    };
+    const editor = ruta === 'situacion'
+      ? (editorTurno = prepararTurno(formulario, idioma, sesion.registro, guardar, turno))
+      : (editorPesos = prepararPesos(formulario, idioma, sesion.registro, guardar, pesos));
     reflejarCambio = () => editor.actualizar(sesion.registro);
     return;
   }
@@ -230,7 +236,7 @@ aplicacion.addEventListener('change', evento => {
     const nueva = new URL(location.href);
     nueva.searchParams.set('lang', idioma);
     history.replaceState(null, '', nueva);
-    pintar(false, leerEdicion?.(), revisar, editorTurno?.borrador());
+    pintar(false, leerEdicion?.(), revisar, editorTurno?.borrador(), editorPesos?.borrador());
     document.getElementById('idioma')!.focus();
   }
 });

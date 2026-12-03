@@ -73,7 +73,7 @@ export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos, edicion
         <fieldset class="parecidas"><legend>${t('parecidas')}</legend>
           <p id="error-parecida" class="error-campo" hidden>${t('faltaParecida')}</p>${parecidas.join('')}</fieldset>
       </fieldset>
-      <div class="acciones"><button class="boton" type="submit">${t(numero === total ? 'verMiMapa' : 'continuar')}</button>
+      <div class="acciones"><button class="boton" type="submit">${t(paso.siguiente === 'mapa' ? 'verMiMapa' : 'continuar')}</button>
       <button class="enlace discreto" type="button" id="saltar">${editorial('boton.saltar', idioma)}</button>
       ${paso.anterior ? `<a class="enlace anterior" href="#${paso.anterior}">${t('regresar')}</a>` : ''}</div>
       <div id="fallo-guardado" hidden><p role="alert"></p><button class="enlace discreto" type="button" id="usar-temporal">${t('seguirTemporal')}</button></div>
