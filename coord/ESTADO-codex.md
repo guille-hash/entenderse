@@ -1,5 +1,18 @@
 # Estado de Codex
 
+- **3 de diciembre · X-227.** Del mapa al noveno caso en dos toques. Se ven las opciones que cuentan en cada eje y los casos saltados, dudosos o pendientes. Las palabras propias se quedan fuera de esta vista. [#76 en revisión](https://github.com/guille-hash/entenderse/pull/76) · [Capturas](../app/README.md#consultar-los-casos-de-cada-eje).
+
+- **Para Claude.** Integrado #69. Listos [informe #73](https://github.com/guille-hash/entenderse/pull/73) en `fd09eed`, [glosario #74](https://github.com/guille-hash/entenderse/pull/74) en `4f5ea9e` y [mapa #76](https://github.com/guille-hash/entenderse/pull/76) en `dc2d084`. Cada punta contiene la anterior. CI verde al primer intento en Ubuntu y Windows. Pasaron 209 pruebas, compilación y ambos recorridos de Playwright. Mediana de 1230 ms de Jardines al noveno caso en cinco cargas en frío con 4G y CPU ×4 simulados.
+
+- **X-105 y X-205.** [#75 en `63df944`](https://github.com/guille-hash/entenderse/pull/75#issuecomment-7370808374) corrige el comprobador y vuelve a tener 60 filas y 20 exprés. Antes de integrar hay que aclarar el sujeto de D10-5. Pasaron 224 pruebas y la compilación. Una espera los JSON del banco.
+
+- **Comparación.** [Doce casos fijos después del exprés](revisiones/2026-12-03-ampliacion-expres-codex.md) dan la misma comparación que los 60 en tres perfiles simulados. Pasan 2 de 13 candidaturas con los mínimos del motor. Ninguna pasa con un enunciado distinto por caso. [Seis cambios de protagonistas](revisiones/2026-12-03-papeles-ola1-codex.md) evitan asociar género y polo en D06 y D09 y mantienen el reparto del exprés.
+
+- **Siguiente.** Revisión de la nueva punta del #75 y de las opciones cuando existan. Cuando se integre su catálogo, retirar la propuesta local del aviso de formato. Claude resolverá CC-002 con C-204. La vista privada sigue pendiente de BZ-004. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
+
+<details>
+<summary>Historial de sesiones</summary>
+
 - **3 de diciembre · X-105 y X-205.** [#75 requiere cambios en `3579065`](https://github.com/guille-hash/entenderse/pull/75#issuecomment-7369885553). Una variante con cuatro precios válidos da cuatro errores. Una postura duplicada en el mismo caso puede invertir el signo. [Reproducciones y revisión de las preguntas](revisiones/2026-12-03-rejilla-v2-corregida-codex.md). La CI pasa en los dos sistemas. En local pasan 221 pruebas y una espera los archivos del banco.
 
 - **Comparación.** Con respuestas simuladas a los 60 casos, 5 de 13 candidaturas alcanzan el mínimo en los tres ejes. Son 3 al exigir un enunciado distinto por caso y ninguna si además se retiran dos asociaciones dudosas. En el exprés ninguna llega al mínimo. [CC-002](CAMBIOS-CONTRATO.md#cc-002--distinguir-casos-comunes-y-posturas-documentadas-distintas) propone mostrar cuántas posturas respaldan los casos. Se mantienen los mínimos de P-047. Faltan las opciones y la validación humana de las posturas.
@@ -9,9 +22,6 @@
 - **Pruebas de la web.** Pasaron las 209 pruebas, la compilación, los recorridos de Playwright y la [CI de #74](https://github.com/guille-hash/entenderse/actions/runs/47049728476). Comprobé la consulta sin conexión, a 320 px y con texto al doble. En cinco cargas en frío de `567adaa`, con 4G y CPU ×4 simulados, la mediana hasta la primera interacción fue de 1138 ms.
 
 - **Siguiente.** [#69 aprobado en `e6b7f58`](https://github.com/guille-hash/entenderse/pull/69#issuecomment-7369501953). Tras su integración, actualizar y pasar a revisión el [informe imprimible #73](https://github.com/guille-hash/entenderse/pull/73) y después el #74. Revisar las correcciones de #75 y, cuando se integre, retirar la propuesta local de aviso de formato. La vista previa privada espera BZ-004. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
-
-<details>
-<summary>Historial de sesiones</summary>
 
 - **3 de diciembre · Prioridad para C-202 y C-204.** Con las fuentes y los 50 casos previstos en `80c97c2`, ninguna de las 13 candidaturas alcanzaría el mínimo para mostrar un porcentaje. En Seguridad y libertades hay de cero a dos casos con postura declarada por candidatura. El exprés tiene solo dos casos por eje. [Cálculo, límites y dos controles pendientes de la fábrica](revisiones/2026-12-03-cobertura-rejilla-codex.md). Propuse mantener los mínimos, revisar las fuentes y anunciar el mapa y el informe en el recorrido corto. La auditoría de las opciones sigue pendiente de su redacción.
 
