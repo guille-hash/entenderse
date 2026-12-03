@@ -65,6 +65,9 @@ function textosDelCaso(c: Caso): { donde: string; texto: string }[] {
   return t;
 }
 
+/** El precio sigue el molde «…, aunque…». La misma prueba para el caso y para lo que muestra cada variante. */
+export const sigueMoldePrecio = (precio: string) => /\baunque\b/iu.test(precio);
+
 function longitudesParecidas(valores: number[]): boolean {
   const media = valores.reduce((a, b) => a + b, 0) / valores.length;
   return valores.every((n) => Math.abs(n - media) <= Math.max(media * REGLAS_BANCO.toleranciaLongitud, REGLAS_BANCO.holguraPalabras));
@@ -89,7 +92,7 @@ export function comprobarCaso(c: Caso, ejes: ArchivoEjes): Problema[] {
   const completas = largos((o) => `${o.texto} ${o.razon} ${o.precio}`);
   if (!longitudesParecidas(completas)) mal('longitud', `Opción, razón y precio juntos con longitudes dispares: ${completas.join(', ')} palabras`);
 
-  for (const o of c.opciones) if (!/\baunque\b/iu.test(o.precio)) mal('precio', `${o.id}: el precio no sigue el molde «…, aunque…»`);
+  for (const o of c.opciones) if (!sigueMoldePrecio(o.precio)) mal('precio', `${o.id}: el precio no sigue el molde «…, aunque…»`);
 
   const valores = c.opciones.map((o) => o.valor.principal);
   if (!valores.some((v) => v > 0) || !valores.some((v) => v < 0)) mal('polos', `Las opciones no llegan a los dos lados del eje: ${valores.join(', ')}`);
@@ -112,12 +115,11 @@ export function comprobarCaso(c: Caso, ejes: ArchivoEjes): Problema[] {
     if (!longitudesParecidas(textos)) mal('longitud', `variante ${v.situacionId}: textos de las opciones con longitudes dispares: ${textos.join(', ')} palabras`);
     const juntas = combinadas.map((o) => palabras(`${o.texto} ${o.razon} ${o.precio}`));
     if (!longitudesParecidas(juntas)) mal('longitud', `variante ${v.situacionId}: opción, razón y precio juntos con longitudes dispares: ${juntas.join(', ')} palabras`);
-    for (const o of combinadas) if (!/aunque/iu.test(o.precio)) mal('precio', `variante ${v.situacionId}, ${o.id}: el precio no sigue el molde «…, aunque…»`);
+    for (const o of combinadas) if (!sigueMoldePrecio(o.precio)) mal('precio', `variante ${v.situacionId}, ${o.id}: el precio no sigue el molde «…, aunque…»`);
   }
   return p;
 }
 
-/** Reglas del banco real de una ola, sobre todos sus archivos juntos. */
 /** Lo que el comprobador necesita de cada enunciado. */
 export interface EnunciadoAncla {
   ejeId: string | null;
@@ -125,6 +127,7 @@ export interface EnunciadoAncla {
   aptoProyeccion?: boolean;
 }
 
+/** Reglas del banco real de una ola, sobre todos sus archivos juntos. */
 export function comprobarBanco(archivos: ArchivoCasos[], ejes: ArchivoEjes, enunciados: ReadonlyMap<string, EnunciadoAncla>, ola = 1): Problema[] {
   const casos = archivos.flatMap((a) => a.casos);
   const p: Problema[] = [];
@@ -143,6 +146,9 @@ export function comprobarBanco(archivos: ArchivoCasos[], ejes: ArchivoEjes, enun
     if (!c.riesgoSesgo) mal(c.id, 'riesgo-sesgo', 'Falta «riesgo de sesgo»');
     if (c.anclas.length === 0) mal(c.id, 'anclas', 'Sin enunciados que lo anclen');
     for (const a of c.anclas) if (!enunciados.has(a)) mal(c.id, 'anclas', `El enunciado ${a} no existe`);
+    // Un ancla repetida pesaría el doble en la media del motor y podría invertir el signo del caso (X-205).
+    const repetidas = c.anclas.filter((a, i) => c.anclas.indexOf(a) !== i);
+    if (repetidas.length > 0) mal(c.id, 'anclas', `Anclas repetidas: ${[...new Set(repetidas)].join(', ')}`);
     if (c.anclas.length > 0 && !c.anclas.some((a) => enunciados.get(a)?.ejeId === c.ejeId))
       mal(c.id, 'anclas', `Ningún ancla es del eje ${c.ejeId}`);
     // En un eje comparable, el motor solo proyecta con anclas aptas (CC-001): sin ninguna, el caso

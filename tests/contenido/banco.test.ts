@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { ArchivoCasos, ArchivoEjes, type Caso } from '../../data/schemas/contrato.ts';
-import { comprobarBanco, comprobarCaso, frases } from '../../factory/banco.ts';
+import { comprobarBanco, comprobarCaso, frases, sigueMoldePrecio } from '../../factory/banco.ts';
 
 // Comprobador del banco de casos (C-202): reglas de redacción de spec/producto-v2.md §6.1.
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
@@ -73,6 +73,24 @@ describe('comprobador de casos', () => {
     expect(reglas(conCambios({ variantes: [{ situacionId: 'S01', escena: 'Otra escena.', opciones: iguales }] } as Partial<Caso>))).not.toContain('variante');
   });
 
+  // Control positivo (revisión de Codex del #75): una variante con los precios originales no da errores,
+  // y cambiar uno solo da exactamente un error de precio.
+  it('una variante con los precios del caso no da errores de precio, y uno cambiado da uno', () => {
+    expect(base.opciones.every((o) => sigueMoldePrecio(o.precio))).toBe(true);
+    const precios = (cambiar: number | null) =>
+      comprobarCaso(conCambios({ variantes: [{ situacionId: 'S01', escena: 'Otra escena.', opciones: base.opciones.map((o, i) => ({ id: o.id, precio: i === cambiar ? 'Es gratis.' : o.precio })) }] } as Partial<Caso>), ejesEjemplo)
+        .filter((x) => x.regla === 'precio');
+    expect(precios(null)).toEqual([]);
+    expect(precios(0)).toHaveLength(1);
+    expect(precios(base.opciones.length - 1)).toHaveLength(1);
+  });
+
+  it('el molde del precio pide la palabra «aunque» entera', () => {
+    expect(sigueMoldePrecio('Sale barato, aunque tarda.')).toBe(true);
+    expect(sigueMoldePrecio('AUNQUE tarda.')).toBe(true);
+    expect(sigueMoldePrecio('Sale barato y tarda.')).toBe(false);
+  });
+
   it('el tema tiene que incluir el eje del caso', () => {
     const otroEje = ejesEjemplo.ejes.find((e) => !ejesEjemplo.temas.find((t) => t.id === base.temaId)!.ejes.includes(e.id));
     if (otroEje) expect(reglas(conCambios({ ejeId: otroEje.id }))).toContain('tema');
@@ -94,6 +112,17 @@ describe('comprobador del banco de una ola', () => {
         .filter((x) => x.regla === 'anclas').map((x) => x.detalle);
     expect(detalles(false).some((d) => d.includes('proyectar'))).toBe(true);
     expect(detalles(true)).toEqual([]);
+  });
+
+  it('un ancla repetida en el mismo caso se detecta, sea apta o descartada', () => {
+    const comparable = casosEjemplo.casos.find((c) => ejesEjemplo.ejes.find((e) => e.id === c.ejeId)?.uso === 'comparable')!;
+    const enunciados = new Map([['AF001', { ejeId: comparable.ejeId }], ['AF002', { ejeId: comparable.ejeId, aptoProyeccion: false }]]);
+    const repetidas = (anclas: string[]) =>
+      comprobarBanco([{ ...casosEjemplo, casos: [{ ...comparable, anclas }] }], ejesEjemplo, enunciados)
+        .filter((x) => x.regla === 'anclas' && x.detalle.includes('repetidas'));
+    expect(repetidas(['AF001', 'AF002'])).toEqual([]);
+    expect(repetidas(['AF001', 'AF001', 'AF002'])).toHaveLength(1);
+    expect(repetidas(['AF001', 'AF002', 'AF002'])).toHaveLength(1);
   });
 
   it('un hermano que no corresponde se detecta', () => {
