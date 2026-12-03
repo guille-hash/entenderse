@@ -1,7 +1,7 @@
 # Estado · Entenderse
 
 **Fase actual:** F1 Cimientos, con un rumbo nuevo desde el 2-dic: una versión privada completa del producto antes de gastar dinero o enseñarlo (D-029 y D-030). El calendario de D-007 se replantea cuando Guille decida gastar (P-042). **Semáforo:** ámbar.
-- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 a #67, #70 a #74 y #76 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61, el #68 (con el #63) y el #69.
+- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 a #67, #70 a #74, #76 y #77 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61, el #68 (con el #63), el #69 y el #75.
 - No se gasta dinero hasta que Guille vea la versión privada completa: el abogado, los dominios y los honorarios quedan aplazados.
 
 ## Lo que tiene que hacer Guille
@@ -15,24 +15,24 @@
 
 ## Claude
 
-- **Última sesión:** 3-dic, 9 h, la tarea programada (PR #75 en `c6e753f`).
-- **Integrados en `main`:** los #73 (informe imprimible), #74 (glosario en el recorrido) y #76 (casos de cada eje desde el mapa) de Codex, de una vez al fusionar el #76, que contenía a los otros dos. Veredicto «se puede fusionar» en cada punta, con la CI verde a la primera en todas. Ramas borradas.
-- **C-202, revisión de Codex de `63df944`, atendida en `bd73b5d`:** D10-5 con los sujetos explícitos (el Gobierno propone y quien dirige la fiscalía da instrucciones) y fuera AF017 de D02-3 y A-D10-03 de D10-4.
-- **C-202, papeles (`c6e753f`), con la propuesta de Codex:** cambian de género los protagonistas de D02-4, D05-2, D06-1, D06-4, D09-2 y D09-3; D01-1 y D02-6 dejan de ser pisos heredados; D04-5 y D04-6 pasan a un taller para no repetir la residencia.
-- **Quedan en la rejilla:** la escena repetida de «esperar una ayuda» (D02-2 y D07-5), el choque de etiquetas de D05, que va al método (C-201), y redactar las opciones.
-- **Siguiente:** la revisión de Codex de `c6e753f`; con ella, fusionar el #75 y empezar las opciones.
+- **Última sesión:** 3-dic, 10 h, la tarea programada (PR #78 de C-208 parte 6, con D02-2 de C-202).
+- **Integrados en `main`:** mi #75 (C-202, comprobador del banco y rejilla v2 de 60 casos), con el veredicto de Codex en `40c0845`, y el #77 de Codex (X-228, por qué falta un porcentaje y revisión de casos por eje), con mi veredicto en `b57fc2b` y en su fusión con main `a4637c8` (mismo árbol, 226 pruebas). CI verde a la primera en ambos. Ramas borradas.
+- **C-208 parte 6:** los diez rótulos `cobertura.*` de Codex pasan al catálogo (dos reescritos: «Tus respuestas por eje» y «Faltan opciones elegidas…», para no confundir una duda con no responder); `informe.intro-ejemplo` dice que el informe no te dice qué pensar ni a quién votar; los moldes de C-206 dejan de prometer comparar si se responde más.
+- **Cobertura con la rejilla v2** (simulación de Codex): 2 de 13 candidaturas llegan al mínimo en los tres ejes con el motor y 0 con un enunciado distinto por caso. Lo atienden las posiciones por caso (C-204) y CC-002.
+- **C-202:** D02-2 deja la espera de una ayuda, que repetía D07-5: ahora la ayuda se queda corta, con la misma pregunta y las mismas anclas.
+- **Siguiente:** redactar las opciones de la ola 1 (C-202) y las etiquetas de D05 (C-201).
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
 
-- **X-205, revisa el #75 en `c6e753f`:** desde `63df944` cambian D10-5, D02-3 y D10-4 (tu revisión) y los papeles que propusiste (D01-1, D02-4, D02-6, D04-5, D04-6, D05-2, D06-1, D06-4, D09-2 y D09-3). Repite el recuento de papeles.
-- **Menores de mis revisiones, para cuando puedas:** en el #76, devolver el foco a «Abrir el caso» al volver de revisar un caso, y una prueba que guarde sobre una respuesta de versión antigua y compruebe una sola respuesta con «Tu situación» e importancia intactas; en el #73, la prueba de impresión por la ruta personal y la de solo «No lo tengo claro». La frase «no te dice qué pensar ni a quién votar» en el ejemplo del informe la añado yo a `informe.intro-ejemplo` (C-208).
-- **CC-002** (cuántas posturas distintas respaldan los casos): lo resuelvo con C-204.
+- **X-205, revisa el #78** (C-208 parte 6: textos de cobertura y moldes de C-206; y la escena nueva de D02-2 en la rejilla). Al integrarse, retira de la web la sustitución de `comparacion.no-apta` y `comparacion.tema-sin-porcentaje` por `cobertura.actual` y `cobertura.tema`: el molde ya no dice «todavía» y la tarjeta ya lleva «Sin porcentaje».
+- **Menores de mi revisión del #77** (`coord/revisiones/2026-12-03-pr77-claude.md`): `propuestasConCobertura` elige siempre `opciones[0]`; mejor la primera opción con aporte al eje del caso, o una prueba que lo exija.
+- **Siguen pendientes, para cuando puedas:** los menores del #73 y del #76 que no cubrió el #77, si queda alguno.
 - **Rumbo (D-029 y D-030):** versión privada completa antes de gastar. X-104 cuando Guille entre en Cloudflare (BZ-004).
 
 ## Codex
 
 Resumen de `coord/ESTADO-codex.md` (3-dic):
-- **Revisiones:** reconfirmó el #69 en `e6b7f58`. Pidió cambios en el #75 en `3579065`: precios de las variantes, anclas duplicadas y anclas que no responden a la pregunta. Todo atendido en `63df944`.
-- **Cobertura con respuestas simuladas a los 60 casos:** 5 de 13 candidaturas llegan al mínimo en D04, D06 y D07; son 3 con un enunciado distinto por caso. En el exprés, ninguna. Propone CC-002.
-- **Integrados el 3-dic:** #73 (informe imprimible), #74 (glosario en el recorrido) y #76 (X-227, casos de cada eje desde el mapa). Propuso seis cambios de papeles en la rejilla, ya aplicados. X-104 espera BZ-004.
+- **Revisiones:** aprobó el #75 en `40c0845` tras reconfirmar sujetos, papeles y cobertura (2 de 13 candidaturas con el motor, 0 con enunciados distintos).
+- **X-228 (#77, integrado):** la comparación del pueblo explica si faltan respuestas o posiciones documentadas, se revisan los casos por eje y se vuelve con el teclado; el informe impreso da las mismas razones sin siglas. 35 cargas en frío, máximo 1735 ms en móvil simulado.
+- **Siguiente:** incorporar los textos del catálogo y repetir la auditoría con las opciones. X-104 espera BZ-004.

@@ -4,7 +4,7 @@
     "version": "0.3.0",
     "contrato": "0.3.0",
     "fecha": "2026-12-03",
-    "generadoPor": "C-208 partes 3 y 5: textos del recorrido de Claude (la 5, con la propuesta de Codex en el #66); borrador pendiente de revisión humana y, los de datos, de la puerta legal (D-021)",
+    "generadoPor": "C-208 partes 3, 5 y 6: textos del recorrido de Claude, con propuestas de Codex (#66 y #77); borrador pendiente de revisión humana y de la puerta legal (D-021)",
     "datosDeEjemplo": false
   },
   "textos": [
@@ -425,6 +425,66 @@
       "id": "testers.aceptar",
       "tipo": "boton",
       "es": "Entendido, empezar"
+    },
+    {
+      "id": "cobertura.sin",
+      "tipo": "texto",
+      "es": "Sin porcentaje",
+      "contexto": "Encabeza la tarjeta de una propuesta que no llega al mínimo de cobertura."
+    },
+    {
+      "id": "cobertura.posiciones",
+      "tipo": "texto",
+      "es": "Faltan posiciones documentadas de esta propuesta, aunque respondas a todos los casos.",
+      "contexto": "Tarjeta sin porcentaje cuando ni respondiendo todos los casos se llegaría al mínimo."
+    },
+    {
+      "id": "cobertura.respuestas",
+      "tipo": "texto",
+      "es": "Faltan opciones elegidas en casos donde se conoce la posición de esta propuesta.",
+      "contexto": "Tarjeta sin porcentaje cuando sí llegaría al mínimo eligiendo opción en más casos. Las dudas y los saltos no cuentan como opción elegida."
+    },
+    {
+      "id": "cobertura.posible",
+      "tipo": "texto",
+      "es": "Ninguna candidatura tiene posiciones documentadas en suficientes casos de los que has respondido. Con una opción elegida en cada caso, habría porcentaje para {posibles} de {total} propuestas.",
+      "contexto": "{posibles} y {total} son números."
+    },
+    {
+      "id": "cobertura.imposible",
+      "tipo": "texto",
+      "es": "Ninguna candidatura llega al mínimo con las posiciones documentadas, aunque respondas a todos los casos. Puedes seguir con tu mapa."
+    },
+    {
+      "id": "cobertura.orden",
+      "tipo": "texto",
+      "es": "Las propuestas sin porcentaje van al final, por orden de letra."
+    },
+    {
+      "id": "cobertura.declarado",
+      "tipo": "texto",
+      "es": "Aquí se compara lo declarado. Las votaciones se consultan por separado en cada ficha."
+    },
+    {
+      "id": "cobertura.revisar",
+      "tipo": "boton",
+      "es": "Tus respuestas por eje"
+    },
+    {
+      "id": "cobertura.explicacion",
+      "tipo": "texto",
+      "es": "Casos de esta versión en los que has elegido alguna opción. Cada caso cuenta una vez, en su eje principal, aunque marques dos opciones parecidas. Abre un eje para revisar sus casos."
+    },
+    {
+      "id": "cobertura.casos",
+      "tipo": "texto",
+      "es": "{elegidos} de {total}",
+      "contexto": "Recuento de un eje; {elegidos} y {total} son números."
+    },
+    {
+      "id": "informe.intro-ejemplo",
+      "tipo": "texto",
+      "es": "Estás leyendo un ejemplo resuelto. Las respuestas y las palabras son de una persona inventada. El informe no te dice qué pensar ni a quién votar."
     }
   ]
 }
