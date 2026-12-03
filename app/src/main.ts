@@ -101,8 +101,14 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   if (ruta === 'datos') {
     leerEdicion = undefined;
     reflejarCambio = () => {
+      const foco = document.activeElement;
+      const enCopia = foco?.closest('#descargar-copia');
       document.getElementById('estado-datos')!.hidden = true;
       actualizarLecturas(aplicacion, tusDatos(idioma, temporal, sesion));
+      if (enCopia && foco && !foco.getClientRects().length) {
+        const aviso = document.getElementById('aviso-copia')!;
+        (aviso.hidden ? document.getElementById('clave-nueva')! : aviso).focus();
+      }
     };
     prepararDatos(aplicacion.querySelector('main')!, idioma, () => sesion, (actual, accion) => {
       lecturaPendiente++;
