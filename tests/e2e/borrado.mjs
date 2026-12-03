@@ -18,12 +18,12 @@ export async function borrarBaseDelEjemplo(pagina) {
   assert.deepEqual(await pagina.evaluate(() => indexedDB.databases()), []);
 }
 
-async function guardarPalabras(pagina) {
+async function guardarPalabras(pagina, destino = '¿Qué turno pedirías para el equipo?') {
   await pagina.getByRole('radio', { name: 'Lo diría de otra forma' }).check();
   await pagina.getByRole('textbox').fill(palabras);
   await pagina.locator('[name="parecida"][value="CA-001-a"]').check();
   await pagina.getByRole('button', { name: 'Continuar', exact: true }).click();
-  await expect(pagina.getByRole('heading', { level: 1 })).toHaveText('¿Qué turno pedirías para el equipo?');
+  await expect(pagina.getByRole('heading', { level: 1 })).toHaveText(destino);
 }
 
 function opcionesDePagina(tamano, tema) {
@@ -68,8 +68,9 @@ export async function probarBorradoDelNavegador(navegador, origen, tamano, tema,
     await expect(pagina.locator('textarea')).toHaveValue('');
 
     // Esta vez «Continuar» se pulsa sobre una respuesta que la propia tarjeta había recuperado.
-    await guardarPalabras(pagina);
-    await pagina.getByRole('link', { name: 'Volver al caso anterior' }).click();
+    await guardarPalabras(pagina, 'Tu mapa');
+    assert.deepEqual((await leerSesion(pagina)).registro.respuestas[0], registro.respuestas[0]);
+    await pagina.getByRole('link', { name: 'Volver a los casos de la biblioteca' }).click();
     await expect(pagina.getByRole('textbox')).toHaveValue(palabras);
     await borrarBaseDelEjemplo(pagina);
     await pagina.getByRole('button', { name: 'Continuar', exact: true }).click();

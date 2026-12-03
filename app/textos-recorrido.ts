@@ -82,6 +82,8 @@ const propuestas = [
   { id: 'informe.impresion-ejemplo', tipo: 'texto', es: 'La versión para imprimir incluye el mapa y la comparación a ciegas de la persona ficticia.' },
   { id: 'informe.fuentes-ejemplo', tipo: 'texto', es: 'En la web puedes ver los nombres de las propuestas y consultar las fuentes ficticias en cada ficha.' },
   { id: 'llegada.privacidad-ejemplo', tipo: 'texto', es: 'Tus respuestas se quedan en este navegador.' },
+  { id: 'llegada.queda-minuto', tipo: 'texto', es: 'Queda cerca de un minuto' },
+  { id: 'llegada.quedan-minutos', tipo: 'texto', es: 'Quedan unos {minutos} min' },
 ] satisfies Texto[];
 
 export function leerTextosRecorrido(): Texto[] {
