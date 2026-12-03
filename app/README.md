@@ -12,9 +12,11 @@ El índice agrupa por eje y abre cada pareja con una pregunta de la primera esce
 
 En el [borrador `a1b1e93` del 3 de diciembre](https://github.com/guille-hash/entenderse/tree/a1b1e9369dcb002ab31b11d9150e6cffe6d6df0b/content/casos/borrador) hay 60 casos y 30 parejas. En 17 coinciden las preguntas y opciones con sus valores. Otras siete llevan una marca de decisión compartida. El [banco sigue en revisión](https://github.com/guille-hash/entenderse/pull/81).
 
-Desde X-237, abre **Comparar preguntas** en el índice para leer juntas las preguntas con la misma marca. En el grupo 1, por ejemplo, compara dos preguntas sobre herencias. Accede a las escenas para ver las circunstancias y las opciones. **Volver al grupo 1** devuelve el foco al mismo enlace. El índice completo sigue disponible para contrastar los casos sin marca y sus variantes. El visor no decide si el informe debería declarar firme una inclinación. La lista muestra solo las marcas explícitas compartidas, incluso si están en distintas parejas.
+Abre **Comparar preguntas** en el índice. X-238 muestra los 24 grupos de este borrador. **Varias versiones** deja a la vista las siete parejas que requieren comparar redacciones, empezando por dos preguntas sobre herencias. **Una versión** despliega las otras 17 parejas con una sola pregunta por enlace. Al abrir una pareja, **Volver al grupo** devuelve el foco al mismo enlace. Las seis parejas restantes se leen en el índice completo.
 
-El visor admite el campo opcional `decisionId` de CC-004 mientras se revisa [#97](https://github.com/guille-hash/entenderse/pull/97). Cuando el esquema del proyecto ya contiene ese campo, se usa directamente. Los demás campos y las reglas de las variantes se siguen comprobando. Para repetir las [12 capturas del índice y del grupo ficticio](../tests/e2e/capturas/X-237/), ejecuta `npm run test:e2e:app -- --capturas-grupos` tras compilar.
+El visor consulta `decisionesDe` del motor instalado en la copia que genera el archivo. Hasta que entre [CC-004 en #97](https://github.com/guille-hash/entenderse/pull/97), lee también las marcas `decisionId` del banco y dice **Propuesto** si reúnen decisiones que ese motor aún separa. Con el contrato nuevo, usa directamente los grupos del motor. Una marca parcial conserva juntos a los hermanos idénticos. El visor rechaza las marcas contradictorias y el uso de una misma marca en distintos ejes. El archivo ya generado conserva lo que se vio al crearlo. Vuelve a generarlo para aplicar un cambio del motor.
+
+Para repetir las [16 capturas del ejemplo](../tests/e2e/capturas/X-238/), ejecuta `npm run test:e2e:app -- --capturas-grupos` tras compilar. Se conservan las [12 capturas anteriores](../tests/e2e/capturas/X-237/). En el banco de arriba, los motores de `60eb958` y `ec4eb7d` dan el mismo archivo salvo por los siete avisos de propuesta y su explicación. Se probaron los 24 enlaces de los grupos y los 30 del índice en ambos temas, a 320 px con letra al 200 % y a 1.366 px, con el navegador desconectado y JavaScript desactivado.
 
 Desde X-235, la cabecera y el nombre del archivo indican la versión y el orden. Para reproducir una lectura, escribe ambos códigos, por ejemplo `node tests/e2e/ver-borrador.mjs 772191a43ae1 01a2b3c4`. Puedes mantener el orden al cambiar de borrador si se conservan los identificadores de las parejas y las opciones. En el código de orden puedes usar mayúsculas o minúsculas. Si omites el segundo código, se hace un nuevo sorteo. Las variantes llevan el nombre de la situación cuando existe en el catálogo del mismo commit. Si falta, se indica el caso y, si hay varias, su número.
 
@@ -194,9 +196,18 @@ Después de compilar, `npm run test:e2e:app` recorre la aplicación con Chromium
 
 ## Comprobar la vista privada de Pages
 
-A-004 autoriza una vista por invitación. Antes de subir la aplicación, Access debe proteger el dominio asignado por Pages y el comodín de sus vistas previas. Cloudflare documenta cómo activar la política de las vistas previas, cambiar su dominio al principal y volver a activar la política para el comodín. En las dos aplicaciones de Access hay que revisar quién tiene permiso para entrar. [Configuración oficial de los dos dominios](https://developers.cloudflare.com/pages/platform/known-issues/#enable-access-on-your-pagesdev-domain)
+A-004 autoriza una vista por invitación. **Antes de subir la web**, abre *Settings → Preview access → Manage* en el proyecto de Pages. Revisa en Access los dos destinos y la lista de correos permitidos. El botón *Restrict previews* por sí solo cubre las vistas previas. [Alcance de la opción de Pages](https://developers.cloudflare.com/pages/platform/known-issues/#enable-access-on-your-pagesdev-domain)
 
-Cuando existan las direcciones, se puede ejecutar esta orden desde la raíz.
+En Entenderse se guardaron ambos destinos en **una sola aplicación** el 3 de diciembre de 2026. Se conservó el comodín y se añadió el dominio principal con *Add public hostname*. Para que la misma regla abarque todas las rutas, los campos deben quedar así.
+
+| Destino | Subdominio | Dominio | Ruta |
+| --- | --- | --- | --- |
+| Vistas previas | `*` | `PROYECTO.pages.dev` | Vacía |
+| Principal | Vacío | `PROYECTO.pages.dev` | Vacía |
+
+La única política permite entrar a las direcciones de correo enumeradas expresamente. El único método de entrada es el código de un solo uso. Revisa los dos destinos si cambias la política y mantén los correos fuera del repositorio. [Destinos de las aplicaciones de Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/)
+
+Con el proyecto vacío se puede probar el comodín con dos etiquetas ficticias. Tras el primer despliegue privado, repite la prueba con sus direcciones reales desde la raíz del repositorio.
 
 ```sh
 node app/comprobar-access.mjs EQUIPO PROYECTO ALIAS HASH
