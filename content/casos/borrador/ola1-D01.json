@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "tipo": "casos",
+    "version": "0.1.0",
+    "contrato": "0.3.0",
+    "fecha": "2026-12-03",
+    "generadoPor": "C-202: opciones de D01 redactadas por Claude sobre la rejilla v2; borrador sin revisar, fuera del banco hasta completar los diez ejes",
+    "datosDeEjemplo": false
+  },
+  "casos": [
+    {
+      "id": "CA-001",
+      "version": 1,
+      "temaId": "T01",
+      "ejeId": "D01",
+      "escena": "Una jubilada alquila un piso que compró hace años. Con esa renta completa su pensión, y el contrato termina este año.",
+      "pregunta": "¿Quién debería decidir la renta al renovar el contrato?",
+      "opciones": [
+        { "id": "CA-001-a", "texto": "Las dos partes, libremente y sin límites fijados por ley.", "razon": "Cada piso y cada contrato son distintos, y quien firma los conoce mejor.", "precio": "Aunque quien tiene menos margen puede tener que mudarse.", "valor": { "principal": -2 } },
+        { "id": "CA-001-b", "texto": "Las dos partes, con ayudas públicas para quien no llegue.", "razon": "Respeta el acuerdo y protege a quien no puede pagar.", "precio": "Aunque las ayudas pueden acabar empujando los precios hacia arriba.", "valor": { "principal": -1 } },
+        { "id": "CA-001-c", "texto": "Las dos partes, pero con una subida máxima fijada por ley.", "razon": "Evita saltos bruscos sin fijar el precio entero desde fuera.", "precio": "Aunque algunos propietarios pueden dejar de alquilar sus pisos.", "valor": { "principal": 1 } },
+        { "id": "CA-001-d", "texto": "La ley, con un precio máximo en las zonas más caras.", "razon": "Asegura que quien trabaja en una zona pueda vivir cerca.", "precio": "Aunque puede haber menos pisos en alquiler y peor conservados.", "valor": { "principal": 2 } }
+      ],
+      "anclas": ["AF001", "A-D01-08", "AF011"],
+      "expres": false,
+      "ola": 1,
+      "procedencia": { "codificacion": "ia", "modelos": ["Claude"], "validacion": { "estado": "pendiente" } },
+      "hermanoId": "CA-002",
+      "porQueMide": "Enfrenta el acuerdo libre entre las partes con el límite público a la renta, desde quien alquila su piso.",
+      "riesgoSesgo": "Retratar a la propietaria como frágil puede inclinar; el hermano equilibra con la inquilina y las opciones son las mismas."
+    },
+    {
+      "id": "CA-002",
+      "version": 1,
+      "temaId": "T01",
+      "ejeId": "D01",
+      "escena": "Una enfermera vive de alquiler cerca del hospital donde trabaja. Al renovar, le piden una subida que no puede pagar y tendría que irse lejos.",
+      "pregunta": "¿Quién debería decidir la renta al renovar el contrato?",
+      "opciones": [
+        { "id": "CA-002-a", "texto": "Las dos partes, libremente y sin límites fijados por ley.", "razon": "Cada piso y cada contrato son distintos, y quien firma los conoce mejor.", "precio": "Aunque quien tiene menos margen puede tener que mudarse.", "valor": { "principal": -2 } },
+        { "id": "CA-002-b", "texto": "Las dos partes, con ayudas públicas para quien no llegue.", "razon": "Respeta el acuerdo y protege a quien no puede pagar.", "precio": "Aunque las ayudas pueden acabar empujando los precios hacia arriba.", "valor": { "principal": -1 } },
+        { "id": "CA-002-c", "texto": "Las dos partes, pero con una subida máxima fijada por ley.", "razon": "Evita saltos bruscos sin fijar el precio entero desde fuera.", "precio": "Aunque algunos propietarios pueden dejar de alquilar sus pisos.", "valor": { "principal": 1 } },
+        { "id": "CA-002-d", "texto": "La ley, con un precio máximo en las zonas más caras.", "razon": "Asegura que quien trabaja en una zona pueda vivir cerca.", "precio": "Aunque puede haber menos pisos en alquiler y peor conservados.", "valor": { "principal": 2 } }
+      ],
+      "anclas": ["AF001", "A-D01-08", "A-D01-02"],
+      "expres": true,
+      "ola": 1,
+      "procedencia": { "codificacion": "ia", "modelos": ["Claude"], "validacion": { "estado": "pendiente" } },
+      "hermanoId": "CA-001",
+      "porQueMide": "Enfrenta el acuerdo libre entre las partes con el límite público a la renta, desde quien vive de alquiler.",
+      "riesgoSesgo": "Calificar la subida («abusiva») inclinaría: se describe sin adjetivos. Mismas opciones que el hermano."
+    },
+    {
+      "id": "CA-003",
+      "version": 1,
+      "temaId": "T02",
+      "ejeId": "D01",
+      "escena": "A un dependiente de supermercado le dicen que, desde ahora, la tienda abrirá todos los domingos. Él solo libra ese día con sus hijos.",
+      "pregunta": "¿Quién debería decidir qué domingos abren las tiendas?",
+      "opciones": [
+        { "id": "CA-003-a", "texto": "Cada tienda, que abra todos los domingos que quiera.", "razon": "Abre cuando hay clientes, vende más y puede contratar a más gente.", "precio": "Aunque más plantillas trabajarán también en domingo.", "valor": { "principal": -2 } },
+        { "id": "CA-003-b", "texto": "Cada tienda, salvo unos pocos domingos de cierre común al año.", "razon": "Deja libertad y guarda algunos días de descanso compartido.", "precio": "Aunque esos domingos se pierden ventas y algún empleo.", "valor": { "principal": -1 } },
+        { "id": "CA-003-c", "texto": "La comunidad, con un calendario amplio de domingos de apertura.", "razon": "Da margen a las tiendas dentro de una regla igual para todas.", "precio": "Aunque cada tienda no elige los días que más le sirven.", "valor": { "principal": 1 } },
+        { "id": "CA-003-d", "texto": "La comunidad, con muy pocos domingos abiertos al año.", "razon": "Protege un día de descanso común para casi toda la gente.", "precio": "Aunque se pierden ventas y empleos en esos días.", "valor": { "principal": 2 } }
+      ],
+      "anclas": ["A-D01-13"],
+      "expres": false,
+      "ola": 1,
+      "procedencia": { "codificacion": "ia", "modelos": ["Claude"], "validacion": { "estado": "pendiente" } },
+      "hermanoId": "CA-004",
+      "porQueMide": "Enfrenta la libertad de apertura de cada comercio con un calendario común fijado por la administración, desde quien trabaja en la tienda.",
+      "riesgoSesgo": "Puede leerse como asunto de horario laboral y no de apertura: las opciones hablan siempre de qué domingos abre la tienda."
+    },
+    {
+      "id": "CA-004",
+      "version": 1,
+      "temaId": "T02",
+      "ejeId": "D01",
+      "escena": "Una mujer lleva una tienda de muebles de tamaño medio en una ciudad del interior. Sus clientes podrían venir en domingo, pero el calendario de su comunidad solo le deja abrir unos pocos.",
+      "pregunta": "¿Quién debería decidir qué domingos abren las tiendas?",
+      "opciones": [
+        { "id": "CA-004-a", "texto": "Cada tienda, que abra todos los domingos que quiera.", "razon": "Abre cuando hay clientes, vende más y puede contratar a más gente.", "precio": "Aunque más plantillas trabajarán también en domingo.", "valor": { "principal": -2 } },
+        { "id": "CA-004-b", "texto": "Cada tienda, salvo unos pocos domingos de cierre común al año.", "razon": "Deja libertad y guarda algunos días de descanso compartido.", "precio": "Aunque esos domingos se pierden ventas y algún empleo.", "valor": { "principal": -1 } },
+        { "id": "CA-004-c", "texto": "La comunidad, con un calendario amplio de domingos de apertura.", "razon": "Da margen a las tiendas dentro de una regla igual para todas.", "precio": "Aunque cada tienda no elige los días que más le sirven.", "valor": { "principal": 1 } },
+        { "id": "CA-004-d", "texto": "La comunidad, con muy pocos domingos abiertos al año.", "razon": "Protege un día de descanso común para casi toda la gente.", "precio": "Aunque se pierden ventas y empleos en esos días.", "valor": { "principal": 2 } }
+      ],
+      "anclas": ["A-D01-13"],
+      "expres": true,
+      "ola": 1,
+      "procedencia": { "codificacion": "ia", "modelos": ["Claude"], "validacion": { "estado": "pendiente" } },
+      "hermanoId": "CA-003",
+      "porQueMide": "Enfrenta la libertad de apertura de cada comercio con un calendario común fijado por la administración, desde quien lleva la tienda.",
+      "riesgoSesgo": "Premisa comprobada (Ley 1/2004, art. 5.2): una tienda de menos de 300 m² o en zona turística puede abrir cualquier domingo; por eso la tienda es mediana y de interior. No se mencionan grandes superficies en ningún hermano."
+    },
+    {
+      "id": "CA-005",
+      "version": 1,
+      "temaId": "T15",
+      "ejeId": "D01",
+      "escena": "El tren de cercanías de una comarca sale con retraso a menudo y tiene pocas frecuencias. La administración estudia sacar la línea a concurso entre operadores.",
+      "pregunta": "¿Quién debería llevar ese tren?",
+      "opciones": [
+        { "id": "CA-005-a", "texto": "Un operador elegido por concurso, con pocas condiciones.", "razon": "La competencia empuja a dar mejor servicio por menos dinero.", "precio": "Aunque puede recortar trenes en las horas con poca gente.", "valor": { "principal": -2 } },
+        { "id": "CA-005-b", "texto": "Un operador elegido por concurso, con frecuencias y plantilla fijadas.", "razon": "Busca mejorar con competencia sin perder servicio ni empleos.", "precio": "Aunque el concurso es lento y puede quedar sin ofertas.", "valor": { "principal": -1 } },
+        { "id": "CA-005-c", "texto": "La empresa pública, con metas de puntualidad que se revisan.", "razon": "Mantiene el servicio en manos comunes y le exige resultados.", "precio": "Aunque sin nadie con quien competir puede costar mejorar.", "valor": { "principal": 1 } },
+        { "id": "CA-005-d", "texto": "La empresa pública, con más dinero para trenes y personal.", "razon": "Un servicio básico no debería depender de que dé beneficio.", "precio": "Aunque cuesta más dinero público cada año.", "valor": { "principal": 2 } }
+      ],
+      "anclas": ["AF109", "A-D01-14"],
+      "expres": false,
+      "ola": 1,
+      "procedencia": { "codificacion": "ia", "modelos": ["Claude"], "validacion": { "estado": "pendiente" } },
+      "hermanoId": "CA-006",
+      "porQueMide": "Enfrenta abrir el servicio a la competencia con mantenerlo en la empresa pública, desde quien viaja en un tren que funciona mal.",
+      "riesgoSesgo": "El mal servicio de partida empuja al cambio: invertir en la empresa pública va en su versión fuerte."
+    },
+    {
+      "id": "CA-006",
+      "version": 1,
+      "temaId": "T15",
+      "ejeId": "D01",
+      "escena": "Un maquinista lleva veinte años en la empresa pública que lleva la línea de su comarca. Si la línea sale a concurso, teme que el nuevo operador recorte frecuencias y plantilla.",
+      "pregunta": "¿Quién debería llevar ese tren?",
+      "opciones": [
+        { "id": "CA-006-a", "texto": "Un operador elegido por concurso, con pocas condiciones.", "razon": "La competencia empuja a dar mejor servicio por menos dinero.", "precio": "Aunque puede recortar trenes en las horas con poca gente.", "valor": { "principal": -2 } },
+        { "id": "CA-006-b", "texto": "Un operador elegido por concurso, con frecuencias y plantilla fijadas.", "razon": "Busca mejorar con competencia sin perder servicio ni empleos.", "precio": "Aunque el concurso es lento y puede quedar sin ofertas.", "valor": { "principal": -1 } },
+        { "id": "CA-006-c", "texto": "La empresa pública, con metas de puntualidad que se revisan.", "razon": "Mantiene el servicio en manos comunes y le exige resultados.", "precio": "Aunque sin nadie con quien competir puede costar mejorar.", "valor": { "principal": 1 } },
+        { "id": "CA-006-d", "texto": "La empresa pública, con más dinero para trenes y personal.", "razon": "Un servicio básico no debería depender de que dé beneficio.", "precio": "Aunque cuesta más dinero público cada año.", "valor": { "principal": 2 } }
+      ],
+      "anclas": ["AF109", "A-D01-14"],
+      "expres": false,
+      "ola": 1,
+      "procedencia": { "codificacion": "ia", "modelos": ["Claude"], "validacion": { "estado": "pendiente" } },
+      "hermanoId": "CA-005",
+      "porQueMide": "Enfrenta abrir el servicio a la competencia con mantenerlo en la empresa pública, desde quien trabaja en esa empresa.",
+      "riesgoSesgo": "El miedo a perder el empleo empuja: la mejora del servicio con competencia va como razón fuerte. Misma pregunta y opciones que el hermano."
+    }
+  ]
+}

@@ -57,7 +57,7 @@ describe.runIf(fs.existsSync(path.join(RAIZ, LISTA_REAL)))('banco, textos y ejem
 
   it('el banco de casos y los textos de la interfaz no usan términos vetados', () => {
     const textos = [
-      ...jsonEn('content/casos').flatMap((f) => textosDeCasos(ArchivoCasos.parse(leer(f)))),
+      ...[...jsonEn('content/casos'), ...jsonEn('content/casos/borrador')].flatMap((f) => textosDeCasos(ArchivoCasos.parse(leer(f)))),
       ...jsonEn('content/textos').flatMap((f) => textosDeInterfaz(ArchivoTextos.parse(leer(f)))),
     ];
     expect(comprobarVetados(lista(), textos)).toEqual([]);
