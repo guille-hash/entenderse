@@ -13,7 +13,7 @@ import { probarComparacion, probarIntercambio, probarLetraNueva } from './compar
 import { capturarEntrada, generarPortadaSocial, probarFichaYPostal, probarPrivacidadPostal } from './compartir.mjs';
 import { probarBorradoConBorrador, probarBorradoDelNavegador, probarSaltarTrasBorrado, probarSaltoConRespuestaNueva } from './borrado.mjs';
 import { probarEntradaAlAncla, probarFocoInicial, probarRecargaDelAncla, probarSaltoAntesDelModulo } from './foco-inicial.mjs';
-import { capturarAvisos, comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
+import { capturarApariencia, capturarAvisos, comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
@@ -114,7 +114,7 @@ async function recorrido(navegador, origen, tamano, tema) {
     const meta = await pagina.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
     assert.equal(meta, politica.split('; frame-ancestors')[0]);
     await expect(titulo).toHaveText('Pueblo de ejemplo');
-    const temaControl = pagina.getByRole('combobox', { name: 'Tema', exact: true });
+    const temaControl = pagina.getByRole('combobox', { name: 'Apariencia', exact: true });
     const colores = () => pagina.locator('body').evaluate(n => [getComputedStyle(n).color, getComputedStyle(n).backgroundColor]);
     const inicial = await colores();
     assert.ok(relacionContraste(...inicial) >= 4.5);
@@ -294,6 +294,7 @@ try {
   await probarAyudas(navegador, origen, process.argv.includes('--capturas-ayudas') ? 'despues' : undefined);
   await comprobarPorcentajes(navegador, origen, process.argv.includes('--capturas-idiomas') ? 'despues' : undefined);
   await probarCatalogoParcial(navegador);
+  if (process.argv.includes('--capturas-apariencia')) await capturarApariencia(navegador, origen, 'despues');
   if (process.argv.includes('--capturas-validacion')) await capturarAvisos(navegador, origen, 'despues');
   if (process.argv.includes('--capturas-casillas')) await capturarAvisos(navegador, origen, 'despues', 'parecidas');
   await probarExtremos(navegador, origen);

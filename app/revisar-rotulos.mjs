@@ -1,6 +1,5 @@
 import { comprobarVetados, contiene, textosDeCasos, textosDeInterfaz } from '../factory/vetados.ts';
 import { Texto } from '../data/schemas/contrato.ts';
-import rotulos from './src/rotulos.json' with { type: 'json' };
 
 const lenguas = Texto.pick({ es: true, ca: true, eu: true, gl: true });
 const textosLargos = new Set(['sinJs', 'entrada', 'privacidad', 'temporal', 'falloGuardado', 'revisarRespuesta', 'revisarBorrador',
@@ -14,7 +13,7 @@ const palabrasDeBloque = [
   'conservador', 'conservadora', 'conservadores', 'conservadoras', 'conservadurismo', 'conservadurismos',
 ];
 
-export function revisarRotulos(lista, casos, ejes, textos, catalogo = rotulos) {
+export function revisarRotulos(lista, casos, ejes, textos, catalogo) {
   const problemas = [];
   const fichas = Object.entries(catalogo).map(([clave, ficha]) => {
     const traducciones = lenguas.parse(ficha);

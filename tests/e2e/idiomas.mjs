@@ -4,12 +4,31 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
 import { build, preview } from 'vite';
-import rotulos from '../../app/src/rotulos.json' with {type: 'json'};
+import interfaz from '../../content/textos/interfaz.json' with {type: 'json'};
+import { prepararRotulos } from '../../app/rotulos.ts';
 import textosComparacion from '../../content/textos/comparacion.json' with {type: 'json'};
 import { comprobarAnchoSelector, comprobarReflujo } from './accesibilidad.mjs';
 import { comprobarLecturaPng } from './compartir.mjs';
 
 const capturas = fileURLToPath(new URL('./capturas/X-109/', import.meta.url));
+const rotulos = prepararRotulos(interfaz.textos);
+
+export async function capturarApariencia(navegador, origen, etapa) {
+  const carpeta = fileURLToPath(new URL('./capturas/X-224/', import.meta.url));
+  await mkdir(carpeta, {recursive: true});
+  for (const [tamano, width, height] of [['movil', 320, 740], ['escritorio', 1366, 900]]) {
+    for (const [tema, colorScheme] of [['claro', 'light'], ['oscuro', 'dark']]) {
+      const pagina = await navegador.newPage({viewport: {width, height}, colorScheme, locale: 'es', reducedMotion: 'reduce'});
+      try {
+        await pagina.goto(origen);
+        await expect(pagina.locator('#tema')).toBeVisible();
+        await pagina.evaluate(() => document.fonts.ready);
+        await comprobarReflujo(pagina);
+        await pagina.screenshot({path: join(carpeta, [etapa, tamano, tema].join('-') + '.jpg'), type: 'jpeg', quality: 87});
+      } finally { await pagina.close(); }
+    }
+  }
+}
 
 export async function capturarAvisos(navegador, origen, etapa, campo = 'texto') {
   const enCasillas = campo === 'parecidas';
@@ -133,7 +152,7 @@ async function probarCopia(navegador, origen, catalogo) {
     await expect(meta).toHaveAttribute('lang', 'eu');
     await expect(pagina.locator('#tema option:checked')).toHaveText(catalogo.sistema.eu);
     await comprobarReflujo(pagina);
-    await comprobarAnchoSelector(pagina.locator('#tema'), 'Tema con texto largo');
+    await comprobarAnchoSelector(pagina.locator('#tema'), 'Apariencia con texto largo');
     await comprobarAnchoSelector(pagina.locator('#idioma'), 'Idioma con texto largo');
     await pagina.getByRole('link', {name: 'Hasi'}).click();
     await pagina.locator('input[value="libre"]').check();
@@ -193,6 +212,7 @@ async function probarCopia(navegador, origen, catalogo) {
     await comprobarReflujo(pagina);
     await pagina.locator('#saltar').click();
     await expect(pagina.locator('#titulo')).toHaveText(catalogo.perfil.eu);
+    await expect(pagina.locator('[data-eje="D01"] .eje-cab > span')).toHaveText(catalogo.respuesta.eu.replace('{n}', '1'));
     await expect(pagina.locator('.plano-vacio > [lang="eu"] [lang="es"]')).toHaveText(['Horarios', 'Sonido']);
     await comprobarReflujo(pagina);
     await pagina.locator('a[href="#plaza-1"]').click();
@@ -203,6 +223,7 @@ async function probarCopia(navegador, origen, catalogo) {
     await comprobarReflujo(pagina);
     await pagina.goto(origen + '/?lang=eu#ejemplo');
     await pagina.locator('summary').click();
+    await expect(pagina.locator('[data-eje="D01"] .eje-cab > span')).toContainText(catalogo.respuestas.eu.replace('{n}', '3'));
     await expect(pagina.locator('html')).toHaveAttribute('lang', 'eu');
     await expect(pagina.locator('title')).toHaveAttribute('lang', 'eu');
     await expect(pagina).toHaveTitle(catalogo.perfilEjemplo.eu + ' · ' + catalogo.marca.eu);
@@ -240,42 +261,45 @@ async function probarCopia(navegador, origen, catalogo) {
 }
 
 export async function probarCatalogoParcial(navegador) {
-  const catalogo = Object.fromEntries(Object.entries(rotulos).map(([clave, {es}]) => [clave, {es}]));
-  for (const clave of ['tituloPagina', 'entrada', 'sinJs', 'saltarContenido']) {
-    catalogo[clave].es = alargar(catalogo[clave].es) + ' «A & B» < 5 "ejemplos" $&';
-  }
-  for (const [clave, ficha] of Object.entries(catalogo)) {
-    if (!['margenTabla', 'vertical', 'tusPalabras'].includes(clave)) ficha.eu = alargar(ficha.es);
-  }
-  // Un compuesto de prueba más ancho que el PNG debe conservar todas sus letras a tamaño de lectura.
-  catalogo.origenPostal.eu = 'A' + 'bcde'.repeat(12) + ' · {fecha}';
-  // La copia solo sustituye el catálogo. Vite compila el mismo HTML y las mismas vistas.
-  const app = fileURLToPath(new URL('../../app', import.meta.url));
-  const copia = await mkdtemp(join(dirname(app), '.prueba-idiomas-'));
-  assert.equal(dirname(copia), dirname(app));
+  const cabecera = ['interfaz.titulo-pagina', 'interfaz.entrada', 'interfaz.sin-js', 'interfaz.saltar-contenido'];
+  const sinTraduccion = ['interfaz.margen-tabla', 'interfaz.vertical', 'interfaz.tus-palabras'];
+  const textos = interfaz.textos.map(({id, tipo, es}) => {
+    if (cabecera.includes(id)) es = alargar(es) + ' «A & B» < 5 "ejemplos" $&';
+    const ficha = {id, tipo, es};
+    if (!sinTraduccion.includes(id)) ficha.eu = es.split(' | ').map(alargar).join(' | ');
+    // Un compuesto de prueba más ancho que el PNG debe conservar todas sus letras a tamaño de lectura.
+    if (id === 'interfaz.origen-postal') ficha.eu = 'A' + 'bcde'.repeat(12) + ' · {fecha}';
+    return ficha;
+  });
+  const raiz = fileURLToPath(new URL('../../', import.meta.url));
+  const copia = await mkdtemp(join(raiz, '.prueba-idiomas-'));
+  assert.equal(dirname(copia), dirname(join(raiz, 'app')));
   let servidor;
   try {
-    for (const nombre of ['index.html', 'vite.config.mjs', 'public', 'src']) {
-      await cp(join(app, nombre), join(copia, nombre), {recursive: true});
+    for (const ruta of ['app/index.html', 'app/vite.config.mjs', 'app/rotulos.ts', 'app/public', 'app/src',
+      'core/src', 'data/ejemplo', 'design/sistema', 'design/direcciones/fuentes']) {
+      await cp(join(raiz, ruta), join(copia, ruta), {recursive: true});
     }
-    await writeFile(join(copia, 'src', 'rotulos.json'), JSON.stringify(catalogo));
-    const configFile = join(copia, 'vite.config.mjs');
+    const carpetaTextos = join(copia, 'content', 'textos');
+    await mkdir(carpetaTextos, {recursive: true});
+    await writeFile(join(carpetaTextos, 'interfaz.json'), JSON.stringify({...interfaz, textos}));
+    const configFile = join(copia, 'app', 'vite.config.mjs');
     const traducciones = { 'comparacion.propuesta': '{letra} < & >', 'comparacion.coincidencia': '{valor} ({desde} – {hasta})',
       'comparacion.cobertura': '{casos} / {ejes} / {minimoCasos}', 'comparacion.tema': '{tema}, {valor} ({casos})',
       'unidad.caso': 'kasu', 'unidad.casos': 'kasu' };
     const parciales = textosComparacion.textos.map(f => ({...f, eu: traducciones[f.id]}));
-    const rutaTextos = join(copia, 'comparacion-prueba.json');
+    const rutaTextos = join(carpetaTextos, 'comparacion.json');
     await writeFile(rutaTextos, JSON.stringify({...textosComparacion, textos: parciales}));
     const urlAnterior = process.env.ENTENDERSE_URL_VISTA_PREVIA;
     try {
       process.env.ENTENDERSE_URL_VISTA_PREVIA = 'https://pueblo.example/ruta/?lang=eu#ficha-D';
-      await build({configFile, logLevel: 'error', resolve: {alias: {'../../content/textos/comparacion.json': rutaTextos}}});
+      await build({configFile, logLevel: 'error'});
     } finally {
       if (urlAnterior === undefined) delete process.env.ENTENDERSE_URL_VISTA_PREVIA;
       else process.env.ENTENDERSE_URL_VISTA_PREVIA = urlAnterior;
     }
     servidor = await preview({configFile, preview: {host: '127.0.0.1', port: 0}});
-    await probarCopia(navegador, 'http://127.0.0.1:' + servidor.httpServer.address().port, catalogo);
+    await probarCopia(navegador, 'http://127.0.0.1:' + servidor.httpServer.address().port, prepararRotulos(textos));
   } finally {
     await servidor?.close();
     await rm(copia, {recursive: true, force: true});

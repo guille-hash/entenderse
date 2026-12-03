@@ -5,8 +5,10 @@ import {
 } from '../data/schemas/contrato.ts';
 import { comprobarIntegridad } from '../data/schemas/integridad.ts';
 import { revisarRotulos } from './revisar-rotulos.mjs';
+import { prepararRotulos } from './rotulos.ts';
 import terminos from '../content/terminos-vetados.json' with { type: 'json' };
 import comparacion from '../content/textos/comparacion.json' with { type: 'json' };
+import interfaz from '../content/textos/interfaz.json' with { type: 'json' };
 
 async function ejemplo(nombre, esquema) {
   const ruta = new URL(`../data/ejemplo/${nombre}.json`, import.meta.url);
@@ -28,6 +30,7 @@ const referencias = comprobarIntegridad({ candidaturas, enunciados, posiciones, 
 if (referencias.length) throw new Error(referencias.join('\n'));
 
 const plantillas = ArchivoTextos.parse(comparacion);
-const problemas = revisarRotulos(ArchivoTerminosVetados.parse(terminos), casos, ejes, { textos: [...textos.textos, ...plantillas.textos] });
+const catalogo = prepararRotulos(ArchivoTextos.parse(interfaz).textos);
+const problemas = revisarRotulos(ArchivoTerminosVetados.parse(terminos), casos, ejes, { textos: [...textos.textos, ...plantillas.textos] }, catalogo);
 if (problemas.length) throw new Error('Revisar los rótulos: ' + problemas.map(p => p.donde + ' (' + p.motivo + ')').join(', '));
 console.log(`Contrato ${VERSION_CONTRATO}: nueve archivos de ejemplo validados y comprobación editorial de los rótulos superada.`);
