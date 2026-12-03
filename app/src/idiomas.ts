@@ -60,6 +60,6 @@ export function textoEditorial(id: string, idioma: Idioma): TextoLocalizado {
   return localizar(ficha, idioma);
 }
 
-export function editorial(id: string, idioma: Idioma): string {
-  return marcado(textoEditorial(id, idioma));
+export function editorial(id: string, idioma: Idioma, campos?: Campos): string {
+  return marcado(textoEditorial(id, idioma), campos);
 }

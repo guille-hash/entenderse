@@ -1,5 +1,5 @@
 import type { Registro } from './contrato';
-import { biblioteca, pendientesBiblioteca } from './datos';
+import { biblioteca, pendientesBiblioteca, pendientesPueblo, pueblo, respuestaDelCaso } from './datos';
 import { editorial, escapar, lenguas, rotulo, rotulosHtml, type Idioma, type TextoLocalizado } from './idiomas';
 
 export function cabecera(idioma: Idioma, tema: string): string {
@@ -31,18 +31,48 @@ function ficha(idioma: Idioma): string {
     </div></div>`;
 }
 
-export function portada(idioma: Idioma, registro: Registro): string {
+export function portada(idioma: Idioma, registro: Registro, temporal: boolean): string {
   const t = rotulosHtml(idioma);
   const pendientes = pendientesBiblioteca(registro);
   const siguiente = pendientes[0];
   const accion = pendientes.length === biblioteca.length ? editorial('boton.empezar', idioma)
     : siguiente ? t('retomar', { actual: siguiente.numero }) : t('verMiMapa');
+  const restantes = pendientesPueblo(registro);
+  const largo = restantes[0];
+  const soloDudasOSaltos = !largo && pueblo.every(({ caso }) => {
+    const tipo = respuestaDelCaso(caso, registro)?.tipo;
+    return tipo === 'no-claro' || tipo === 'saltar';
+  });
+  const destino = largo?.ruta ?? (soloDudasOSaltos ? pueblo[0]!.ruta : 'comparacion');
+  const recorrer = restantes.length === pueblo.length ? editorial('llegada.recorrer-ejemplo', idioma)
+    : largo ? editorial('llegada.seguir-ejemplo', idioma, { actual: largo.numero })
+      : t(soloDudasOSaltos ? 'revisarPueblo' : 'verComparacion');
+  const avance = (nombre: 'biblioteca' | 'pueblo', total: number, faltan: number) => {
+    const clave = total === faltan ? nombre + '-ejemplo' : 'avance-' + nombre;
+    return editorial('llegada.' + clave, idioma, { total, vistos: total - faltan });
+  };
   return `<main id="contenido" class="limite apertura"><div class="entrada">
-    <h1 id="titulo" tabindex="-1">${editorial('llegada.titulo', idioma)}</h1><p class="entradilla">${t('entrada')}</p>
-    <div class="acciones"><a class="boton" data-lectura="retomar" href="#${siguiente?.ruta ?? 'mapa'}">${accion}</a>
+    <h1 id="titulo" tabindex="-1">${editorial('llegada.titulo', idioma)}</h1><p class="entradilla">${editorial('llegada.intro-ejemplo', idioma)}</p>
+    ${temporal ? '' : `<p class="dato-local">${editorial('llegada.privacidad-ejemplo', idioma)}</p>`}
+    <div class="recorridos">
+      <div><a class="boton" data-lectura="retomar" href="#${siguiente?.ruta ?? 'mapa'}" aria-describedby="corto">${accion}</a>
+        <p id="corto" data-lectura="avance-corto">${avance('biblioteca', biblioteca.length, pendientes.length)}</p></div>
+      <div><a class="boton" data-lectura="pueblo" href="#${destino}" aria-describedby="largo">${recorrer}</a>
+        <p id="largo" data-lectura="avance-largo">${avance('pueblo', pueblo.length, restantes.length)}</p></div>
+    </div>
+    <div class="acciones">
       <a class="enlace" href="#ejemplo">${t('verEjemplo')}</a>
       <a class="enlace" href="#situacion">${editorial('situacion.titulo', idioma)}</a></div>
+    <details class="guia-inicio"><summary>${editorial('llegada.saber-mas', idioma)}</summary>
+      <p>${t('entrada')} ${editorial('llegada.casos-ejemplo', idioma)}</p>
+      <p>${editorial('llegada.que-no-es', idioma)}</p>
+      ${temporal ? '' : `<p>${editorial('llegada.datos', idioma)}</p>`}</details>
     </div>${ficha(idioma)}</main>`;
+}
+
+export function paginaNoEncontrada(idioma: Idioma) {
+  return `<main id="contenido" class="limite caso-app"><h1 id="titulo" tabindex="-1">${editorial('vacio.no-existe', idioma)}</h1>
+    <div class="acciones"><a class="enlace" href="#inicio">${rotulosHtml(idioma)('volverPortada')}</a></div></main>`;
 }
 
 // Al actualizar los resultados, los enlaces conservan el foco y la tabla conserva su apertura.

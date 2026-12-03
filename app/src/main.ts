@@ -2,7 +2,7 @@ import './estilo.css';
 import { actualizarSesion, consultarSesion, observarSesion } from './almacen';
 import { comparacion, revelar } from './comparacion';
 import type { Respuesta } from './contrato';
-import { anotarRespuesta, muestra, porRuta, prepararSesion, respuestaDelCaso, type Guardar, type SesionCasos } from './datos';
+import { anotarRespuesta, muestra, pendientesPueblo, porRuta, prepararSesion, respuestaDelCaso, type Guardar, type SesionCasos } from './datos';
 import { fichaCandidatura, rutaDeFicha } from './ficha-candidatura';
 import { editorial, elegirIdioma, rotulo, rotulosHtml } from './idiomas';
 import { importancia, prepararPesos, type EdicionPesos } from './importancia';
@@ -10,7 +10,7 @@ import { mapa } from './mapa';
 import { guardarPostal, postal } from './postal';
 import { prepararTurno, situacion, type BorradorTurno } from './situacion';
 import { confirmar, leerBorrador, mismaSeleccion, prepararCampos, tarjeta, type Borrador } from './tarjeta';
-import { actualizarLecturas, cabecera, portada } from './vistas';
+import { actualizarLecturas, cabecera, paginaNoEncontrada, portada } from './vistas';
 import { avisarDatos, prepararDatos, tusDatos } from './tus-datos';
 
 const aplicacion = document.querySelector<HTMLElement>('#aplicacion')!;
@@ -54,7 +54,17 @@ function vistaDeLectura(ruta: string) {
     salto.setAttribute('href', location.hash);
     return comparacion(registro, ficha.comparacion !== 'comparacion', idioma, siglasVisibles);
   }
-  return portada(idioma, sesion.registro);
+  return !ruta || ruta === 'inicio' || ruta === 'contenido'
+    ? portada(idioma, sesion.registro, temporal) : paginaNoEncontrada(idioma);
+}
+
+// No se comprueba la conexión haciendo peticiones ni se reconstruye el formulario activo.
+function avisarConexion() {
+  const zona = document.getElementById('estado-conexion')!;
+  const mensaje = navigator.onLine === false
+    ? editorial(temporal ? 'vacio.sin-conexion-temporal' : 'vacio.sin-conexion', idioma)
+    : temporal ? rotulosHtml(idioma)('temporal') : '';
+  zona.innerHTML = mensaje ? `<p class="limite aviso-almacen">${mensaje}</p>` : '';
 }
 
 function actualizarTitulo(titular: HTMLElement) {
@@ -70,12 +80,12 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   const paso = porRuta.get(ruta);
   const pagina = paso ? tarjeta(paso, idioma, sesion, edicion?.campos) : vistaDeLectura(ruta);
   const hash = location.hash.slice(1);
-  const aviso = temporal ? `<p class="limite aviso-almacen" role="status">${t('temporal')}</p>` : '';
   const pie = ruta === 'datos' ? '' : `<footer class="pie"><div class="limite">
     ${temporal ? '' : `<p>${t('privacidad')}</p>`}<a class="enlace" href="#datos">${editorial('datos.titulo', idioma)}</a>
     </div></footer>`;
   salto.innerHTML = t('saltarContenido');
-  aplicacion.innerHTML = `${cabecera(idioma, tema)}${aviso}${pagina}${pie}`;
+  aplicacion.innerHTML = `${cabecera(idioma, tema)}<div id="estado-conexion" role="status"></div>${pagina}${pie}`;
+  avisarConexion();
   const titular = document.getElementById('titulo')!;
   actualizarTitulo(titular);
   const descripcion = rotulo('entrada', idioma);
@@ -171,6 +181,11 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
       origen = respuestaDelCaso(paso.caso, actualizada.registro);
       pintar(false, edicionActual(), true);
       document.getElementById('aviso-cambio')!.focus();
+    } else if (!origen && paso.ruta.startsWith('pueblo-')) {
+      // Al completar huecos conserva, por ejemplo, las respuestas de la plaza.
+      // Al revisar una respuesta existente el avance sigue siendo de caso en caso.
+      const siguiente = pendientesPueblo(sesion.registro).find(p => p.numero > paso.numero);
+      location.hash = siguiente?.ruta ?? 'importancia';
     } else location.hash = paso.siguiente;
   };
   formulario.addEventListener('input', () => {
@@ -284,6 +299,8 @@ async function iniciar() {
   });
   // Si la persona ya saltó al contenido inicial, lleva el foco al título de la pantalla solicitada.
   pintar(aplicacion.contains(document.activeElement) || (saltoInicial && document.activeElement === document.body));
+  addEventListener('online', avisarConexion);
+  addEventListener('offline', avisarConexion);
 }
 const inicio = iniciar();
 const avisarGuardado = observarSesion(leerCambios, () => {

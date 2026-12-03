@@ -151,6 +151,11 @@ export function pendientesBiblioteca(registro: Registro) {
   return biblioteca.filter(({ caso }) => !respuestaDelCaso(caso, registro));
 }
 
+// El recorrido largo reutiliza los casos de la biblioteca y la plaza, incluidos los saltos.
+export function pendientesPueblo(registro: Registro) {
+  return pueblo.filter(({ caso }) => !respuestaDelCaso(caso, registro));
+}
+
 export function turnosGuardados(registro: Registro): string[] {
   return turnos.filter(s => registro.situaciones.includes(s.id)).map(s => s.id);
 }

@@ -8,9 +8,23 @@ La portada y los casos usan **Una pregunta**. El mapa usa **Atlas de bolsillo**.
 
 Desde la raíz, `npm run app:build` valida los ejemplos con C-101, comprueba los rótulos con C-108 y compila en `app/dist/`. `npm run app:preview` sirve el resultado en la dirección local indicada en la terminal, con la misma política de seguridad que el archivo `_headers`.
 
-La portada ofrece dos casos del banco ficticio. El mapa personal usa las respuestas que la persona confirma en este navegador. «Ver un mapa de ejemplo» abre el perfil de un registro ficticio de once respuestas. Tanto el punto como el margen proceden de `core.calcular`. La tabla usa los mismos valores y la misma orientación que el dibujo.
+La portada ofrece dos casos de la biblioteca o los nueve comparables del pueblo ficticio. El mapa personal usa las respuestas que la persona confirma en este navegador. «Ver un mapa de ejemplo» abre el perfil de un registro ficticio de once respuestas. Tanto el punto como el margen proceden de `core.calcular`. La tabla usa los mismos valores y la misma orientación que el dibujo.
 
 El mapa también da acceso a la [comparación a ciegas](#comparar-las-respuestas-del-pueblo).
+
+### Elegir recorrido y leer un mapa sin posiciones
+
+Los tiempos de la portada son estimaciones para responder a los casos del pueblo. Se redondean a 2 y 8 minutos a partir de unas 213 y 828 palabras, a razón de 150 palabras por minuto y 15 segundos para decidir en cada caso. La estimación excluye la lectura del resultado y está pendiente de contraste con personas. Al retomar se indica cuántos casos se han visto. El recorrido largo incluye los de la biblioteca y la plaza. Si ya se vieron el primero, el segundo, el cuarto y el quinto, se pasa del tercero al sexto. Al revisar una respuesta guardada se avanza de caso en caso.
+
+Con cero respuestas, solo saltos, dudas o respuestas de una versión antigua, la introducción del mapa explica la situación. Con una opción elegida, el mapa indica que hacen falta al menos dos aportes al eje. Hasta entonces se conservan los recuentos y no se pinta ningún punto. Con nueve dudas la portada ofrece revisar los casos. El aviso de conexión se actualiza con la señal del navegador, sin peticiones de prueba. Si el guardado falla, distingue los cambios temporales de los ya guardados.
+
+| Pantalla | Antes en móvil | Ahora en móvil | Ahora en escritorio |
+| --- | --- | --- | --- |
+| Portada | [Claro](../tests/e2e/capturas/X-207/antes-portada-movil-claro.jpg) | [Claro](../tests/e2e/capturas/X-207/despues-portada-movil-claro.jpg) | [Oscuro](../tests/e2e/capturas/X-207/despues-portada-escritorio-oscuro.jpg) |
+| Sin respuestas | [Claro](../tests/e2e/capturas/X-207/antes-sin-respuestas-movil-claro.jpg) | [Claro](../tests/e2e/capturas/X-207/despues-sin-respuestas-movil-claro.jpg) | [Oscuro](../tests/e2e/capturas/X-207/despues-sin-respuestas-escritorio-oscuro.jpg) |
+| Dos dudas | [Oscuro](../tests/e2e/capturas/X-207/antes-dudas-movil-oscuro.jpg) | [Oscuro](../tests/e2e/capturas/X-207/despues-dudas-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-207/despues-dudas-escritorio-claro.jpg) |
+
+Tras compilar, `npm run test:e2e:app -- --capturas-llegada` repite la [prueba de las dos pestañas](../tests/e2e/llegada.mjs) y guarda doce capturas. En cinco cargas locales de Chrome a 360 px, sin caché, con 150 ms de latencia, 1,6 Mbit/s y CPU ×4, abrir «Recorrer el pueblo» y marcar una opción llevó entre 1153 y 1202 ms (mediana 1163 ms).
 
 ## Guardar, recuperar y borrar los datos del pueblo
 

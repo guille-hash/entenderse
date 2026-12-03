@@ -16,6 +16,7 @@ import { probarEntradaAlAncla, probarFocoInicial, probarRecargaDelAncla, probarS
 import { capturarApariencia, capturarAvisos, comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
 import { probarImportancia, probarPesosEntrePestanas } from './importancia.mjs';
+import { probarConexionTemporal, probarLlegada } from './llegada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
 import { capturarAvisoRegistro, probarFechasRegistro, probarRegistroAnterior } from './registro.mjs';
@@ -272,6 +273,7 @@ try {
   for (const tamano of ['movil','escritorio']) {
     for (const tema of ['claro','oscuro']) {
       await recorrido(navegador, origen, tamano, tema);
+      await probarLlegada(navegador, origen, tamano, tema, process.argv.includes('--capturas-llegada'));
       await probarComparacion(navegador, origen, tamano, tema, process.argv.includes('--capturas-comparacion'));
       await probarImportancia(navegador, origen, tamano, tema, process.argv.includes('--capturas-importancia'));
       await probarCopias(navegador, origen, tamano, tema, process.argv.includes('--capturas-datos'));
@@ -302,6 +304,7 @@ try {
     }
   }
   await entradasDirectas(navegador, origen);
+  await probarConexionTemporal(navegador, origen);
   await probarIntercambio(navegador, origen);
   await probarPrivacidadPostal(navegador, origen);
   await probarEntradaAlAncla(navegador, origen);

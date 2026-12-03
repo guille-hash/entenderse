@@ -13,6 +13,17 @@
 #titulo:focus:not(:focus-visible) { outline: none; }
 .apertura { padding-block: clamp(2.5rem, 8vh, 7rem); }
 .apertura h1 { max-width: 10ch; }
+.dato-local { margin-top: var(--espacio-3); font-size: 1rem; }
+.recorridos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--espacio-4); margin-top: var(--espacio-5); }
+.recorridos > div { display: flex; flex-direction: column; gap: var(--espacio-2); text-align: center; }
+.recorridos .boton { flex-grow: 1; }
+.recorridos > :last-child .boton:not(:hover) { background: var(--papel); color: var(--tinta); }
+.recorridos p, .guia-inicio p { color: var(--tinta-secundaria); font-size: 1rem; }
+.entrada .acciones { margin-top: var(--espacio-4); }
+.guia-inicio { margin-top: var(--espacio-3); border-top: 1px solid var(--divisor); }
+.guia-inicio summary { cursor: pointer; font-weight: var(--peso-accion); padding-block: var(--espacio-3); }
+.guia-inicio p + p { margin-top: var(--espacio-2); }
 .lamina { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-width: 0; padding: 1.4rem; overflow-wrap: anywhere; }
 .ficha { position: relative; width: min(100%, 24rem); padding: 1.5rem 1.65rem 1.2rem; background: var(--superficie);
   color: var(--tinta); border: 1px solid var(--trazo); border-radius: .65rem; transform: rotate(4deg); box-shadow: .32rem .38rem 0 var(--papel), .36rem .42rem 0 var(--trazo); }
@@ -117,6 +128,9 @@ button { cursor: pointer; }
 .anterior { margin-inline-start: auto; font-size: 1rem; }
 .origen { margin-top: 1.6rem; color: var(--tinta-secundaria); font-size: var(--tipo-nota); }
 .atlas { padding-block: clamp(2rem, 5vw, 4.5rem); }
+.inicio-perfil { align-items: start; }
+.estado-mapa { max-width: 44ch; margin-bottom: var(--espacio-3); font-size: var(--tipo-entrada); font-weight: var(--peso-accion); }
+.inicio-perfil .enlace { margin-top: var(--espacio-3); }
 .perfil h2, .resumen h2 { font-size: var(--tipo-subtitulo); line-height: 1.1; letter-spacing: -.035em; }
 .eje h3 { font-size: 1.35rem; letter-spacing: -.02em; }
 .eje .sin-datos { margin-top: var(--espacio-2); }
