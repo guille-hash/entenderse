@@ -183,17 +183,22 @@ export function redactarInforme(entrada: EntradaInforme): InformeRedactado {
       // Solo el eje principal del caso: un aporte secundario no define otro eje.
       .filter((r) => casos.get(r.casoId)?.ejeId === f.eje.id)
       .filter((r) => aportes(r, casos.get(r.casoId) as Caso).some((a) => a.ejeId === f.eje.id && Math.sign(a.valor) === f.signo))
-      .sort((a, b) => a.casoId.localeCompare(b.casoId))
-      .slice(0, MAXIMO_OPCIONES_EJE);
+      .sort((a, b) => a.casoId.localeCompare(b.casoId));
+    // Dos casos hermanos pueden compartir opción y razón: una cita repetida no ocupa otro hueco (revisión de Codex del #81).
+    const citas = new Map<string, LineaTexto>();
     for (const r of haciaSuLado) {
+      if (citas.size === MAXIMO_OPCIONES_EJE) break;
       const caso = casos.get(r.casoId) as Caso;
+      let linea: LineaTexto;
       if (r.tipo === 'opcion') {
         const o = caso.opciones.find((x) => x.id === r.opcionId) as Caso['opciones'][number];
-        lineasDefine.push({ id: `opcion-${caso.id}`, texto: t('informe.define-opcion', { opcion: o.texto.replace(/[.]$/, ''), razon: o.razon.replace(/[.]$/, '') }) });
+        linea = { id: `opcion-${caso.id}`, texto: t('informe.define-opcion', { opcion: o.texto.replace(/[.]$/, ''), razon: o.razon.replace(/[.]$/, '') }) };
       } else if (r.tipo === 'libre') {
-        lineasDefine.push({ id: `palabras-${caso.id}`, texto: t('informe.define-palabras', { texto: r.texto }) });
-      }
+        linea = { id: `palabras-${caso.id}`, texto: t('informe.define-palabras', { texto: r.texto }) };
+      } else continue;
+      if (!citas.has(linea.texto)) citas.set(linea.texto, linea);
     }
+    lineasDefine.push(...citas.values());
   }
   if (lineasDefine.length === 0)
     lineasDefine.push(hayPosicion ? { id: 'sin-firmes', texto: t('informe.sin-firmes') } : { id: 'sin-define', texto: t('informe.sin-define') });

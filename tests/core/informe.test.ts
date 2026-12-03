@@ -145,6 +145,18 @@ it('lo que la persona no movió pesa como en la web y el motor (1), y solo se no
     expect(ids).not.toContain(`opcion-${conSecundario.id}`);
   });
 
+  it('dos hermanos con la misma opción y razón dan una sola cita, y el hueco pasa al siguiente caso (revisión de Codex del #81)', () => {
+    const copia: ArchivoCasos = structuredClone(casos);
+    const [a, b] = copia.casos.filter((c) => c.ejeId === 'D01');
+    const oa = a!.opciones.find((o) => o.id === extremo(a!, -1))!;
+    const ob = b!.opciones.find((o) => o.id === extremo(b!, -1))!;
+    Object.assign(ob, { texto: oa.texto, razon: oa.razon });
+    const resp = casosDe('D01').map((c, i) => r(c.id, extremo(c, -1), i));
+    const citas = redactarInforme(entrada(resp, {}, ejes, copia)).define.lineas.filter((l) => l.id.startsWith('opcion-'));
+    expect(citas.map((l) => l.id)).toEqual(['opcion-CA-001', 'opcion-CA-003']);
+    expect(new Set(citas.map((l) => l.texto)).size).toBe(citas.length);
+  });
+
   it('con un solo eje firme la tercera pregunta es general', () => {
     const i = redactarInforme(entrada(firmeEn('D01', 1)));
     expect(i.preguntas.lineas.map((l) => l.id)).toEqual(['pregunta-acercarte', 'pregunta-general-1', 'pregunta-general-2']);
