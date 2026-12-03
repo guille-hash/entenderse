@@ -266,29 +266,29 @@
       "temaId": "T13",
       "ejeId": "D05",
       "escena": "Una pareja acaba de tener un bebé. Ella querría quedarse en casa con él el primer año, porque cree que es cuando más la necesita, pero sin su sueldo no llegan.",
-      "pregunta": "¿Cómo debería repartir la ley el permiso y la ayuda por cuidar?",
+      "pregunta": "¿Cómo debería repartir la ley el permiso pagado por el nacimiento?",
       "opciones": [
         {
           "id": "CA-029-a",
-          "texto": "Con una ayuda para la madre que deje un tiempo su trabajo para criar.",
-          "razon": "La madre puede estar con su bebé cuando más la necesita.",
-          "precio": "Aunque refuerza que sea ella quien se aparte del trabajo.",
+          "texto": "Con un permiso más largo para la madre y unas semanas para el padre.",
+          "razon": "La madre puede estar con su bebé cuando más la necesita, sin perder el sueldo.",
+          "precio": "Aunque da por hecho que sea ella quien se aparte del trabajo.",
           "valor": {
             "principal": -2
           }
         },
         {
           "id": "CA-029-b",
-          "texto": "Con una ayuda para quien de los dos deje un tiempo su trabajo para criar.",
-          "razon": "Cada pareja decide quién se queda, sin perder todo el sueldo.",
-          "precio": "Aunque puede dejar las cosas como estaban, con la madre en casa.",
+          "texto": "Con un permiso para la pareja, que se reparte como quiera.",
+          "razon": "Cada pareja decide quién se queda y durante cuánto tiempo.",
+          "precio": "Aunque la presión del trabajo puede decidir por la pareja.",
           "valor": {
             "principal": -1
           }
         },
         {
           "id": "CA-029-c",
-          "texto": "Con un permiso común: unas semanas para cada uno y el resto a repartir.",
+          "texto": "Con unas semanas para cada uno y el resto a repartir.",
           "razon": "Los dos tienen su parte y la pareja ajusta el resto.",
           "precio": "Aunque el resto puede acabar casi siempre en el mismo de los dos.",
           "valor": {
@@ -297,7 +297,7 @@
         },
         {
           "id": "CA-029-d",
-          "texto": "Con permisos pagados de la misma duración para cada uno de los dos.",
+          "texto": "Con permisos de la misma duración para cada uno de los dos.",
           "razon": "Los dos tienen el mismo tiempo para cuidar sin dar por hecho quién lo hará.",
           "precio": "Aunque ese reparto puede encajar peor en algunas familias.",
           "valor": {
@@ -306,7 +306,6 @@
         }
       ],
       "anclas": [
-        "A-D05-09",
         "A-D05-06"
       ],
       "expres": false,
@@ -321,8 +320,8 @@
         }
       },
       "hermanoId": "CA-030",
-      "porQueMide": "Enfrenta una prestación para la madre que deja el empleo para criar (A-D05-09, opción −2) con permisos pagados de la misma duración para los dos (A-D05-06, opción +2, sin afirmar la intransferibilidad, que el ancla no documenta). En este eje mide qué modelo de familia promueve la ley, no cuánta elección deja. Con las dos anclas, estar en contra de una no cae limpio en el polo contrario de la otra: va al politólogo con P-048.",
-      "riesgoSesgo": "La elección de ella empuja hacia −2: el valor que protegería la ley va en la escena. La igualdad en el trabajo va como razón de la d. Misma pregunta y opciones que el hermano."
+      "porQueMide": "Una sola decisión (P-048): cómo reparte la ley el permiso pagado por el nacimiento, desde más tiempo para la madre (−2) hasta permisos de la misma duración para los dos (A-D05-06, opción +2, sin afirmar la intransferibilidad, que el ancla no documenta). La ayuda a quien deja el empleo para criar (A-D05-09) es otra decisión y sale de la pareja: estar en contra de igualar los permisos no sitúa a nadie a favor de esa ayuda. En este eje mide qué modelo de familia promueve la ley, no cuánta elección deja.",
+      "riesgoSesgo": "El deseo de ella de quedarse en casa empuja hacia −2: el valor que protegería la ley va en la escena. La igualdad en el trabajo va como razón de la d y la presión del trabajo, como precio de la b. Misma pregunta y opciones que el hermano."
     },
     {
       "id": "CA-030",
@@ -330,29 +329,29 @@
       "temaId": "T13",
       "ejeId": "D05",
       "escena": "Un padre quiere cuidar a su bebé tanto tiempo como la madre. En su empresa dan por hecho que será ella quien se quede en casa y le ponen pegas a que él pida el permiso.",
-      "pregunta": "¿Cómo debería repartir la ley el permiso y la ayuda por cuidar?",
+      "pregunta": "¿Cómo debería repartir la ley el permiso pagado por el nacimiento?",
       "opciones": [
         {
           "id": "CA-030-a",
-          "texto": "Con una ayuda para la madre que deje un tiempo su trabajo para criar.",
-          "razon": "La madre puede estar con su bebé cuando más la necesita.",
-          "precio": "Aunque refuerza que sea ella quien se aparte del trabajo.",
+          "texto": "Con un permiso más largo para la madre y unas semanas para el padre.",
+          "razon": "La madre puede estar con su bebé cuando más la necesita, sin perder el sueldo.",
+          "precio": "Aunque da por hecho que sea ella quien se aparte del trabajo.",
           "valor": {
             "principal": -2
           }
         },
         {
           "id": "CA-030-b",
-          "texto": "Con una ayuda para quien de los dos deje un tiempo su trabajo para criar.",
-          "razon": "Cada pareja decide quién se queda, sin perder todo el sueldo.",
-          "precio": "Aunque puede dejar las cosas como estaban, con la madre en casa.",
+          "texto": "Con un permiso para la pareja, que se reparte como quiera.",
+          "razon": "Cada pareja decide quién se queda y durante cuánto tiempo.",
+          "precio": "Aunque la presión del trabajo puede decidir por la pareja.",
           "valor": {
             "principal": -1
           }
         },
         {
           "id": "CA-030-c",
-          "texto": "Con un permiso común: unas semanas para cada uno y el resto a repartir.",
+          "texto": "Con unas semanas para cada uno y el resto a repartir.",
           "razon": "Los dos tienen su parte y la pareja ajusta el resto.",
           "precio": "Aunque el resto puede acabar casi siempre en el mismo de los dos.",
           "valor": {
@@ -361,7 +360,7 @@
         },
         {
           "id": "CA-030-d",
-          "texto": "Con permisos pagados de la misma duración para cada uno de los dos.",
+          "texto": "Con permisos de la misma duración para cada uno de los dos.",
           "razon": "Los dos tienen el mismo tiempo para cuidar sin dar por hecho quién lo hará.",
           "precio": "Aunque ese reparto puede encajar peor en algunas familias.",
           "valor": {
@@ -370,7 +369,6 @@
         }
       ],
       "anclas": [
-        "A-D05-09",
         "A-D05-06"
       ],
       "expres": false,
@@ -386,7 +384,7 @@
       },
       "hermanoId": "CA-029",
       "porQueMide": "La misma decisión que CA-029, desde el padre, con las mismas anclas.",
-      "riesgoSesgo": "La presión de la empresa empuja hacia +2: la libertad de la pareja para repartirse el cuidado va como razón de la b y precio de la d."
+      "riesgoSesgo": "La presión de la empresa empuja hacia +2: la libertad de la pareja para repartirse el permiso va como razón de la b y el encaje en cada familia, como precio de la d."
     }
   ]
 }
