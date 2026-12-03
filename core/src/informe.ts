@@ -8,10 +8,10 @@
  * respaldo y el informe de quien no la use.
  */
 import type { ArchivoCasos, ArchivoEjes, Caso, Eje, Registro, Resultado } from '../../data/schemas/contrato.ts';
-import { respuestasVigentes } from './motor.ts';
+import { NIVEL, REMUESTREOS, respuestasVigentes, SEMILLA } from './motor.ts';
 import type { Apartado, LineaTexto } from './plantillas.ts';
 import { rellenar } from './plantillas.ts';
-import { aportes } from './posicion.ts';
+import { aportes, decisionesDe, MINIMO_RESPUESTAS_EJE, posicionPorDecisiones } from './posicion.ts';
 import { IMPORTANCIA_POR_DEFECTO } from './comparacion.ts';
 
 /** Textos que usan estas plantillas; `content/textos/informe.json` tiene que traerlos todos. */
@@ -100,6 +100,28 @@ function esFirme(p: Resultado['ejes'][number]): boolean {
   return desde > 0 || hasta < 0;
 }
 
+/**
+ * Firmeza con decisiones repetidas (C-205): si dos hermanos repiten la misma decisión, el eje solo es
+ * firme si además lo es contando cada decisión una vez, con al menos dos decisiones distintas y del
+ * mismo lado. Repetir una elección en otra escena no es una prueba nueva. Sin decisiones repetidas
+ * no cambia nada. El intervalo agrupado usa la semilla, los remuestreos y el nivel del motor.
+ */
+function firmePorDecisiones(
+  p: Resultado['ejes'][number],
+  respuestas: readonly Registro['respuestas'][number][],
+  casos: ReadonlyMap<string, Caso>,
+  decisionDe: ReadonlyMap<string, string>,
+): boolean {
+  const g = posicionPorDecisiones(p.ejeId, respuestas, casos, decisionDe, {
+    semilla: SEMILLA,
+    remuestreos: p.intervalo === null ? 0 : REMUESTREOS,
+    nivel: NIVEL,
+  });
+  if (!g.agrupadas) return true;
+  if (g.decisiones < MINIMO_RESPUESTAS_EJE || g.valor === null || Math.sign(g.valor) !== Math.sign(p.valor as number)) return false;
+  return esFirme({ ...p, valor: g.valor, intervalo: g.intervalo });
+}
+
 const importanciaDe = (importancias: Registro['importancias'], bloqueId: string) => importancias[bloqueId] ?? IMPORTANCIA_POR_DEFECTO;
 
 /**
@@ -143,8 +165,9 @@ export function redactarInforme(entrada: EntradaInforme): InformeRedactado {
   const pesoEje = (ejeId: string) =>
     Math.max(0, ...entrada.ejes.temas.filter((x) => x.ejes.includes(ejeId)).map((x) => importanciaDe(importancias, x.bloqueId)));
 
+  const decisionDe = decisionesDe(entrada.casos.casos);
   const firmes: EjeFirme[] = entrada.resultado.ejes
-    .filter(esFirme)
+    .filter((p) => esFirme(p) && firmePorDecisiones(p, vigentes, casos, decisionDe))
     .map((p) => {
       const eje = ejePorId.get(p.ejeId);
       if (!eje) throw new Error(`El eje ${p.ejeId} no está en el archivo de ejes`);
