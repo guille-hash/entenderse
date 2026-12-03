@@ -132,6 +132,34 @@ export interface Entrada {
   codebook?: CodebookV2;
   /** Tabla de fiabilidad por eje del manual (ARCHIVO_FIABILIDAD): decide qué ejes son comparables (C-201). */
   fiabilidad: string;
+  /** Capa de correcciones de la asignación (content/codebook/asignacion-v2.json, C-201). */
+  asignacion?: AsignacionV2;
+}
+
+/** Ruta de la capa de correcciones de la asignación; si falta (raíces de prueba), queda la asignación del manual. */
+export const ASIGNACION = 'content/codebook/asignacion-v2.json';
+
+/**
+ * Capa de correcciones de la asignación de los enunciados (C-201, spec/metodo.md §7): por ahora solo marca como
+ * no aptos para proyectar los enunciados que no ordenan en su eje, con su motivo. El motivo no pasa a data/.
+ */
+export interface AsignacionV2 {
+  version: string;
+  noAptos: Record<string, { motivo: string; origen: string }>;
+}
+
+/**
+ * Cada corrección tiene que encontrar su enunciado y hacer algo: si el manual ya lo descarta o el enunciado no
+ * existe, la capa está desfasada y se para en lugar de dar por aplicada una corrección que no hace nada.
+ */
+export function comprobarAsignacion(asignacion: AsignacionV2, aptosDelManual: ReadonlyMap<string, boolean>): void {
+  const problemas: string[] = [];
+  for (const [id, { motivo, origen }] of Object.entries(asignacion.noAptos)) {
+    if (!aptosDelManual.has(id)) problemas.push(`${id}: no está en el paquete`);
+    else if (!aptosDelManual.get(id)) problemas.push(`${id}: el manual ya lo descarta`);
+    if (!motivo?.trim() || !origen?.trim()) problemas.push(`${id}: falta el motivo o el origen`);
+  }
+  if (problemas.length) throw new Error(`La capa de asignación ${asignacion.version} no cuadra con el paquete:\n${problemas.join('\n')}`);
 }
 
 /** Ruta del codebook v2 en el repo; si falta (raíces de prueba), quedan las etiquetas del v1. */
@@ -370,7 +398,7 @@ export interface Salida {
 }
 
 export function migrar(entrada: Entrada): Salida {
-  const avisos = { soloVotos: 0, recortes: 0, medidasSinFuente: 0, medidasSinTema: 0, posicionesSinFuente: 0, ejesSecundarios: 0 };
+  const avisos = { soloVotos: 0, recortes: 0, medidasSinFuente: 0, medidasSinTema: 0, posicionesSinFuente: 0, ejesSecundarios: 0, noAptosAsignacion: 0 };
   const csv = (archivo: ArchivoPaquete) => leerCsv(entrada.paquete[archivo]);
   const congreso = leerCsv(entrada.congreso);
   const generales = Object.fromEntries(leerCsv(entrada.generales).map((r) => [r.clave as string, r]));
@@ -505,6 +533,7 @@ export function migrar(entrada: Entrada): Salida {
   };
 
   // ── Enunciados ──
+  if (entrada.asignacion) comprobarAsignacion(entrada.asignacion, new Map(afirmaciones.map((a) => [a.afirmacion_id as string, a.apto_proyeccion !== 'no'])));
   const test = new Map(csv('test_40.csv').map((t) => [t.afirmacion_id as string, Number(t.numero)]));
   const enunciados: Enunciado[] = afirmaciones.map((a) => {
     if (a.eje_secundario) avisos.ejesSecundarios += 1;
@@ -523,6 +552,11 @@ export function migrar(entrada: Entrada): Salida {
     // CC-001: el manual descarta algunos enunciados para proyectar posturas en su eje; se conservan sin servir de ancla.
     if (a.apto_proyeccion === 'no') e.aptoProyeccion = false;
     else if (a.apto_proyeccion !== 'sí') throw new Error(`Enunciado ${a.afirmacion_id}: apto_proyeccion debe ser «sí» o «no».`);
+    // C-201: la capa de asignación descarta los que no ordenan en su eje; la procedencia dice quién lo decidió.
+    if (entrada.asignacion?.noAptos[e.id]) {
+      e.aptoProyeccion = false;
+      e.procedencia!.modelos!.push(`no apto en la asignación ${entrada.asignacion.version}: Claude`);
+    }
     if (a.explicacion_neutral) e.explicacion = publico(a.explicacion_neutral, 2000, avisos);
     if (a.argumento_a_favor && a.argumento_en_contra) e.argumentos = { aFavor: publico(a.argumento_a_favor, 2000, avisos), enContra: publico(a.argumento_en_contra, 2000, avisos) };
     if (numero) e.test29n = { numero };
@@ -604,6 +638,7 @@ export function migrar(entrada: Entrada): Salida {
     'legislatura.json': legislatura,
   };
   aplicarRevision(archivos, entrada.revisionNombres);
+  avisos.noAptosAsignacion = Object.keys(entrada.asignacion?.noAptos ?? {}).length;
   return { archivos, informe: informe(archivos, avisos) };
 }
 
@@ -643,7 +678,7 @@ function informe(archivos: Record<string, unknown>, avisos: Record<string, numbe
     `- Medidas sin tema o sin fuente localizable: ${avisos.medidasSinTema} y ${avisos.medidasSinFuente}. No se migran.`,
     `- Textos recortados al máximo del contrato (con «…»): ${avisos.recortes}.`,
     `- Canal «síntesis» (la posición final del manual) cuando la sostiene un programa o una declaración. Las ${avisos.soloVotos} posturas sostenidas solo por votaciones van al canal «votos» con su legislatura y no cuentan como declaradas (C-210). Programa, votos y declaraciones por separado, con sus fuentes, en C-204.`,
-    `- Enunciados que el manual descarta para proyectar posturas en su eje: ${enunciados.filter((e) => e.aptoProyeccion === false).length}, con ${posiciones.filter((p) => enunciados.find((e) => e.id === p.enunciadoId)?.aptoProyeccion === false).length} posiciones. Se conservan, pero no sirven de ancla (CC-001).`,
+    `- Enunciados descartados para proyectar posturas en su eje: ${enunciados.filter((e) => e.aptoProyeccion === false).length} (${avisos.noAptosAsignacion ?? 0} de ellos por la capa de asignación de C-201, el resto por el manual), con ${posiciones.filter((p) => enunciados.find((e) => e.id === p.enunciadoId)?.aptoProyeccion === false).length} posiciones. Se conservan, pero no sirven de ancla (CC-001).`,
     '- Ejes comparables según el manual: D04, D06 y D07 (exploratorio). El resto, «para conocerte» hasta el codebook v2 y la regla de aptitud (C-201).',
     '- Un bloque de importancia por tema: agruparlos es una decisión de diseño que queda para C-201.',
     '',
@@ -851,6 +886,7 @@ function preparar(raiz: string, paquete: string, aprobada?: RevisionAprobada): {
     revisionNombres: revision,
     fiabilidad: leerFiabilidad(paquete),
     ...(fs.existsSync(path.join(raiz, CODEBOOK)) ? { codebook: JSON.parse(leer(path.join(raiz, CODEBOOK))) as CodebookV2 } : {}),
+    ...(fs.existsSync(path.join(raiz, ASIGNACION)) ? { asignacion: JSON.parse(leer(path.join(raiz, ASIGNACION))) as AsignacionV2 } : {}),
   });
   validar(salida.archivos);
   comprobarPolos(salida.archivos, JSON.parse(leer(path.join(raiz, 'content/terminos-vetados.json'))) as ArchivoTerminosVetados);

@@ -77,3 +77,21 @@ for (const invertido of ids) {
   if (otro?.par !== elegido?.par) throw new Error(`Invertir ${invertido} cambia el par elegido: ${otro?.par} frente a ${elegido?.par}`);
 }
 console.log(`\nPar provisional (menor |r|, estable al invertir cualquier eje): ${elegido ? `${elegido.par}, |r| = ${elegido.m.toFixed(3)}, ${elegido.n} candidaturas` : 'ninguno'}`);
+// Los tres pares de menor |r|, para ver lo cerca que queda el segundo del elegido.
+const pares = [];
+for (let i = 0; i < ids.length; i++)
+  for (let j = i + 1; j < ids.length; j++) {
+    const { r, n } = correlacion(ids[i], ids[j]);
+    if (!Number.isNaN(r)) pares.push({ par: `${ids[i]} y ${ids[j]}`, m: Math.abs(r), n });
+  }
+pares.sort((x, y) => x.m - y.m);
+console.log(`Los tres de menor |r|: ${pares.slice(0, 3).map((p) => `${p.par} (${p.m.toFixed(3)}, ${p.n})`).join('; ')}`);
+// Con el criterio de dominios de la propuesta final (spec/metodo.md §7): un eje económico y otro de libertades,
+// territorio o instituciones, según el nombre de cada eje.
+const ECONOMICOS = new Set(['D01', 'D02', 'D03']);
+const LIBERTADES_TERRITORIO_INSTITUCIONES = new Set(['D06', 'D07', 'D10']);
+const conDominios = pares.find(({ par }) => {
+  const [x, y] = par.split(' y ');
+  return (ECONOMICOS.has(x) && LIBERTADES_TERRITORIO_INSTITUCIONES.has(y)) || (ECONOMICOS.has(y) && LIBERTADES_TERRITORIO_INSTITUCIONES.has(x));
+});
+console.log(`Con dominios distintos (económico y libertades, territorio o instituciones): ${conDominios ? `${conDominios.par} (${conDominios.m.toFixed(3)}, ${conDominios.n})` : 'ninguno'}`);

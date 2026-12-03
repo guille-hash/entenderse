@@ -428,6 +428,24 @@ describe('migración del 29-N', () => {
     expect(() => comprobarCodebook({ ...completo, ejes: { ...completo.ejes, D01: { menos2: ' ', mas2: 'Más B' } } }, ['D01'])).toThrow(/D01.menos2/);
   });
 
+  it('la capa de asignación marca como no aptos sus enunciados, sin el motivo, y se para si no cuadra (C-201)', () => {
+    const asignacion = { version: '2.0.0-prueba', noAptos: { AF001: { motivo: 'Motivo inventado que no ordena.', origen: 'prueba' } } };
+    const conCapa = migrar({ ...entrada, asignacion });
+    const e = (conCapa.archivos['enunciados.json'] as { enunciados: any[] }).enunciados;
+    const af001 = e.find((x) => x.id === 'AF001');
+    expect(af001.aptoProyeccion).toBe(false);
+    expect(af001.procedencia.modelos).toContain('no apto en la asignación 2.0.0-prueba: Claude');
+    expect(JSON.stringify(conCapa.archivos)).not.toMatch(/Motivo inventado/);
+    expect(conCapa.informe).toContain("descartados para proyectar posturas en su eje: 2 (1 de ellos por la capa");
+    // Sin la capa, la asignación es la del manual.
+    expect((a['enunciados.json'].enunciados as any[]).find((x) => x.id === 'AF001').aptoProyeccion).toBeUndefined();
+    // Un enunciado que no existe, uno que el manual ya descarta o una corrección sin motivo: se para.
+    const otra = (noAptos: Record<string, { motivo: string; origen: string }>) => () => migrar({ ...entrada, asignacion: { version: 'x', noAptos } });
+    expect(otra({ AF999: { motivo: 'm', origen: 'o' } })).toThrow(/AF999: no está en el paquete/);
+    expect(otra({ 'A-D04-01': { motivo: 'm', origen: 'o' } })).toThrow(/A-D04-01: el manual ya lo descarta/);
+    expect(otra({ AF001: { motivo: ' ', origen: 'o' } })).toThrow(/AF001: falta el motivo o el origen/);
+  });
+
   it('antes de escribir, ningún polo ni ancla lleva un término vetado', () => {
     const vetados = {
       meta: {},
