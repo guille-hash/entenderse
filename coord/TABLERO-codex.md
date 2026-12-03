@@ -72,6 +72,7 @@ Primera versión preparada por Claude el 1-dic; a partir de aquí lo mantiene Co
 | X-306 | P0 | **Páginas de método, glosario y legales del lanzamiento,** con los textos de Claude | C-208, C-603 | e2e y capturas | pendiente |
 | X-307 | P0 | **Aviso a testers y condiciones de la beta** en la interfaz, con los textos de Claude, antes del 15-ene | C-111, C-501 | e2e y capturas | pendiente |
 | X-308 | P0 | **Leer el PNG del perfil en el móvil** al ajustarlo a 320 px de ancho | X-305 | Se leen los polos, las cifras, los puentes y la fecha con letra equivalente a 16 px o más. La descarga conserva el texto completo en ambos temas y con una traducción larga | en revisión por Claude. [PR #56](https://github.com/guille-hash/entenderse/pull/56) · [Lectura a 320 px](../app/README.md#leer-la-imagen-en-el-móvil) |
+| X-309 | P0 | **Comprobar las fuentes de las fichas antes de compilar la web** (revisión de #55) | X-305 | Si una cita de programa o de votación apunta a una fuente ausente, la compilación identifica la posición y la fuente. Con el catálogo correcto se genera la web | en curso |
 
 ## F5 · Beta privada (15 ene–7 feb)
 

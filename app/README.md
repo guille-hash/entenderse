@@ -12,6 +12,8 @@ La portada ofrece dos casos del banco ficticio. El mapa personal usa las respues
 
 El mapa también da acceso a la [comparación a ciegas](#comparar-las-respuestas-del-pueblo).
 
+La compilación cruza las citas de la ficha con el catálogo de fuentes del pueblo. Si falta una fuente, indica la candidatura, el enunciado, el canal y el identificador que falta. En una votación también indica la legislatura. [Pruebas con las dos citas ficticias](validar-ejemplo.test.mjs)
+
 El catálogo de C-101 aporta los textos editoriales disponibles en cada lengua. `?lang=ca`, `?lang=eu` y `?lang=gl` permiten comprobar el cambio de idioma. Los rótulos provisionales siguen la misma regla de D-009. Cada clave tiene texto en castellano y puede incorporar una traducción en cualquiera de las otras tres lenguas. La ficha de biblioteca es una ilustración original en HTML y CSS. La compilación incluye las licencias de ambas fuentes locales. [Catálogo de rótulos](src/rotulos.json)
 
 Después de compilar, `npm run test:e2e:app` recorre la aplicación con Chromium. La variable opcional `ENTENDERSE_CANAL_CHROMIUM=chrome` permite usar un Chrome local.

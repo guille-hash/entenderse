@@ -3,6 +3,7 @@ import {
   ArchivoCandidaturas, ArchivoCasos, ArchivoEjes, ArchivoEnunciados, ArchivoFuentes, ArchivoLegislatura,
   ArchivoPosiciones, ArchivoTextos, ArchivoTerminosVetados, Registro, VERSION_CONTRATO,
 } from '../data/schemas/contrato.ts';
+import { comprobarIntegridad } from '../data/schemas/integridad.ts';
 import { revisarRotulos } from './revisar-rotulos.mjs';
 import terminos from '../content/terminos-vetados.json' with { type: 'json' };
 import comparacion from '../content/textos/comparacion.json' with { type: 'json' };
@@ -17,11 +18,14 @@ const casos = await ejemplo('casos', ArchivoCasos);
 const textos = await ejemplo('textos', ArchivoTextos);
 const ejes = await ejemplo('ejes', ArchivoEjes);
 await ejemplo('registro', Registro);
-await ejemplo('candidaturas', ArchivoCandidaturas);
-await ejemplo('enunciados', ArchivoEnunciados);
-await ejemplo('posiciones', ArchivoPosiciones);
+const candidaturas = await ejemplo('candidaturas', ArchivoCandidaturas);
+const enunciados = await ejemplo('enunciados', ArchivoEnunciados);
+const posiciones = await ejemplo('posiciones', ArchivoPosiciones);
 await ejemplo('legislatura', ArchivoLegislatura);
-await ejemplo('fuentes', ArchivoFuentes);
+const fuentes = await ejemplo('fuentes', ArchivoFuentes);
+
+const referencias = comprobarIntegridad({ candidaturas, enunciados, posiciones, fuentes });
+if (referencias.length) throw new Error(referencias.join('\n'));
 
 const plantillas = ArchivoTextos.parse(comparacion);
 const problemas = revisarRotulos(ArchivoTerminosVetados.parse(terminos), casos, ejes, { textos: [...textos.textos, ...plantillas.textos] });
