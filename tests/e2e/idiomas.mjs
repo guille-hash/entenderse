@@ -265,6 +265,8 @@ async function probarCopia(navegador, origen, catalogo) {
     await expect(primera.locator('details li').first().locator('small').last()).toHaveText(procedencia);
     await primera.locator('details > a').click();
     await expect(pagina.locator('h1 [lang="eu"] [lang="es"]')).toHaveText('Lista Beta');
+    await expect(pagina).toHaveTitle('Fuentes · Entenderse');
+    await expect(pagina.locator('head title')).toHaveAttribute('lang', 'es');
     await expect(pagina.locator('.evidencia').first().locator('small').last()).toHaveText(procedencia);
     await comprobarReflujo(pagina);
     await pagina.goto(origen + '/?lang=eu#tarjeta-ejemplo');
@@ -348,24 +350,29 @@ export async function probarCatalogoParcial(navegador) {
     }
     servidor = await preview({configFile, preview: {host: '127.0.0.1', port: 0}});
     const origen = 'http://127.0.0.1:' + servidor.httpServer.address().port;
-    await probarCopia(navegador, origen, prepararRotulos(textos));
+    const catalogo = prepararRotulos(textos);
+    await probarCopia(navegador, origen, catalogo);
     const contexto = await navegador.newContext({locale: 'es'});
     try {
       const turno = await contexto.newPage();
       const tarjeta = await contexto.newPage();
       await tarjeta.goto(origen + '/#caso-2');
-      await expect(tarjeta).toHaveTitle(casoTurno.pregunta + ' · Entenderse');
+      await expect(tarjeta.locator('h1')).toHaveText(casoTurno.pregunta);
+      await expect(tarjeta).toHaveTitle('Caso 2 de 2 · Entenderse');
       await turno.goto(origen + '/?lang=eu#situacion');
       await expect(turno.locator('h1 [lang="eu"]')).toHaveText('Zure egoera');
       await turno.getByRole('radio', {name: 'Trabajo de noche'}).check();
       await turno.getByRole('button', {name: 'Seguir con los casos'}).click();
       await expect(tarjeta.locator('h1')).toHaveText(variante.pregunta);
-      await expect(tarjeta).toHaveTitle(variante.pregunta + ' · Entenderse');
+      await expect(tarjeta).toHaveTitle('Caso 2 de 2 · Entenderse');
       await expect(tarjeta.locator('[data-lectura="opcion-CA-002-d"] strong')).toHaveText(variante.opciones[0].texto);
       await tarjeta.locator('[name="eleccion"][value="libre"]').check();
       await expect(tarjeta.getByRole('checkbox', {name: variante.opciones[0].texto})).toBeVisible();
       await tarjeta.reload();
-      await expect(tarjeta).toHaveTitle(variante.pregunta + ' · Entenderse');
+      await expect(tarjeta.locator('h1')).toHaveText(variante.pregunta);
+      await expect(tarjeta.locator('head title')).toHaveAttribute('lang', 'eu');
+      const pasoEu = catalogo.paso.eu.replace('{actual}', '2').replace('{total}', '2');
+      await expect(tarjeta).toHaveTitle(pasoEu + ' · ' + catalogo.marca.eu);
       await expect(tarjeta.locator('meta[property="og:title"]')).toHaveAttribute('content', textos.find(t => t.id === 'interfaz.titulo-pagina').es);
     } finally { await contexto.close(); }
   } finally {

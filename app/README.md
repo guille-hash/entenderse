@@ -12,6 +12,21 @@ La portada ofrece dos casos de la biblioteca o los nueve comparables del pueblo 
 
 El mapa también da acceso a la [comparación a ciegas](#comparar-las-respuestas-del-pueblo).
 
+### Qué guarda el historial
+
+Al abrir una ficha, el navegador recibe el título **Fuentes · Entenderse**. En una pregunta recibe el número de caso y en el detalle de un eje, **Casos y mapa · Entenderse**. La página mantiene el nombre revelado, la pregunta adaptada y el tema en sus respectivos encabezados.
+
+«Borrar todo» borra el registro de la web. El historial del navegador puede conservar las direcciones, incluidos el número del caso, el identificador del eje o la letra de la propuesta. También puede conservar títulos anteriores a este cambio.
+
+El [recorrido de prueba](../tests/e2e/recorrido.mjs) lee los títulos de navegación de Chrome tras borrar. La [prueba en dos pestañas](../tests/e2e/idiomas.mjs) cambia la pregunta y el idioma sin incluir la variante en el título. En estas fotos de la Lista Beta, la prueba transcribe el título encima de la página. Esa primera línea solo aparece en la captura. Para regenerar la versión actual, ejecuta `npm run test:e2e:app -- --capturas-titulos` tras compilar.
+
+| Pantalla | Antes | Después |
+| --- | --- | --- |
+| Móvil · claro | [Ficha de Lista Beta](../tests/e2e/capturas/X-230/antes-movil-claro.jpg) | [Fuentes](../tests/e2e/capturas/X-230/despues-movil-claro.jpg) |
+| Móvil · oscuro | [Ficha de Lista Beta](../tests/e2e/capturas/X-230/antes-movil-oscuro.jpg) | [Fuentes](../tests/e2e/capturas/X-230/despues-movil-oscuro.jpg) |
+| Escritorio · claro | [Ficha de Lista Beta](../tests/e2e/capturas/X-230/antes-escritorio-claro.jpg) | [Fuentes](../tests/e2e/capturas/X-230/despues-escritorio-claro.jpg) |
+| Escritorio · oscuro | [Ficha de Lista Beta](../tests/e2e/capturas/X-230/antes-escritorio-oscuro.jpg) | [Fuentes](../tests/e2e/capturas/X-230/despues-escritorio-oscuro.jpg) |
+
 ### Probar cómo se calcula el mapa
 
 Abre **Cómo se calcula** junto a **Perfil por ejes** o al pie de un caso. Mueve las dos barras con un toque o con las flechas. El dibujo y la tabla responden al mismo cálculo. En este ejemplo los dos casos pesan igual.
