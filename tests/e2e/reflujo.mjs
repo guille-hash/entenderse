@@ -6,6 +6,42 @@ import { comprobarAnchoSelector, comprobarReflujo } from './accesibilidad.mjs';
 
 const carpeta = new URL('./capturas/X-303/', import.meta.url);
 
+// Opción inventada de longitud parecida a las del borrador de España.
+// La razón y el coste se deben leer completos y ambos deben activar el radio.
+export async function probarOpcionLarga(navegador, origen, etapa) {
+  if (etapa) await mkdir(carpeta, {recursive: true});
+  const decision = 'Abrir la biblioteca a las siete y cerrar a las tres.';
+  const motivos = 'Así puedes ir a leer antes de entrar a trabajar. Aunque quien sale de clase por la tarde encontrará la biblioteca cerrada.';
+  for (const [tema, colorScheme] of [['claro','light'], ['oscuro','dark']]) {
+    const pagina = await navegador.newPage({colorScheme, locale: 'es', reducedMotion: 'reduce'});
+    try {
+      await pagina.goto(origen + '/#caso-1');
+      const opcion = pagina.locator('.opcion:has([value="CA-001-a"])');
+      const radio = opcion.getByRole('radio');
+      await opcion.evaluate((fila, {decision, motivos}) => {
+        fila.querySelector('strong').textContent = decision;
+        fila.querySelector('small').textContent = motivos;
+        document.documentElement.style.fontSize = '200%';
+      }, {decision, motivos});
+      await pagina.evaluate(() => document.fonts.ready);
+      for (const [tamano, width] of [['movil',320], ['escritorio',480]]) {
+        await pagina.setViewportSize({width, height:740});
+        if (etapa) await opcion.screenshot({path: fileURLToPath(new URL(`${etapa}-opcion-${tamano}-${tema}.png`, carpeta))});
+        if (etapa === 'antes') continue;
+        await comprobarReflujo(pagina);
+        await expect(radio).toHaveAccessibleName(decision + ' ' + motivos);
+        const caja = await opcion.boundingBox();
+        const texto = await opcion.locator('small').boundingBox();
+        const control = await radio.boundingBox();
+        assert.ok(caja.height <= 740, 'La decisión, la razón y el coste caben en una pantalla');
+        assert.ok(texto.x <= control.x + 1 && texto.y > control.y + control.height);
+      }
+      await opcion.locator('small').click();
+      await expect(radio).toBeChecked();
+    } finally { await pagina.close(); }
+  }
+}
+
 // Aquí se amplía el texto sin cambiar los puntos de corte de @media.
 // lectura-ampliada.mjs prueba por separado el tamaño predeterminado del navegador.
 export async function probarReflujoIntermedio(navegador, origen, etapa) {

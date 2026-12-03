@@ -83,3 +83,34 @@ La [prueba](../../tests/e2e/progreso.mjs) comprueba 4 de 9 en el pueblo y simula
 | Móvil · oscuro | [Antes](../../tests/e2e/capturas/X-303/antes-paso-9-movil-oscuro.png) · [Después](../../tests/e2e/capturas/X-303/despues-paso-9-movil-oscuro.png) | [Antes](../../tests/e2e/capturas/X-303/antes-paso-60-movil-oscuro.png) · [Después](../../tests/e2e/capturas/X-303/despues-paso-60-movil-oscuro.png) |
 | Escritorio · claro | [Antes](../../tests/e2e/capturas/X-303/antes-paso-9-escritorio-claro.png) · [Después](../../tests/e2e/capturas/X-303/despues-paso-9-escritorio-claro.png) | [Antes](../../tests/e2e/capturas/X-303/antes-paso-60-escritorio-claro.png) · [Después](../../tests/e2e/capturas/X-303/despues-paso-60-escritorio-claro.png) |
 | Escritorio · oscuro | [Antes](../../tests/e2e/capturas/X-303/antes-paso-9-escritorio-oscuro.png) · [Después](../../tests/e2e/capturas/X-303/despues-paso-9-escritorio-oscuro.png) | [Antes](../../tests/e2e/capturas/X-303/antes-paso-60-escritorio-oscuro.png) · [Después](../../tests/e2e/capturas/X-303/despues-paso-60-escritorio-oscuro.png) |
+
+## Cuánto hay que leer en España
+
+**Conviene revisar los 10 y 25 minutos de la [especificación](../../spec/producto-v2.md#5-el-recorrido-completo) antes de anunciarlos.** En el [borrador de D01 a D04](https://github.com/guille-hash/entenderse/tree/83be14af3dfa9cbae5e4ed5fca2b2666d7e213b5/content/casos/borrador) contamos la escena, la pregunta y las cuatro opciones completas, con razón y coste. La [portada del pueblo](../../app/src/vistas.ts) supone 150 palabras por minuto y 15 segundos por decisión.
+
+| Recorrido | Casos redactados | Palabras contadas | Tiempo estimado de esos casos | Proyección si se mantiene la media |
+| --- | ---: | ---: | ---: | ---: |
+| Exprés | 8 | 1333 | 11 min | 27 min para 20 |
+| Completo | 24 | 3920 | 32 min | 80 min para 60 |
+
+Incluso a 250 palabras por minuto y sin tiempo para decidir salen 13 y 39 minutos. Son supuestos de lectura íntegra. No incluyen desplazamiento, respuestas libres, situación, mapa ni informe. Los seis ejes pendientes pueden cambiar la media. Propongo conservar el precio de cada opción a la vista, estimar en la portada el tiempo de los casos que faltan y comprobarlo con personas en la beta. Se puede consultar el mapa tras dos opciones del mismo eje y retomar otro día.
+
+### La razón y el coste con la letra al doble
+
+En una ventana de 320 × 740 px, 90 de las 96 opciones ocupaban más alto que la pantalla. El hueco debajo del selector quedaba vacío. Con la nueva distribución, la segunda línea y las siguientes pueden usar ese espacio. La letra mantiene su tamaño y toda la opción se puede pulsar.
+
+| Ventana y texto | Altura máxima de una opción antes y después | Opciones más altas que la pantalla antes y después | Mediana del caso después |
+| --- | --- | --- | ---: |
+| 360 × 800, 100 % | 198 → 198 px | 0 → 0 | 1385 px |
+| 1366 × 900, 100 % | 125 → 125 px | 0 → 0 | 994 px |
+| 360 × 800, 200 % | 833 → 642 px | 3 → 0 | 4580 px |
+| 320 × 740, 200 % | 978 → 735 px | 90 → 0 | 5022 px |
+
+Sin desbordamiento horizontal. Cada caso sigue necesitando desplazamiento vertical. Se midió desde el número de paso hasta los botones finales. La tabla redondea las medianas al píxel. El resultado puede variar con la fuente, el navegador, el tamaño de pantalla y la longitud de las nuevas opciones.
+
+**Reproducción.** El 3 de diciembre, Chrome 157 en Windows, con las fuentes locales cargadas. Tras compilar, ejecutar `node tests/e2e/lectura-borrador.mjs 83be14a` desde la raíz. Para el antes, servir la compilación de `b951ba0` y ejecutar el mismo archivo de prueba. La [simulación](../../tests/e2e/lectura-borrador.mjs) inserta los textos en una página del pueblo sin conexión, sin responder ni conectar España al motor. Para la CI se usa una [opción ficticia larga](../../tests/e2e/reflujo.mjs) y se comprueban también el nombre accesible y la selección pulsando el motivo. Tras compilar, `npm run test:e2e:app -- --capturas-opcion-larga` regenera las imágenes posteriores.
+
+| Texto al doble | Claro | Oscuro |
+| --- | --- | --- |
+| Móvil de 320 px | [Antes](../../tests/e2e/capturas/X-303/antes-opcion-movil-claro.png) · [Después](../../tests/e2e/capturas/X-303/despues-opcion-movil-claro.png) | [Antes](../../tests/e2e/capturas/X-303/antes-opcion-movil-oscuro.png) · [Después](../../tests/e2e/capturas/X-303/despues-opcion-movil-oscuro.png) |
+| Escritorio con ventana de 480 px | [Antes](../../tests/e2e/capturas/X-303/antes-opcion-escritorio-claro.png) · [Después](../../tests/e2e/capturas/X-303/despues-opcion-escritorio-claro.png) | [Antes](../../tests/e2e/capturas/X-303/antes-opcion-escritorio-oscuro.png) · [Después](../../tests/e2e/capturas/X-303/despues-opcion-escritorio-oscuro.png) |

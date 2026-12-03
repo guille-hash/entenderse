@@ -289,6 +289,11 @@ button { cursor: pointer; }
   .opcion { gap: .45rem; padding-inline: .5rem; }
   .resumen { padding: .7rem; }
 }
+/* Con letra grande el motivo y el coste necesitan también el ancho bajo el radio. */
+@container (max-width: 16rem) {
+  .opcion { display: flow-root; padding-inline: min(.5rem, 3vw); hyphens: auto; }
+  .opcion input[type="radio"] { float: inline-start; margin-inline-end: .35rem; }
+}
 @container (max-width: 12rem) {
   .barra { --margen-pagina: 10px; }
   .marca { font-size: 1.25rem; }

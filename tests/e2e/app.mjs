@@ -16,7 +16,7 @@ import { probarBorradoConBorrador, probarBorradoDelNavegador, probarSaltarTrasBo
 import { probarEntradaAlAncla, probarFocoInicial, probarRecargaDelAncla, probarSaltoAntesDelModulo } from './foco-inicial.mjs';
 import { capturarApariencia, capturarAvisos, comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
-import { probarReflujoIntermedio } from './reflujo.mjs';
+import { probarOpcionLarga, probarReflujoIntermedio } from './reflujo.mjs';
 import { probarProgreso } from './progreso.mjs';
 import { probarImportancia, probarPesosEntrePestanas } from './importancia.mjs';
 import { probarInforme } from './informe.mjs';
@@ -352,6 +352,7 @@ try {
   await probarLecturaAmpliada(navegador, origen);
   await probarReflujoIntermedio(navegador, origen, process.argv.includes('--capturas-reflujo') ? 'despues' : undefined);
   await probarProgreso(navegador, origen, process.argv.includes('--capturas-progreso') ? 'despues' : undefined);
+  await probarOpcionLarga(navegador, origen, process.argv.includes('--capturas-opcion-larga') ? 'despues' : undefined);
   if (process.argv.includes('--capturas-lectura')) await capturarLecturaAmpliada(navegador, origen);
   if (process.argv.includes('--capturas-pestanas')) await capturarMapaEntrePestanas(navegador, origen);
   assert.deepEqual(problemas, []);
