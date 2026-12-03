@@ -6,6 +6,7 @@ import { expect } from '@playwright/test';
 import { build, preview } from 'vite';
 import interfaz from '../../content/textos/interfaz.json' with {type: 'json'};
 import { prepararRotulos } from '../../app/rotulos.ts';
+import { leerTextosSituacion } from '../../app/textos-situacion.ts';
 import textosComparacion from '../../content/textos/comparacion.json' with {type: 'json'};
 import { comprobarAnchoSelector, comprobarReflujo } from './accesibilidad.mjs';
 import { comprobarLecturaPng } from './compartir.mjs';
@@ -281,7 +282,7 @@ export async function probarCatalogoParcial(navegador) {
   assert.equal(dirname(copia), dirname(join(raiz, 'app')));
   let servidor;
   try {
-    for (const ruta of ['app/index.html', 'app/vite.config.mjs', 'app/rotulos.ts', 'app/public', 'app/src',
+    for (const ruta of ['app/index.html', 'app/vite.config.mjs', 'app/rotulos.ts', 'app/textos-situacion.ts', 'app/public', 'app/src',
       'core/src', 'data/ejemplo', 'design/sistema', 'design/direcciones/fuentes']) {
       await cp(join(raiz, ruta), join(copia, ruta), {recursive: true});
     }
@@ -294,6 +295,13 @@ export async function probarCatalogoParcial(navegador) {
     jardines.orientacion = 'invertida';
     jardines.polos.menos2.etiqueta = 'Cuidar el césped y las flores de los jardines del pueblo';
     await writeFile(rutaEjes, JSON.stringify(ejes));
+    const rutaCasos = join(copia, 'data', 'ejemplo', 'casos.json');
+    const casos = JSON.parse(await readFile(rutaCasos, 'utf8'));
+    const casoTurno = casos.casos.find(c => c.id === 'CA-002');
+    const variante = casoTurno.variantes.find(v => v.situacionId === 'turnos-noche');
+    variante.pregunta = '¿Qué turno pedirías desde este horario?';
+    variante.opciones = [{id: 'CA-002-d', texto: 'Abrir de noche y descansar entre semana.'}];
+    await writeFile(rutaCasos, JSON.stringify(casos));
     const rutaPosiciones = join(copia, 'data', 'ejemplo', 'posiciones.json');
     const posiciones = JSON.parse(await readFile(rutaPosiciones, 'utf8'));
     const primeraFuente = posiciones.posiciones.find(p => p.candidaturaId === 'BETA' && p.enunciadoId === 'EN001');
@@ -304,6 +312,8 @@ export async function probarCatalogoParcial(navegador) {
     const carpetaTextos = join(copia, 'content', 'textos');
     await mkdir(carpetaTextos, {recursive: true});
     await writeFile(join(carpetaTextos, 'interfaz.json'), JSON.stringify({...interfaz, textos}));
+    const recorrido = leerTextosSituacion().map(t => t.id === 'situacion.titulo' ? {...t, eu: 'Zure egoera'} : t);
+    await writeFile(join(carpetaTextos, 'recorrido.json'), JSON.stringify({...interfaz, textos: recorrido}));
     const configFile = join(copia, 'app', 'vite.config.mjs');
     const traducciones = { 'comparacion.propuesta': '{letra} < & >', 'comparacion.coincidencia': '{valor} ({desde} – {hasta})',
       'comparacion.cobertura': '{casos} / {ejes} / {minimoCasos}', 'comparacion.tema': '{tema}, {valor} ({casos})',
@@ -320,7 +330,27 @@ export async function probarCatalogoParcial(navegador) {
       else process.env.ENTENDERSE_URL_VISTA_PREVIA = urlAnterior;
     }
     servidor = await preview({configFile, preview: {host: '127.0.0.1', port: 0}});
-    await probarCopia(navegador, 'http://127.0.0.1:' + servidor.httpServer.address().port, prepararRotulos(textos));
+    const origen = 'http://127.0.0.1:' + servidor.httpServer.address().port;
+    await probarCopia(navegador, origen, prepararRotulos(textos));
+    const contexto = await navegador.newContext({locale: 'es'});
+    try {
+      const turno = await contexto.newPage();
+      const tarjeta = await contexto.newPage();
+      await tarjeta.goto(origen + '/#caso-2');
+      await expect(tarjeta).toHaveTitle(casoTurno.pregunta + ' · Entenderse');
+      await turno.goto(origen + '/?lang=eu#situacion');
+      await expect(turno.locator('h1 [lang="eu"]')).toHaveText('Zure egoera');
+      await turno.getByRole('radio', {name: 'Trabajo de noche'}).check();
+      await turno.getByRole('button', {name: 'Seguir con los casos'}).click();
+      await expect(tarjeta.locator('h1')).toHaveText(variante.pregunta);
+      await expect(tarjeta).toHaveTitle(variante.pregunta + ' · Entenderse');
+      await expect(tarjeta.locator('[data-lectura="opcion-CA-002-d"] strong')).toHaveText(variante.opciones[0].texto);
+      await tarjeta.locator('[name="eleccion"][value="libre"]').check();
+      await expect(tarjeta.getByRole('checkbox', {name: variante.opciones[0].texto})).toBeVisible();
+      await tarjeta.reload();
+      await expect(tarjeta).toHaveTitle(variante.pregunta + ' · Entenderse');
+      await expect(tarjeta.locator('meta[property="og:title"]')).toHaveAttribute('content', textos.find(t => t.id === 'interfaz.titulo-pagina').es);
+    } finally { await contexto.close(); }
   } finally {
     await servidor?.close();
     await rm(copia, {recursive: true, force: true});

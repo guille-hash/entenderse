@@ -6,6 +6,21 @@ import { expect } from '@playwright/test';
 // Estas pruebas verifican el guion inicial de app/index.html. Necesita a.salto y #titulo en el HTML estático.
 const capturas = fileURLToPath(new URL('./capturas/X-217/', import.meta.url));
 
+export function retenerSiguienteApertura() {
+  const abrir = IDBFactory.prototype.open;
+  IDBFactory.prototype.open = function (...args) {
+    const solicitud = abrir.apply(this, args);
+    if (args[0] === 'entenderse-ejemplo') {
+      IDBFactory.prototype.open = abrir;
+      solicitud.addEventListener('success', evento => {
+        evento.stopImmediatePropagation();
+        window.continuarApertura = () => solicitud.dispatchEvent(new Event('success'));
+      }, {once: true});
+    }
+    return solicitud;
+  };
+}
+
 export async function probarFocoInicial(navegador, origen, tamano, tema, etapa) {
   const movil = tamano === 'movil';
   const contexto = await navegador.newContext({
@@ -15,20 +30,7 @@ export async function probarFocoInicial(navegador, origen, tamano, tema, etapa) 
   });
   try {
     // Retiene solo la primera apertura, justo antes de que la aplicación pueda leer el registro.
-    await contexto.addInitScript(() => {
-      const abrir = IDBFactory.prototype.open;
-      IDBFactory.prototype.open = function (...args) {
-        const solicitud = abrir.apply(this, args);
-        if (args[0] === 'entenderse-ejemplo') {
-          IDBFactory.prototype.open = abrir;
-          solicitud.addEventListener('success', evento => {
-            evento.stopImmediatePropagation();
-            window.continuarApertura = () => solicitud.dispatchEvent(new Event('success'));
-          }, {once: true});
-        }
-        return solicitud;
-      };
-    });
+    await contexto.addInitScript(retenerSiguienteApertura);
     for (const activarAntes of [false, true]) {
       const pagina = await contexto.newPage();
       await pagina.goto(origen + '/#caso-1');

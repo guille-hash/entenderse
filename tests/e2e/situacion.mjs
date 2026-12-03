@@ -12,7 +12,7 @@ const carpeta = fileURLToPath(new URL('./capturas/X-207/', import.meta.url));
 const caso = casos.casos.find(c => c.id === 'CA-002');
 const noche = caso.variantes.find(v => v.situacionId === 'turnos-noche');
 const ultima = caso.opciones.find(o => o.id === 'CA-002-d');
-const textoNoche = noche.opciones.find(o => o.id === ultima.id).texto;
+const opcionNoche = {...ultima, ...noche.opciones?.find(o => o.id === ultima.id)};
 
 export async function probarSituacionGuardada(navegador, origen, tamano, tema, etapa) {
   const pagina = await navegador.newPage({
@@ -28,10 +28,10 @@ export async function probarSituacionGuardada(navegador, origen, tamano, tema, e
     sesion.registro.situaciones = [noche.situacionId];
     await guardarSesionDePrueba(pagina, sesion);
     await pagina.reload();
-    const textoEsperado = etapa === 'antes' ? ultima.texto : textoNoche;
+    const esperada = etapa === 'antes' ? ultima : opcionNoche;
     await expect(escena).toHaveText(etapa === 'antes' ? caso.escena : noche.escena);
     const opcion = pagina.locator(`[name="eleccion"][value="${ultima.id}"]`);
-    await expect(opcion).toHaveAccessibleName([textoEsperado, ultima.razon, ultima.precio].join(' '));
+    await expect(opcion).toHaveAccessibleName([esperada.texto, esperada.razon, esperada.precio].join(' '));
     assert.deepEqual(await pagina.locator('.opcion input').evaluateAll(campos => campos.map(c => c.value)), sesion.orden[caso.id]);
     await comprobarReflujo(pagina);
     if (etapa) {
@@ -53,7 +53,7 @@ export async function probarSituacionGuardada(navegador, origen, tamano, tema, e
     await expect(escena).toHaveText(noche.escena);
     await pagina.getByRole('radio', {name: 'Lo diría de otra forma'}).check();
     const campo = pagina.getByRole('textbox');
-    const parecida = pagina.getByRole('checkbox', {name: textoNoche, exact: true});
+    const parecida = pagina.getByRole('checkbox', {name: opcionNoche.texto, exact: true});
     await campo.fill('El mismo turno, con descansos.');
     await parecida.check();
     await campo.focus();

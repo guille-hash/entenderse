@@ -4,6 +4,7 @@ import { defineConfig } from 'vite';
 import { escapar } from '../design/sistema/componentes.mjs';
 import interfaz from '../content/textos/interfaz.json' with { type: 'json' };
 import { prepararRotulos } from './rotulos.ts';
+import { leerTextosSituacion } from './textos-situacion.ts';
 
 const cabeceras = Object.fromEntries(readFileSync(new URL('./public/_headers', import.meta.url), 'utf8')
   .split(/\r?\n/).filter(linea => linea.startsWith('  ')).map(linea => {
@@ -14,7 +15,10 @@ const rotulos = prepararRotulos(interfaz.textos);
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   base: './',
-  define: { __ROTULOS_ENTENDERSE__: JSON.stringify(rotulos) },
+  define: {
+    __ROTULOS_ENTENDERSE__: JSON.stringify(rotulos),
+    __TEXTOS_SITUACION__: JSON.stringify(leerTextosSituacion()),
+  },
   build: { target: 'es2020', assetsInlineLimit: 0 },
   preview: { headers: cabeceras },
   plugins: [{

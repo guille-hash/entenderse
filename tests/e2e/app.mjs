@@ -19,6 +19,7 @@ import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.
 import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
 import { capturarAvisoRegistro, probarFechasRegistro, probarRegistroAnterior } from './registro.mjs';
 import { probarSituacionGuardada } from './situacion.mjs';
+import { probarSelectorTurno, probarTurnosEntrePestanas, probarTurnoDuranteNavegacion } from './elegir-turno.mjs';
 import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarSaltoSinSubmitter, probarVersionYOrden } from './tarjeta.mjs';
 
 const capturar = process.argv.includes('--capturas');
@@ -275,6 +276,10 @@ try {
       if (capturarPostal) await capturarEntrada(navegador, origen, tamano, tema, 'despues');
       if (process.argv.includes('--capturas-procedencia')) await capturarEntrada(navegador, origen, tamano, tema, 'despues', true);
       const capturarSituacion = process.argv.includes('--capturas-situacion');
+      const capturarTurno = process.argv.includes('--capturas-turno');
+      if (capturarTurno || (tamano === 'movil' && tema === 'claro')) {
+        await probarSelectorTurno(navegador, origen, tamano, tema, capturarTurno ? 'despues' : undefined);
+      }
       if (capturarSituacion || (tamano === 'movil' && tema === 'claro')) {
         await probarSituacionGuardada(navegador, origen, tamano, tema, capturarSituacion ? 'despues' : undefined);
       }
@@ -305,6 +310,8 @@ try {
   if (process.argv.includes('--capturas-casillas')) await capturarAvisos(navegador, origen, 'despues', 'parecidas');
   await probarExtremos(navegador, origen);
   await probarDosPestanas(navegador, origen);
+  await probarTurnosEntrePestanas(navegador, origen);
+  await probarTurnoDuranteNavegacion(navegador, origen);
   await probarMapaEntrePestanas(navegador, origen);
   await probarVueltaSinCanal(navegador, origen);
   await probarVersionYOrden(navegador, origen);

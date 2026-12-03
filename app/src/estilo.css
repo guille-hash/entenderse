@@ -44,6 +44,17 @@
 .caso-app .respuestas { margin-top: 1.55rem; }
 .caso-app legend { color: var(--tinta-secundaria); font: inherit; margin-bottom: .75rem; }
 .caso-app .acciones { margin-top: .65rem; }
+.situacion .entradilla { max-width: 44ch; }
+#aviso-turno { margin-bottom: var(--espacio-4); color: var(--tinta-secundaria); }
+.situacion .acciones, .otra-perspectiva { margin-top: var(--espacio-5); }
+.otra-perspectiva { padding-block: var(--espacio-2); border-top: 1px solid var(--trazo); }
+.otra-perspectiva summary { cursor: pointer; padding-block: .7rem; font-weight: var(--peso-accion); }
+.otra-perspectiva > p, .otra-perspectiva li { color: var(--tinta-secundaria); }
+.otra-perspectiva section { margin-top: var(--espacio-4); }
+.otra-perspectiva h2 { font-size: var(--tipo-subtitulo); line-height: 1.15; margin-block: .35rem var(--espacio-3); }
+.otra-perspectiva ul { list-style: none; padding: 0; }
+.otra-perspectiva li { border-top: 1px solid var(--divisor); padding-block: var(--espacio-2); }
+.otra-perspectiva li strong { display: block; color: var(--tinta); }
 .detalle-libre, .parecidas { min-width: 0; border: 0; padding: 0; }
 .detalle-libre { border-inline-start: 2px solid var(--trazo); padding-inline-start: var(--espacio-4); margin-block: var(--espacio-3) var(--espacio-5); }
 .detalle-libre .palabras { margin-top: 0; }
