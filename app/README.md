@@ -217,13 +217,23 @@ node app/comprobar-access.mjs EQUIPO PROYECTO ALIAS HASH
 
 La orden pide la portada, el icono y la imagen del enlace en cada dirección sin cookies y se detiene en la primera respuesta HTTP. Comprueba el 302 a la entrada de Access del equipo y del dominio consultado. Un 200, un 404 o un fallo de red dejan esa ruta sin verificar. La salida contiene el resultado por ruta y omite las cabeceras y los parámetros de autenticación. La prueba de incógnito se completa revisando la lista de invitados y abriendo la web con una cuenta invitada. [Ejemplo del 302 en Cloudflare](https://developers.cloudflare.com/pages/configuration/debugging-pages/#blocked-http-validation) · [Pruebas con respuestas simuladas](comprobar-access.test.mjs)
 
+**Con la compilación desplegada en `app/dist`**, usa X-120 para comprobar también el HTML, el JavaScript, los estilos, las fuentes y sus licencias. Conserva la carpeta exacta que se subió. El alias y el identificador del despliegue deben ser distintos.
+
+```sh
+node app/comprobar-access.mjs --compilacion EQUIPO PROYECTO ALIAS HASH
+```
+
+La orden comprueba primero los nombres de los archivos. Si cambia la estructura de la web, revisa la lista en [el verificador](comprobar-access.mjs) antes de repetirla. `_headers` configura la respuesta de Pages y queda fuera de las peticiones. Se consulta tanto `/` como `/index.html`. Una redirección confirma que se pide acceso en esa ruta. Por sí sola no demuestra que el archivo exista detrás de Access, que se aplique la política de cabeceras o que un correo concreto pueda entrar.
+
+El 3 de diciembre de 2026 se subió el ejemplo del pueblo del [commit aprobado](https://github.com/guille-hash/entenderse/commit/bfabf6a782c5a05cd8ade43a13d6e02ce2464e31) por [carga directa a una rama de vista previa](https://developers.cloudflare.com/pages/get-started/direct-upload/). Pages mostró un despliegue de tipo *Preview* y ninguno de producción. Las 30 peticiones sin sesión a las tres direcciones reales devolvieron la entrada de Access esperada. La confirmación desde el móvil de Guille queda en [el tablero](../coord/TABLERO-codex.md).
+
 El código de salida indica qué se llegó a comprobar.
 
 | Código | Resultado |
 | --- | --- |
 | 0 | Todas las rutas consultadas respondieron con la entrada de Access esperada. |
 | 1 | Quedó alguna ruta sin verificar. La salida identifica cuál. |
-| 2 | Hay que corregir los argumentos antes de consultar las direcciones. |
+| 2 | Hay que revisar los argumentos o los archivos locales antes de consultar las direcciones. |
 
 Las pruebas ejecutan la orden de Node con respuestas simuladas para los tres resultados, incluido un icono abierto entre nueve rutas. También se comprueba que detecta una imagen del enlace accesible con la portada protegida. Se comprobó el arranque en Windows con Node 24.0.0 y 24.1.0. En cada CI se prueba qué sucede cuando Node omite `import.meta.main`, como en esas dos versiones. Un enlace de directorio temporal permite comprobar que la ruta de entrada y la del módulo identifican el mismo archivo aunque una de ellas pase por el enlace. [Pruebas de arranque y de proceso](comprobar-access.test.mjs)
 
