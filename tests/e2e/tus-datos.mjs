@@ -172,6 +172,15 @@ async function probarFormatoDesconocido(p, tamano, tema) {
   await expect(aviso).toBeFocused();
   await expect(copiar(p)).toHaveCount(0);
   await expect(p.locator('#clave-nueva')).toBeHidden();
+  // Un aviso que se añada al formulario fuera de la descarga sigue a la vista.
+  const ayuda = await p.locator('#descargar-copia').evaluateHandle(formulario => {
+    const nota = document.createElement('p');
+    nota.textContent = 'Ayuda de prueba';
+    formulario.append(nota);
+    return nota;
+  });
+  assert.ok(await ayuda.evaluate(n => n.getBoundingClientRect().height > 0));
+  await ayuda.evaluate(n => n.remove());
   await comprobarReflujo(p);
   if (process.argv.includes('--capturas-formato')) {
     await p.screenshot({path: join(carpeta, '..', 'X-226', `despues-${tamano}-${tema}.jpg`),

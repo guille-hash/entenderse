@@ -1,5 +1,5 @@
 import type { Caso, Respuesta } from './contrato';
-import { casoEnSituacion, respuestaDelCaso, type Paso, type SesionCasos } from './datos';
+import { casoEnSituacion, respuestaAntigua, respuestaDelCaso, type Paso, type SesionCasos } from './datos';
 import { editorial, escapar, rotulo, rotulosHtml, type Idioma } from './idiomas';
 
 const limiteTexto = 1000;
@@ -42,6 +42,7 @@ function otraPerspectiva(base: Caso, actual: Caso, sesion: SesionCasos, idioma: 
 
 export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos, edicion?: Borrador): string {
   const { numero, total } = paso;
+  const revision = paso.ruta.startsWith('revisar-');
   const caso = casoEnSituacion(paso.caso, sesion.registro.situaciones);
   const borrador = edicion ?? desdeRespuesta(respuestaDelCaso(caso, sesion.registro));
   const marcado = (id: string) => borrador.eleccion === id ? ' checked' : '';
@@ -54,7 +55,7 @@ export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos, edicion
   const parecidas = ordenadas.map(opcion =>
     `<label><input type="checkbox" name="parecida" value="${escapar(opcion.id)}"${borrador.parecidas.includes(opcion.id) ? ' checked' : ''}>
     <span data-lectura="parecida-${opcion.id}">${escapar(opcion.texto)}</span></label>`);
-  const progreso = Array.from({ length: total }, (_, i) => `<i${i < numero ? ' class="activo"' : ''}></i>`).join('');
+  const progreso = revision ? '' : Array.from({ length: total }, (_, i) => `<i${i < numero ? ' class="activo"' : ''}></i>`).join('');
   return `<main id="contenido" class="caso-app" lang="es"><div class="columna-caso">
     <div class="pregunta-caso">
       <div class="metadatos" id="paso">${t('paso', { actual: numero, total })}<div class="progreso" aria-hidden="true">${progreso}</div></div>
@@ -62,6 +63,7 @@ export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos, edicion
       <h1 id="titulo" tabindex="-1" aria-describedby="paso escena"><span data-lectura="pregunta">${escapar(caso.pregunta)}</span></h1>
     </div>
     <form id="responder"><p id="aviso-cambio" class="aviso-almacen" tabindex="-1" lang="${aviso.lang}" hidden>${escapar(aviso.texto)}</p>
+      <p id="aviso-version" class="aviso-almacen"${respuestaAntigua(caso, sesion.registro) ? '' : ' hidden'}>${editorial('eje.sustituir', idioma)}</p>
       <fieldset class="respuestas"><legend>${t('selecciona')}</legend><div class="opciones">${opciones.join('')}</div>
       <div class="alternativas">
         <label><input type="radio" value="libre" name="eleccion" aria-controls="detalle-libre"${marcado('libre')}>${t('otraForma')}</label>
@@ -75,9 +77,9 @@ export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos, edicion
         <fieldset class="parecidas"><legend>${t('parecidas')}</legend>
           <p id="error-parecida" class="error-campo" hidden>${t('faltaParecida')}</p>${parecidas.join('')}</fieldset>
       </fieldset>
-      <div class="acciones"><button class="boton" type="submit">${t(paso.siguiente === 'mapa' ? 'verMiMapa' : 'continuar')}</button>
+      <div class="acciones"><button class="boton" type="submit">${revision ? editorial('eje.confirmar', idioma) : t(paso.siguiente === 'mapa' ? 'verMiMapa' : 'continuar')}</button>
       <button class="enlace discreto" type="button" id="saltar">${editorial('boton.saltar', idioma)}</button>
-      ${paso.anterior ? `<a class="enlace anterior" href="#${paso.anterior}">${t('regresar')}</a>` : ''}</div>
+      ${paso.anterior ? `<a class="enlace anterior" href="#${paso.anterior}">${revision ? editorial('eje.cancelar', idioma) : t('regresar')}</a>` : ''}</div>
       <div id="fallo-guardado" hidden><p role="alert"></p><button class="enlace discreto" type="button" id="usar-temporal">${t('seguirTemporal')}</button></div>
     </form>${caso.procedencia.codificacion === 'ia' && caso.procedencia.validacion.estado === 'pendiente'
       ? `<p class="origen" data-procedencia="ia">${t('procedencia')}</p>` : ''}${otraPerspectiva(paso.caso, caso, sesion, idioma)}

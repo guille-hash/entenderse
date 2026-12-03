@@ -118,6 +118,10 @@ export async function probarRecorridoSinIA(navegador, origen, tamano, tema, capt
     assert.equal(sesion.registro.respuestas[1].texto, palabras);
     assert.deepEqual(sesion.registro.situaciones, ['turnos-noche']);
     assert.equal(sesion.registro.importancias.B01, 2);
+    await enlace('Leer el informe');
+    await expect(p.locator('h1')).toHaveText('Tu informe de criterio');
+    await expect(p.locator('.frase')).toContainText('Servicios');
+    await expect(p.locator('[data-autoria="plantilla"] ol li')).toHaveCount(3);
     await enlace('Comparar mis respuestas');
     await expect(p.locator('.propuesta')).toHaveCount(4);
     await expect(p.locator('.propuesta .marca-punto')).toHaveCount(3);

@@ -12,6 +12,32 @@ La portada ofrece dos casos de la biblioteca o los nueve comparables del pueblo 
 
 El mapa también da acceso a la [comparación a ciegas](#comparar-las-respuestas-del-pueblo).
 
+### Consultar los casos de cada eje
+
+En **Tu mapa**, pulsa **Ver casos** bajo Jardines y **Abrir el caso** en la pregunta sobre qué árboles plantar. Así llegas al noveno caso sin pasar por los ocho anteriores. **Guardar y volver** actualiza la respuesta y abre el eje. **Volver sin guardar** descarta lo que acabas de editar. **Saltar** guarda el salto. Si hay una respuesta de una versión antigua, la tarjeta avisa antes de sustituirla.
+
+El detalle usa el punto, el margen y los recuentos del mapa. Recupera de cada respuesta libre solo las opciones que la persona marcó. La escena se lee con el turno actual. En el ejemplo del festival, la opción del polideportivo también cuenta en Jardines con menos peso. Se muestra al final con un enlace a Sonido, su eje de origen. Los casos de Fiestas quedan fuera de los nueve del recorrido. El mapa de la persona ficticia es de solo lectura.
+
+Los enlaces identifican el eje o el número del caso. El orden del recorrido y el sorteo de opciones se conservan. Abrir un eje no guarda respuestas. El detalle se actualiza al confirmar o borrar en otra pestaña. El informe impreso y la tarjeta para compartir mantienen su contenido.
+
+[Mapa antes](../tests/e2e/capturas/X-227/antes-mapa-movil-claro.jpg) · [Mapa ahora](../tests/e2e/capturas/X-227/despues-mapa-movil-claro.jpg) · [Horarios en el móvil](../tests/e2e/capturas/X-227/despues-ejemplo-movil-oscuro.jpg) · [Jardines en escritorio](../tests/e2e/capturas/X-227/despues-personal-escritorio-claro.jpg) · [Revisar el noveno caso](../tests/e2e/capturas/X-227/despues-editar-movil-claro.jpg).
+
+Para repetir la prueba tras compilar, ejecuta `npm run test:e2e:app -- --capturas-eje`. Sin la opción de capturas se prueban las dos orientaciones de Jardines. [Datos ficticios](../data/ejemplo/casos.json) y [prueba de X-227](../tests/e2e/casos-eje.mjs). Los rótulos `eje.*` son propuestas para el catálogo de Claude.
+
+### Consultar el glosario sin interrumpir el recorrido
+
+En el mapa, toca **Posición** o **Margen de incertidumbre**. En la comparación, abre **¿Cuándo se muestra un porcentaje?** y en la ficha, **¿Qué significa «pendiente de validación»?**. La explicación aparece en primer lugar. Puedes abrir otras a la vez. Con **Cerrar** o Escape vuelves al enlace desde el que preguntaste. El pie del recorrido da acceso a las 16 palabras, también mientras escribes una respuesta.
+
+La dirección `#glosario` abre la página completa. Al copiar un enlace como `#glosario-margen`, la dirección solo identifica el término. Las [definiciones de Claude](../content/textos/glosario.json) se incluyen en la compilación y se pueden consultar sin conexión una vez cargada la web. Los [rótulos propuestos](textos-recorrido.ts) ceden el paso a los del catálogo editorial. El glosario está pendiente de revisión humana.
+
+| Pantalla | Móvil | Escritorio |
+| --- | --- | --- |
+| Leyenda del mapa | [Antes](../tests/e2e/capturas/X-306/antes-leyenda-movil-claro.jpg) · [Ahora](../tests/e2e/capturas/X-306/despues-leyenda-movil-claro.jpg) | [Antes](../tests/e2e/capturas/X-306/antes-leyenda-escritorio-oscuro.jpg) · [Ahora](../tests/e2e/capturas/X-306/despues-leyenda-escritorio-oscuro.jpg) |
+| Consulta | [Margen](../tests/e2e/capturas/X-306/despues-margen-movil-claro.jpg) | [Cobertura](../tests/e2e/capturas/X-306/despues-cobertura-escritorio-oscuro.jpg) |
+| Página completa | [Oscuro](../tests/e2e/capturas/X-306/despues-glosario-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-306/despues-glosario-escritorio-claro.jpg) |
+
+Después de compilar, `npm run test:e2e:app -- --capturas-glosario` repite la [prueba del glosario](../tests/e2e/glosario.mjs) y guarda las vistas actuales. Comprueba el catálogo completo, el acceso con teclado y tacto, el contraste, la lectura a 320 px con letra doble, la ausencia de peticiones durante la consulta y la conservación del borrador, el sorteo y las siglas que se han revelado.
+
 ### Elegir recorrido y leer un mapa sin posiciones
 
 Los tiempos de la portada son estimaciones para responder a los casos del pueblo. Se calculan al contar las palabras de escenas, preguntas, opciones, razones y costes. Se redondean a 2 y 8 minutos a partir de unas 213 y 828 palabras, a razón de 150 palabras por minuto y 15 segundos para decidir en cada caso. La estimación excluye la lectura del resultado y está pendiente de contraste con personas. Al retomar se indica cuántos casos se han visto. El recorrido largo incluye los de la biblioteca y la plaza. Si ya se vieron el primero, el segundo, el cuarto y el quinto, se pasa del tercero al sexto. Si se llega al final con algún hueco anterior, se vuelve al primero. Al revisar una respuesta guardada se avanza de caso en caso.
@@ -380,3 +406,15 @@ Al ajustar la imagen a 320 px de ancho, la fecha pasa de 8 a 16 px y la posició
 El 0 % y el 100 % comparten una fila debajo de los dos nombres. En la tarjeta web cada nombre queda asociado a su cifra como término y definición. En el PNG a 320 px, «Prado silvestre» y «Jardín cuidado» empiezan a la altura de 413 px y las dos cifras a 433 px, en las dos orientaciones del eje. [Antes en móvil](../tests/e2e/capturas/X-310/antes-movil-claro.png) · [Ahora en claro](../tests/e2e/capturas/X-310/despues-movil-claro.png) · [Ahora en oscuro](../tests/e2e/capturas/X-310/despues-movil-oscuro.png)
 
 Playwright compara las palabras de la descarga con las de la tarjeta y comprueba la altura y el tamaño de las cifras en ambas columnas. La copia de prueba incluye nombres de varias líneas en cada lado, un catálogo parcial y una palabra más ancha que la imagen. Tras compilar, `npm run test:e2e:app -- --capturas-lectura-png` guarda la descarga original y su lectura a 320 px en los dos temas. [Ocho capturas](../tests/e2e/capturas/X-310/)
+
+## Leer e imprimir el informe del pueblo
+
+En el mapa, pulsa «Leer el informe». La pantalla muestra una frase, las posiciones firmes con ejemplos de respuestas, los temas en los que marcaste dudas y tres preguntas. Desde ahí puedes pasar a la comparación. También conservamos el acceso directo a la comparación desde el mapa. El informe del ejemplo resuelto usa el registro ficticio. Las rutas son `#informe` e `#informe-ejemplo`.
+
+X-301 usa `redactarInforme`, las plantillas de C-206 y los textos de C-208. Las secciones personales se leen en castellano si la traducción de sus plantillas está incompleta. No se ofrece IA ni se inicia ningún envío. Un cambio confirmado en otra pestaña actualiza el informe. Si todas las respuestas son dudas, se presentan los temas abiertos. Si aún no hay posición ni dudas, se ofrece continuar el recorrido.
+
+«Imprimir o guardar en PDF» abre el diálogo del navegador. Añade el mapa con los márgenes, la comparación con las letras del sorteo, el criterio propio y los puentes que haya. El anexo se construye sin acceso al estado del revelado. **El informe puede incluir palabras propias.** La web no cifra el PDF ni puede borrarlo una vez guardado. La copia con contraseña se descarga por separado en «Tus datos». El número de página y el pie dependen de que el navegador admita los márgenes de página CSS.
+
+Tras `npm run app:build`, ejecuta `npm run test:e2e:app -- --capturas-informe`. El ejemplo de Chromium incluye etiquetas de estructura y cuatro páginas A4. La prueba comprueba que los nombres siguen ocultos al imprimir aunque antes se hayan revelado, que el texto propio se lee literalmente y que no se cita al cambiar la versión de su caso.
+
+[Ejemplo imprimible](../tests/e2e/capturas/X-301/ejemplo.pdf) · [Informe en el móvil](../tests/e2e/capturas/X-301/despues-personal-movil-claro.jpg) · [Todas las capturas](../tests/e2e/capturas/X-301/)

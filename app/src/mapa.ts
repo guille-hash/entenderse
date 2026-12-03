@@ -1,5 +1,6 @@
 import { planoContinuo, tiraContinua } from '../../design/sistema/componentes.mjs';
 import type { Eje, PosicionPersona, Registro, Resultado } from './contrato';
+import { enlaceGlosario } from './glosario';
 import { casos, ejes, ejesResumenEjemplo, hayRespuestasAntiguas, invertido, pendientesPueblo, perfil, plaza, pueblo, respuestaDelCaso } from './datos';
 import { editorial, escapar, marcado, recuento, rotulo, rotulosHtml, type Idioma, type TextoLocalizado } from './idiomas';
 
@@ -35,7 +36,7 @@ function margen(banda: Lectura['banda'], lang: Idioma): TextoLocalizado {
   return banda ? porcentajes(lang, ...banda) : rotulo('sinMargen', lang);
 }
 
-function tarjetaEje(eje: Lectura, idioma: Idioma): string {
+export function graficoEje(eje: Lectura, idioma: Idioma, visible = false): string {
   const t = rotulosHtml(idioma);
   const posicion = rotulo('posicion', idioma);
   const incertidumbre = rotulo('margen', idioma);
@@ -43,11 +44,26 @@ function tarjetaEje(eje: Lectura, idioma: Idioma): string {
   const polo = (nombre: string, extremo: number) => eje.punto === null ? `<span>${escapar(nombre)}</span>`
     : marcado(escala, { polo: { texto: nombre, lang: 'es' }, porcentaje: porcentajes(escala.lang, extremo) });
   const aviso = eje.punto === null ? t('insuficiente') : !eje.banda ? t('sinMargen') : '';
-  const lectura = eje.punto === null ? '' : `<span class="solo-lector">${marcado(posicion)} ${marcado(porcentajes(posicion.lang, eje.punto))}. ${marcado(incertidumbre)} ${marcado(margen(eje.banda, incertidumbre.lang))}.</span>`;
-  return `<li class="eje" data-eje="${eje.id}" data-lectura="tira-${eje.id}"><div class="eje-cab">
-    <h3>${escapar(eje.nombre)}</h3><span>${eje.recuento}</span></div>
-    ${tiraContinua(eje.id, eje.punto, eje.banda)}<div class="polos">${polo(eje.primero, 0)}${polo(eje.segundo, 1)}</div>
-    ${lectura}${aviso ? `<p class="sin-datos">${aviso}</p>` : ''}<p class="uso-eje">${eje.uso}</p></li>`;
+  let lectura = '';
+  if (eje.punto !== null) {
+    const punto = marcado(porcentajes(posicion.lang, eje.punto));
+    const banda = marcado(margen(eje.banda, incertidumbre.lang));
+    lectura = visible
+      ? `<dl class="valores-eje"><div><dt>${marcado(posicion)}</dt><dd>${punto}</dd></div>
+        <div><dt>${marcado(incertidumbre)}</dt><dd>${banda}</dd></div></dl>`
+      : `<span class="solo-lector">${marcado(posicion)} ${punto}. <span class="intervalo-eje">${marcado(incertidumbre)} ${banda}.</span></span>`;
+  }
+  return `${tiraContinua(eje.id, eje.punto, eje.banda)}<div class="polos">${polo(eje.primero, 0)}${polo(eje.segundo, 1)}</div>
+    ${lectura}${aviso && !(visible && lectura) ? `<p class="sin-datos">${aviso}</p>` : ''}`;
+}
+
+export function tarjetaEje(eje: Lectura, idioma: Idioma, destino?: string): string {
+  const accion = destino ? `<a class="enlace" id="ver-${destino}" href="#${destino}"
+    aria-labelledby="ver-${destino} nombre-${eje.id}">${editorial('eje.casos', idioma)}</a>` : '';
+  return `<li class="eje" data-eje="${eje.id}"><div data-lectura="tira-${eje.id}"><div class="eje-cab">
+    <h3 id="nombre-${eje.id}">${escapar(eje.nombre)}</h3><span>${eje.recuento}</span></div>
+    ${graficoEje(eje, idioma)}</div>
+    <div class="pie-eje"><p class="uso-eje">${eje.uso}</p>${accion}</div></li>`;
 }
 
 function filaTabla(eje: Lectura, idioma: Idioma): string {
@@ -131,15 +147,16 @@ export function mapa(registro: Registro, ejemplo: boolean, idioma: Idioma): stri
         ${ejemplo ? '' : `<a class="enlace" data-lectura="seguir-mapa" href="#${(pendiente ?? pueblo[0]!).ruta}">
           ${t(pendiente ? 'continuarPueblo' : 'revisarPueblo')}</a>`}</div></div>
     <div class="perfil"><h2>${t('ejes')}</h2><div class="leyenda" data-lectura="leyenda"${conPosicion ? '' : ' hidden'}>
-      <span><i class="clave-punto" aria-hidden="true"></i>${t('posicion')}</span>
-      <span><i class="clave-banda" aria-hidden="true"></i>${t('margen')}</span></div></div>
-    <ul class="ejes">${lecturas.map(eje => tarjetaEje(eje, idioma)).join('')}</ul>
+      ${enlaceGlosario('<i class="clave-punto" aria-hidden="true"></i>' + t('posicion'), 'posicion')}
+      ${enlaceGlosario('<i class="clave-banda" aria-hidden="true"></i>' + t('margen'), 'margen')}</div></div>
+    <ul class="ejes">${lecturas.map(eje => tarjetaEje(eje, idioma, (ejemplo ? 'ejemplo-' : 'mapa-') + eje.id)).join('')}</ul>
     <details class="lectura"><summary>${t('tabla')}</summary><p>${marcado(escala, { minimo: porcentajes(escala.lang, 0), maximo: porcentajes(escala.lang, 1) })}</p>
       <table role="table"><caption class="solo-lector">${t('ejes')}</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">${t('eje')}</th>
       <th scope="col" role="columnheader">${t('posicion')}</th><th scope="col" role="columnheader">${t('margenTabla')}</th></tr></thead>
       <tbody role="rowgroup">${lecturas.map(eje => filaTabla(eje, idioma)).join('')}</tbody></table></details>
     ${horizontal && vertical ? resumen(horizontal, vertical, registro, ejemplo, idioma) : ''}
-    <div class="acciones"><a class="boton" href="#${ejemplo ? 'comparacion-ejemplo' : 'comparacion'}">${t(ejemplo ? 'verComparacionEjemplo' : 'verComparacion')}</a>
+    <div class="acciones"><a class="boton" href="#${ejemplo ? 'informe-ejemplo' : 'informe'}">${editorial('informe.leer', idioma)}</a>
+      <a class="enlace" href="#${ejemplo ? 'comparacion-ejemplo' : 'comparacion'}">${t(ejemplo ? 'verComparacionEjemplo' : 'verComparacion')}</a>
       <a class="enlace" href="#inicio">${t('volverPortada')}</a>
       <a class="enlace" href="#${ejemplo ? 'tarjeta-ejemplo' : 'tarjeta'}">${t('verTarjeta')}</a>
       ${ejemplo ? '' : `<a class="enlace" href="#importancia">${editorial('importancia.titulo', idioma)}</a>

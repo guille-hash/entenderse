@@ -1,0 +1,77 @@
+.informe > .limite { max-width: 60rem; }
+.informe h1 { max-width: 19ch; }
+.informe .entradilla { max-width: 60ch; }
+.informe h2 { font-size: var(--tipo-subtitulo); line-height: 1.12; letter-spacing: -.03em; }
+.informe .solo-papel { display: none; }
+.frase { margin-block: var(--espacio-6); padding-block: var(--espacio-5); border-block: 2px solid currentColor; }
+.frase h2 { font: var(--tipo-nota)/1.4 var(--mono); letter-spacing: 0; color: var(--tinta-secundaria); }
+.frase p { max-width: 45ch; margin-top: var(--espacio-3); font-size: clamp(1.4rem, 2.6vw, 2.25rem);
+  font-weight: var(--peso-accion); line-height: 1.22; letter-spacing: -.02em; text-wrap: pretty; }
+.pasaje { display: grid; gap: var(--espacio-4); text-wrap: pretty; }
+.pasaje + .pasaje, .metodo-informe, .imprimir { border-block-start: 1px solid var(--trazo);
+  padding-block-start: var(--espacio-5); margin-block-start: var(--espacio-5); }
+.pasaje h2 + p, .pasaje p + p, .pasaje li + li { margin-block-start: var(--espacio-3); }
+.pasaje h2 + p, .metodo-informe p, .imprimir p { font-size: 1rem; color: var(--tinta-secundaria); }
+.pasaje .afirmacion { font-weight: var(--peso-accion); }
+.pasaje p + .afirmacion { margin-block-start: var(--espacio-5); }
+.cita-personal { border-inline-start: 2px solid var(--trazo); padding-inline-start: var(--espacio-3); }
+.pasaje ol { margin: 0; padding-inline-start: 1.6em; }
+.pasaje li::marker { font-family: var(--mono); font-size: .86em; }
+.imprimir { display: flex; flex-wrap: wrap; gap: var(--espacio-4); align-items: center; justify-content: space-between; }
+.imprimir p { max-width: 50ch; }
+@container (min-width: 45rem) {
+  .pasaje { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--espacio-7); }
+}
+
+@page informe {
+  margin: 14mm 16mm 17mm;
+  @bottom-left { content: var(--pie-informe); color: #333; font: 10pt sans-serif; }
+  @bottom-right { content: counter(page) " / " counter(pages); color: #333; font: 10pt sans-serif; }
+}
+@media print {
+  body:has(.informe) { background: white; color-scheme: light; }
+  body:has(.informe) .salto, #aplicacion:has(.informe) > :not(main),
+  .informe :is(.acciones, .imprimir) { display: none; }
+  #aplicacion:has(.informe) { display: block; container-type: normal; min-height: 0; page: informe; }
+  #aplicacion .informe {
+    --papel: white; --tinta: #181818; --tinta-secundaria: #353535; --trazo: #555; --divisor: #999;
+    --tipo-dato: 10pt; --tipo-nota: 10.5pt;
+    padding: 0; border: 0; font-size: 12pt; line-height: 1.3;
+  }
+  .informe > .limite { width: 100%; max-width: none; }
+  .informe .solo-papel { display: block; }
+  .informe .firma-informe { padding-bottom: 2mm; border-bottom: 1px solid; margin-bottom: 5mm; font-size: 10.5pt; }
+  .informe :is(h1,h2,h3,.afirmacion) { break-after: avoid; outline: 0; }
+  .informe h1 { max-inline-size: none; font-size: 25pt; }
+  .informe h2 { font-size: 16pt; }
+  .informe h3 { font-size: 14pt; }
+  .informe .entradilla { margin-top: 3mm; font-size: 12pt; max-width: none; }
+  .informe :is(p,li) { orphans: 3; widows: 3; }
+  .frase { margin-block: 6mm; padding-block: 4mm; break-inside: avoid; }
+  .frase h2 { font-size: 11pt; }
+  .frase p { font-size: 16pt; max-width: none; margin-top: 2mm; }
+  .pasaje { display: block; }
+  .pasaje > div:first-child { break-after: avoid; }
+  .pasaje h2 + p, .metodo-informe p { font-size: 11pt; }
+  .pasaje + .pasaje, .metodo-informe { padding-top: 4mm; margin-top: 5mm; }
+  .pasaje h2 + p, .pasaje p + p, .pasaje li + li { margin-block-start: 2mm; }
+  .pasaje > :last-child { margin-top: 3mm; }
+  .informe .mapa-impreso, .informe .anexo { break-before: page; }
+  .informe .ejes, .informe .propuestas { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4mm 7mm; }
+  .informe .eje { break-inside: avoid; padding-block: 4mm; }
+  .informe .eje .solo-lector { position: static; clip-path: none; display: block; overflow: visible;
+    white-space: normal; width: auto; height: auto; margin-top: 2mm; }
+  .informe .intervalo-eje { display: block; }
+  .informe .intervalo-eje > :last-child { display: inline-block; max-width: 100%; }
+  .informe .tira-continua * { animation: none; }
+  .informe .anexo { font-size: 11pt; }
+  .informe .anexo p, .informe .apartado-comparacion li + li { margin-top: 2mm; }
+  .informe .propuestas { margin-top: 3mm; grid-auto-rows: auto; }
+  .informe .propuesta { display: block; break-inside: avoid; padding: 3mm; border-radius: 0; }
+  .informe .propuesta li { padding-block: .7mm; }
+  .informe .apartado-comparacion { display: block; padding-block: 4mm; }
+  .informe .propuestas + .firma-informe { break-before: page; }
+  .informe .firma-informe + .apartado-comparacion { padding-top: 0; border-top: 0; }
+  .informe .apartado-comparacion ul { margin-top: 2mm; }
+  .informe .metodo-impreso { padding-block-start: 4mm; break-inside: avoid; }
+}

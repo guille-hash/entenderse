@@ -1,0 +1,45 @@
+.enlaces-pie { display: flex; flex-wrap: wrap; gap: 0 var(--espacio-5); overflow-wrap: anywhere; }
+.consultar { gap: var(--espacio-2); max-width: 100%; }
+.consultar i { flex: none; }
+.consultar > span { min-width: 0; }
+.leyenda { row-gap: 0; }
+.comparacion .consultar, .dossier .consultar { font-size: 1rem; margin-block: var(--espacio-2); }
+.glosario { overflow-wrap: anywhere; }
+main.glosario .definiciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--espacio-6); margin-block: var(--espacio-6); }
+.definiciones h2 { font: 1rem/1.4 var(--mono); color: var(--tinta-secundaria);
+  border-bottom: 2px solid var(--trazo); padding-bottom: var(--espacio-3); }
+.definiciones details { border-bottom: 1px solid var(--divisor); }
+.definiciones summary { display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-3);
+  padding-block: .85rem; min-height: var(--area-tactil); cursor: pointer;
+  font-weight: var(--peso-accion); text-decoration: none; }
+.definiciones details[open] summary { font-size: 1.25rem; line-height: 1.25; }
+.definiciones summary::-webkit-details-marker { display: none; }
+.definiciones summary:hover span { text-decoration: underline; text-underline-offset: .22em; }
+.definiciones summary i { position: relative; flex: none; width: .9em; height: .9em; }
+.definiciones summary i::before, .definiciones details:not([open]) i::after { content: ""; position: absolute;
+  top: calc(50% - 1px); left: 0; right: 0; border-top: 2px solid; }
+.definiciones i::after { transform: rotate(90deg); }
+.definiciones p { max-width: 54ch; border-inline-start: 2px solid var(--trazo);
+  padding-inline-start: var(--espacio-3); margin-bottom: var(--espacio-5); }
+
+dialog.glosario { --lado: clamp(16px, 4vw, 2rem); width: min(34rem, 94vw); margin: auto; padding: 0;
+  max-height: 88vh; max-height: 88dvh; border: 1px solid var(--trazo); border-radius: var(--radio-opcion);
+  color: var(--tinta); background: var(--papel); overscroll-behavior: contain; }
+dialog.glosario::backdrop { background: rgb(0 0 0 / .6); }
+@media screen { html:has(dialog.glosario[open]) { overflow: hidden; } }
+dialog.glosario[open] { display: flex; flex-direction: column; }
+.barra-guia { display: flex; flex-wrap: wrap; flex: none; align-items: center; justify-content: space-between;
+  gap: 0 var(--espacio-3); padding: var(--espacio-3) var(--lado); background: var(--superficie); }
+.barra-guia strong { font-size: 1.45rem; letter-spacing: -.03em; }
+.barra-guia button { font-size: 1rem; text-underline-offset: .23em; }
+dialog .definiciones { overflow: auto; padding: var(--espacio-5) var(--lado); scroll-padding-block: 8px; }
+dialog .definiciones section + section { margin-top: var(--espacio-6); }
+@media (max-height: 30rem) {
+  dialog.glosario[open] { display: block; }
+  dialog .definiciones { overflow: visible; }
+}
+@media print {
+  dialog.glosario[open], :is(.comparacion, .dossier, .pie) .consultar { display: none; }
+  .leyenda .consultar { text-decoration: none; }
+}
