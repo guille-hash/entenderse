@@ -46,7 +46,8 @@ export async function generarPortadaSocial(navegador, origen) {
     await pagina.evaluate(async () => {
       const entrada = document.querySelector('.entrada');
       entrada.prepend(document.querySelector('.marca'));
-      document.querySelector('.apertura .acciones').remove();
+      entrada.querySelector('.entradilla').textContent = document.querySelector('meta[name="description"]').content;
+      entrada.querySelectorAll('.dato-local, .recorridos, .acciones, .guia-inicio').forEach(n => n.remove());
       document.body.replaceChildren(document.querySelector('main'));
       Object.assign(document.querySelector('main').style, {height: '630px', paddingBlock: '0'});
       Object.assign(entrada.querySelector('h1').style, {marginTop: '1.5rem'});

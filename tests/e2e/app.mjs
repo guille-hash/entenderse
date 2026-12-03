@@ -15,12 +15,16 @@ import { probarBorradoConBorrador, probarBorradoDelNavegador, probarSaltarTrasBo
 import { probarEntradaAlAncla, probarFocoInicial, probarRecargaDelAncla, probarSaltoAntesDelModulo } from './foco-inicial.mjs';
 import { capturarApariencia, capturarAvisos, comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
+import { probarReflujoIntermedio } from './reflujo.mjs';
 import { probarImportancia, probarPesosEntrePestanas } from './importancia.mjs';
+import { probarConexionTemporal, probarLlegada } from './llegada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
+import { comprobarVigilancia, probarRecorridoSinIA } from './recorrido.mjs';
 import { capturarAvisoRegistro, probarFechasRegistro, probarRegistroAnterior } from './registro.mjs';
 import { probarSituacionGuardada } from './situacion.mjs';
 import { probarSelectorTurno, probarTurnosEntrePestanas, probarTurnoDuranteNavegacion } from './elegir-turno.mjs';
+import { probarArchivosInvalidos, probarBorradoEntrePestanas, probarCopias, probarCopiaTemporal } from './tus-datos.mjs';
 import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarSaltoSinSubmitter, probarVersionYOrden } from './tarjeta.mjs';
 
 const capturar = process.argv.includes('--capturas');
@@ -271,8 +275,11 @@ try {
   for (const tamano of ['movil','escritorio']) {
     for (const tema of ['claro','oscuro']) {
       await recorrido(navegador, origen, tamano, tema);
+      await probarLlegada(navegador, origen, tamano, tema, process.argv.includes('--capturas-llegada'));
+      await probarRecorridoSinIA(navegador, origen, tamano, tema, process.argv.includes('--capturas-recorrido'));
       await probarComparacion(navegador, origen, tamano, tema, process.argv.includes('--capturas-comparacion'));
       await probarImportancia(navegador, origen, tamano, tema, process.argv.includes('--capturas-importancia'));
+      await probarCopias(navegador, origen, tamano, tema, process.argv.includes('--capturas-datos'));
       const capturarPostal = process.argv.includes('--capturas-postal');
       await probarFichaYPostal(navegador, origen, tamano, tema, capturarPostal, process.argv.includes('--capturas-lectura-png'));
       if (capturarPostal) await capturarEntrada(navegador, origen, tamano, tema, 'despues');
@@ -300,6 +307,8 @@ try {
     }
   }
   await entradasDirectas(navegador, origen);
+  await comprobarVigilancia(navegador, origen);
+  await probarConexionTemporal(navegador, origen);
   await probarIntercambio(navegador, origen);
   await probarPrivacidadPostal(navegador, origen);
   await probarEntradaAlAncla(navegador, origen);
@@ -314,6 +323,9 @@ try {
   await probarDosPestanas(navegador, origen);
   await probarTurnosEntrePestanas(navegador, origen);
   await probarPesosEntrePestanas(navegador, origen);
+  await probarArchivosInvalidos(navegador, origen);
+  await probarBorradoEntrePestanas(navegador, origen);
+  await probarCopiaTemporal(navegador, origen);
   await probarTurnoDuranteNavegacion(navegador, origen);
   await probarMapaEntrePestanas(navegador, origen);
   await probarVueltaSinCanal(navegador, origen);
@@ -323,6 +335,7 @@ try {
   await probarRegistroAnterior(navegador, origen);
   if (process.argv.includes('--capturas-registro')) await capturarAvisoRegistro(navegador, origen);
   await probarLecturaAmpliada(navegador, origen);
+  await probarReflujoIntermedio(navegador, origen, process.argv.includes('--capturas-reflujo') ? 'despues' : undefined);
   if (process.argv.includes('--capturas-lectura')) await capturarLecturaAmpliada(navegador, origen);
   if (process.argv.includes('--capturas-pestanas')) await capturarMapaEntrePestanas(navegador, origen);
   assert.deepEqual(problemas, []);

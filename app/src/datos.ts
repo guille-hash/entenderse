@@ -94,6 +94,8 @@ export function muestra(registro: Registro): Registro {
 export interface SesionCasos {
   registro: Registro;
   orden: Record<string, string[]>;
+  // Distingue las pestañas anteriores a una sustitución. No se exporta.
+  reinicio?: string;
 }
 export type Guardar = (aplicar: (previa: SesionCasos) => SesionCasos, soloPestana: boolean) => Promise<SesionCasos>;
 
@@ -138,7 +140,7 @@ export function prepararSesion(anterior?: SesionCasos): SesionCasos {
   if (anterior && registro === anterior.registro && ciegas === registro.ciegas
     && Object.keys(fijas).length === Object.keys(registro.orientaciones ?? {}).length
     && pasos.every(({ caso }) => orden[caso.id] === anterior.orden?.[caso.id])) return anterior;
-  return { registro: { ...registro, orientaciones: fijas, ciegas }, orden };
+  return { ...anterior, registro: { ...registro, orientaciones: fijas, ciegas }, orden };
 }
 
 export function respuestaDelCaso(caso: Caso, registro: Registro) {
@@ -147,6 +149,15 @@ export function respuestaDelCaso(caso: Caso, registro: Registro) {
 
 export function pendientesBiblioteca(registro: Registro) {
   return biblioteca.filter(({ caso }) => !respuestaDelCaso(caso, registro));
+}
+
+// El recorrido largo reutiliza los casos de la biblioteca y la plaza, incluidos los saltos.
+export function pendientesPueblo(registro: Registro) {
+  return pueblo.filter(({ caso }) => !respuestaDelCaso(caso, registro));
+}
+
+export function hayRespuestasAntiguas(registro: Registro) {
+  return respuestasVigentes(registro.respuestas, porId).length < registro.respuestas.length;
 }
 
 export function turnosGuardados(registro: Registro): string[] {

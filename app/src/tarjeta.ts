@@ -56,9 +56,11 @@ export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos, edicion
     <span data-lectura="parecida-${opcion.id}">${escapar(opcion.texto)}</span></label>`);
   const progreso = Array.from({ length: total }, (_, i) => `<i${i < numero ? ' class="activo"' : ''}></i>`).join('');
   return `<main id="contenido" class="caso-app" lang="es"><div class="columna-caso">
-    <div class="metadatos">${t('paso', { actual: numero, total })}<div class="progreso" aria-hidden="true">${progreso}</div></div>
-    <p class="escena" data-lectura="escena">${escapar(caso.escena)}</p>
-    <h1 id="titulo" tabindex="-1"><span data-lectura="pregunta">${escapar(caso.pregunta)}</span></h1>
+    <div class="pregunta-caso">
+      <div class="metadatos" id="paso">${t('paso', { actual: numero, total })}<div class="progreso" aria-hidden="true">${progreso}</div></div>
+      <p id="escena" class="escena" data-lectura="escena">${escapar(caso.escena)}</p>
+      <h1 id="titulo" tabindex="-1" aria-describedby="paso escena"><span data-lectura="pregunta">${escapar(caso.pregunta)}</span></h1>
+    </div>
     <form id="responder"><p id="aviso-cambio" class="aviso-almacen" tabindex="-1" lang="${aviso.lang}" hidden>${escapar(aviso.texto)}</p>
       <fieldset class="respuestas"><legend>${t('selecciona')}</legend><div class="opciones">${opciones.join('')}</div>
       <div class="alternativas">

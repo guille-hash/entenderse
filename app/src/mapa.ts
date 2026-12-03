@@ -1,6 +1,6 @@
 import { planoContinuo, tiraContinua } from '../../design/sistema/componentes.mjs';
 import type { Eje, PosicionPersona, Registro, Resultado } from './contrato';
-import { ejes, ejesResumenEjemplo, invertido, perfil, plaza, respuestaDelCaso } from './datos';
+import { casos, ejes, ejesResumenEjemplo, hayRespuestasAntiguas, invertido, pendientesPueblo, perfil, plaza, pueblo, respuestaDelCaso } from './datos';
 import { editorial, escapar, marcado, recuento, rotulo, rotulosHtml, type Idioma, type TextoLocalizado } from './idiomas';
 
 // Distancias desde el primer polo visible. La misma lectura alimenta la tira, la tabla y el plano.
@@ -102,17 +102,35 @@ export function lecturasDelMapa(resultado: Resultado, registro: Registro, idioma
   return ejes.ejes.map(eje => leerEje(eje, posiciones.get(eje.id)!, registro, idioma));
 }
 
+function estadoRespuestas(resultado: Resultado, registro: Registro, idioma: Idioma) {
+  // El motor distingue las dudas de las respuestas que permiten calcular una posición.
+  const avisos: string[] = [];
+  if (hayRespuestasAntiguas(registro)) avisos.push('vacio.version');
+  if (!registro.respuestas.length) avisos.push('vacio.sin-respuestas');
+  else if (resultado.sinComparacion === 'nada-claro') avisos.push('vacio.dudas');
+  else if (resultado.sinComparacion === 'sin-respuestas'
+    && casos.casos.some(caso => respuestaDelCaso(caso, registro)?.tipo === 'saltar')) avisos.push('vacio.saltos');
+  return avisos.map(id => editorial(id, idioma)).join(' ');
+}
+
 export function mapa(registro: Registro, ejemplo: boolean, idioma: Idioma): string {
   const t = rotulosHtml(idioma);
-  const lecturas = lecturasDelMapa(perfil(registro), registro, idioma);
+  const resultado = perfil(registro);
+  const lecturas = lecturasDelMapa(resultado, registro, idioma);
   const conPosicion = lecturas.filter(eje => eje.punto !== null).length;
   const introduccion = conPosicion ? t('introMapa', { conPosicion, total: lecturas.length }) : t('introVacio');
+  const estado = estadoRespuestas(resultado, registro, idioma);
+  const pendiente = pendientesPueblo(registro)[0];
   const escala = rotulo('explicaEscala', idioma);
   const [horizontal, vertical] = ejesResumenEjemplo.map(id => lecturas.find(eje => eje.id === id));
   return `<main id="contenido" class="atlas" lang="es"><div class="limite">
-    <div class="apertura-mapa"><h1 id="titulo" tabindex="-1">${t(ejemplo ? 'perfilEjemplo' : 'perfil')}</h1>
-      <p class="entradilla" data-lectura="introduccion">${introduccion}</p></div>
-    <div class="perfil"><h2>${t('ejes')}</h2><div class="leyenda">
+    <div class="apertura-mapa inicio-perfil"><h1 id="titulo" tabindex="-1">${t(ejemplo ? 'perfilEjemplo' : 'perfil')}</h1>
+      <div><div aria-live="polite" aria-atomic="true"><div data-lectura="introduccion">
+        ${estado ? `<p class="estado-mapa">${estado}</p>` : ''}
+        <p class="entradilla">${introduccion}</p></div></div>
+        ${ejemplo ? '' : `<a class="enlace" data-lectura="seguir-mapa" href="#${(pendiente ?? pueblo[0]!).ruta}">
+          ${t(pendiente ? 'continuarPueblo' : 'revisarPueblo')}</a>`}</div></div>
+    <div class="perfil"><h2>${t('ejes')}</h2><div class="leyenda" data-lectura="leyenda"${conPosicion ? '' : ' hidden'}>
       <span><i class="clave-punto" aria-hidden="true"></i>${t('posicion')}</span>
       <span><i class="clave-banda" aria-hidden="true"></i>${t('margen')}</span></div></div>
     <ul class="ejes">${lecturas.map(eje => tarjetaEje(eje, idioma)).join('')}</ul>
