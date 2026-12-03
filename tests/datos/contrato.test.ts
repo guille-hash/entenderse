@@ -285,16 +285,38 @@ describe('contrato de datos: reglas del producto', () => {
     expect(Registro.safeParse(ajena).success).toBe(false);
   });
 
+  it('la integridad rechaza dos hermanos idénticos con decisiones distintas y acepta un mismo ID en el mismo eje (CC-004)', () => {
+    const base = conjunto(EJEMPLO.map(validar));
+    const [k1, k2] = base.casos!.casos.filter((k) => k.ejeId === 'D01');
+    const mismaFirma = (c: NonNullable<typeof base.casos>) => {
+      const a = c.casos.find((k) => k.id === k1!.id)!, b = c.casos.find((k) => k.id === k2!.id)!;
+      b.pregunta = a.pregunta;
+      b.opciones = structuredClone(a.opciones).reverse();
+      return [a, b] as const;
+    };
+    const conflicto = structuredClone(base);
+    const [a, b] = mismaFirma(conflicto.casos!);
+    a.decisionId = 'D01-A';
+    b.decisionId = 'D01-B';
+    expect(comprobarIntegridad(conflicto).join(' | ')).toMatch(/marca otra decisión/);
+    const iguales = structuredClone(base);
+    for (const k of iguales.casos!.casos) if (k.ejeId === 'D01') k.decisionId = 'D01-UNA';
+    expect(comprobarIntegridad(iguales).join(' | ')).not.toMatch(/decisión/);
+  });
+
   it('la integridad detecta referencias rotas, hermanos cojos, exprés corta y escaños de más', () => {
     const base = conjunto(EJEMPLO.map(validar));
     const roto = structuredClone(base);
     roto.casos!.casos[0]!.ejeId = 'D09';
     roto.casos!.casos[1]!.hermanoId = 'CA-003';
+    roto.casos!.casos[2]!.decisionId = 'MISMA';
+    roto.casos!.casos.find((k) => k.ejeId !== roto.casos!.casos[2]!.ejeId && k.id !== 'CA-001')!.decisionId = 'MISMA';
     for (const k of roto.casos!.casos) if (k.ejeId === 'D04') k.expres = false;
     (roto.legislatura as ArchivoLegislatura).escanosTotales = 1;
     const problemas = comprobarIntegridad(roto).join('\n');
     expect(problemas).toMatch(/Caso CA-001: no existe el eje D09/);
     expect(problemas).toMatch(/no lo tiene como hermano/);
+    expect(problemas).toMatch(/la decisión MISMA es del eje/);
     expect(problemas).toMatch(/Versión exprés: el eje D04/);
     expect(problemas).toMatch(/escaños repartidos de 1/);
     const sinEjes = structuredClone(base);
