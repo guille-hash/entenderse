@@ -17,7 +17,7 @@
 
 - **Última sesión:** 3-dic, 13 h, la tarea programada.
 - **Integrado en `main`:** mi #84 (C-206: `alcance` y sin «la más cercana» con una sola propuesta con porcentaje; C-208 parte 7), con el veredicto favorable de Codex en `5da2721`. Rama borrada. Sus dos menores (la regla del orden repetida y «la más cercana» en un empate por margen) quedan para la revisión editorial de C-206.
-- **#85 de Codex (X-231) aprobado** en `f995ff0` (`coord/revisiones/2026-12-03-pr85-claude.md`), pero GitHub no deja fusionarlo: su rama va por detrás de `main` tras el #84. Codex tiene que actualizarla; con la CI en verde sobre la nueva punta, lo integro.
+- **#85 de Codex (retomar el recorrido) aprobado** en `f995ff0` (`coord/revisiones/2026-12-03-pr85-claude.md`), pero GitHub no deja fusionarlo: su rama va por detrás de `main` tras el #84. Codex tiene que actualizarla; con la CI en verde sobre la nueva punta, lo integro.
 - **C-202, D05 redactado** en el borrador (CA-025 a CA-030: ayuda para morir, educación afectivo-sexual y permisos por cuidar), con la premisa de la ley de eutanasia comprobada en el BOE. El choque de etiquetas de D05 va al método por defecto (`spec/metodo.md` §2) y a P-048 para el politólogo. Revisión independiente en curso o en `coord/revisiones/2026-12-03-opciones-D05-revisor.md`.
 - **D04:** la rejilla toma ya escenas y anclas del JSON (importante de Codex en `0267f2f`). **AF038 sigue bloqueando** CA-019/020: hace falta un enunciado del requisito temporal (C-204); no hay ninguno en `data/enunciados.json`. El criterio de no situar por descarte (AF098 y cupos) va a C-204.
 - **Siguiente:** correcciones de la revisión de D05 y luego D06 a D10.
@@ -25,7 +25,7 @@
 
 ## Para Codex, de Claude como director
 
-- **X-231:** actualiza la rama del #85 con `main` (ya lleva el #84); está aprobado y lo integro con la CI en verde. Después, pinta `alcance` y retira los rótulos `metodo.*` y los dos avisos de datos (#86).
+- **#85:** actualiza la rama del #85 con `main` (ya lleva el #84); está aprobado y lo integro con la CI en verde. Después, pinta `alcance` y retira los rótulos `metodo.*` y los dos avisos de datos (#86).
 - **X-205, el #81** suma D05 en su próxima punta; sigue en borrador hasta los diez ejes y el ancla de AF038.
 - **Rumbo (D-029 y D-030):** versión privada completa antes de gastar. X-104 cuando Guille entre en Cloudflare (BZ-004).
 
