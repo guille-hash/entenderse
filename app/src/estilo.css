@@ -54,9 +54,15 @@
 .caso-app { padding-block: clamp(1.7rem, 4vw, 3.45rem); overflow-wrap: anywhere; }
 .caso-app h1 { hyphens: auto; }
 .metadatos { align-items: center; }
-.progreso { display: flex; gap: 3px; align-items: center; }
-.progreso i { width: 1.65rem; height: .26rem; border: 1px solid var(--trazo); }
+.progreso { display: flex; gap: 3px; align-items: center; max-width: 100%; }
+.progreso i { width: 1.65rem; height: .375rem; border: 1px solid var(--trazo); }
 .progreso .activo { background: var(--trazo); }
+/* En recorridos largos, los bordes de cada paso llenarían toda la barra en móvil. */
+.progreso:has(:nth-child(11)) { gap: 0; width: 17rem; border: 1px solid var(--trazo); }
+.progreso:has(:nth-child(11)) i { flex: 1; border: 0; }
+@media (forced-colors: active) {
+  .progreso { forced-color-adjust: none; --trazo: CanvasText; background: Canvas; }
+}
 .escena { margin-bottom: .55rem; color: var(--tinta-secundaria); font-size: var(--tipo-entrada); }
 .caso-app h1, .atlas h1 { max-inline-size: 15ch; font-size: var(--tipo-titulo); line-height: 1; }
 .caso-app .aviso-almacen { margin-block-start: var(--espacio-4); }
@@ -201,7 +207,6 @@ button { cursor: pointer; }
 .apartado-comparacion h2 { font-size: var(--tipo-subtitulo); line-height: 1.08; letter-spacing: -.035em; }
 .apartado-comparacion p, .apartado-comparacion li + li { margin-block-start: .6rem; }
 .apartado-comparacion ul { padding-inline-start: 1.2rem; }
-.progreso { max-width: 100%; }
 .dossier, .vista-postal { overflow-wrap: anywhere; }
 .dossier h1 { margin-block: var(--espacio-3) var(--espacio-6); }
 .dossier section + section { margin-block-start: var(--espacio-7); }
@@ -283,6 +288,11 @@ button { cursor: pointer; }
   .horario > div { grid-template-columns: auto minmax(0, 1fr); gap: .5rem; }
   .opcion { gap: .45rem; padding-inline: .5rem; }
   .resumen { padding: .7rem; }
+}
+/* Con letra grande el motivo y el coste necesitan también el ancho bajo el radio. */
+@container (max-width: 16rem) {
+  .opcion { display: flow-root; padding-inline: min(.5rem, 3vw); hyphens: auto; }
+  .opcion input[type="radio"] { float: inline-start; margin-inline-end: .35rem; }
 }
 @container (max-width: 12rem) {
   .barra { --margen-pagina: 10px; }

@@ -54,14 +54,10 @@ export function rotulosHtml(idioma: Idioma) {
   return (clave: ClaveRotulo, campos?: Campos) => marcado(rotulo(clave, idioma), campos);
 }
 
-export function fichaEditorial(id: string): Texto {
+export function textoEditorial(id: string, idioma: Idioma): TextoLocalizado {
   const ficha = catalogo.get(id);
   if (!ficha) throw new Error('Falta el texto de la interfaz ' + id);
-  return ficha;
-}
-
-export function textoEditorial(id: string, idioma: Idioma): TextoLocalizado {
-  return localizar(fichaEditorial(id), idioma);
+  return localizar(ficha, idioma);
 }
 
 export function editorial(id: string, idioma: Idioma, campos?: Campos): string {

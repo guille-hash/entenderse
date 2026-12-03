@@ -58,6 +58,7 @@ export async function probarCasosEje(navegador, origen, tamano, tema, etapa) {
     const otra = await p.context().newPage();
     await otra.goto(origen + '/#mapa-D03');
     await expect(otra.locator('#titulo')).toHaveText('Jardines');
+    await expect(otra).toHaveTitle('Casos y mapa · Entenderse');
     await otra.locator('#abrir-CA-009').focus();
     await p.bringToFront();
     await p.context().setOffline(true);
@@ -67,6 +68,7 @@ export async function probarCasosEje(navegador, origen, tamano, tema, etapa) {
     const noveno = p.getByRole('link', {name: /Abrir el caso El pueblo puede plantar árboles/});
     await activar(noveno);
     await expect(titulo).toHaveText('¿Qué plantarías?');
+    await expect(p).toHaveTitle('Caso 9 de 9 · Entenderse');
     await expect(p.getByRole('radio', {checked: true})).toHaveCount(0);
     const radio = id => p.locator(`[name=eleccion][value="${id}"]`);
     await radio('CA-009-d').check();

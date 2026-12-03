@@ -134,6 +134,7 @@ export async function probarRecorridoSinIA(navegador, origen, tamano, tema, capt
     await activar(p.locator('#ficha-' + letra + ' summary'));
     await enlace('Abrir la ficha de BETA');
     await expect(p.locator('h1')).toHaveText('Ficha de Lista Beta');
+    await expect(p).toHaveTitle('Fuentes · Entenderse');
     await activar(p.getByRole('link', {name: 'Volver a la comparación', exact: true}).first());
     await boton('Ver todas las siglas');
     await expect(p.locator('.identidad summary')).toHaveCount(4);
@@ -153,6 +154,15 @@ export async function probarRecorridoSinIA(navegador, origen, tamano, tema, capt
     await enlace('Ver mi mapa');
     await expect(p.locator('.estado-mapa')).toContainText('Aún no has respondido');
     assert.equal(await contarRegistros(p), 0);
+    // El borrado de la web no borra el historial del navegador.
+    const cliente = await contexto.newCDPSession(p);
+    const {entries} = await cliente.send('Page.getNavigationHistory');
+    await cliente.detach();
+    assert.ok(entries.some(e => e.url.endsWith('#ficha-' + letra)));
+    for (const {title, url} of entries) {
+      assert.doesNotMatch(title + url, /\b(alfa|beta|gamma|delta)\b/i);
+      assert.ok(!title.includes(palabras));
+    }
     assert.deepEqual(await contexto.cookies(), []);
     assert.deepEqual(await p.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
   } finally { await contexto.close(); }

@@ -16,7 +16,8 @@ import { probarBorradoConBorrador, probarBorradoDelNavegador, probarSaltarTrasBo
 import { probarEntradaAlAncla, probarFocoInicial, probarRecargaDelAncla, probarSaltoAntesDelModulo } from './foco-inicial.mjs';
 import { capturarApariencia, capturarAvisos, comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
-import { probarReflujoIntermedio } from './reflujo.mjs';
+import { probarOpcionLarga, probarReflujoIntermedio } from './reflujo.mjs';
+import { probarProgreso } from './progreso.mjs';
 import { probarImportancia, probarPesosEntrePestanas } from './importancia.mjs';
 import { probarInforme } from './informe.mjs';
 import { probarGlosario } from './glosario.mjs';
@@ -290,6 +291,7 @@ try {
       await probarMetodo(navegador, origen, tamano, tema, process.argv.includes('--capturas-metodo') ? 'despues' : undefined);
       await probarCasosEje(navegador, origen, tamano, tema, process.argv.includes('--capturas-eje') ? 'despues' : undefined);
       await probarCobertura(navegador, origen, tamano, tema, process.argv.includes('--capturas-cobertura') ? 'despues'
+        : process.argv.includes('--capturas-catalogo') ? 'catalogo'
         : process.argv.includes('--capturas-opciones') ? 'opciones' : undefined);
       await probarCopias(navegador, origen, tamano, tema, process.argv.includes('--capturas-datos'));
       await probarBancoLocal(navegador, origen, tamano, tema, process.argv.includes('--capturas-banco'));
@@ -349,6 +351,8 @@ try {
   if (process.argv.includes('--capturas-registro')) await capturarAvisoRegistro(navegador, origen);
   await probarLecturaAmpliada(navegador, origen);
   await probarReflujoIntermedio(navegador, origen, process.argv.includes('--capturas-reflujo') ? 'despues' : undefined);
+  await probarProgreso(navegador, origen, process.argv.includes('--capturas-progreso') ? 'despues' : undefined);
+  await probarOpcionLarga(navegador, origen, process.argv.includes('--capturas-opcion-larga') ? 'despues' : undefined);
   if (process.argv.includes('--capturas-lectura')) await capturarLecturaAmpliada(navegador, origen);
   if (process.argv.includes('--capturas-pestanas')) await capturarMapaEntrePestanas(navegador, origen);
   assert.deepEqual(problemas, []);
