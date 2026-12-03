@@ -300,6 +300,7 @@ export async function probarCatalogoParcial(navegador) {
     const casoTurno = casos.casos.find(c => c.id === 'CA-002');
     const variante = casoTurno.variantes.find(v => v.situacionId === 'turnos-noche');
     variante.pregunta = '¿Qué turno pedirías desde este horario?';
+    variante.opciones = [{id: 'CA-002-d', texto: 'Abrir de noche y descansar entre semana.'}];
     await writeFile(rutaCasos, JSON.stringify(casos));
     const rutaPosiciones = join(copia, 'data', 'ejemplo', 'posiciones.json');
     const posiciones = JSON.parse(await readFile(rutaPosiciones, 'utf8'));
@@ -343,6 +344,9 @@ export async function probarCatalogoParcial(navegador) {
       await turno.getByRole('button', {name: 'Seguir con los casos'}).click();
       await expect(tarjeta.locator('h1')).toHaveText(variante.pregunta);
       await expect(tarjeta).toHaveTitle(variante.pregunta + ' · Entenderse');
+      await expect(tarjeta.locator('[data-lectura="opcion-CA-002-d"] strong')).toHaveText(variante.opciones[0].texto);
+      await tarjeta.locator('[name="eleccion"][value="libre"]').check();
+      await expect(tarjeta.getByRole('checkbox', {name: variante.opciones[0].texto})).toBeVisible();
       await tarjeta.reload();
       await expect(tarjeta).toHaveTitle(variante.pregunta + ' · Entenderse');
       await expect(tarjeta.locator('meta[property="og:title"]')).toHaveAttribute('content', textos.find(t => t.id === 'interfaz.titulo-pagina').es);

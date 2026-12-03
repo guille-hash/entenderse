@@ -5,9 +5,12 @@ const original = casos.casos.find(caso => caso.id === 'CA-002');
 
 it('presenta los campos de la variante sin modificar las opciones puntuables del banco', () => {
   const caso = structuredClone(original);
-  const noche = caso.variantes[0];
+  const noche = caso.variantes.find(v => v.situacionId === 'turnos-noche');
   noche.pregunta = '¿Qué turno pedirías si trabajas de noche?';
-  noche.opciones.push({id: 'CA-002-a', razon: 'Una razón de prueba.', precio: 'Un coste de prueba.'});
+  noche.opciones = [
+    {id: 'CA-002-d', texto: 'Abrir de noche y descansar entre semana.'},
+    {id: 'CA-002-a', razon: 'Una razón de prueba.', precio: 'Un coste de prueba.'},
+  ];
   const antes = structuredClone(caso);
   const lectura = casoEnSituacion(caso, ['turnos-noche']);
   expect([lectura.id, lectura.version, lectura.escena, lectura.pregunta]).toEqual([caso.id, caso.version, noche.escena, noche.pregunta]);
