@@ -1,7 +1,7 @@
 {
   "meta": {
     "tipo": "textos",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "contrato": "0.3.0",
     "fecha": "2026-12-03",
     "generadoPor": "glosario de lectura fácil de C-208, redactado por Claude; pendiente de revisión humana",
@@ -79,7 +79,7 @@
     {
       "id": "glosario.criterio-propio",
       "tipo": "glosario",
-      "es": "Los casos en los que te separas de la propuesta más cercana. Es pensamiento propio, no una contradicción."
+      "es": "Los casos en los que te separas de la propuesta más cercana entre las que tienen porcentaje. Es pensamiento propio, no una contradicción."
     },
     {
       "id": "glosario.puente",
