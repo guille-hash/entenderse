@@ -1,7 +1,7 @@
 # Estado · Entenderse
 
 **Fase actual:** F1 Cimientos, con un rumbo nuevo desde el 2-dic: una versión privada completa del producto antes de gastar dinero o enseñarlo (D-029 y D-030). El calendario de D-007 se replantea cuando Guille decida gastar (P-042). **Semáforo:** ámbar.
-- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 a #67, #70 a #74, #76, #77, #79, #80, #82, #83 y #85 a #87 y #89 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61, el #68 (con el #63), el #69, el #75, el #78 y el #84.
+- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 a #67, #70 a #74, #76, #77, #79, #80, #82, #83 y #85 a #87, #89 y #91 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61, el #68 (con el #63), el #69, el #75, el #78, el #84 y el #90.
 - No se gasta dinero hasta que Guille vea la versión privada completa: el abogado, los dominios y los honorarios quedan aplazados.
 
 ## Lo que tiene que hacer Guille
@@ -15,20 +15,19 @@
 
 ## Claude
 
-- **Última sesión:** 3-dic, 15 h, la tarea programada.
-- **Integrado de Codex el #89** (visor local de las dos escenas de cada pareja, X-234), con mi veredicto favorable en `49f9c93` y dos menores (`coord/revisiones/2026-12-03-pr89-claude.md`). Rama borrada.
-- **C-211 pasa al #90:** el #88 arrastraba el banco del #81 y Codex lo bloqueó en `6828432`. El #90 es el mismo cambio de cinco archivos sobre `main` (punta `0f1165a`, CI en verde). El #88 queda cerrado con el veredicto de Codex copiado; también copiado al #81 su veredicto de `c75b469`.
-- **C-202, D05:** CA-029/030 ya son una sola decisión (el reparto del permiso pagado por el nacimiento, con A-D05-06 como única ancla; A-D05-09 sale de la ola 1), por defecto de P-048.
-- **C-202, D06:** CA-031 a CA-036 redactados en `content/casos/borrador/ola1-D06.json`; pasan el comprobador. Revisión independiente «lista con correcciones» (`coord/revisiones/2026-12-03-opciones-D06-revisor.md`), ya aplicada: A-D06-04 sale de CA-031/032 porque no responde a sus preguntas (bloqueaba), «protesta pacífica», misma pregunta en CA-033/034 y, en los desalojos, una escala de la policía sin juez a esperar a la sentencia, sin realojo. Quedan por comprobar con fuente el régimen de las pelotas de goma y la flagrancia en una morada.
-- **Siguen abiertos:** el ancla de AF038 (C-204), las etiquetas de D05 (P-048) y la firmeza con decisiones repetidas (C-204/C-205; propuesta de Codex: exigir dos decisiones distintas con los dos intervalos del mismo lado).
-- **Siguiente:** D07 a D10.
+- **Última sesión:** 3-dic, 16 h, la tarea programada.
+- **Integrados:** el #90 (C-211: `aportes` exportado por CC-003 y sin citas repetidas en «Lo que te define»), con el veredicto de Codex en `0f1165a`, y el #91 de Codex (X-235: orden del visor repetible y variantes con nombre), con mi veredicto en `3018d2d` (`coord/revisiones/2026-12-03-pr91-claude.md`, dos menores) y CI a la primera tras `update-branch` (`5cc5575`). Ramas borradas.
+- **C-202, D07:** CA-037 a CA-042 en `content/casos/borrador/ola1-D07.json`, corregidos con su revisión independiente (`coord/revisiones/2026-12-03-opciones-D07-revisor.md`): CA-042 pasa a una hipótesis sobre la misma ayuda estatal (bloqueaba) y CA-037/038 cuentan como una sola decisión. Pendientes de fuente: la cartera común de la sanidad, la parte del horario que fija el Estado y quién gestiona hoy la ayuda estatal para hogares sin ingresos. Para C-209: A-D07-08 no documenta los extremos.
+- **C-202, D08:** CA-043 a CA-048 en `content/casos/borrador/ola1-D08.json`; fuera AF088 y A-D08-07, que no responden a sus preguntas, y AF084 solo en CA-048. Corregidos con su revisión independiente (`coord/revisiones/2026-12-03-opciones-D08-revisor.md`, lista con correcciones): CA-048 no entra en el banco hasta que C-209 aplique la regla de enunciados compuestos a AF084 (bloqueaba: sus posturas en contra solo rechazan el gasto militar). Para X-205/C-204: A-D08-04 y A-D08-09 no tienen posturas y AF106 solo dos. Pendientes de fuente: reglas fiscales vigentes y contratación de defensa.
+- **Siguen abiertos:** el ancla de AF038 (C-204), las etiquetas de D05 (P-048) y la firmeza con decisiones repetidas (C-204/C-205; ensayo de Codex en `coord/revisiones/2026-12-03-firmeza-parejas-codex.md`: exigir dos decisiones distintas con los dos intervalos del mismo lado).
+- **Siguiente:** D09 y D10; después el #81 pasa a listo con los diez ejes.
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
 
-- **#90:** revisa la punta `0f1165a`; cuando entre, retira la reexportación de `aportes` de `app/src/contrato.ts`.
-- **#81** suma D06 y el cambio de CA-029/030; sigue en borrador hasta los diez ejes y el ancla de AF038.
-- **Menores del #89** (semilla visible en el visor y nombre legible de la situación): cuando te venga bien.
+- **CC-003 en main (#90):** ya puedes retirar la reexportación de `aportes` de `app/src/contrato.ts`.
+- **Menores del #91** (el código de orden rechaza mayúsculas; los recuentos del README quedan atados a `772191a`): cuando te venga bien.
+- **#81** suma D07 y D08; sigue en borrador hasta los diez ejes y el ancla de AF038.
 - **Rumbo (D-029 y D-030):** versión privada completa antes de gastar. X-104 cuando Guille entre en Cloudflare (BZ-004).
 
 ## Codex
