@@ -54,6 +54,25 @@ describe('comprobador de casos', () => {
     expect(reglas(conCambios({ variantes } as Partial<Caso>))).toContain('variante');
   });
 
+  // Hallazgos de Codex en la comprobación de cobertura (coord/revisiones del 3-dic, X-205).
+  it('una variante no puede repetir un ID de opción ni dejar alguna fuera', () => {
+    const id = base.opciones[0]!.id;
+    const repetida = base.opciones.map(() => ({ id, precio: 'Es gratis.' }));
+    expect(reglas(conCambios({ variantes: [{ situacionId: 'S01', escena: 'Otra escena.', opciones: repetida }] } as Partial<Caso>))).toContain('variante');
+    const opciones = structuredClone(base.opciones);
+    opciones[1]!.id = opciones[0]!.id;
+    expect(reglas(conCambios({ opciones }))).toContain('opciones');
+  });
+
+  it('el precio y la longitud se comprueban en lo que muestra la variante', () => {
+    const conPrecio = base.opciones.map((o, i) => ({ id: o.id, ...(i === 0 ? { precio: 'Es gratis.' } : {}) }));
+    expect(reglas(conCambios({ variantes: [{ situacionId: 'S01', escena: 'Otra escena.', opciones: conPrecio }] } as Partial<Caso>))).toContain('precio');
+    const larga = base.opciones.map((o, i) => ({ id: o.id, ...(i === 0 ? { texto: `${o.texto} ${'y además otra cosa más que añadir aquí '.repeat(3)}` } : {}) }));
+    expect(reglas(conCambios({ variantes: [{ situacionId: 'S01', escena: 'Otra escena.', opciones: larga }] } as Partial<Caso>))).toContain('longitud');
+    const iguales = base.opciones.map((o) => ({ id: o.id, texto: o.texto }));
+    expect(reglas(conCambios({ variantes: [{ situacionId: 'S01', escena: 'Otra escena.', opciones: iguales }] } as Partial<Caso>))).not.toContain('variante');
+  });
+
   it('el tema tiene que incluir el eje del caso', () => {
     const otroEje = ejesEjemplo.ejes.find((e) => !ejesEjemplo.temas.find((t) => t.id === base.temaId)!.ejes.includes(e.id));
     if (otroEje) expect(reglas(conCambios({ ejeId: otroEje.id }))).toContain('tema');
@@ -65,6 +84,16 @@ describe('comprobador del banco de una ola', () => {
     const enunciados = new Map<string, { ejeId: string | null }>();
     const regla = new Set(comprobarBanco([casosEjemplo], ejesEjemplo, enunciados).map((x) => x.regla));
     for (const r of ['anclas', 'hermano', 'total', 'por-eje', 'expres']) expect(regla, r).toContain(r);
+  });
+
+  it('en un eje comparable hace falta un ancla del eje que sirva para proyectar', () => {
+    const comparable = casosEjemplo.casos.find((c) => ejesEjemplo.ejes.find((e) => e.id === c.ejeId)?.uso === 'comparable')!;
+    const archivo = { ...casosEjemplo, casos: [{ ...comparable, anclas: ['AF001', 'AF002'] }] };
+    const detalles = (apta: boolean) =>
+      comprobarBanco([archivo], ejesEjemplo, new Map([['AF001', { ejeId: comparable.ejeId, aptoProyeccion: false }], ['AF002', { ejeId: comparable.ejeId, aptoProyeccion: apta }]]))
+        .filter((x) => x.regla === 'anclas').map((x) => x.detalle);
+    expect(detalles(false).some((d) => d.includes('proyectar'))).toBe(true);
+    expect(detalles(true)).toEqual([]);
   });
 
   it('un hermano que no corresponde se detecta', () => {
@@ -82,7 +111,7 @@ describe.runIf(fs.existsSync(path.join(RAIZ, DIR_BANCO)) && fs.readdirSync(path.
       .filter((f) => f.endsWith('.json'))
       .map((f) => ArchivoCasos.parse(leer(`${DIR_BANCO}/${f}`)));
     const ejes = ArchivoEjes.parse(leer('data/ejes.json'));
-    const { enunciados } = leer('data/enunciados.json') as { enunciados: { id: string; ejeId: string | null }[] };
+    const { enunciados } = leer('data/enunciados.json') as { enunciados: { id: string; ejeId: string | null; aptoProyeccion?: boolean }[] };
     expect(comprobarBanco(archivos, ejes, new Map(enunciados.map((e) => [e.id, e])))).toEqual([]);
   });
 });

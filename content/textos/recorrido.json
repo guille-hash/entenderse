@@ -258,6 +258,12 @@
       "contexto": "Antes de descargar, si el registro tiene respuestas de una versión anterior (propuesta de Codex en el #66)."
     },
     {
+      "id": "datos.formato-ejemplo",
+      "tipo": "aviso",
+      "es": "Esta versión del pueblo no puede hacer una copia de tus datos, porque están guardados con otro formato. Para no perderlos, no los borres ni abras otra copia en este navegador.",
+      "contexto": "En lugar de la descarga, si el registro guardado no cumple el formato actual (X-226, PR #72)."
+    },
+    {
       "id": "datos.copia-explica",
       "tipo": "texto",
       "es": "Es un archivo con todo lo que has guardado: respuestas, situación y textos. Sin contraseña, cualquiera que tenga el archivo puede leer tus respuestas. Con contraseña, el archivo queda cifrado; si la olvidas, no podrás abrirlo."

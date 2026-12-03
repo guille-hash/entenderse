@@ -94,16 +94,38 @@ export function comprobarCaso(c: Caso, ejes: ArchivoEjes): Problema[] {
   const valores = c.opciones.map((o) => o.valor.principal);
   if (!valores.some((v) => v > 0) || !valores.some((v) => v < 0)) mal('polos', `Las opciones no llegan a los dos lados del eje: ${valores.join(', ')}`);
 
+  const ids = c.opciones.map((o) => o.id);
+  if (new Set(ids).size !== ids.length) mal('opciones', `IDs de opción repetidos: ${ids.join(', ')}`);
   for (const v of c.variantes ?? []) {
     const cambiadas = v.opciones ?? [];
-    if (cambiadas.length > 0 && cambiadas.length !== c.opciones.length)
-      mal('variante', `${v.situacionId} cambia ${cambiadas.length} de ${c.opciones.length} opciones: si cambia opciones, las cambia todas por igual`);
+    if (cambiadas.length === 0) continue;
+    const idsVariante = cambiadas.map((o) => o.id);
+    const mismas = new Set(idsVariante).size === idsVariante.length && idsVariante.length === ids.length && idsVariante.every((id) => ids.includes(id));
+    if (!mismas) {
+      mal('variante', `${v.situacionId} cambia las opciones ${idsVariante.join(', ')}: si cambia opciones, las cambia todas por igual, una vez cada una y con los ID del caso (${ids.join(', ')})`);
+      continue;
+    }
+    // Lo que se muestra con la variante es la opción del caso con los campos que la variante sustituye:
+    // el precio y las longitudes se comprueban sobre ese resultado, no sobre los fragmentos.
+    const combinadas = c.opciones.map((o) => ({ ...o, ...Object.fromEntries(Object.entries(cambiadas.find((x) => x.id === o.id)!).filter(([, x]) => x !== undefined)) }));
+    const textos = combinadas.map((o) => palabras(o.texto));
+    if (!longitudesParecidas(textos)) mal('longitud', `variante ${v.situacionId}: textos de las opciones con longitudes dispares: ${textos.join(', ')} palabras`);
+    const juntas = combinadas.map((o) => palabras(`${o.texto} ${o.razon} ${o.precio}`));
+    if (!longitudesParecidas(juntas)) mal('longitud', `variante ${v.situacionId}: opción, razón y precio juntos con longitudes dispares: ${juntas.join(', ')} palabras`);
+    for (const o of combinadas) if (!/aunque/iu.test(o.precio)) mal('precio', `variante ${v.situacionId}, ${o.id}: el precio no sigue el molde «…, aunque…»`);
   }
   return p;
 }
 
 /** Reglas del banco real de una ola, sobre todos sus archivos juntos. */
-export function comprobarBanco(archivos: ArchivoCasos[], ejes: ArchivoEjes, enunciados: ReadonlyMap<string, { ejeId: string | null }>, ola = 1): Problema[] {
+/** Lo que el comprobador necesita de cada enunciado. */
+export interface EnunciadoAncla {
+  ejeId: string | null;
+  /** false: no sirve para proyectar posturas (CC-001); el ancla queda como contexto. */
+  aptoProyeccion?: boolean;
+}
+
+export function comprobarBanco(archivos: ArchivoCasos[], ejes: ArchivoEjes, enunciados: ReadonlyMap<string, EnunciadoAncla>, ola = 1): Problema[] {
   const casos = archivos.flatMap((a) => a.casos);
   const p: Problema[] = [];
   const mal = (casoId: string | null, regla: string, detalle: string) => p.push({ casoId, regla, detalle });
@@ -123,6 +145,11 @@ export function comprobarBanco(archivos: ArchivoCasos[], ejes: ArchivoEjes, enun
     for (const a of c.anclas) if (!enunciados.has(a)) mal(c.id, 'anclas', `El enunciado ${a} no existe`);
     if (c.anclas.length > 0 && !c.anclas.some((a) => enunciados.get(a)?.ejeId === c.ejeId))
       mal(c.id, 'anclas', `Ningún ancla es del eje ${c.ejeId}`);
+    // En un eje comparable, el motor solo proyecta con anclas aptas (CC-001): sin ninguna, el caso
+    // no aporta nada a la comparación aunque cite enunciados del eje.
+    else if (ejes.ejes.find((e) => e.id === c.ejeId)?.uso === 'comparable'
+      && !c.anclas.some((a) => { const e = enunciados.get(a); return e?.ejeId === c.ejeId && e.aptoProyeccion !== false; }))
+      mal(c.id, 'anclas', `Ningún ancla del eje ${c.ejeId} sirve para proyectar (aptoProyeccion: false): el caso no cuenta en la comparación`);
     if (!c.hermanoId) mal(c.id, 'hermano', 'Sin caso hermano');
     else {
       const h = porId.get(c.hermanoId);
