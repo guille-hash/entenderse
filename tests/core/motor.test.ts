@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { generador } from '../../core/src/azar.ts';
+import { comprobarIntegridad } from '../../data/schemas/integridad.ts';
 import {
   calcular,
   CANALES_VOTADO,
@@ -551,6 +552,18 @@ describe('motor: casos con respaldo distinto (CC-002, C-204)', () => {
       const alReves = { ...tres, casos: tres.casos.map((c) => ({ ...c, anclas: [...c.anclas].reverse() })) };
       expect(valoresPorCaso(alReves.casos, enunciados.enunciados, [...lista].reverse(), op).get('BETA')!.get('CA-008')).toBeCloseTo(v, 12);
       expect(respaldosPorCaso(alReves.casos, enunciados.enunciados, [...lista].reverse(), op).get('BETA')!.get('CA-008')).toEqual(['EN007', 'EN008']);
+    });
+
+    it('un ancla repetida no cambia el valor del caso y la integridad la rechaza (revisión de Codex del #102)', () => {
+      const tres = { ...casos, casos: casos.casos.map((c) => (c.id === 'CA-008' ? { ...c, anclas: ['EN007', 'EN008', 'EN009'] } : c)) };
+      const lista = conCita(posiciones.posiciones, { EN008: { cita: frase }, EN009: { cita: frase, valor: -1 } }, 'BETA');
+      const v = valoresPorCaso(tres.casos, enunciados.enunciados, lista, op).get('BETA')!.get('CA-008')!;
+      for (const repetida of ['EN007', 'EN008', 'EN009']) {
+        const conRepetida = tres.casos.map((c) => (c.id === 'CA-008' ? { ...c, anclas: [...c.anclas, repetida] } : c));
+        expect(valoresPorCaso(conRepetida, enunciados.enunciados, lista, op).get('BETA')!.get('CA-008')).toBeCloseTo(v, 12);
+        expect(comprobarIntegridad({ casos: { ...casos, casos: conRepetida } })).toContain('Caso CA-008: un ancla repetida');
+      }
+      expect(comprobarIntegridad({ casos: tres })).not.toContain('Caso CA-008: un ancla repetida');
     });
 
     it('intercambio de etiquetas: invertir direcciones y valores conserva respaldos y cobertura', () => {

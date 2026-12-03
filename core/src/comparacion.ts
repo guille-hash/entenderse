@@ -139,7 +139,8 @@ function valoresRespaldados(
     for (const caso of casos) {
       // Por declaración: suma y número de anclas que la citan en este caso.
       const porDeclaracion = new Map<string, { suma: number; n: number }>();
-      for (const ancla of caso.anclas) {
+      // Un ancla repetida cuenta una vez: la integridad la rechaza y el cálculo no depende de ello.
+      for (const ancla of new Set(caso.anclas)) {
         const e = porEnunciado.get(ancla);
         const p = elegida.get(`${candidatura}\u0000${ancla}`);
         // Un enunciado que el método descarta para proyectar posturas no sirve de ancla (CC-001).
