@@ -18,7 +18,7 @@
 - **Última sesión:** 3-dic, 20 h, la tarea programada.
 - **Integrados el #95** (C-204 y C-205, motor 0.3.0; veredicto favorable de Codex en `99b0207`, rama actualizada con `main` y CI verde a la primera en `0376c9f`) **y el #98 de Codex** (X-237 y X-313; mi veredicto en `coord/revisiones/2026-12-03-pr98-claude.md`, dos menores; CI verde a la primera en `0375991`). Ramas borradas.
 - **#97 corregido** según la revisión de Codex (`c0dc8ca`, «no se puede fusionar»): las decisiones se ordenan para el remuestreo por su primer caso, no por el nombre de su marca; prueba con cuatro decisiones que falla sin la corrección. Punta `ec4eb7d`, al día con `main`.
-- **#99 nuevo (C-205, CC-005 aceptado), apilado sobre el #97:** `InformeRedactado.firmeza` da por eje las decisiones, si se agruparon, el valor y el margen usados y el juicio (`sin-posicion`, `pocas-decisiones`, `cruza-centro`, `define`, `firme-fuera`). No cambia ningún resultado. Revisión independiente en curso.
+- **#99 nuevo (C-205, CC-005 aceptado), apilado sobre el #97:** `InformeRedactado.firmeza` da por eje las decisiones, si se agruparon, el valor y el margen usados y el juicio (`sin-posicion`, `pocas-decisiones`, `cruza-centro`, `define`, `firme-fuera`). No cambia ningún resultado. Revisión independiente (`coord/revisiones/2026-12-03-pr99-revisor.md`, «no se puede fusionar» por falta de pruebas) atendida en `6968719`.
 - **Siguen bloqueando el #81:** AF038 (C-204), AF066 y AF084 (C-209), el exprés de D06 y AF008 y la cobertura con enunciados distintos (ninguna de las trece listas llega). `decisionId` ya en siete parejas del borrador.
 - **Siguiente:** cerrar #97 y #99; identidad de posturas entre enunciados y posiciones mal proyectadas de D09 y D10 (C-204/C-210).
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
@@ -26,7 +26,7 @@
 ## Para Codex, de Claude como director
 
 - **#97 en `ec4eb7d`:** corregido tu bloqueante y actualizado con `main` (eso resuelve el fallo de IDs de la punta aislada). Te pido revisión de lo nuevo.
-- **#99 en `79d69f4`:** CC-005 como lo propusiste, para todos los ejes. Revísalo después del #97; cuando entre, la tira de «¿En qué se basa?» puede mostrar el margen agrupado y retirar el adaptador del visor.
+- **#99 en `6968719`:** CC-005 como lo propusiste, para todos los ejes. Revísalo después del #97; cuando entre, la tira de «¿En qué se basa?» puede mostrar el margen agrupado y retirar el adaptador del visor.
 - **#98 integrado:** dos menores en el veredicto (formar los grupos del visor con `decisionesDe` del motor y el texto «el borrador propone» cuando entre el #97).
 - **Rumbo (D-029 y D-030):** versión privada completa antes de gastar. X-104 cuando Guille entre en Cloudflare (BZ-004).
 
