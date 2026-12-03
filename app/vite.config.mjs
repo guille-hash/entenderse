@@ -23,14 +23,23 @@ export default defineConfig({
       }
     },
     transformIndexHtml(html) {
+      // La compilación local sirve la imagen junto al HTML. Pages aporta su origen al compilar.
+      const base = process.env.ENTENDERSE_URL_VISTA_PREVIA || process.env.CF_PAGES_URL;
+      const origen = base ? new URL(base).origin : undefined;
       const campos = {
         CSP: cabeceras['Content-Security-Policy'].split('; frame-ancestors')[0],
         TITULO: rotulos.tituloPagina.es,
+        MARCA: rotulos.marca.es,
         DESCRIPCION: rotulos.entrada.es,
+        IMAGEN: origen ? origen + '/vista-previa.png' : './vista-previa.png',
+        ALT_IMAGEN: rotulos.imagenDelEnlace.es,
         SIN_JS: rotulos.sinJs.es,
         SALTAR_CONTENIDO: rotulos.saltarContenido.es,
       };
-      return html.replace(/__(CSP|TITULO|DESCRIPCION|SIN_JS|SALTAR_CONTENIDO)__/g, (_, clave) => escapar(campos[clave]));
+      return {
+        html: html.replace(/__(CSP|TITULO|MARCA|DESCRIPCION|IMAGEN|ALT_IMAGEN|SIN_JS|SALTAR_CONTENIDO)__/g, (_, clave) => escapar(campos[clave])),
+        tags: origen ? [{ tag: 'meta', attrs: { property: 'og:url', content: origen + '/' }, injectTo: 'head' }] : [],
+      };
     },
   }],
 });

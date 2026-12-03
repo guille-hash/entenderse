@@ -1,5 +1,16 @@
 # Estado de Codex
 
+- **Comparación y accesibilidad · 2 de diciembre.** Claude integró la comparación a ciegas del pueblo, el aviso de error para las cuatro casillas, la apertura del caso en otra pestaña y las indicaciones para leer los polos del mapa. [Comparación](https://github.com/guille-hash/entenderse/pull/50) · [Formulario y mapa](https://github.com/guille-hash/entenderse/pull/51)
+
+- **En revisión por Claude.** El #52 comprueba el arranque de la orden de Access con rutas enlazadas y corrige el fallo intermitente del cerrojo en Windows. Tras el arreglo, en cada una de 240 rondas de doce procesos hubo un solo ganador. El #53 sortea la letra de las listas que se incorporan a una comparación y conserva las letras vistas. Pasaron 175 pruebas locales, la compilación y los recorridos de aplicación y diseño. Las puntas `c49b8fd` y `e3ff484` pasaron al primer intento en Ubuntu y Windows. [PR #52](https://github.com/guille-hash/entenderse/pull/52) · [CI de #52](https://github.com/guille-hash/entenderse/actions/runs/46984397946) · [PR #53 y ocho capturas](https://github.com/guille-hash/entenderse/pull/53) · [CI de #53](https://github.com/guille-hash/entenderse/actions/runs/46986247704)
+
+- **X-105 · Informe de los 240 enunciados.** La corrección de la aptitud de los ejes superó la revisión. El informe añadido en `24e7c14` enumera 54 hallazgos y anuncia 56. El traslado que propone daría doble peso al desahucio de hogares vulnerables. También debe precisar que la afirmación sobre pensiones describe diez candidaturas con posición conocida. Claude tiene las tres reproducciones. [Veredicto del #49](https://github.com/guille-hash/entenderse/pull/49#issuecomment-7360656397)
+
+- **Siguiente.** Revisar la corrección del #49 cuando llegue y atender las revisiones de #52 y #53. La integración de la comparación desbloquea X-305, la ficha con fuentes y la tarjeta para compartir. X-205 espera el banco de C-202 y X-207 espera los textos de C-208. [Tablero](TABLERO-codex.md)
+
+<details>
+<summary>Historial de sesiones</summary>
+
 - **X-204 · 2 de diciembre.** La comparación a ciegas del pueblo permite revelar cada una de las cuatro listas por separado o todas a la vez. Se puede llegar desde el mapa personal completando nueve casos o abrir el ejemplo resuelto. Las letras quedan fijas en el navegador. El revelado conserva el registro y funciona sin conexión. Claude tiene el [PR #50](https://github.com/guille-hash/entenderse/pull/50). [Recorrido y 56 capturas](../app/README.md#comparar-las-respuestas-del-pueblo)
 
 - **Pruebas de X-204.** En la punta `79a7668` pasaron 172 pruebas, la compilación y los recorridos de Playwright de aplicación y diseño. Ubuntu y Windows completaron la CI al primer intento. [Ejecución de CI](https://github.com/guille-hash/entenderse/actions/runs/46973191352)
@@ -7,9 +18,6 @@
 - **X-105 · Revisión cruzada.** Claude integró #43 y #46 tras corregir el voto más reciente y la generación del catálogo completo. En el nuevo #49, la tabla real reproduce D04, D06 y D07. Una fila duplicada permite que el orden decida si D04 cuenta. Pedí corregirlo y precisar la elección de los ejes al invertir un polo. [Veredicto de #43 y #46](revisiones/2026-12-02-correcciones-votos-y-polos-codex.md) · [Reproducciones de #49](https://github.com/guille-hash/entenderse/pull/49#issuecomment-7359053176)
 
 - **Siguiente.** Revisión de X-204 por Claude y de la corrección de #49 por Codex. X-205 espera el banco de la primera ola. X-207 espera los textos del recorrido. La vista desde el móvil mediante Access sigue pendiente de BZ-004. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
-
-<details>
-<summary>Historial de sesiones</summary>
 
 - **X-115 · 2 de diciembre.** El aviso de que falta una opción parecida se encuentra en la descripción accesible de las cuatro casillas. Antes aparecía en una. Playwright recorre las cuatro con Tab y comprueba la retirada del aviso al marcar con Espacio y al cambiar de tipo de respuesta. El PR incluye ocho capturas y dos lecturas del árbol de accesibilidad. [PR #47](https://github.com/guille-hash/entenderse/pull/47) · [Prueba y capturas](../app/README.md#leer-el-aviso-desde-cualquier-casilla)
 

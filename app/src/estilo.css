@@ -90,7 +90,34 @@ button { cursor: pointer; }
 .apartado-comparacion p, .apartado-comparacion li + li { margin-block-start: .6rem; }
 .apartado-comparacion ul { padding-inline-start: 1.2rem; }
 .progreso { max-width: 100%; }
+.dossier, .vista-postal { overflow-wrap: anywhere; }
+.dossier h1 { margin-block: var(--espacio-3) var(--espacio-6); }
+.dossier section + section { margin-block-start: var(--espacio-7); }
+.dossier h2, .postal h2 { font-size: var(--tipo-subtitulo); line-height: 1.08; letter-spacing: -.035em; }
+.dossier section > p { margin-block: .6rem 1rem; color: var(--tinta-secundaria); }
+.dossier ul, .perfil-postal { padding: 0; list-style: none; }
+.dossier li { padding-block: 1rem; border-block-start: 1px solid var(--divisor); }
+.dossier h3, .postal h3 { font-size: 1.3rem; line-height: 1.2; letter-spacing: -.018em; }
+.dossier li > p, .evidencia { margin-block-start: .4rem; }
+.evidencia small { display: block; color: var(--tinta-secundaria); font-size: var(--tipo-nota); }
+.evidencia blockquote { margin: .5rem 0; border-inline-start: 2px solid var(--trazo); padding-inline-start: 1rem; }
+.vista-postal { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);
+  gap: var(--espacio-6); align-items: start; margin-block-start: var(--espacio-5); }
+.opciones-postal .entradilla { margin: 0; }
+.postal { padding: clamp(1rem, 3vw, 2.4rem); background: var(--papel); color: var(--tinta);
+  border: 1px solid var(--trazo); border-radius: var(--radio-billete); }
+.postal header { padding-bottom: 1rem; border-bottom: 1px dashed var(--trazo); }
+.postal .firma, .postal footer { color: var(--tinta-secundaria); font-size: var(--tipo-nota); }
+.postal .firma { font-weight: var(--peso-accion); }
+.postal h2 { margin-top: .55rem; }
+.eje-postal, .puentes-postal { padding-block: .85rem; border-bottom: 1px solid var(--divisor); }
+.postal .polos, .eje-postal p, .puentes-postal p, .puentes-postal li { font-size: var(--tipo-nota); }
+.eje-postal p, .puentes-postal p { margin-top: .3rem; }
+.puentes-postal ul { padding-inline-start: 1.2rem; }
+.postal footer { margin-block-start: .8rem; }
+.fuentes-propuesta > a { margin-block: .25rem; }
 @media (max-width: 46rem) {
+  .vista-postal { grid-template-columns: minmax(0, 1fr); gap: var(--espacio-4); }
   .propuestas { grid-template-columns: minmax(0, 1fr); }
   .apartado-comparacion { grid-template-columns: minmax(0, 1fr); gap: var(--espacio-3); }
 }

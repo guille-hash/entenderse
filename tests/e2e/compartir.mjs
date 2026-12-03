@@ -1,0 +1,219 @@
+import assert from 'node:assert/strict';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect } from '@playwright/test';
+import registroEjemplo from '../../data/ejemplo/registro.json' with {type: 'json'};
+import { comprobarReflujo } from './accesibilidad.mjs';
+import { guardarSesionDePrueba } from './registro.mjs';
+import { leerSesion } from './tarjeta.mjs';
+
+const carpeta = fileURLToPath(new URL('./capturas/X-305/', import.meta.url));
+const prohibido = /\b(?:ALFA|BETA|GAMMA|DELTA)\b|Propuesta [A-Z]\b|coincidencia con tus respuestas|empate entre|mi texto privado/i;
+const opciones = (tamano, tema) => ({
+  viewport: tamano === 'movil' ? {width: 360, height: 800} : {width: 1366, height: 900},
+  colorScheme: tema === 'claro' ? 'light' : 'dark', hasTouch: tamano === 'movil', reducedMotion: 'reduce', locale: 'es',
+});
+
+async function captura(pagina, nombre, tamano, tema, elemento = pagina) {
+  await comprobarReflujo(pagina);
+  await mkdir(carpeta, {recursive: true});
+  await elemento.screenshot({path: join(carpeta, `${nombre}-${tamano}-${tema}.jpg`), type: 'jpeg', quality: 86, animations: 'disabled'});
+}
+
+export async function capturarEntrada(navegador, origen, tamano, tema, etapa) {
+  const pagina = await navegador.newPage(opciones(tamano, tema));
+  try {
+    await pagina.goto(origen + '/#comparacion-ejemplo');
+    const propuesta = pagina.getByRole('article', {name: 'Propuesta D'});
+    await propuesta.getByRole('button').click();
+    await propuesta.locator('summary').press('Enter');
+    await expect(propuesta.locator('details')).toHaveJSProperty('open', true);
+    await propuesta.locator('summary').evaluate(n => n.scrollIntoView({block: 'start'}));
+    await captura(pagina, etapa + '-fuentes', tamano, tema);
+  } finally { await pagina.close(); }
+}
+
+// Portada del enlace. La ilustración, el texto y las fuentes proceden de la pantalla de inicio.
+export async function generarPortadaSocial(navegador, origen) {
+  const pagina = await navegador.newPage({viewport: {width: 1200, height: 630}, colorScheme: 'light', reducedMotion: 'reduce'});
+  try {
+    await pagina.goto(origen);
+    await expect(pagina.getByRole('link', {name: 'Empezar'})).toBeVisible();
+    await pagina.evaluate(async () => {
+      const entrada = document.querySelector('.entrada');
+      entrada.prepend(document.querySelector('.marca'));
+      document.querySelector('.apertura .acciones').remove();
+      document.body.replaceChildren(document.querySelector('main'));
+      Object.assign(document.querySelector('main').style, {height: '630px', paddingBlock: '0'});
+      Object.assign(entrada.querySelector('h1').style, {marginTop: '1.5rem'});
+      await document.fonts.ready;
+    });
+    await pagina.screenshot({path: fileURLToPath(new URL('../../app/public/vista-previa.png', import.meta.url))});
+  } finally { await pagina.close(); }
+}
+
+async function descargar(pagina) {
+  const [descarga] = await Promise.all([pagina.waitForEvent('download'), pagina.locator('#guardar-postal').click()]);
+  assert.equal(descarga.suggestedFilename(), 'entenderse-perfil.png');
+  const png = await readFile(await descarga.path());
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(png.readUInt32BE(16), 1080);
+  assert.ok(png.readUInt32BE(20) > 630);
+  return png;
+}
+
+export async function probarFichaYPostal(navegador, origen, tamano, tema, capturar) {
+  const pagina = await navegador.newPage(opciones(tamano, tema));
+  const fallos = [];
+  pagina.on('pageerror', err => fallos.push(err.message));
+  try {
+    await pagina.addInitScript(() => { Math.random = () => .75; });
+    await pagina.goto(origen + '/#ficha-ejemplo-D');
+    await expect(pagina.getByRole('heading', {level: 1})).toHaveText('La comparación de una persona ficticia');
+    await expect(pagina).toHaveURL(/#comparacion-ejemplo$/);
+    await expect(pagina.locator('[href^="#ficha"]')).toHaveCount(0);
+    const meta = () => pagina.locator('meta[property^="og:"], meta[name^="twitter:"]').evaluateAll(
+      campos => campos.map(c => [c.getAttribute('property') ?? c.name, c.content]));
+    const previos = await meta();
+    const sesion = await leerSesion(pagina);
+    await pagina.evaluate(() => document.fonts.ready);
+    const peticiones = [];
+    pagina.on('request', req => {
+      if (/^https?:/.test(req.url()) && (req.url() !== origen + '/marca.svg' || req.method() !== 'GET')) peticiones.push(req.url());
+    });
+    await pagina.context().setOffline(true);
+    const abrir = async (letra, sigla) => {
+      const propuesta = pagina.getByRole('article', {name: 'Propuesta ' + letra});
+      await propuesta.getByRole('button').click();
+      await propuesta.locator('summary').press('Enter');
+      const enlace = propuesta.getByRole('link', {name: 'Abrir la ficha de ' + sigla});
+      await enlace.focus();
+      await pagina.keyboard.press('Enter');
+      await expect(pagina.locator('#titulo')).toBeFocused();
+    };
+    await abrir('D', 'BETA');
+    await expect(pagina.locator('#titulo')).toHaveText('Ficha de Lista Beta');
+    const declaradas = pagina.getByRole('heading', {name: 'Posiciones declaradas'}).locator('..');
+    await expect(declaradas.locator('li')).toHaveCount(9);
+    await expect(declaradas.locator('time')).toHaveCount(9);
+    await expect(declaradas.locator('li').first()).toContainText('Programa de ejemplo de la Lista Beta · p. 3');
+    await expect(declaradas.getByText('Pendiente de validación humana', {exact: false}).first()).toBeVisible();
+    const votos = pagina.getByRole('heading', {name: 'Historial de votaciones'}).locator('..');
+    await expect(votos).toContainText('Votación de la legislatura XVI');
+    await expect(votos).toContainText('Actas de ejemplo del pleno · pleno 3');
+    assert.doesNotMatch(await declaradas.innerText(), /Actas de ejemplo/);
+    await expect(votos.locator('time')).toHaveAttribute('datetime', '2026-12-01');
+    if (capturar) {
+      await captura(pagina, 'ficha', tamano, tema);
+      await captura(pagina, 'votacion', tamano, tema, votos);
+    }
+    await pagina.goBack();
+    await expect(pagina.locator('#abrir-ficha-D')).toBeFocused();
+    await abrir('C', 'DELTA');
+    await expect(declaradas.getByText('Sin posición documentada.', {exact: true})).toHaveCount(7);
+    await expect(declaradas.locator('time')).toHaveCount(2);
+    await expect(votos).toContainText('El ejemplo no recoge votaciones');
+    await pagina.getByRole('link', {name: 'Volver a la comparación'}).first().click();
+    await expect(pagina.locator('#abrir-ficha-C')).toBeFocused();
+    await expect(pagina.locator('.fuentes-propuesta')).toHaveCount(2);
+    await pagina.getByRole('link', {name: 'Ver la tarjeta para compartir'}).click();
+    const postal = pagina.locator('.postal');
+    await expect(postal.getByRole('heading', {level: 2})).toHaveText('Mapa de una persona ficticia');
+    await expect(postal.locator('.eje-postal')).toHaveCount(4);
+    await expect(postal.locator('.eje-postal').last()).toContainText('Faltan respuestas');
+    await expect(postal.locator('.eje-postal').nth(1)).toContainText(/Posición 41,7\s*% · Margen 25\s*% – 58,3\s*%/);
+    await expect(postal.locator('.puentes-postal li')).toHaveText(['Biblioteca, en 1 caso.', 'Plazas, en 2 casos.', 'Parques, en 2 casos.']);
+    assert.doesNotMatch(await postal.evaluate(n => n.outerHTML), prohibido);
+    assert.doesNotMatch(await postal.ariaSnapshot(), prohibido);
+    if (capturar) {
+      await captura(pagina, 'guardar', tamano, tema);
+      await captura(pagina, 'tarjeta', tamano, tema, postal);
+    }
+    const png = await descargar(pagina);
+    if (capturar && tamano === 'movil') await writeFile(join(carpeta, 'imagen-' + tema + '.png'), png);
+    assert.deepEqual(await meta(), previos);
+    assert.deepEqual(await leerSesion(pagina), sesion);
+    assert.deepEqual(peticiones, []);
+    assert.deepEqual(fallos, []);
+  } finally { await pagina.close(); }
+}
+
+export async function probarPrivacidadPostal(navegador, origen) {
+  const pagina = await navegador.newPage({viewport: {width: 320, height: 740}});
+  try {
+    const cdp = await pagina.context().newCDPSession(pagina);
+    await cdp.send('Page.setFontSizes', {fontSizes: {standard: 32}});
+    await pagina.addInitScript(() => {
+      window.textosDelPng = [];
+      const pintar = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function(texto, ...args) {
+        window.textosDelPng.push(texto);
+        return pintar.call(this, texto, ...args);
+      };
+    });
+    await pagina.goto(origen + '/#mapa');
+    await pagina.getByRole('link', {name: 'Ver la tarjeta para compartir'}).click();
+    await expect(pagina.getByText(/hacen falta al menos dos respuestas/)).toBeVisible();
+    await expect(pagina.locator('#guardar-postal')).toHaveCount(0);
+    const sesion = await leerSesion(pagina);
+    sesion.registro.respuestas = structuredClone(registroEjemplo.respuestas);
+    sesion.registro.importancias = registroEjemplo.importancias;
+    await guardarSesionDePrueba(pagina, sesion);
+    await pagina.reload();
+    await expect(pagina.locator('#nombre-postal')).toHaveText('Mi mapa del pueblo');
+    await comprobarReflujo(pagina);
+    const original = await descargar(pagina);
+    const lectura = await pagina.evaluate(() => window.textosDelPng.join(' '));
+    assert.match(lectura, /Pueblo ficticio · Datos del 1 de diciembre de 2026/);
+    assert.match(lectura, /Puentes.*Biblioteca, en 1 caso.*Parques, en 2 casos/);
+    assert.match(lectura, /Plazas con música \(0 %\).*Plazas tranquilas \(100 %\).*41,7 %/);
+    assert.doesNotMatch(lectura, prohibido);
+    const letras = sesion.registro.ciegas.letras;
+    [letras.ALFA, letras.BETA] = [letras.BETA, letras.ALFA];
+    sesion.registro.respuestas.find(r => r.tipo === 'libre').texto = 'Mi texto privado sobre ALFA.';
+    await guardarSesionDePrueba(pagina, sesion);
+    await pagina.reload();
+    await expect(pagina.locator('#nombre-postal')).toHaveText('Mi mapa del pueblo');
+    assert.ok(original.equals(await descargar(pagina)), 'La permutación de las letras y las palabras privadas conservan el PNG entero');
+
+    // Recuperación tras un fallo del codificador sin salir de la vista.
+    await pagina.evaluate(() => {
+      const codificar = HTMLCanvasElement.prototype.toBlob;
+      HTMLCanvasElement.prototype.toBlob = function(fn) { HTMLCanvasElement.prototype.toBlob = codificar; fn(null); };
+    });
+    await pagina.locator('#guardar-postal').click();
+    await expect(pagina.locator('#error-postal')).toBeVisible();
+    assert.ok(original.equals(await descargar(pagina)));
+
+    // La siguiente activación debe recoger un perfil parcial y, después, su borrado.
+    sesion.registro.respuestas = sesion.registro.respuestas.slice(0, 2);
+    await guardarSesionDePrueba(pagina, sesion);
+    await pagina.evaluate(() => dispatchEvent(new Event('focus')));
+    await expect(pagina.locator('.eje-postal circle')).toHaveCount(1);
+    await expect(pagina.locator('.puentes-postal p')).toContainText('aún no hay puentes');
+    assert.ok(!original.equals(await descargar(pagina)));
+    sesion.registro.respuestas = [];
+    await guardarSesionDePrueba(pagina, sesion);
+    await pagina.evaluate(() => dispatchEvent(new Event('focus')));
+    await expect(pagina.locator('#guardar-postal')).toHaveCount(0);
+    await expect(pagina.locator('#titulo')).toBeFocused();
+    await comprobarReflujo(pagina);
+  } finally { await pagina.close(); }
+
+  const estatica = await navegador.newPage({javaScriptEnabled: false});
+  try {
+    await estatica.goto(origen + '/?lang=gl#ficha-D');
+    const contenido = propiedad => estatica.locator(`meta[property="${propiedad}"]`).getAttribute('content');
+    assert.equal(await contenido('og:title'), 'Pueblo de ejemplo · Entenderse');
+    assert.equal(await contenido('og:description'), await estatica.locator('meta[name="description"]').getAttribute('content'));
+    assert.equal(await estatica.locator('meta[name="robots"]').getAttribute('content'), 'noindex');
+    const imagen = new URL(await contenido('og:image'), origen);
+    assert.equal(imagen.pathname + imagen.search + imagen.hash, '/vista-previa.png');
+    const portada = await estatica.request.get(origen + imagen.pathname);
+    assert.equal(portada.headers()['content-type'], 'image/png');
+    const png = await portada.body();
+    assert.equal(png.readUInt32BE(16), 1200);
+    assert.equal(png.readUInt32BE(20), 630);
+  } finally { await estatica.close(); }
+}

@@ -3,8 +3,10 @@ import { actualizarSesion, observarSesion } from './almacen';
 import { comparacion, revelar } from './comparacion';
 import type { Respuesta } from './contrato';
 import { anotarRespuesta, muestra, porRuta, prepararSesion, respuestaDelCaso, type SesionCasos } from './datos';
+import { fichaCandidatura, rutaDeFicha } from './ficha-candidatura';
 import { elegirIdioma, rotulo, rotulosHtml } from './idiomas';
 import { mapa } from './mapa';
+import { guardarPostal, postal } from './postal';
 import { confirmar, leerBorrador, mismaSeleccion, prepararCampos, tarjeta, type Borrador } from './tarjeta';
 import { actualizarLecturas, cabecera, portada } from './vistas';
 
@@ -30,14 +32,29 @@ function vistaDeLectura(ruta: string) {
   if (ruta === 'ejemplo') return mapa(muestra(sesion.registro), true, idioma);
   if (ruta === 'comparacion') return comparacion(sesion.registro, false, idioma, siglasVisibles);
   if (ruta === 'comparacion-ejemplo') return comparacion(muestra(sesion.registro), true, idioma, siglasVisibles);
+  if (ruta === 'tarjeta' || ruta === 'tarjeta-ejemplo') {
+    const ejemplo = ruta === 'tarjeta-ejemplo';
+    return postal(ejemplo ? muestra(sesion.registro) : sesion.registro, ejemplo, idioma);
+  }
+  const ficha = rutaDeFicha(ruta);
+  if (ficha) {
+    const registro = ficha.comparacion === 'comparacion' ? sesion.registro : muestra(sesion.registro);
+    const id = Object.keys(registro.ciegas!.letras).find(id => registro.ciegas!.letras[id] === ficha.letra && siglasVisibles.has(id));
+    if (id) return fichaCandidatura(id, ficha.comparacion, idioma);
+    // Un enlace copiado, una recarga o un sorteo nuevo empiezan de nuevo a ciegas.
+    history.replaceState(history.state, '', '#' + ficha.comparacion);
+    salto.setAttribute('href', location.hash);
+    return comparacion(registro, ficha.comparacion !== 'comparacion', idioma, siglasVisibles);
+  }
   return portada(idioma, sesion.registro);
 }
 
 function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
   const t = rotulosHtml(idioma);
+  const ruta = location.hash.slice(1);
+  const paso = porRuta.get(ruta);
+  const pagina = paso ? tarjeta(paso, idioma, sesion, edicion?.campos) : vistaDeLectura(ruta);
   const hash = location.hash.slice(1);
-  const paso = porRuta.get(hash);
-  const pagina = paso ? tarjeta(paso, idioma, sesion, edicion?.campos) : vistaDeLectura(hash);
   const aviso = temporal ? `<p class="limite aviso-almacen" role="status">${t('temporal')}</p>` : '';
   const pie = temporal ? '' : `<footer class="pie"><div class="limite">${t('privacidad')}</div></footer>`;
   salto.innerHTML = t('saltarContenido');
@@ -58,7 +75,13 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
   if (!paso) {
     leerEdicion = undefined;
     reflejarCambio = () => {
-      if (hash === 'comparacion-ejemplo') return;
+      if (hash === 'comparacion-ejemplo' || hash === 'tarjeta-ejemplo' || rutaDeFicha(hash)) return;
+      if (hash === 'tarjeta') {
+        const foco = document.activeElement;
+        actualizarLecturas(aplicacion, vistaDeLectura(hash));
+        if (foco?.id && !foco.isConnected) (document.getElementById(foco.id) ?? titular).focus({ preventScroll: true });
+        return;
+      }
       if (hash !== 'comparacion') {
         actualizarLecturas(aplicacion, vistaDeLectura(hash));
         return;
@@ -158,8 +181,13 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
 }
 
 aplicacion.addEventListener('click', evento => {
-  const boton = evento.target instanceof Element ? evento.target.closest<HTMLButtonElement>('button[data-revelar]') : null;
-  if (boton) revelar(boton, location.hash === '#comparacion-ejemplo' ? muestra(sesion.registro) : sesion.registro, idioma, siglasVisibles);
+  const boton = evento.target instanceof Element ? evento.target.closest('button') : null;
+  if (!boton) return;
+  if (boton.id === 'guardar-postal') void guardarPostal(boton);
+  if (boton.dataset.revelar) {
+    const ejemplo = location.hash === '#comparacion-ejemplo';
+    revelar(boton, ejemplo ? muestra(sesion.registro) : sesion.registro, idioma, siglasVisibles, ejemplo);
+  }
 });
 
 // Cambiar las preferencias conserva la entrada actual del historial.
@@ -192,9 +220,17 @@ async function iniciar() {
     temporal = true;
   }
   if (!url.searchParams.has('lang')) idioma = elegirIdioma(sesion.registro.idioma);
-  addEventListener('hashchange', () => {
-    siglasVisibles.clear();
+  addEventListener('hashchange', evento => {
+    const anterior = new URL(evento.oldURL).hash.slice(1);
+    const siguiente = location.hash.slice(1);
+    const desdeFicha = rutaDeFicha(anterior);
+    const desde = desdeFicha?.comparacion ?? anterior;
+    if (desde !== (rutaDeFicha(siguiente)?.comparacion ?? siguiente)) siglasVisibles.clear();
     pintar(true);
+    if (desdeFicha?.comparacion === siguiente) {
+      document.getElementById('ficha-' + desdeFicha.letra)?.setAttribute('open', '');
+      document.getElementById('abrir-ficha-' + desdeFicha.letra)?.focus();
+    }
     void leerCambios();
   });
   // Si la persona ya saltó al contenido inicial, lleva el foco al título de la pantalla solicitada.
@@ -211,7 +247,10 @@ async function leerCambios() {
   try { reciente = await actualizarSesion(prepararSesion); }
   catch { return; } // La siguiente activación puede volver a leer la última respuesta confirmada.
   if (turno !== lecturaPendiente || temporal || JSON.stringify(reciente) === JSON.stringify(sesion)) return;
-  if (location.hash === '#comparacion' && JSON.stringify(reciente.registro.ciegas) !== JSON.stringify(sesion.registro.ciegas)) siglasVisibles.clear();
+  const fichaPersonal = rutaDeFicha(location.hash.slice(1))?.comparacion === 'comparacion';
+  const cambiaSorteo = JSON.stringify(reciente.registro.ciegas) !== JSON.stringify(sesion.registro.ciegas);
+  if ((location.hash === '#comparacion' || fichaPersonal) && cambiaSorteo) siglasVisibles.clear();
   sesion = reciente;
-  reflejarCambio();
+  if (fichaPersonal && cambiaSorteo) pintar(true);
+  else reflejarCambio();
 }

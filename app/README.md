@@ -28,7 +28,7 @@ node app/comprobar-access.mjs EQUIPO PROYECTO ALIAS HASH
 
 `EQUIPO` es la etiqueta que precede a `.cloudflareaccess.com`. `PROYECTO` es la que precede a `.pages.dev` en la dirección principal asignada. `ALIAS` y `HASH` se copian de las dos direcciones del despliegue de prueba. Si solo existe el dominio principal, se pueden omitir las dos últimas etiquetas para comprobarlo por separado. [Direcciones de un despliegue de prueba](https://developers.cloudflare.com/pages/configuration/preview-deployments/)
 
-La orden pide la portada y el icono en cada dirección sin cookies y se detiene en la primera respuesta HTTP. Comprueba el 302 a la entrada de Access del equipo y del dominio consultado. Un 200, un 404 o un fallo de red dejan esa ruta sin verificar. La salida contiene el resultado por ruta y omite las cabeceras y los parámetros de autenticación. La prueba de incógnito se completa revisando la lista de invitados y abriendo la web con una cuenta invitada. [Ejemplo del 302 en Cloudflare](https://developers.cloudflare.com/pages/configuration/debugging-pages/#blocked-http-validation) · [Pruebas con respuestas simuladas](comprobar-access.test.mjs)
+La orden pide la portada, el icono y la imagen del enlace en cada dirección sin cookies y se detiene en la primera respuesta HTTP. Comprueba el 302 a la entrada de Access del equipo y del dominio consultado. Un 200, un 404 o un fallo de red dejan esa ruta sin verificar. La salida contiene el resultado por ruta y omite las cabeceras y los parámetros de autenticación. La prueba de incógnito se completa revisando la lista de invitados y abriendo la web con una cuenta invitada. [Ejemplo del 302 en Cloudflare](https://developers.cloudflare.com/pages/configuration/debugging-pages/#blocked-http-validation) · [Pruebas con respuestas simuladas](comprobar-access.test.mjs)
 
 El código de salida indica qué se llegó a comprobar.
 
@@ -38,7 +38,7 @@ El código de salida indica qué se llegó a comprobar.
 | 1 | Quedó alguna ruta sin verificar. La salida identifica cuál. |
 | 2 | Hay que corregir los argumentos antes de consultar las direcciones. |
 
-Las pruebas ejecutan la orden de Node con respuestas simuladas para los tres resultados, incluido un icono abierto entre seis rutas. También se comprobó el arranque en Windows con Node 24.0.0 y 24.1.0. En cada CI se prueba qué sucede cuando Node omite `import.meta.main`, como en esas dos versiones. Un enlace de directorio temporal permite comprobar que la ruta de entrada y la del módulo identifican el mismo archivo aunque una de ellas pase por el enlace. [Pruebas de arranque y de proceso](comprobar-access.test.mjs)
+Las pruebas ejecutan la orden de Node con respuestas simuladas para los tres resultados, incluido un icono abierto entre nueve rutas. También se comprueba que detecta una imagen del enlace accesible con la portada protegida. Se comprobó el arranque en Windows con Node 24.0.0 y 24.1.0. En cada CI se prueba qué sucede cuando Node omite `import.meta.main`, como en esas dos versiones. Un enlace de directorio temporal permite comprobar que la ruta de entrada y la del módulo identifican el mismo archivo aunque una de ellas pase por el enlace. [Pruebas de arranque y de proceso](comprobar-access.test.mjs)
 
 ## Ir al contenido mientras se abre el registro local
 
@@ -287,3 +287,13 @@ Las cuatro listas reveladas conservan el orden y los márgenes que tenían a cie
 Al recuperar una comparación, las candidaturas que siguen en ella conservan su letra. Cada incorporación recibe por sorteo una de las letras que quedan libres de la A a la Z. El navegador guarda ese reparto para la siguiente visita.
 
 Playwright abre un registro ficticio con A, B y C ya asignadas. Antes, dos sorteos de control daban D a la cuarta propuesta. Con el cambio dan D y Z. La prueba comprueba las cuatro tarjetas, la persistencia tras recargar y la ocultación de las siglas. Las imágenes muestran el segundo sorteo. Para regenerar las cuatro capturas posteriores al cambio, ejecuta `npm run test:e2e:app -- --capturas-letra` con la aplicación compilada. [Antes y después en móvil y escritorio](../tests/e2e/capturas/X-223/)
+
+### Fuentes y tarjeta para compartir
+
+Al revelar una sigla, «Fuentes» permite abrir su ficha completa. Cada enunciado muestra la posición declarada, el margen, la fuente con su localizador y fecha, y el estado de validación. En la Lista Delta se leen dos posiciones y siete huecos de documentación. La ficha de la Lista Beta incluye, en el historial de votaciones, el acta ficticia del pleno de la legislatura XVI. Al volver se recupera el foco en el enlace de esa lista. Una visita nueva a la dirección de la ficha empieza a ciegas. [Ficha en móvil](../tests/e2e/capturas/X-305/ficha-movil-claro.jpg) · [Votación en escritorio](../tests/e2e/capturas/X-305/votacion-escritorio-oscuro.jpg)
+
+Desde el mapa o la comparación se puede guardar una imagen PNG de 1080 píxeles de ancho. Incluye los ejes con sus polos orientados, posiciones y márgenes, los temas con puentes y la fecha de los datos ficticios. El navegador la dibuja a partir de los campos de la tarjeta y la descarga en el dispositivo. En el recorrido de prueba, intercambiar las letras de dos candidaturas y cambiar las palabras libres de la persona conservan el PNG byte por byte. [PNG de ejemplo en claro](../tests/e2e/capturas/X-305/imagen-claro.png) · [PNG en oscuro](../tests/e2e/capturas/X-305/imagen-oscuro.png)
+
+Al copiar un enlace, los metadatos del HTML inicial identifican el pueblo de ejemplo y su portada genérica de 1200 × 630 píxeles. La compilación de Pages usa el origen de `CF_PAGES_URL`. Para generar una copia con la dirección de un despliegue privado ya asignado, se puede indicar `ENTENDERSE_URL_VISTA_PREVIA` al compilar. La compilación local ordinaria resuelve la imagen junto al documento. [Imagen genérica del enlace](public/vista-previa.png)
+
+Tras compilar, `npm run test:e2e:app -- --capturas-postal` regenera las vistas de móvil y escritorio en claro y oscuro y los dos PNG de ejemplo. La opción `--portada-social` regenera la imagen genérica desde la portada local. [Capturas de X-305](../tests/e2e/capturas/X-305/) · [Pruebas de archivos, fuentes y privacidad](../tests/e2e/compartir.mjs)
