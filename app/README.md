@@ -196,9 +196,18 @@ Después de compilar, `npm run test:e2e:app` recorre la aplicación con Chromium
 
 ## Comprobar la vista privada de Pages
 
-A-004 autoriza una vista por invitación. Antes de subir la aplicación, Access debe proteger el dominio asignado por Pages y el comodín de sus vistas previas. Cloudflare documenta cómo activar la política de las vistas previas, cambiar su dominio al principal y volver a activar la política para el comodín. En las dos aplicaciones de Access hay que revisar quién tiene permiso para entrar. [Configuración oficial de los dos dominios](https://developers.cloudflare.com/pages/platform/known-issues/#enable-access-on-your-pagesdev-domain)
+A-004 autoriza una vista por invitación. **Antes de subir la web**, abre *Settings → Preview access → Manage* en el proyecto de Pages. Revisa en Access los dos destinos y la lista de correos permitidos. El botón *Restrict previews* por sí solo cubre las vistas previas. [Alcance de la opción de Pages](https://developers.cloudflare.com/pages/platform/known-issues/#enable-access-on-your-pagesdev-domain)
 
-Cuando existan las direcciones, se puede ejecutar esta orden desde la raíz.
+En Entenderse se guardaron ambos destinos en **una sola aplicación** el 3 de diciembre de 2026. Se conservó el comodín y se añadió el dominio principal con *Add public hostname*. Para que la misma regla abarque todas las rutas, los campos deben quedar así.
+
+| Destino | Subdominio | Dominio | Ruta |
+| --- | --- | --- | --- |
+| Vistas previas | `*` | `PROYECTO.pages.dev` | Vacía |
+| Principal | Vacío | `PROYECTO.pages.dev` | Vacía |
+
+La única política permite entrar a las direcciones de correo enumeradas expresamente. El único método de entrada es el código de un solo uso. Revisa los dos destinos si cambias la política y mantén los correos fuera del repositorio. [Destinos de las aplicaciones de Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/)
+
+Con el proyecto vacío se puede probar el comodín con dos etiquetas ficticias. Tras el primer despliegue privado, repite la prueba con sus direcciones reales desde la raíz del repositorio.
 
 ```sh
 node app/comprobar-access.mjs EQUIPO PROYECTO ALIAS HASH
