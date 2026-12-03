@@ -4,7 +4,7 @@
     "version": "0.1.0",
     "contrato": "0.3.0",
     "fecha": "2026-12-03",
-    "generadoPor": "a mano (C-208, parte 1): rótulos de la web de app/src/rotulos.json con su tipo; nunca los escribe la IA",
+    "generadoPor": "a mano (C-208, parte 1, con los rótulos de X-305): rótulos de la web de app/src/rotulos.json con su tipo; nunca los escribe la IA",
     "datosDeEjemplo": false
   },
   "textos": [
@@ -396,6 +396,156 @@
       "id": "interfaz.pendiente-posicion",
       "tipo": "aviso",
       "es": "Pendiente de validación humana"
+    },
+    {
+      "id": "interfaz.leer-ficha",
+      "tipo": "boton",
+      "es": "Abrir la ficha de {sigla}",
+      "contexto": "{sigla}: siglas de la lista ya revelada en la comparación a ciegas."
+    },
+    {
+      "id": "interfaz.titulo-ficha",
+      "tipo": "titulo",
+      "es": "Ficha de {nombre}",
+      "contexto": "{nombre}: nombre completo de la lista."
+    },
+    {
+      "id": "interfaz.volver-comparacion",
+      "tipo": "boton",
+      "es": "Volver a la comparación"
+    },
+    {
+      "id": "interfaz.lo-declarado",
+      "tipo": "titulo",
+      "es": "Posiciones declaradas"
+    },
+    {
+      "id": "interfaz.fuentes-del-pueblo",
+      "tipo": "texto",
+      "es": "Cada enunciado recoge lo que ha declarado la lista en el pueblo ficticio. Debajo de cada posición figura su fuente."
+    },
+    {
+      "id": "interfaz.historial-votos",
+      "tipo": "titulo",
+      "es": "Historial de votaciones"
+    },
+    {
+      "id": "interfaz.sin-votos-documentados",
+      "tipo": "texto",
+      "es": "El ejemplo no recoge votaciones de esta lista."
+    },
+    {
+      "id": "interfaz.sin-posicion-documentada",
+      "tipo": "texto",
+      "es": "Sin posición documentada."
+    },
+    {
+      "id": "interfaz.voto-legislatura",
+      "tipo": "texto",
+      "es": "Votación de la legislatura {legislatura}",
+      "contexto": "{legislatura}: número romano de la legislatura («XVI»)."
+    },
+    {
+      "id": "interfaz.programa",
+      "tipo": "texto",
+      "es": "Programa",
+      "contexto": "Canal de la posición: el programa electoral."
+    },
+    {
+      "id": "interfaz.sintesis",
+      "tipo": "texto",
+      "es": "Síntesis documental",
+      "contexto": "Canal de la posición: la síntesis documental de varias fuentes."
+    },
+    {
+      "id": "interfaz.declaraciones",
+      "tipo": "texto",
+      "es": "Declaración",
+      "contexto": "Canal de la posición: una declaración pública. En singular porque nombra una sola."
+    },
+    {
+      "id": "interfaz.margen-enunciado",
+      "tipo": "texto",
+      "es": "Margen en la escala de acuerdo (±{margen}).",
+      "contexto": "{margen}: incertidumbre de la posición en la escala de −2 a +2."
+    },
+    {
+      "id": "interfaz.codificada-i-a",
+      "tipo": "texto",
+      "es": "Codificación con IA"
+    },
+    {
+      "id": "interfaz.codificada-persona",
+      "tipo": "texto",
+      "es": "Codificación humana"
+    },
+    {
+      "id": "interfaz.corregida-posicion",
+      "tipo": "aviso",
+      "es": "Corregida por una persona"
+    },
+    {
+      "id": "interfaz.validada-posicion",
+      "tipo": "aviso",
+      "es": "Validada por una persona"
+    },
+    {
+      "id": "interfaz.ver-tarjeta",
+      "tipo": "boton",
+      "es": "Ver la tarjeta para compartir"
+    },
+    {
+      "id": "interfaz.titulo-postal",
+      "tipo": "titulo",
+      "es": "Tarjeta para compartir"
+    },
+    {
+      "id": "interfaz.explica-postal",
+      "tipo": "texto",
+      "es": "La imagen recoge las posiciones por eje, sus márgenes y los puentes por tema. Puedes guardarla en este dispositivo y elegir con quién compartirla."
+    },
+    {
+      "id": "interfaz.guardar-imagen",
+      "tipo": "boton",
+      "es": "Guardar imagen PNG"
+    },
+    {
+      "id": "interfaz.fallo-imagen",
+      "tipo": "aviso",
+      "es": "No se ha podido guardar la imagen. Puedes volver a intentarlo."
+    },
+    {
+      "id": "interfaz.postal-ejemplo",
+      "tipo": "titulo",
+      "es": "Mapa de una persona ficticia"
+    },
+    {
+      "id": "interfaz.postal-personal",
+      "tipo": "titulo",
+      "es": "Mi mapa del pueblo",
+      "contexto": "Título de la imagen con el mapa de quien la guarda."
+    },
+    {
+      "id": "interfaz.titulo-puentes",
+      "tipo": "titulo",
+      "es": "Puentes"
+    },
+    {
+      "id": "interfaz.sin-puentes",
+      "tipo": "texto",
+      "es": "Con estas respuestas aún no hay puentes para mostrar."
+    },
+    {
+      "id": "interfaz.origen-postal",
+      "tipo": "texto",
+      "es": "Pueblo ficticio · Datos del {fecha}",
+      "contexto": "{fecha}: fecha de los datos ya escrita. Pie de la imagen que se guarda."
+    },
+    {
+      "id": "interfaz.imagen-del-enlace",
+      "tipo": "texto",
+      "es": "Entenderse. Pueblo de ejemplo con una ficha de horarios de biblioteca.",
+      "contexto": "Texto alternativo de la imagen que acompaña al enlace de la web al compartirlo."
     },
     {
       "id": "interfaz.sin-traduccion",
