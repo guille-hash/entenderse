@@ -34,6 +34,7 @@ Este documento fija el método y los umbrales **antes** de medir con el banco re
   - la semilla fija es 29112026, el día de las elecciones;
   - cada eje usa una semilla propia, derivada de esa y de su identificador, para que una respuesta en otro eje no mueva su intervalo.
 - **Con menos de dos casos en un eje, no se informa** (`MINIMO_RESPUESTAS_EJE = 2`).
+- **Qué mide D05 en familia y educación (C-201, P-048):** en estos asuntos el eje mide qué modelo promueve la ley (el tradicional hacia −2, uno que no lo presupone hacia +2), no cuánta elección deja a cada persona. Por eso una opción que deja elegir a la familia o a la pareja puede quedar hacia −2, y un permiso intransferible, hacia +2. Las etiquetas de los polos se revisan con el politólogo; mientras tanto, la nota de cada caso lo dice.
 
 ## 3. Comparación con las candidaturas
 

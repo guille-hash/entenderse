@@ -314,6 +314,16 @@ Si la escena necesita que a España le impongan algo contra su voto, este mecani
 - **Para la redacción:** la escena dice que puede dar instrucciones quien dirige la fiscalía, no el Gobierno. Las opciones no deben sugerir que el Gobierno ordena a la fiscal.
 - **Quién instruye hoy:** no se pudo confirmar con el texto de la Ley de Enjuiciamiento Criminal si alguna ley de 2026 ha pasado la instrucción a los fiscales [no verificado]. Por eso D10-6 ya no trata de ello.
 
+## 11. D05-1 y D05-2 · Un hombre con una enfermedad grave e incurable cumple los requisitos de la ley y pide ayuda para morir
+
+**Fuente:** Ley Orgánica 3/2021, de 24 de marzo, de regulación de la eutanasia, texto consolidado del BOE (BOE-A-2021-4628), https://www.boe.es/buscar/act.php?id=BOE-A-2021-4628. Consultado el 3-dic-2026. La página no muestra modificaciones posteriores al texto inicial (25-3-2021).
+
+- **Requisitos (art. 5.1):** nacionalidad española, residencia legal o más de doce meses empadronado; mayor de edad, capaz y consciente; información por escrito de las alternativas, incluidos los cuidados paliativos; dos solicitudes por escrito, sin presión externa, separadas al menos quince días naturales (menos si se prevé la pérdida inminente de capacidad); «enfermedad grave e incurable» o «padecimiento grave, crónico e imposibilitante» certificado por el médico responsable (definiciones en el art. 3), y consentimiento informado.
+- **Controles:** médico responsable con proceso deliberativo (art. 8.1-8.2), médico consultor ajeno al equipo (art. 8.3) y verificación previa de la Comisión de Garantía y Evaluación, cuya resolución favorable autoriza la prestación (arts. 8.5 y 10); verificación posterior (art. 12).
+- **Presión externa:** la solicitud no puede ser fruto de «ninguna presión externa» (art. 5.1.c) y la decisión ha de ser autónoma (art. 4.2-4.3). No hay un procedimiento específico para la sospecha; lo controlan los médicos y la Comisión.
+
+**Veredicto: cierta.** «Cumple los requisitos que pide la ley» describe una prestación vigente. En D05-2, la duda del médico sobre si lo pide por miedo a ser una carga cae dentro de la ley: es el control de la presión externa, no un supuesto nuevo. No hace falta afirmar la ley en la escena.
+
 ## Resumen de veredictos
 
 | Premisa | Veredicto | Clave |
@@ -328,3 +338,4 @@ Si la escena necesita que a España le impongan algo contra su voto, este mecani
 | D08-4 | Falsa | España es beneficiaria; se abstuvo; cada contribuyente elige el tipo de solidaridad |
 | D02-1 | Cierta (parte estatal) | Escala y mínimos en euros fijos, sin actualización con el IPC (arts. 57-63 Ley 35/2006; escala de la Ley 11/2020) |
 | D10-5 | Cierta | Lo propone el Gobierno (art. 29.1) y puede dar instrucciones sobre asuntos específicos (art. 25 Ley 50/1981) |
+| D05-1, D05-2 | Cierta | Prestación vigente con dos solicitudes, médico consultor y verificación previa de la Comisión; sin presión externa (arts. 4, 5, 8 y 10 LO 3/2021) |
