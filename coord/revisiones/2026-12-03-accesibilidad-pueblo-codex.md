@@ -144,3 +144,25 @@ La [segunda corrección de D04](2026-12-03-pr81-plazos-codex.md) deja la proyecc
 X-233 añade la consulta del detalle de Horarios a [la prueba de uso](../../tests/e2e/rendimiento.mjs). Desde el inicio de la navegación hasta abrir la tabla y ver el primer valor pasaron 1619, 1613, 1612, 1618 y 1636 ms. La mediana fue 1618 ms. En las nueve rutas, con la misma configuración, las 45 cargas quedaron entre 1606 y 1703 ms.
 
 En Jardines invertido, a 320 px y con letra doble, el árbol de accesibilidad de Chrome conserva la tabla, los dos encabezados de columna y el encabezado de cada respuesta. Una celda se lee «0 % Peso 1» y otra «75 % Peso 0,25». El detalle se puede abrir con Espacio, Intro o un toque. La animación de la raya al punto se omite si se pide reducir el movimiento. [Pruebas y capturas](../../app/README.md#de-dónde-sale-el-punto).
+
+### Al elegir qué citas se imprimen
+
+Con la aplicación de X-312 (`0e6aff5`), se guardaron en un perfil de prueba nueve respuestas libres del pueblo, cada una con una frase inventada y la opción de valor −2. El informe cita seis. En cada pestaña nueva se abrió directamente `#informe`, se tocó la casilla y se comprobó que había quedado marcada. Chrome 157, ventana de 360 × 800 px, caché desactivada, 150 ms, 1,6 Mbit/s y CPU ×4. Desde el inicio de la navegación pasaron 1879, 1629, 1623, 1640 y 1617 ms. Mediana de **1629 ms**. Durante el ensayo se ejecutaba también Playwright en el equipo. Falta probarlo en un teléfono físico.
+
+Con dos pestañas sin conexión se marcó la casilla en el informe y se cambió la primera respuesta en la tarjeta. El informe de la otra pestaña mostró la cita nueva y desmarcó la casilla. Al imprimir quedaron fuera las seis citas. El control tiene 44 px o más de alto contando el rótulo. Funciona con Espacio y expone el aviso sobre el PDF como descripción. El estado se descarta al recibir `afterprint` del navegador, al salir y cuando se sustituye el informe. Queda pendiente la prueba del diálogo nativo en otros navegadores. [Antes, después y prueba](../../app/README.md#leer-e-imprimir-el-informe-del-pueblo).
+
+### Leer los diez ejes
+
+**X-236.** La tabla del mapa se abre justo después de la leyenda. Con teclado basta un Tab desde «Margen de incertidumbre» y Espacio. El siguiente Tab, con la tabla cerrada, lleva a «Ver casos». En dos columnas se alinean los gráficos y los enlaces. Con muy poco ancho para la letra, cada polo ocupa una línea o grupo de líneas y una marca señala el extremo al que corresponde. Se mantiene el orden de lectura.
+
+| Medida en Chrome 157 | Antes (`08091c5`) | Después |
+| --- | ---: | ---: |
+| Desnivel entre tiras vecinas a 768 px | 22 px | 0 px |
+| Palabras de los polos partidas a 320 px y letra al 200 % | 9 | 0 |
+| Tiras que hay que pasar antes de la tabla | 10 | 0 |
+
+La prueba mide la **composición**. Repite la primera tira ficticia con los diez nombres y veinte polos de [la tabla de ejes](../../data/ejes.json). En el plano usa las etiquetas horizontales de D02. El gráfico, los recuentos y los datos guardados siguen siendo los del pueblo. Antes, las tiras ocupaban 6.803 px de alto a 320 px y letra doble. Ahora ocupan 6.924 px, con espacio para el foco de los enlaces. En las 48 combinaciones de ancho, letra y orden medidas, ningún polo cortó palabras ni salió de la ventana. Sin soporte de subcuadrículas CSS, la altura de cada tira sigue dependiendo de su título.
+
+Para repetirlo, compila y ejecuta `npm run test:e2e:app -- --medir-rotulos`. Sin esa opción, la CI prueba rótulos ficticios, orden invertido, foco y reflujo. [Prueba](../../tests/e2e/mapa-amplio.mjs) · [Antes y después en ambos temas](../../tests/e2e/capturas/X-236/).
+
+**Tiempo hasta abrir la tabla del pueblo.** En cinco cargas con la misma configuración de 4G y CPU ×4 simuladas, 1651, 1631, 1639, 1677 y 1736 ms. Mediana de 1651 ms. El máximo de las 45 cargas de las nueve rutas fue 1854 ms. Queda medir con los datos de España y un móvil físico.

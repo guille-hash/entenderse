@@ -28,6 +28,7 @@ import { probarCasosEje } from './casos-eje.mjs';
 import { probarCobertura } from './cobertura.mjs';
 import { probarConexionTemporal, probarLlegada, probarPausa } from './llegada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
+import { probarMapaAmplio } from './mapa-amplio.mjs';
 import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
 import { comprobarVigilancia, probarRecorridoSinIA } from './recorrido.mjs';
 import { capturarAvisoRegistro, probarFechasRegistro, probarRegistroAnterior } from './registro.mjs';
@@ -340,6 +341,7 @@ try {
   if (process.argv.includes('--capturas-validacion')) await capturarAvisos(navegador, origen, 'despues');
   if (process.argv.includes('--capturas-casillas')) await capturarAvisos(navegador, origen, 'despues', 'parecidas');
   await probarExtremos(navegador, origen);
+  await probarMapaAmplio(navegador, origen, process.argv.includes('--capturas-mapa-amplio') ? 'despues' : undefined);
   await probarDosPestanas(navegador, origen);
   await probarTurnosEntrePestanas(navegador, origen);
   await probarPesosEntrePestanas(navegador, origen);
