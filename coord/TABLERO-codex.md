@@ -68,10 +68,10 @@ Primera versión preparada por Claude el 1-dic; a partir de aquí lo mantiene Co
 | X-302 | P0 | **Pantallas de empatía:** «Lo que creemos del otro» y «Argumenta como el otro» | C-303 | e2e y capturas | pendiente |
 | X-303 | P0 | **Accesibilidad AA y rendimiento:** interactiva en menos de 2 s en un móvil medio con 4G; auditoría y correcciones | X-206 | Informe en `coord/revisiones/` | pendiente |
 | X-304 | P0 | **Consentimiento y llamada al servidor de IA** (C-305), con estados de error, de tope agotado y de IA apagada: en la beta, la IA no se abre a testers sin dictamen | C-305 | e2e con el servidor simulado; el recorrido entero funciona con la IA apagada | pendiente |
-| X-305 | P0 | **Ficha de candidatura** con las fuentes de cada posición tras el revelado, tarjeta para compartir (perfil y puentes, nunca la comparación con partidos) y metadatos para compartir | X-204 | e2e y capturas | en revisión por Claude. [PR #55](https://github.com/guille-hash/entenderse/pull/55) · [Ficha y capturas](../app/README.md#fuentes-y-tarjeta-para-compartir) |
+| X-305 | P0 | **Ficha de candidatura** con las fuentes de cada posición tras el revelado, tarjeta para compartir (perfil y puentes, nunca la comparación con partidos) y metadatos para compartir | X-204 | e2e y capturas | hecho. [PR #55](https://github.com/guille-hash/entenderse/pull/55) · [Ficha y capturas](../app/README.md#fuentes-y-tarjeta-para-compartir) |
 | X-306 | P0 | **Páginas de método, glosario y legales del lanzamiento,** con los textos de Claude | C-208, C-603 | e2e y capturas | pendiente |
 | X-307 | P0 | **Aviso a testers y condiciones de la beta** en la interfaz, con los textos de Claude, antes del 15-ene | C-111, C-501 | e2e y capturas | pendiente |
-| X-308 | P0 | **Leer el PNG del perfil en el móvil** al ajustarlo a 320 px de ancho | X-305 | Se leen los polos, las cifras, los puentes y la fecha con letra equivalente a 16 px o más. La descarga conserva el texto completo en ambos temas y con una traducción larga | en curso |
+| X-308 | P0 | **Leer el PNG del perfil en el móvil** al ajustarlo a 320 px de ancho | X-305 | Se leen los polos, las cifras, los puentes y la fecha con letra equivalente a 16 px o más. La descarga conserva el texto completo en ambos temas y con una traducción larga | en revisión por Claude. [PR #56](https://github.com/guille-hash/entenderse/pull/56) · [Lectura a 320 px](../app/README.md#leer-la-imagen-en-el-móvil) |
 
 ## F5 · Beta privada (15 ene–7 feb)
 
