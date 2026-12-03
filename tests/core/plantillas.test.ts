@@ -47,6 +47,7 @@ const textoVisible = (c: ComparacionRedactada) =>
   [
     c.titulo,
     c.explicacion,
+    c.alcance ?? '',
     c.empate ?? '',
     c.sinComparacion ?? '',
     ...Object.values(c.botones),
@@ -247,6 +248,39 @@ describe('plantillas de la comparación a ciegas (C-206)', () => {
       expect(r.sinComparacion).toBe('sin-respuestas');
       expect(redactarComparacion(entrada(r)).sinComparacion).toBe('Aún no hay ninguna respuesta que comparar.');
     }
+  });
+
+  it('con una sola propuesta con porcentaje no la llama «la más cercana» y dice cuántas se comparan (revisión de Codex del PR #81)', () => {
+    // Todo el resultado del ejemplo, pero solo BETA llega a la cobertura: las demás quedan sin porcentaje.
+    const una: Resultado = {
+      ...resultado,
+      comparacion: {
+        ...resultado.comparacion!,
+        empate: false,
+        empatadas: [],
+        candidaturas: resultado.comparacion!.candidaturas.map((c) =>
+          c.candidaturaId === 'BETA' ? c : { ...c, apta: false, coincidencia: null, intervalo: null, porTema: c.porTema.map((tm) => ({ ...tm, coincidencia: null })) },
+        ),
+      },
+      criterioPropio: resultado.criterioPropio.filter((x) => x.candidaturaId === 'BETA'),
+      coincidenciasLejanas: [],
+      puentes: [],
+    };
+    const c = redactarComparacion(entrada(Resultado.parse(una)));
+    expect(c.tarjetas.filter((x) => x.apta).map((x) => x.candidaturaId)).toEqual(['BETA']);
+    expect(c.alcance).toBe(
+      'Hay porcentaje para 1 de 4 propuestas. Las demás van al final, sin porcentaje, porque no llegan al mínimo de casos en común. El orden y las lecturas de abajo solo tienen en cuenta las que tienen porcentaje.',
+    );
+    expect(c.criterioPropio?.explicacion).toBe(textos['criterio-propio.explicacion-una']);
+    expect(textoVisible(c) + c.alcance).not.toMatch(/más cercana/);
+    expect([c.lejanas, c.puentes]).toEqual([null, null]);
+    // Con varias aptas, el superlativo se acota a las que tienen porcentaje; con todas o ninguna, no hay aviso.
+    const varias = redactarComparacion(entrada());
+    expect(varias.alcance).toBe(textos['comparacion.alcance']!.replace('{aptas}', '3').replace('{total}', '4'));
+    expect(varias.criterioPropio?.explicacion).toMatch(/más cercana a ti en conjunto, entre las que tienen porcentaje.$/);
+    expect(varias.lejanas?.explicacion).toMatch(/entre las que tienen porcentaje.$/);
+    const pocos = motor(registroEjemplo.respuestas.filter((x) => ['CA-001', 'CA-004', 'CA-007'].includes(x.casoId)));
+    expect(redactarComparacion(entrada(pocos)).alcance).toBeNull();
   });
 
   it('rellenar lanza si falta un valor, para que ningún texto llegue a medias', () => {

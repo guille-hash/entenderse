@@ -13,6 +13,7 @@ import { MINIMO_CASOS_POR_EJE, MINIMO_EJES_COMPARABLES } from './comparacion.ts'
 export const TEXTOS_COMPARACION = [
   'comparacion.titulo',
   'comparacion.explicacion',
+  'comparacion.alcance',
   'comparacion.propuesta',
   'comparacion.coincidencia',
   'comparacion.coincidencia-sin-margen',
@@ -33,6 +34,7 @@ export const TEXTOS_COMPARACION = [
   'sin-comparacion.sin-respuestas',
   'criterio-propio.titulo',
   'criterio-propio.explicacion',
+  'criterio-propio.explicacion-una',
   'criterio-propio.caso',
   'lejanas.titulo',
   'lejanas.explicacion',
@@ -78,6 +80,11 @@ export interface ComparacionRedactada {
   explicacion: string;
   /** Aptas de más a menos coincidencia (a igual valor, por letra); después, las no aptas por letra. */
   tarjetas: TarjetaCiega[];
+  /**
+   * Cuántas propuestas tienen porcentaje, si no son todas (revisión de Codex del PR #81): sin ella,
+   * «la más cercana» parecería ordenar también las que no se pueden comparar. Nula si son todas o ninguna.
+   */
+  alcance: string | null;
   empate: string | null;
   sinComparacion: string | null;
   botones: { verSigla: string; verTodas: string; aviso: string };
@@ -244,6 +251,8 @@ export function redactarComparacion(entrada: EntradaRedaccion): ComparacionRedac
 
   const empatadas = resultado.comparacion?.empate ? resultado.comparacion.empatadas.map(letra).sort((a, b) => a.localeCompare(b)) : [];
   const empate = empatadas.length > 1 ? rellenar(t(causaDelEmpate(resultado)), { letras: lista(empatadas) }) : null;
+  const aptas = tarjetas.filter((x) => x.apta).length;
+  const alcance = aptas > 0 && aptas < tarjetas.length ? rellenar(t('comparacion.alcance'), { aptas, total: tarjetas.length }) : null;
   const apartado = (
     titulo: (typeof TEXTOS_COMPARACION)[number],
     explicacion: (typeof TEXTOS_COMPARACION)[number],
@@ -260,10 +269,15 @@ export function redactarComparacion(entrada: EntradaRedaccion): ComparacionRedac
     titulo: t('comparacion.titulo'),
     explicacion: t('comparacion.explicacion'),
     tarjetas,
+    alcance,
     empate,
     sinComparacion: resultado.sinComparacion ? t(`sin-comparacion.${resultado.sinComparacion}` as const) : null,
     botones: { verSigla: t('comparacion.ver-sigla'), verTodas: t('comparacion.ver-todas'), aviso: t('comparacion.ver-aviso') },
-    criterioPropio: apartado('criterio-propio.titulo', 'criterio-propio.explicacion', [...resultado.criterioPropio].sort(ordenCaso).map(lineaCaso('criterio-propio.caso'))),
+    criterioPropio: apartado(
+      'criterio-propio.titulo',
+      // Con una sola propuesta con porcentaje no hay «más cercana»: es la única que se puede comparar.
+      aptas === 1 ? 'criterio-propio.explicacion-una' : 'criterio-propio.explicacion',
+      [...resultado.criterioPropio].sort(ordenCaso).map(lineaCaso('criterio-propio.caso'))),
     lejanas: apartado('lejanas.titulo', 'lejanas.explicacion', [...resultado.coincidenciasLejanas].sort(ordenCaso).map(lineaCaso('lejanas.caso'))),
     puentes: apartado(
       'puentes.titulo',
