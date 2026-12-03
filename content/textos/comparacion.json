@@ -22,7 +22,7 @@
     {
       "id": "comparacion.alcance",
       "tipo": "texto",
-      "es": "Hay porcentaje para {aptas} de {total} propuestas. Las demás van al final, sin porcentaje, porque no llegan al mínimo de casos en común. El orden y las lecturas de abajo solo tienen en cuenta las que tienen porcentaje.",
+      "es": "Hay porcentaje para {aptas} de {total} propuestas. Las demás van al final, sin porcentaje, porque no llegan al mínimo de casos en común con declaraciones distintas. El orden y las lecturas de abajo solo tienen en cuenta las que tienen porcentaje.",
       "contexto": "Solo aparece si algunas propuestas no tienen porcentaje. {aptas} y {total} son números; {total} es siempre 2 o más."
     },
     {
@@ -45,13 +45,13 @@
     {
       "id": "comparacion.cobertura",
       "tipo": "texto",
-      "es": "Comparada en {casos} en común contigo, con {ejes} que llegan al mínimo de {minimoCasos}.",
-      "contexto": "{casos}: «9 casos» o «1 caso». {ejes}: «3 ejes», los que tienen al menos {minimoCasos} en común. {minimoCasos}: «3 casos»."
+      "es": "Comparada en {casos} en común contigo, con {ejes} que llegan al mínimo de {minimoCasos} con declaraciones distintas.",
+      "contexto": "{casos}: «9 casos» o «1 caso». {ejes}: «3 ejes», los que tienen al menos {minimoCasos} en común respaldados por declaraciones distintas de la propuesta (CC-002). {minimoCasos}: «3 casos»."
     },
     {
       "id": "comparacion.no-apta",
       "tipo": "texto",
-      "es": "Hay {casos} en común. Hacen falta {minimoCasos} en común en cada uno de al menos {minimoEjes}. Ejes con ese mínimo: {listos} de {necesarios}.",
+      "es": "Hay {casos} en común. Hacen falta {minimoCasos} en común en cada uno de al menos {minimoEjes}, cada caso con una declaración distinta de la propuesta. Ejes con ese mínimo: {listos} de {necesarios}.",
       "contexto": "Tarjeta de una candidatura por debajo de la cobertura mínima; la tarjeta ya dice «Sin porcentaje». No promete que responder más lo cambie: puede que falten posiciones documentadas. {listos} y {necesarios} son números («0 de 3»)."
     },
     {
