@@ -153,6 +153,16 @@ button { cursor: pointer; }
 .perfil h2, .resumen h2 { font-size: var(--tipo-subtitulo); line-height: 1.1; letter-spacing: -.035em; }
 .eje h3 { font-size: 1.35rem; letter-spacing: -.02em; }
 .eje .sin-datos { margin-top: var(--espacio-2); }
+.perfil + .lectura { margin-block: 0; border-bottom: 1px solid var(--divisor); }
+.lectura + .ejes { margin-bottom: var(--espacio-6); }
+.lectura + .ejes .pie-eje { margin-top: 8px; row-gap: 8px; }
+.polos-mapa > span { text-wrap: balance; }
+/* Dos ejes vecinos comparten la altura del título, el gráfico y el pie. */
+@supports (grid-template-rows: subgrid) {
+  .lectura + .ejes > .eje { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+  .lectura + .ejes [data-lectura] { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+  .lectura + .ejes .eje-cab { align-self: start; }
+}
 .etiqueta-celda { display: none; }
 .uso-eje { margin-top: var(--espacio-2); color: var(--tinta-secundaria); font: var(--tipo-dato)/1.5 var(--mono); }
 .pie-eje:has(a) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; }
@@ -313,6 +323,17 @@ button { cursor: pointer; }
 @container (max-width: 16rem) {
   .opcion { display: flow-root; padding-inline: min(.5rem, 3vw); hyphens: auto; }
   .opcion input[type="radio"] { float: inline-start; margin-inline-end: .35rem; }
+  /* Con letra grande, cada polo usa el ancho del dibujo. El ángulo señala su extremo. */
+  .polos-mapa { grid-template-columns: 1fr; gap: .45em; }
+  .polos-mapa > span { position: relative; }
+  .polos-mapa > span:first-child { padding-left: .85em; }
+  .polos-mapa > span:last-child { padding-right: .85em; }
+  .polos-mapa > span::before {
+    content: ""; position: absolute; top: .55em; width: .35em; height: .35em;
+    border-top: .08em solid; border-left: .08em solid;
+  }
+  .polos-mapa > span:first-child::before { left: .1em; transform: rotate(-45deg); }
+  .polos-mapa > span:last-child::before { right: .1em; transform: rotate(135deg); }
 }
 @container (max-width: 12rem) {
   .barra { --margen-pagina: 10px; }
