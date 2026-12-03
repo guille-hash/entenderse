@@ -18,7 +18,7 @@ const borrar = p => boton(p, 'Sí, borrar todo');
 const cancelar = p => boton(p, 'No, volver');
 const clave = 'Ramas y hojas de otoño 🍂';
 
-function contarRegistros(pagina) {
+export function contarRegistros(pagina) {
   return pagina.evaluate(() => new Promise((resolve, reject) => {
     const abrir = indexedDB.open('entenderse-ejemplo');
     abrir.onerror = () => reject(abrir.error);
@@ -32,7 +32,7 @@ function contarRegistros(pagina) {
   }));
 }
 
-async function descargar(pagina, cifrada) {
+export async function descargar(pagina, cifrada) {
   if (cifrada) {
     await pagina.getByLabel('Contraseña (opcional)').fill(clave);
     await pagina.getByLabel('Repite la contraseña').fill(clave);

@@ -26,6 +26,14 @@ Con cero respuestas, solo saltos, dudas o respuestas de una versión antigua, la
 
 Tras compilar, `npm run test:e2e:app -- --capturas-llegada` repite la [prueba de las dos pestañas](../tests/e2e/llegada.mjs) y guarda doce capturas. En cinco cargas locales de Chrome a 360 px, sin caché, con 150 ms de latencia, 1,6 Mbit/s y CPU ×4, abrir «Recorrer el pueblo» y marcar una opción llevó entre 1153 y 1202 ms (mediana 1163 ms).
 
+### Recorrido completo sin IA
+
+La [prueba de X-206](../tests/e2e/recorrido.mjs) empieza con una sesión nueva. Elige un turno, abre la otra perspectiva, responde con palabras propias y dos opciones cercanas, retoma los siete casos restantes y ajusta el peso de Servicios. Comprueba tres posiciones en el mapa, cuatro propuestas a ciegas, puentes en tres temas y la ficha de una lista al revelarla. Después descarga la imagen y la copia, borra los datos y vuelve al mapa. El almacén debe seguir vacío.
+
+La red sigue activa. Playwright permite los archivos locales de la compilación al entrar. Luego solo admite el icono fijo, que Chromium puede volver a pedir. La prueba falla si observa otra petición, un WebSocket, una infracción de la política de contenidos o un error de la web. En un contexto separado se comprueba que detecta una petición local del icono con un parámetro y una consulta bloqueada por la política.
+
+Para repetir las [16 capturas](../tests/e2e/capturas/X-206/), compila la web y ejecuta `npm run test:e2e:app -- --capturas-recorrido`. Las letras y los polos se sortean en cada sesión. [Retomar en móvil](../tests/e2e/capturas/X-206/retomar-movil-claro.jpg) · [Mapa en oscuro](../tests/e2e/capturas/X-206/mapa-movil-oscuro.jpg) · [Comparación en escritorio](../tests/e2e/capturas/X-206/comparacion-escritorio-claro.jpg) · [Tras borrar](../tests/e2e/capturas/X-206/borrado-escritorio-oscuro.jpg)
+
 ## Guardar, recuperar y borrar los datos del pueblo
 
 «Tus datos», al pie de cada pantalla, permite guardar en un archivo las respuestas confirmadas, el texto libre, el turno, los pesos, las letras, el idioma y el orden de las opciones. Al introducir una contraseña, el botón pasa de «Descargar sin contraseña» a «Descargar con contraseña». Hay que repetirla. En una pestaña temporal se puede descargar lo que hay en ella. Para abrir o borrar hace falta acceso al almacén del navegador.
