@@ -63,7 +63,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
   const lenguaTitulo = titular.querySelector<HTMLElement>('[lang]')?.lang ?? titular.closest<HTMLElement>('[lang]')!.lang;
   document.documentElement.lang = lenguaTitulo;
   document.querySelector('title')!.lang = lenguaTitulo;
-  document.title = titular.textContent + ' · ' + rotulo('marca', elegirIdioma(lenguaTitulo)).texto;
+  document.title = (paso?.caso.pregunta ?? titular.textContent) + ' · ' + rotulo('marca', elegirIdioma(lenguaTitulo)).texto;
   const descripcion = rotulo('entrada', idioma);
   const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')!;
   meta.content = descripcion.texto;
@@ -247,10 +247,14 @@ async function leerCambios() {
   try { reciente = await actualizarSesion(prepararSesion); }
   catch { return; } // La siguiente activación puede volver a leer la última respuesta confirmada.
   if (turno !== lecturaPendiente || temporal || JSON.stringify(reciente) === JSON.stringify(sesion)) return;
-  const fichaPersonal = rutaDeFicha(location.hash.slice(1))?.comparacion === 'comparacion';
+  const ruta = location.hash.slice(1);
+  const fichaPersonal = rutaDeFicha(ruta)?.comparacion === 'comparacion';
+  const paso = porRuta.get(ruta);
+  const cambiaSituacion = paso?.caso.variantes?.length && JSON.stringify(reciente.registro.situaciones) !== JSON.stringify(sesion.registro.situaciones);
   const cambiaSorteo = JSON.stringify(reciente.registro.ciegas) !== JSON.stringify(sesion.registro.ciegas);
   if ((location.hash === '#comparacion' || fichaPersonal) && cambiaSorteo) siglasVisibles.clear();
   sesion = reciente;
+  if (paso && cambiaSituacion) actualizarLecturas(aplicacion, tarjeta(paso, idioma, sesion));
   if (fichaPersonal && cambiaSorteo) pintar(true);
   else reflejarCambio();
 }

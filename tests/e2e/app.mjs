@@ -18,6 +18,7 @@ import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-amplia
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
 import { capturarAvisoRegistro, probarFechasRegistro, probarRegistroAnterior } from './registro.mjs';
+import { probarSituacionGuardada } from './situacion.mjs';
 import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarSaltoSinSubmitter, probarVersionYOrden } from './tarjeta.mjs';
 
 const capturar = process.argv.includes('--capturas');
@@ -272,6 +273,11 @@ try {
       const capturarPostal = process.argv.includes('--capturas-postal');
       await probarFichaYPostal(navegador, origen, tamano, tema, capturarPostal, process.argv.includes('--capturas-lectura-png'));
       if (capturarPostal) await capturarEntrada(navegador, origen, tamano, tema, 'despues');
+      if (process.argv.includes('--capturas-procedencia')) await capturarEntrada(navegador, origen, tamano, tema, 'despues', true);
+      const capturarSituacion = process.argv.includes('--capturas-situacion');
+      if (capturarSituacion || (tamano === 'movil' && tema === 'claro')) {
+        await probarSituacionGuardada(navegador, origen, tamano, tema, capturarSituacion ? 'despues' : undefined);
+      }
       const capturarLetra = process.argv.includes('--capturas-letra');
       if (capturarLetra || (tamano === 'movil' && tema === 'claro')) {
         await probarLetraNueva(navegador, origen, tamano, tema, capturarLetra ? 'despues' : undefined);

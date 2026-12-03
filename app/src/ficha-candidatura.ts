@@ -31,6 +31,13 @@ function acuerdo(p: Posicion, idioma: Idioma) {
   return marcado(molde, { valor: { texto: numero.format(p.valor), lang: molde.lang } });
 }
 
+function procedencia(p: Posicion, idioma: Idioma) {
+  const t = rotulosHtml(idioma);
+  const estado = p.procedencia.validacion.estado;
+  const validacion = estado === 'pendiente' ? 'pendientePosicion' : estado === 'corregida' ? 'corregidaPosicion' : 'validadaPosicion';
+  return `<small>${t(p.procedencia.codificacion === 'ia' ? 'codificadaIA' : 'codificadaPersona')} · ${t(validacion)}</small>`;
+}
+
 export function fichaDeFuentes(id: string, letra: string, idioma: Idioma, ejemplo: boolean) {
   const t = rotulosHtml(idioma);
   const sigla = { texto: datosDelPueblo.candidaturas.candidaturas.find(c => c.id === id)!.siglas, lang: 'es' as const };
@@ -39,7 +46,7 @@ export function fichaDeFuentes(id: string, letra: string, idioma: Idioma, ejempl
     ${t('fuentesPropuesta', { sigla })}</summary>
     <a class="enlace" id="abrir-ficha-${letra}" href="#ficha${ejemplo ? '-ejemplo' : ''}-${letra}">${t('leerFicha', { sigla })}</a>
     <ul>${declaradas.map(p => `<li><p>${escapar(enunciados.get(p.enunciadoId)!)}</p><small>${acuerdo(p, idioma)}</small>${referencia(p, idioma)}
-      ${p.procedencia.validacion.estado === 'pendiente' ? `<small>${t('pendientePosicion')}</small>` : ''}</li>`).join('')}</ul></details>`;
+      ${procedencia(p, idioma)}</li>`).join('')}</ul></details>`;
 }
 
 export function fichaCandidatura(id: string, vuelta: string, idioma: Idioma) {
@@ -47,13 +54,11 @@ export function fichaCandidatura(id: string, vuelta: string, idioma: Idioma) {
   const candidatura = datosDelPueblo.candidaturas.candidaturas.find(c => c.id === id)!;
   const posiciones = evidencias(id);
   const detalle = (p: Posicion) => {
-    const estado = p.procedencia.validacion.estado;
-    const validacion = estado === 'pendiente' ? 'pendientePosicion' : estado === 'corregida' ? 'corregidaPosicion' : 'validadaPosicion';
     const canal = p.canal === 'votos' ? t('votoLegislatura', { legislatura: { texto: p.legislatura!, lang: 'es' } }) : t(p.canal);
     return `<div class="evidencia"><p>${canal} · ${acuerdo(p, idioma)}</p>
       ${p.margen === null ? '' : `<small>${t('margenEnunciado', { margen: p.margen })}</small>`}
       ${p.cita?.cita ? `<blockquote>${escapar(p.cita.cita)}</blockquote>` : ''}${referencia(p, idioma)}
-      <small>${t(p.procedencia.codificacion === 'ia' ? 'codificadaIA' : 'codificadaPersona')} · ${t(validacion)}</small></div>`;
+      ${procedencia(p, idioma)}</div>`;
   };
   const filas = [...enunciados].map(([clave, texto]) => {
     const declaradas = posiciones.filter(p => p.enunciadoId === clave && CANALES_DECLARADO.includes(p.canal));
