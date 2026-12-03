@@ -12,6 +12,23 @@ La portada ofrece dos casos del banco ficticio. El mapa personal usa las respues
 
 El mapa también da acceso a la [comparación a ciegas](#comparar-las-respuestas-del-pueblo).
 
+## Dar importancia a los bloques
+
+Tras los nueve casos del pueblo se abre «Lo que más te importa». También se puede entrar desde el mapa y la comparación personales. Los recorridos de dos casos llevan directamente al mapa. El ejemplo resuelto mantiene sus pesos originales.
+
+La escala va de 0 a 2 en pasos de 0,5 y empieza en 1, el valor que usa el motor cuando no hay una preferencia. «Dejar todos iguales» devuelve cada control a 1. «Ver mi mapa» confirma los cambios. Cada barra nombra los temas de su bloque. Solo aparecen los bloques con casos en este recorrido. Si un registro previo trae valores mayores, la escala se amplía por igual en todas las barras. Los pesos que no se editan se conservan.
+
+En la [prueba de Chrome](../tests/e2e/importancia.mjs), con las [respuestas ficticias](../data/ejemplo/registro.json), la propuesta D coincide un 71 % con bloques iguales y un 83 % al poner Servicios en «Nada». Si ambos bloques están en «Nada», los tres temas pesan igual y la coincidencia es del 75 %. El motor hace todo el cálculo. Se coteja el HTML del mapa en cada paso y se comprueba el cambio de lengua, una escritura interrumpida y la edición simultánea del mismo bloque y de bloques distintos. Cinco cargas en frío a 360 px con 150 ms de latencia, 1,6 Mbit/s y CPU ×4 dieron entre 766 y 871 ms hasta cambiar la primera barra (mediana 839 ms).
+
+Para repetir las capturas de las barras tras compilar, ejecuta `npm run test:e2e:app -- --capturas-importancia`.
+
+| Pantalla | Móvil claro | Móvil oscuro | Escritorio claro | Escritorio oscuro |
+| --- | --- | --- | --- | --- |
+| Mapa anterior | [Ver](../tests/e2e/capturas/X-207/antes-abrir-pesos-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/antes-abrir-pesos-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/antes-abrir-pesos-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/antes-abrir-pesos-escritorio-oscuro.jpg) |
+| Acceso desde el mapa | [Ver](../tests/e2e/capturas/X-207/despues-abrir-pesos-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/despues-abrir-pesos-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/despues-abrir-pesos-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/despues-abrir-pesos-escritorio-oscuro.jpg) |
+| Al llegar | [Ver](../tests/e2e/capturas/X-207/pesos-iniciales-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/pesos-iniciales-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/pesos-iniciales-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/pesos-iniciales-escritorio-oscuro.jpg) |
+| Al mover dos barras | [Ver](../tests/e2e/capturas/X-207/pesos-elegidos-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/pesos-elegidos-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/pesos-elegidos-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/pesos-elegidos-escritorio-oscuro.jpg) |
+
 La compilación cruza las citas de la ficha con el catálogo de fuentes del pueblo. Si falta una fuente, indica la candidatura, el enunciado, el canal y el identificador que falta. En una votación también indica la legislatura. [Pruebas con las dos citas ficticias](validar-ejemplo.test.mjs)
 
 El banco de ejemplo aporta los textos de los casos y el catálogo de C-208 aporta los rótulos de la interfaz. Cada entrada tiene texto en castellano y admite traducciones al catalán, euskera y gallego. Se pueden probar con `?lang=ca`, `?lang=eu` y `?lang=gl`. La ficha de biblioteca es una ilustración original en HTML y CSS. La compilación incluye las licencias de ambas fuentes locales. [Catálogo editorial](../content/textos/interfaz.json)
@@ -92,9 +109,11 @@ Si una escritura falla, la tarjeta conserva la respuesta para reintentar. Tambi�
 
 ### El caso según la situación guardada
 
-Cuando el registro ficticio contiene «Trabajo de noche», el segundo caso de la biblioteca cuenta que la persona trabaja de noche en otro sitio. La opción de noche se lee «Turnos de noche, como el mío, con descanso entre semana» tanto al elegirla como al señalarla como parecida. El registro guarda el mismo ID de opción y el motor usa los valores del caso original. Si coinciden dos variantes, se muestra la escena común. [Caso con turno de noche](../tests/e2e/capturas/X-207/despues-turno-movil-claro.jpg)
+Desde la portada, «Tu situación» permite elegir «Trabajo de día», «Trabajo de noche» o «Prefiero no decirlo». Se puede empezar directamente por los casos. En una primera visita el formulario se abre sin ninguna opción marcada. «Saltar este paso» continúa con lo que ya estaba guardado. Confirmar «Prefiero no decirlo» retira el turno de ese registro. [Selector en el móvil](../tests/e2e/capturas/X-207/despues-selector-turno-movil-claro.jpg)
 
-Esta parte de X-207 lee la situación que ya hay en IndexedDB. La pantalla para elegirla queda para la siguiente parte. Playwright prepara el registro con «Trabajo de noche», confirma una respuesta y abre el mismo caso desde el recorrido de comparación. Al cambiar el turno durante la edición, se actualizan las etiquetas y se conservan el borrador, la casilla y el foco. Tras compilar, `npm run test:e2e:app -- --capturas-situacion` regenera las cuatro vistas del caso nocturno. [Antes y después](../tests/e2e/capturas/X-207/)
+El segundo caso de la biblioteca adapta la escena al turno guardado. Si coinciden varias variantes, se lee la escena común. «Ver el caso desde el otro lado» abre otra redacción de la pregunta y las opciones en el mismo orden. Se puede cerrar y volver al borrador. El motor y el registro siguen usando los mismos identificadores del banco. [Las dos perspectivas](../tests/e2e/capturas/X-207/despues-otra-perspectiva-movil-oscuro.jpg)
+
+El guardado conserva las respuestas y las situaciones de otros grupos. Si otra pestaña cambia o borra el turno durante la edición, el formulario conserva la propuesta y pide revisarla antes de escribir. Tras compilar, `npm run test:e2e:app -- --capturas-turno` regenera la portada, el selector y la lectura alternativa en móvil y escritorio, en claro y oscuro. La prueba incluye un recorrido sin conexión, una escritura interrumpida y tres pestañas abiertas. La opción `--capturas-situacion` regenera las cuatro vistas de la variante del caso. [Capturas de X-207](../tests/e2e/capturas/X-207/)
 
 ## Fecha y procedencia del registro personal
 

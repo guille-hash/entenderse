@@ -188,7 +188,7 @@ export async function probarVersionYOrden(navegador, origen) {
 }
 
 // Interrumpe una transacción real después de que put tenga éxito para probar su confirmación.
-async function interrumpirSiguienteGuardado(pagina) {
+export async function interrumpirSiguienteGuardado(pagina) {
   await pagina.evaluate(() => {
     const poner = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function (...args) {

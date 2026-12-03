@@ -8,7 +8,7 @@ import { leerSesion } from './tarjeta.mjs';
 const carpeta = fileURLToPath(new URL('./capturas/X-211/', import.meta.url));
 const palabras = 'Abrir la biblioteca dos tardes.';
 
-async function borrarBaseDelEjemplo(pagina) {
+export async function borrarBaseDelEjemplo(pagina) {
   await pagina.evaluate(() => new Promise((resolve, reject) => {
     const solicitud = indexedDB.deleteDatabase('entenderse-ejemplo');
     solicitud.onsuccess = () => resolve();

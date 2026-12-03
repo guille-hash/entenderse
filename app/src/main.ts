@@ -2,11 +2,13 @@ import './estilo.css';
 import { actualizarSesion, observarSesion } from './almacen';
 import { comparacion, revelar } from './comparacion';
 import type { Respuesta } from './contrato';
-import { anotarRespuesta, muestra, porRuta, prepararSesion, respuestaDelCaso, type SesionCasos } from './datos';
+import { anotarRespuesta, muestra, porRuta, prepararSesion, respuestaDelCaso, type Guardar, type SesionCasos } from './datos';
 import { fichaCandidatura, rutaDeFicha } from './ficha-candidatura';
 import { elegirIdioma, rotulo, rotulosHtml } from './idiomas';
+import { importancia, prepararPesos, type EdicionPesos } from './importancia';
 import { mapa } from './mapa';
 import { guardarPostal, postal } from './postal';
+import { prepararTurno, situacion, type BorradorTurno } from './situacion';
 import { confirmar, leerBorrador, mismaSeleccion, prepararCampos, tarjeta, type Borrador } from './tarjeta';
 import { actualizarLecturas, cabecera, portada } from './vistas';
 
@@ -26,8 +28,12 @@ interface Edicion {
   origen: Respuesta | undefined;
 }
 let leerEdicion: (() => Edicion | undefined) | undefined;
+let editorTurno: ReturnType<typeof prepararTurno> | undefined;
+let editorPesos: ReturnType<typeof prepararPesos> | undefined;
 
 function vistaDeLectura(ruta: string) {
+  if (ruta === 'situacion') return situacion(idioma);
+  if (ruta === 'importancia') return importancia(idioma);
   if (ruta === 'mapa') return mapa(sesion.registro, false, idioma);
   if (ruta === 'ejemplo') return mapa(muestra(sesion.registro), true, idioma);
   if (ruta === 'comparacion') return comparacion(sesion.registro, false, idioma, siglasVisibles);
@@ -49,7 +55,14 @@ function vistaDeLectura(ruta: string) {
   return portada(idioma, sesion.registro);
 }
 
-function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
+function actualizarTitulo(titular: HTMLElement) {
+  const lengua = titular.querySelector<HTMLElement>('[lang]')?.lang ?? titular.closest<HTMLElement>('[lang]')!.lang;
+  document.documentElement.lang = lengua;
+  document.querySelector('title')!.lang = lengua;
+  document.title = titular.textContent + ' · ' + rotulo('marca', elegirIdioma(lengua)).texto;
+}
+
+function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?: BorradorTurno, pesos?: EdicionPesos) {
   const t = rotulosHtml(idioma);
   const ruta = location.hash.slice(1);
   const paso = porRuta.get(ruta);
@@ -60,10 +73,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
   salto.innerHTML = t('saltarContenido');
   aplicacion.innerHTML = `${cabecera(idioma, tema)}${aviso}${pagina}${pie}`;
   const titular = document.getElementById('titulo')!;
-  const lenguaTitulo = titular.querySelector<HTMLElement>('[lang]')?.lang ?? titular.closest<HTMLElement>('[lang]')!.lang;
-  document.documentElement.lang = lenguaTitulo;
-  document.querySelector('title')!.lang = lenguaTitulo;
-  document.title = (paso?.caso.pregunta ?? titular.textContent) + ' · ' + rotulo('marca', elegirIdioma(lenguaTitulo)).texto;
+  actualizarTitulo(titular);
   const descripcion = rotulo('entrada', idioma);
   const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')!;
   meta.content = descripcion.texto;
@@ -71,6 +81,26 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
   if (enfocar) {
     titular.focus({ preventScroll: true });
     window.scrollTo(0, 0);
+  }
+  editorTurno = undefined;
+  editorPesos = undefined;
+  if (ruta === 'situacion' || ruta === 'importancia') {
+    leerEdicion = undefined;
+    const formulario = document.querySelector<HTMLFormElement>('main form')!;
+    const guardar: Guardar = async (aplicar, soloPestana) => {
+      if (soloPestana) temporal = true;
+      const actual = temporal ? aplicar(sesion) : await actualizarSesion(previa => aplicar(prepararSesion(previa)));
+      lecturaPendiente++;
+      if (!temporal) avisarGuardado();
+      if (formulario.isConnected && location.hash === '#' + ruta) sesion = actual;
+      else mostrarSesion(actual);
+      return actual;
+    };
+    const editor = ruta === 'situacion'
+      ? (editorTurno = prepararTurno(formulario, idioma, sesion.registro, guardar, turno))
+      : (editorPesos = prepararPesos(formulario, idioma, sesion.registro, guardar, pesos));
+    reflejarCambio = () => editor.actualizar(sesion.registro);
+    return;
   }
   if (!paso) {
     leerEdicion = undefined;
@@ -115,9 +145,12 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false) {
   };
   const terminarGuardado = (actualizada: SesionCasos, revisar = false) => {
     lecturaPendiente++;
+    if (!formulario.isConnected || location.hash.slice(1) !== hash) {
+      mostrarSesion(actualizada);
+      return;
+    }
     sesion = actualizada;
-    if (!formulario.isConnected || location.hash.slice(1) !== hash) reflejarCambio();
-    else if (revisar) {
+    if (revisar) {
       origen = respuestaDelCaso(paso.caso, actualizada.registro);
       pintar(false, edicionActual(), true);
       document.getElementById('aviso-cambio')!.focus();
@@ -203,7 +236,7 @@ aplicacion.addEventListener('change', evento => {
     const nueva = new URL(location.href);
     nueva.searchParams.set('lang', idioma);
     history.replaceState(null, '', nueva);
-    pintar(false, leerEdicion?.(), revisar);
+    pintar(false, leerEdicion?.(), revisar, editorTurno?.borrador(), editorPesos?.borrador());
     document.getElementById('idioma')!.focus();
   }
 });
@@ -246,7 +279,11 @@ async function leerCambios() {
   let reciente: SesionCasos;
   try { reciente = await actualizarSesion(prepararSesion); }
   catch { return; } // La siguiente activación puede volver a leer la última respuesta confirmada.
-  if (turno !== lecturaPendiente || temporal || JSON.stringify(reciente) === JSON.stringify(sesion)) return;
+  if (turno === lecturaPendiente && !temporal) mostrarSesion(reciente);
+}
+
+function mostrarSesion(reciente: SesionCasos) {
+  if (JSON.stringify(reciente) === JSON.stringify(sesion)) return;
   const ruta = location.hash.slice(1);
   const fichaPersonal = rutaDeFicha(ruta)?.comparacion === 'comparacion';
   const paso = porRuta.get(ruta);
@@ -254,7 +291,10 @@ async function leerCambios() {
   const cambiaSorteo = JSON.stringify(reciente.registro.ciegas) !== JSON.stringify(sesion.registro.ciegas);
   if ((location.hash === '#comparacion' || fichaPersonal) && cambiaSorteo) siglasVisibles.clear();
   sesion = reciente;
-  if (paso && cambiaSituacion) actualizarLecturas(aplicacion, tarjeta(paso, idioma, sesion));
+  if (paso && cambiaSituacion) {
+    actualizarLecturas(aplicacion, tarjeta(paso, idioma, sesion));
+    actualizarTitulo(document.getElementById('titulo')!);
+  }
   if (fichaPersonal && cambiaSorteo) pintar(true);
   else reflejarCambio();
 }

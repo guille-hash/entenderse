@@ -15,10 +15,12 @@ import { probarBorradoConBorrador, probarBorradoDelNavegador, probarSaltarTrasBo
 import { probarEntradaAlAncla, probarFocoInicial, probarRecargaDelAncla, probarSaltoAntesDelModulo } from './foco-inicial.mjs';
 import { capturarApariencia, capturarAvisos, comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
 import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-ampliada.mjs';
+import { probarImportancia, probarPesosEntrePestanas } from './importancia.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
 import { capturarAvisoRegistro, probarFechasRegistro, probarRegistroAnterior } from './registro.mjs';
 import { probarSituacionGuardada } from './situacion.mjs';
+import { probarSelectorTurno, probarTurnosEntrePestanas, probarTurnoDuranteNavegacion } from './elegir-turno.mjs';
 import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarSaltoSinSubmitter, probarVersionYOrden } from './tarjeta.mjs';
 
 const capturar = process.argv.includes('--capturas');
@@ -270,11 +272,16 @@ try {
     for (const tema of ['claro','oscuro']) {
       await recorrido(navegador, origen, tamano, tema);
       await probarComparacion(navegador, origen, tamano, tema, process.argv.includes('--capturas-comparacion'));
+      await probarImportancia(navegador, origen, tamano, tema, process.argv.includes('--capturas-importancia'));
       const capturarPostal = process.argv.includes('--capturas-postal');
       await probarFichaYPostal(navegador, origen, tamano, tema, capturarPostal, process.argv.includes('--capturas-lectura-png'));
       if (capturarPostal) await capturarEntrada(navegador, origen, tamano, tema, 'despues');
       if (process.argv.includes('--capturas-procedencia')) await capturarEntrada(navegador, origen, tamano, tema, 'despues', true);
       const capturarSituacion = process.argv.includes('--capturas-situacion');
+      const capturarTurno = process.argv.includes('--capturas-turno');
+      if (capturarTurno || (tamano === 'movil' && tema === 'claro')) {
+        await probarSelectorTurno(navegador, origen, tamano, tema, capturarTurno ? 'despues' : undefined);
+      }
       if (capturarSituacion || (tamano === 'movil' && tema === 'claro')) {
         await probarSituacionGuardada(navegador, origen, tamano, tema, capturarSituacion ? 'despues' : undefined);
       }
@@ -305,6 +312,9 @@ try {
   if (process.argv.includes('--capturas-casillas')) await capturarAvisos(navegador, origen, 'despues', 'parecidas');
   await probarExtremos(navegador, origen);
   await probarDosPestanas(navegador, origen);
+  await probarTurnosEntrePestanas(navegador, origen);
+  await probarPesosEntrePestanas(navegador, origen);
+  await probarTurnoDuranteNavegacion(navegador, origen);
   await probarMapaEntrePestanas(navegador, origen);
   await probarVueltaSinCanal(navegador, origen);
   await probarVersionYOrden(navegador, origen);

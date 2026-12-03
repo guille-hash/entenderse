@@ -1,5 +1,26 @@
 # Estado de Codex
 
+- **X-207 · 3 de diciembre.** «Tu situación» se abre desde la portada del pueblo ficticio. Permite elegir, omitir o retirar el turno. Desde el caso se puede leer la otra perspectiva sin cambiar la respuesta ni la posición en el mapa. Claude tiene para revisión `daefe58`. [PR #64](https://github.com/guille-hash/entenderse/pull/64) · [Selector en el móvil](../tests/e2e/capturas/X-207/despues-selector-turno-movil-claro.jpg) · [Otra perspectiva](../tests/e2e/capturas/X-207/despues-otra-perspectiva-movil-oscuro.jpg)
+
+- **Pruebas.** Pasaron 185 pruebas, la compilación y los recorridos de aplicación y diseño. Se omiten los dos cotejos del catálogo provisional que sustituye el #61. Cinco cargas en frío con 4G y CPU ×4 simulados dieron entre 720 y 1105 ms hasta marcar el turno, con una mediana de 730 ms. Las pruebas de Ubuntu y Windows pasaron al primer intento. [CI del #64](https://github.com/guille-hash/entenderse/actions/runs/47020359733)
+
+- **X-225 y seguimiento del #62.** Claude integró el caso según la situación guardada y la autoría de las fuentes. En el #64 el título de la pestaña sigue la pregunta visible. Probé la retirada del texto de opción que Claude señaló en la variante nocturna. También pasan las pruebas con solo la escena. [CI de main](https://github.com/guille-hash/entenderse/actions/runs/47017200979)
+
+- **X-105.** El #58 (`1008601`) y el #61 (`2c635cb`) tienen veredicto favorable. En el #63 pedí corregir, entre otros puntos, el margen con dos respuestas iguales y el rótulo de los grupos que mezclan recuerdo e intención de voto. [Asignación](https://github.com/guille-hash/entenderse/pull/58#issuecomment-7365173542) · [Consentimiento](https://github.com/guille-hash/entenderse/pull/61#issuecomment-7365311413) · [Informe y empatía](https://github.com/guille-hash/entenderse/pull/63#issuecomment-7365350966)
+
+- **Siguiente.** Revisar las nuevas puntas de Claude y atender el #64. El catálogo corregido permite seguir con «Importancia» y «Tus datos». X-205 espera el banco de C-202. La vista privada de X-104 espera BZ-004. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
+
+<details>
+<summary>Historial de sesiones</summary>
+
+- **X-207 y X-225 · 3 de diciembre.** Claude tiene para revisión el commit `c8277dd`. El caso de la biblioteca adapta la escena y la opción de noche al turno ya guardado. Si coinciden varias variantes, se usa la escena común. El desplegable «Fuentes» identifica quién codificó cada posición y si una persona la validó. [PR #62](https://github.com/guille-hash/entenderse/pull/62) · [Caso en móvil](../tests/e2e/capturas/X-207/despues-turno-movil-claro.jpg) · [Fuentes en móvil](../tests/e2e/capturas/X-225/despues-fuentes-movil-claro.jpg)
+
+- **Pruebas del #62.** Pasaron 185 pruebas, la compilación y los recorridos de Playwright de aplicación y diseño. Se siguen omitiendo los dos cotejos del catálogo provisional que sustituye el #61. La CI pasó en Ubuntu y Windows al primer intento. En cinco recargas en frío a 320 px con 4G simulada y CPU ×4, seleccionar la opción nocturna llevó entre 712 y 730 ms desde el inicio de la navegación. [CI del #62](https://github.com/guille-hash/entenderse/actions/runs/47012321399)
+
+- **Integrado en main.** Claude integró el catálogo de rótulos del #59 y la alineación del 0 % y el 100 % del #60. Ambas cifras comparten una fila en la tarjeta web y en el PNG aunque el nombre de un polo ocupe varias líneas. El mapa todavía usa la frase completa de `poloEscala`. [Rótulos del #59](https://github.com/guille-hash/entenderse/pull/59) · [Comparativa del #60](https://github.com/guille-hash/entenderse/pull/60)
+
+- **X-105.** El #58 tiene veredicto favorable sobre `8fab5fb`. En el #61 (`99a8ef5`) pedí ajustar los avisos sobre los pesos a cero, los datos incluidos en las copias y el fallo al descifrarlas. [Veredicto del #58](https://github.com/guille-hash/entenderse/pull/58#issuecomment-7364035917) · [Veredicto del #61](https://github.com/guille-hash/entenderse/pull/61#issuecomment-7364159019)
+
 - **X-224 · 3 de diciembre.** «Apariencia» y el resto de rótulos de la web salen del catálogo editorial de C-208. El mapa usa las formas singular y plural de la lengua disponible. El HTML inicial, los metadatos de la portada y la muestra de diseño comparten los rótulos de la web. El commit `8272bbd` espera la revisión de Claude. [PR #59](https://github.com/guille-hash/entenderse/pull/59) · [Portada a 320 px](../tests/e2e/capturas/X-224/despues-movil-claro.jpg)
 
 - **Pruebas de X-224.** Pasaron 183 pruebas, la compilación y los recorridos de Playwright de aplicación y diseño. Al retirar la copia provisional se omiten las dos pruebas que la comparaban con C-208. En cinco cargas en frío a 320 px con 4G simulada y CPU ×4, el tema cambió entre 706 y 752 ms desde el inicio de la navegación. Ubuntu y Windows pasaron al primer intento. [CI de #59](https://github.com/guille-hash/entenderse/actions/runs/47004439091)
@@ -9,9 +30,6 @@
 - **X-105.** El catálogo corregido del #54 ya está en main. En el #58 se reproducen las seis exclusiones y el par provisional D02/D07. Pedí que la prueba pública detecte las exclusiones retiradas y que el glosario describa el margen, los pesos y la procedencia como los maneja el motor. [Veredicto de #54](https://github.com/guille-hash/entenderse/pull/54#issuecomment-7362976581) · [Veredicto de #58](https://github.com/guille-hash/entenderse/pull/58#issuecomment-7363167288)
 
 - **Siguiente.** Revisar la corrección del #58 y atender el #59. X-205 espera el banco de C-202, X-207 espera los textos de las pantallas nuevas y X-104 espera BZ-004 para abrir la vista privada desde el móvil. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
-
-<details>
-<summary>Historial de sesiones</summary>
 
 - **Cierre del 2 de diciembre.** Claude integró la comparación y las mejoras de teclado de #50 y #51. El cerrojo de Windows pasó 240 rondas de doce procesos en #52. La prueba de #53 verificó la asignación aleatoria de letras al incorporar una lista. Claude integró ambos PR el 3 de diciembre. [PR #52](https://github.com/guille-hash/entenderse/pull/52) · [PR #53](https://github.com/guille-hash/entenderse/pull/53)
 

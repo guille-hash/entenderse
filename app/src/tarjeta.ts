@@ -25,6 +25,21 @@ export function mismaSeleccion(anterior: Respuesta | undefined, actual: Respuest
     && mostrada.parecidas.length === vigente.parecidas.length && mostrada.parecidas.every(id => vigente.parecidas.includes(id));
 }
 
+function otraPerspectiva(base: Caso, actual: Caso, sesion: SesionCasos, idioma: Idioma): string {
+  if (!base.variantes?.length) return '';
+  const otras = base.variantes.filter(v => actual === base || !sesion.registro.situaciones.includes(v.situacionId))
+    .map(v => casoEnSituacion(base, [v.situacionId]));
+  if (actual !== base) otras.unshift(base);
+  const orden = sesion.orden[base.id]!;
+  const escenas = otras.map(caso => {
+    const opciones = orden.map(id => caso.opciones.find(o => o.id === id)!);
+    return `<section><p>${escapar(caso.escena)}</p><h2>${escapar(caso.pregunta)}</h2>
+      <ul>${opciones.map(o => `<li><strong>${escapar(o.texto)}</strong> ${escapar(o.razon)} ${escapar(o.precio)}</li>`).join('')}</ul></section>`;
+  });
+  return `<details class="otra-perspectiva"><summary>${editorial('situacion.otro-lado', idioma)}</summary>
+    <p>${editorial('situacion.otro-lado-explica', idioma)}</p><div data-lectura="perspectivas">${escenas.join('')}</div></details>`;
+}
+
 export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos, edicion?: Borrador): string {
   const { numero, total } = paso;
   const caso = casoEnSituacion(paso.caso, sesion.registro.situaciones);
@@ -58,12 +73,12 @@ export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos, edicion
         <fieldset class="parecidas"><legend>${t('parecidas')}</legend>
           <p id="error-parecida" class="error-campo" hidden>${t('faltaParecida')}</p>${parecidas.join('')}</fieldset>
       </fieldset>
-      <div class="acciones"><button class="boton" type="submit">${t(numero === total ? 'verMiMapa' : 'continuar')}</button>
+      <div class="acciones"><button class="boton" type="submit">${t(paso.siguiente === 'mapa' ? 'verMiMapa' : 'continuar')}</button>
       <button class="enlace discreto" type="button" id="saltar">${editorial('boton.saltar', idioma)}</button>
       ${paso.anterior ? `<a class="enlace anterior" href="#${paso.anterior}">${t('regresar')}</a>` : ''}</div>
       <div id="fallo-guardado" hidden><p role="alert"></p><button class="enlace discreto" type="button" id="usar-temporal">${t('seguirTemporal')}</button></div>
     </form>${caso.procedencia.codificacion === 'ia' && caso.procedencia.validacion.estado === 'pendiente'
-      ? `<p class="origen" data-procedencia="ia">${t('procedencia')}</p>` : ''}
+      ? `<p class="origen" data-procedencia="ia">${t('procedencia')}</p>` : ''}${otraPerspectiva(paso.caso, caso, sesion, idioma)}
   </div></main>`;
 }
 
