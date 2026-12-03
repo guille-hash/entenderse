@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { escapar as h } from '../../design/sistema/componentes.mjs';
 
@@ -21,8 +21,8 @@ function parejas(casos, semilla) {
     if (!b || a === b || b.hermanoId !== a.id || a.ejeId !== b.ejeId) throw new Error('Revisar pareja de ' + a.id);
     if (a.id > b.id) continue;
     // El mismo sorteo en los dos hermanos, sin consultar los polos ni los valores.
-    const clave = o => hash(semilla + a.id + o.id.split('-').at(-1));
-    const escenas = [a, b].map(c => ({...c, opciones: c.opciones.toSorted((o, p) => clave(o).localeCompare(clave(p)))}));
+    const clave = o => createHash('sha256').update(semilla + a.id + o.id.split('-').at(-1)).digest();
+    const escenas = [a, b].map(c => ({...c, opciones: c.opciones.toSorted((o, p) => clave(o).compare(clave(p)))}));
     const contenido = c => JSON.stringify([c.pregunta, c.opciones.map(({id, ...resto}) => resto)]);
     pares.push({id: a.id, eje: a.ejeId, escenas, comunes: contenido(escenas[0]) === contenido(escenas[1])});
   }
@@ -34,22 +34,24 @@ function opciones(c) {
     `<li><strong>${h(o.texto)}</strong><p>${h(o.razon)} ${h(o.precio)}</p></li>`).join('')}</ul>`;
 }
 
-function variantes(c) {
-  return (c.variantes ?? []).map(v => {
+function variantes(c, situaciones) {
+  return (c.variantes ?? []).map((v, i, todas) => {
     const cambios = new Map(v.opciones?.map(o => [o.id, o]));
-    return `<details><summary>Otra escena · ${h(c.id)} · ${h(v.situacionId)}</summary>
+    const nombre = situaciones.get(v.situacionId);
+    const numero = todas.length > 1 ? ` · ${i + 1} de ${todas.length}` : '';
+    return `<details><summary>Otra escena de ${h(c.id)}${numero}${nombre ? ' · ' + h(nombre) : ''}</summary>
       <p>${h(v.escena)}</p>${opciones({pregunta: v.pregunta ?? c.pregunta,
         opciones: c.opciones.map(o => ({...o, ...cambios.get(o.id)}))})}</details>`;
   }).join('');
 }
 
-function lectura({escenas, comunes}) {
+function lectura({escenas, comunes}, situaciones) {
   const columnas = escenas.map(c => `<section aria-label="${h(c.id)}" data-procedencia="${h(c.procedencia.codificacion)}">
     <p class="codigo">${h(c.id)}${c.expres ? ' · Exprés' : ''}</p>
     <p class="escena">${h(c.escena)}</p>${comunes ? '' : opciones(c)}</section>`).join('');
   return `<div class="dos escenas">${columnas}</div>
     ${comunes ? `<section class="comunes"><p class="codigo">En ambas escenas</p>${opciones(escenas[0])}</section>` : ''}
-    ${escenas.map(variantes).join('')}`;
+    ${escenas.map(c => variantes(c, situaciones)).join('')}`;
 }
 
 function interpretacion({escenas, comunes}, ejes, enunciados) {
@@ -82,14 +84,16 @@ function interpretacion({escenas, comunes}, ejes, enunciados) {
     ${enlaces.length ? `<ul role="list">${enlaces.join('')}</ul>` : '<p>Sin enunciados vinculados.</p>'}</details>`;
 }
 
-export function visorParejas(banco, semilla = randomBytes(16).toString('hex')) {
+export function visorParejas(banco, semilla) {
+  if (!/^[0-9a-f]{8}$/.test(semilla)) throw new Error('El código de orden debe tener ocho caracteres del 0 al 9 o de la a a la f.');
   const {casos, sha, fecha} = banco;
   const pares = parejas(casos, semilla);
   const ejes = new Map(banco.ejes.map(e => [e.id, e]));
   const enunciados = new Map(banco.enunciados.map(e => [e.id, e]));
   const temas = new Map(banco.temas.map(t => [t.id, t.nombre]));
+  const situaciones = new Map(banco.situaciones?.map(s => [s.id, s.texto]));
   const nombres = p => h([...new Set(p.escenas.map(c => temas.get(c.temaId) ?? c.temaId))].join(' · '));
-  const aviso = sha ? 'Borrador · ' + h(fecha) + ' · ' + h(sha.slice(0, 7)) : 'Datos de ejemplo inventados';
+  const aviso = sha ? 'Borrador · ' + h(fecha) + ' · ' + h(sha.slice(0, 12)) : 'Datos de ejemplo inventados';
   const secciones = [...new Set(pares.map(p => p.eje))].map(id => `<section>
     <h2><small>${h(id)}</small>${h(ejes.get(id).nombre)}</h2>
     <ul role="list">${pares.filter(p => p.eje === id).map(p => `<li>
@@ -102,7 +106,7 @@ export function visorParejas(banco, semilla = randomBytes(16).toString('hex')) {
     return `<article class="par" id="${h(p.id)}" tabindex="-1" aria-labelledby="eje-${h(p.id)}">
       <nav>${volver}<span>Pareja ${i+1} de ${pares.length}</span></nav>
       <h1 id="eje-${h(p.id)}">${h(ejes.get(p.eje).nombre)}</h1>
-      <h2>${nombres(p)}</h2>${lectura(p)}${interpretacion(p, ejes, enunciados)}
+      <h2>${nombres(p)}</h2>${lectura(p, situaciones)}${interpretacion(p, ejes, enunciados)}
       <nav>${ir(pares[i-1], '← Anterior')}${volver}${ir(pares[i+1], 'Siguiente →')}</nav>
     </article>`;
   });
@@ -114,7 +118,7 @@ export function visorParejas(banco, semilla = randomBytes(16).toString('hex')) {
     <title>Revisión de casos · Entenderse</title><style>${css}</style></head>
     <body><header class="cabecera"><div class="barra limite"><a class="marca" href="#indice"><i aria-hidden="true"></i>Entenderse</a>
     <label class="tema">Tema<select id="tema"><option>Sistema</option><option value="claro">Claro</option><option value="oscuro">Oscuro</option></select></label></div></header>
-    <main class="limite"><div class="aviso"><p class="codigo">${aviso}</p>
+    <main class="limite"><div class="aviso"><p class="codigo">${aviso}<br>Orden de las opciones · ${semilla}</p>
       <p>Solo para revisión. ${avisoIA}</p></div>
     ${fichas.join('')}
     <section id="indice" tabindex="-1" aria-labelledby="titulo"><h1 id="titulo">Dos escenas por pareja</h1>
