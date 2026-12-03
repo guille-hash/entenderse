@@ -9,6 +9,9 @@ import { leerSesion } from './tarjeta.mjs';
 
 const carpeta = new URL('./capturas/X-228/', import.meta.url);
 const identidades = /ALFA|BETA|GAMMA|DELTA|Turnos que roten|\{\w+\}/i;
+// Tanto el rótulo provisional como el editorial deben distinguir una duda
+// de un caso no respondido. «Faltan respuestas» a secas no pasa.
+const sinOpcion = /Faltan (?:opciones elegidas|respuestas con una opción elegida) en casos donde se conoce la posición/;
 
 export async function probarCobertura(navegador, origen, tamano, tema, etapa) {
   const pagina = await navegador.newPage({
@@ -62,7 +65,7 @@ export async function probarCobertura(navegador, origen, tamano, tema, etapa) {
     await expect(aviso).toContainText('3 de 4 propuestas');
     await expect(propuesta('C')).toContainText('Faltan posiciones documentadas');
     for (const letra of ['A', 'B', 'D']) {
-      await expect(propuesta(letra)).toContainText('Faltan opciones elegidas');
+      await expect(propuesta(letra)).toContainText(sinOpcion);
       await expect(propuesta(letra)).toContainText('8 casos en común');
     }
     assert.doesNotMatch(await pagina.locator('.propuestas').innerText(), /%|todavía/);
@@ -102,7 +105,7 @@ export async function probarCobertura(navegador, origen, tamano, tema, etapa) {
     const anexo = pagina.locator('.anexo');
     await expect(anexo.locator('.aviso-comparacion')).toHaveText(mensaje);
     await expect(anexo).toContainText('Faltan posiciones documentadas');
-    await expect(anexo).toContainText('Faltan opciones elegidas');
+    await expect(anexo).toContainText(sinOpcion);
     assert.doesNotMatch(await anexo.innerHTML(), identidades);
     await pagina.emulateMedia({media: 'screen'});
     await activar(pagina.locator('#comparar-informe'));
