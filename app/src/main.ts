@@ -7,7 +7,7 @@ import { casosEje, rutaDeEje } from './casos-eje';
 import { comparacion, revelar } from './comparacion';
 import { consultar } from './consultas';
 import type { Respuesta } from './contrato';
-import { anotarRespuesta, muestra, pendientesPueblo, porRuta, prepararSesion, respuestaAntigua, respuestaDelCaso, type Guardar, type SesionCasos } from './datos';
+import { anotarRespuesta, muestra, porRuta, prepararSesion, respuestaAntigua, respuestaDelCaso, siguientePendiente, type Guardar, type SesionCasos } from './datos';
 import { fichaCandidatura, rutaDeFicha } from './ficha-candidatura';
 import { enlaceGlosario, enlaceMetodo, glosario } from './glosario';
 import { editorial, elegirIdioma, rotulo, rotulosHtml, textoEditorial } from './idiomas';
@@ -225,13 +225,10 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
       origen = respuestaDelCaso(paso.caso, actualizada.registro);
       pintar(false, edicionActual(), true);
       document.getElementById('aviso-cambio')!.focus();
-    } else if (!origen && paso.ruta.startsWith('pueblo-')) {
-      // Al completar huecos conserva, por ejemplo, las respuestas de la plaza.
-      // Al revisar una respuesta existente el avance sigue siendo de caso en caso.
-      const pendientes = pendientesPueblo(sesion.registro);
-      const siguiente = pendientes.find(p => p.numero > paso.numero) ?? pendientes[0];
-      location.hash = siguiente?.ruta ?? 'importancia';
-    } else location.hash = paso.siguiente;
+    } else {
+      // La revisión avanza de caso en caso. Al retomar se omiten las respuestas ya guardadas.
+      location.hash = origen ? paso.siguiente : siguientePendiente(paso, sesion.registro);
+    }
   };
   formulario.addEventListener('input', () => {
     editado = true;

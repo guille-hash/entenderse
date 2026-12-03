@@ -1,5 +1,6 @@
 import type { Registro } from './contrato';
 import { biblioteca, pendientesBiblioteca, pendientesPueblo, pueblo, respuestaDelCaso, type Paso } from './datos';
+import { duracion } from './duracion';
 import { editorial, escapar, lenguas, rotulo, rotulosHtml, type Idioma, type TextoLocalizado } from './idiomas';
 
 export function cabecera(idioma: Idioma, tema: string): string {
@@ -31,16 +32,6 @@ function ficha(idioma: Idioma): string {
     </div></div>`;
 }
 
-// Estimación para las escenas del pueblo, pendiente de contraste con personas.
-function minutosDelRecorrido(pasos: Paso[]) {
-  const palabras = pasos.reduce((total, { caso }) => {
-    const textos = [caso.escena, caso.pregunta, ...caso.opciones.flatMap(o => [o.texto, o.razon, o.precio])];
-    return total + textos.join(' ').trim().split(/\s+/).length;
-  }, 0);
-  return Math.max(1, Math.round(palabras / 150 + pasos.length / 4));
-}
-const duraciones = { biblioteca: minutosDelRecorrido(biblioteca), pueblo: minutosDelRecorrido(pueblo) };
-
 export function portada(idioma: Idioma, registro: Registro, temporal: boolean): string {
   const t = rotulosHtml(idioma);
   const pendientes = pendientesBiblioteca(registro);
@@ -58,21 +49,27 @@ export function portada(idioma: Idioma, registro: Registro, temporal: boolean): 
   const recorrer = restantes.length === pueblo.length ? editorial('llegada.recorrer-ejemplo', idioma)
     : largo ? seguir(largo)
       : t(soloDudasOSaltos ? 'revisarPueblo' : 'verComparacion');
-  // Si ambos invitan a seguir por el mismo caso, también se distinguen en la lista de enlaces.
-  const relacion = (id: string) => accion === recorrer
-    ? `aria-labelledby="ir-${id} ${id}"` : `aria-describedby="${id}"`;
-  const avance = (nombre: 'biblioteca' | 'pueblo', total: number, faltan: number) => {
-    const clave = total === faltan ? nombre + '-ejemplo' : 'avance-' + nombre;
-    return editorial('llegada.' + clave, idioma, { total, vistos: total - faltan, minutos: duraciones[nombre] });
+  const recorrido = (nombre: 'biblioteca' | 'pueblo', total: number, faltan: Paso[], ruta: string, boton: string) => {
+    const id = nombre === 'biblioteca' ? 'corto' : 'largo';
+    const vistos = total - faltan.length;
+    const { minutos } = duracion(faltan.map(p => p.caso));
+    const clave = vistos ? 'avance-' + nombre : nombre + '-ejemplo';
+    const avance = editorial('llegada.' + clave, idioma, { total, vistos, minutos });
+    const tiempo = vistos && minutos ? editorial(minutos === 1 ? 'llegada.queda-minuto' : 'llegada.quedan-minutos', idioma, { minutos }) : '';
+    // Si los botones coinciden, el recorrido identifica al enlace. El tiempo solo lo describe.
+    const etiqueta = accion === recorrer ? `aria-labelledby="ir-${id} ${id}"` : '';
+    const descripcion = [etiqueta ? '' : id, tiempo ? 'tiempo-' + id : ''].filter(Boolean).join(' ');
+    return `<div><a class="boton" id="ir-${id}" data-lectura="${id === 'corto' ? 'retomar' : 'pueblo'}"
+      href="#${ruta}" ${etiqueta} ${descripcion ? `aria-describedby="${descripcion}"` : ''}>${boton}</a>
+      <p data-lectura="avance-${id}"><span id="${id}">${avance}</span>
+        ${tiempo ? `<span id="tiempo-${id}">${tiempo}</span>` : ''}</p></div>`;
   };
   return `<main id="contenido" class="limite apertura"><div class="entrada">
     <h1 id="titulo" tabindex="-1">${editorial('llegada.titulo', idioma)}</h1><p class="entradilla">${editorial('llegada.intro-ejemplo', idioma)}</p>
     ${temporal ? '' : `<p class="dato-local">${editorial('llegada.privacidad-ejemplo', idioma)}</p>`}
     <div class="recorridos">
-      <div><a class="boton" id="ir-corto" data-lectura="retomar" href="#${siguiente?.ruta ?? 'mapa'}" ${relacion('corto')}>${accion}</a>
-        <p id="corto" data-lectura="avance-corto">${avance('biblioteca', biblioteca.length, pendientes.length)}</p></div>
-      <div><a class="boton" id="ir-largo" data-lectura="pueblo" href="#${destino}" ${relacion('largo')}>${recorrer}</a>
-        <p id="largo" data-lectura="avance-largo">${avance('pueblo', pueblo.length, restantes.length)}</p></div>
+      ${recorrido('biblioteca', biblioteca.length, pendientes, siguiente?.ruta ?? 'mapa', accion)}
+      ${recorrido('pueblo', pueblo.length, restantes, destino, recorrer)}
     </div>
     <div class="acciones">
       <a class="enlace" href="#ejemplo">${t('verEjemplo')}</a>
