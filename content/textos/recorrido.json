@@ -1,10 +1,10 @@
 {
   "meta": {
     "tipo": "textos",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "contrato": "0.3.0",
     "fecha": "2026-12-03",
-    "generadoPor": "C-208 parte 3: textos nuevos del recorrido, redactados por Claude; borrador pendiente de revisión humana y, los de datos y testers, de la puerta legal (D-021)",
+    "generadoPor": "C-208 partes 3 y 5: textos del recorrido de Claude (la 5, con la propuesta de Codex en el #66); borrador pendiente de revisión humana y, los de datos, de la puerta legal (D-021)",
     "datosDeEjemplo": false
   },
   "textos": [
@@ -164,6 +164,18 @@
       "contexto": "Mismo texto que interfaz.ver-mi-mapa a propósito: es el mismo destino desde otra pantalla."
     },
     {
+      "id": "importancia.intro-ejemplo",
+      "tipo": "texto",
+      "es": "Mueve la barra de cada bloque según lo que te importe. Su peso se reparte entre sus temas.",
+      "contexto": "Versión del pueblo ficticio de importancia.intro, sin los bloques del banco definitivo (propuesta de Codex en el #66)."
+    },
+    {
+      "id": "importancia.efecto-ejemplo",
+      "tipo": "aviso",
+      "es": "La importancia no mueve tu posición en el mapa. Sirve para comparar tus respuestas con las propuestas.",
+      "contexto": "Versión del pueblo ficticio de importancia.efecto: allí no hay temas que proponer después."
+    },
+    {
       "id": "datos.titulo",
       "tipo": "titulo",
       "es": "Tus datos"
@@ -254,6 +266,49 @@
       "id": "datos.borrado",
       "tipo": "aviso",
       "es": "Hecho. Hemos borrado todo lo que Entenderse guardaba en este navegador. Las copias o PDF que descargaste siguen donde los guardaste."
+    },
+    {
+      "id": "datos.clave-ejemplo",
+      "tipo": "texto",
+      "es": "Contraseña de la copia",
+      "contexto": "Rótulo del campo. Borrador pendiente de la puerta 4 (D-021), como todo datos.*."
+    },
+    {
+      "id": "datos.repetir-ejemplo",
+      "tipo": "texto",
+      "es": "Repite la contraseña",
+      "contexto": "Rótulo del segundo campo, solo si se cifra."
+    },
+    {
+      "id": "datos.sin-clave-ejemplo",
+      "tipo": "boton",
+      "es": "Descargar sin contraseña"
+    },
+    {
+      "id": "datos.con-clave-ejemplo",
+      "tipo": "boton",
+      "es": "Descargar con contraseña"
+    },
+    {
+      "id": "datos.distintas-ejemplo",
+      "tipo": "aviso",
+      "es": "Las contraseñas no coinciden. Escríbelas otra vez."
+    },
+    {
+      "id": "datos.cambios-ejemplo",
+      "tipo": "aviso",
+      "es": "Tus datos han cambiado mientras tanto, quizá desde otra pestaña. Revisa lo guardado y vuelve a intentarlo."
+    },
+    {
+      "id": "datos.fallo-ejemplo",
+      "tipo": "aviso",
+      "es": "El navegador no ha podido terminar. Prueba otra vez."
+    },
+    {
+      "id": "datos.temporal-ejemplo",
+      "tipo": "aviso",
+      "es": "En esta pestaña solo puedes descargar lo que has respondido. Para abrir una copia o borrar lo guardado, vuelve a entrar cuando el navegador deje guardar datos.",
+      "contexto": "Cuando IndexedDB no está disponible y solo existe el registro temporal de la pestaña."
     },
     {
       "id": "testers.titulo",
