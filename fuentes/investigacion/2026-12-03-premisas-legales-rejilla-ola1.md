@@ -304,7 +304,7 @@ Si la escena necesita que a España le impongan algo contra su voto, este mecani
 - Si la renta sube lo mismo que los precios, parte del aumento cae en tramos con tipo más alto: la parte del impuesto que se paga crece aunque la renta real no suba.
 - **Matiz:** la escala autonómica la fija cada comunidad, y alguna puede haberla actualizado [no verificado]. La escena no habla de ella.
 
-## 10. D10-5 · A quien dirige la fiscalía lo propone el Gobierno, y puede dar instrucciones a una fiscal sobre un asunto
+## 10. D10-5 · El Gobierno propone a quien dirige la fiscalía, y esa persona puede dar instrucciones a una fiscal sobre un asunto
 
 **Veredicto: CIERTA.** Comprobada el 3-dic-2026 con el texto consolidado de la Ley 50/1981, Estatuto Orgánico del Ministerio Fiscal (BOE-A-1982-837; última actualización publicada el 3-1-2025). Lectura hecha por un subagente de Claude en boe.es.
 
