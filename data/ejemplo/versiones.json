@@ -10,7 +10,7 @@
   },
   "actuales": {
     "contrato": "0.3.0",
-    "motor": "0.2.0",
+    "motor": "0.3.0",
     "banco": "0.1.0",
     "datos": "0.1.0",
     "textos": "0.1.0"
@@ -45,6 +45,12 @@
       "pieza": "motor",
       "version": "0.2.0",
       "que": "Votos separados de lo declarado, por legislatura (cuenta la más reciente), y sin anclas descartadas (C-210)."
+    },
+    {
+      "fecha": "2026-12-03",
+      "pieza": "motor",
+      "version": "0.3.0",
+      "que": "Un eje solo es comparable con tres casos respaldados por enunciados distintos: una sola declaración no cubre varias escenas (CC-002, C-204)."
     }
   ]
 }

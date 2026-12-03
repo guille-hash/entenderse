@@ -47,6 +47,13 @@ export function numeroRomano(romano: string | undefined): number {
   return total;
 }
 
+/** Valor de cada candidatura en cada caso y los enunciados que lo respaldan. */
+export interface ValorRespaldado {
+  valor: number;
+  /** Enunciados con posición admitida que forman el valor, ordenados. */
+  respaldos: string[];
+}
+
 /** Valor de cada candidatura en cada caso: candidatura → caso → valor en el eje del caso. */
 export function valoresPorCaso(
   casos: readonly Caso[],
@@ -54,6 +61,33 @@ export function valoresPorCaso(
   posiciones: readonly Posicion[],
   opciones: OpcionesValores,
 ): Map<string, Map<string, number>> {
+  const salida = new Map<string, Map<string, number>>();
+  for (const [id, valores] of valoresRespaldados(casos, enunciados, posiciones, opciones)) {
+    salida.set(id, new Map([...valores].map(([caso, v]) => [caso, v.valor])));
+  }
+  return salida;
+}
+
+/** Enunciados que respaldan el valor de cada candidatura en cada caso (CC-002): candidatura → caso → enunciados. */
+export function respaldosPorCaso(
+  casos: readonly Caso[],
+  enunciados: readonly Enunciado[],
+  posiciones: readonly Posicion[],
+  opciones: OpcionesValores,
+): Map<string, Map<string, string[]>> {
+  const salida = new Map<string, Map<string, string[]>>();
+  for (const [id, valores] of valoresRespaldados(casos, enunciados, posiciones, opciones)) {
+    salida.set(id, new Map([...valores].map(([caso, v]) => [caso, v.respaldos])));
+  }
+  return salida;
+}
+
+function valoresRespaldados(
+  casos: readonly Caso[],
+  enunciados: readonly Enunciado[],
+  posiciones: readonly Posicion[],
+  opciones: OpcionesValores,
+): Map<string, Map<string, ValorRespaldado>> {
   const porEnunciado = new Map(enunciados.map((e) => [e.id, e]));
   const elegida = new Map<string, Posicion>();
   const prioridad = (canal: Canal) => {
@@ -84,12 +118,13 @@ export function valoresPorCaso(
     if (!previa || prioridad(p.canal) < prioridad(previa.canal)) elegida.set(clave, p);
   }
   const candidaturas = new Set([...elegida.values()].map((p) => p.candidaturaId));
-  const salida = new Map<string, Map<string, number>>();
+  const salida = new Map<string, Map<string, ValorRespaldado>>();
   for (const candidatura of candidaturas) {
-    const valores = new Map<string, number>();
+    const valores = new Map<string, ValorRespaldado>();
     for (const caso of casos) {
       let suma = 0;
       let n = 0;
+      const respaldos: string[] = [];
       for (const ancla of caso.anclas) {
         const e = porEnunciado.get(ancla);
         const p = elegida.get(`${candidatura}\u0000${ancla}`);
@@ -99,12 +134,38 @@ export function valoresPorCaso(
         if (direccion === 0) continue;
         suma += direccion * p.valor;
         n += 1;
+        respaldos.push(ancla);
       }
-      if (n > 0) valores.set(caso.id, suma / n);
+      if (n > 0) valores.set(caso.id, { valor: suma / n, respaldos: [...new Set(respaldos)].sort() });
     }
     salida.set(candidatura, valores);
   }
   return salida;
+}
+
+/**
+ * Casos con respaldo distinto (CC-002): el mayor número de casos a los que se puede asignar
+ * un enunciado distinto de entre los que respaldan su valor (emparejamiento máximo, Kuhn).
+ * Dos escenas apoyadas en una sola declaración cuentan una vez. El resultado no depende del
+ * orden de los casos ni de los identificadores.
+ */
+export function casosConRespaldoDistinto(respaldos: readonly (readonly string[])[]): number {
+  const duenoDe = new Map<string, number>();
+  const intentar = (caso: number, vistos: Set<string>): boolean => {
+    for (const e of respaldos[caso] as readonly string[]) {
+      if (vistos.has(e)) continue;
+      vistos.add(e);
+      const dueno = duenoDe.get(e);
+      if (dueno === undefined || intentar(dueno, vistos)) {
+        duenoDe.set(e, caso);
+        return true;
+      }
+    }
+    return false;
+  };
+  let total = 0;
+  for (let i = 0; i < respaldos.length; i += 1) if (intentar(i, new Set())) total += 1;
+  return total;
 }
 
 /** Un caso de la base común: lo que respondió la persona y el valor de la candidatura. */
@@ -213,6 +274,8 @@ export function comparar(
   bloqueDe: ReadonlyMap<string, string>,
   importancia: ReadonlyMap<string, number>,
   opciones: OpcionesComparacion,
+  /** Enunciados que respaldan cada valor (CC-002). Si se dan, un eje solo es comparable con tres casos de respaldo distinto. */
+  respaldos?: ReadonlyMap<string, ReadonlyMap<string, readonly string[]>>,
 ): Comparacion {
   const pares = new Map<string, Par[]>();
   const resultados: ComparacionCandidatura[] = [];
@@ -241,9 +304,13 @@ export function comparar(
       if (c !== undefined) lista.push({ casoId, temaId: p.temaId, ejeId: p.ejeId, persona: p.valor, candidatura: c });
     }
     pares.set(id, lista);
-    const porEje = new Map<string, number>();
-    for (const x of lista) porEje.set(x.ejeId, (porEje.get(x.ejeId) ?? 0) + 1);
-    const ejesComparables = [...porEje.values()].filter((n) => n >= MINIMO_CASOS_POR_EJE).length;
+    // Cobertura por eje: casos en común o, con respaldos, casos con un enunciado distinto cada uno (CC-002).
+    const porEje = new Map<string, (readonly string[])[]>();
+    for (const x of lista) {
+      const r = respaldos?.get(id)?.get(x.casoId) ?? [x.casoId];
+      porEje.set(x.ejeId, [...(porEje.get(x.ejeId) ?? []), r]);
+    }
+    const ejesComparables = [...porEje.values()].filter((r) => casosConRespaldoDistinto(r) >= MINIMO_CASOS_POR_EJE).length;
     const apta = ejesComparables >= MINIMO_EJES_COMPARABLES;
 
     const porTemaMapa = new Map<string, { suma: number; n: number }>();
