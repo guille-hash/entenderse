@@ -1,14 +1,17 @@
 // X-205. Ensayo local sobre los datos públicos de un commit. No asigna posiciones nuevas.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { calcular, CANALES_DECLARADO, MINIMO_CASOS_POR_EJE, MINIMO_EJES_COMPARABLES,
+import { calcular, CANALES_DECLARADO, MINIMO_CASOS_POR_EJE, MINIMO_EJES_COMPARABLES, VERSION_MOTOR,
   redactarInforme, textosPorId } from '../../core/src/index.ts';
 import { valoresPorCaso } from '../../core/src/comparacion.ts';
 
 const sha = process.argv[2] ?? '';
+const motor = process.argv[3] ?? sha;
 assert.match(sha, /^[a-f0-9]{7,40}$/);
+assert.match(motor, /^[a-f0-9]{7,40}$/);
 const git = (...args) => execFileSync('git', args, {encoding:'utf8', maxBuffer:8_000_000}).trim();
-assert.equal(git('diff', '--name-only', sha, '--', 'core/src'), '', 'Usar una copia con el motor revisado.');
+assert.equal(git('diff', '--name-only', motor, '--', 'core/src'), '', 'Usar una copia con el motor revisado.');
+console.log('Motor', motor, VERSION_MOTOR);
 const archivo = f => git('show', sha + ':' + f);
 const dato = nombre => JSON.parse(archivo('data/' + nombre + '.json'));
 const ejes = dato('ejes');
@@ -77,7 +80,7 @@ for (const omitir of [[],['AF038'],['AF008','A-D06-12'],['AF066']]) {
     const completa = comparar(casos.casos);
     assert.equal(aptas(comparar(corto)), 0);
     assert.deepEqual(comparar(ampliado), completa);
-    assert.equal(aptas(completa), directo.at(-1));
+    assert.equal(aptas(completa), (VERSION_MOTOR === '0.2.0' ? directo : sinRepetir).at(-1));
     console.log({opcion,omitir,ampliado:ampliado.length, directo, distintos:sinRepetir, validadas:aptas(comparar(casos.casos,true))});
   }
 }
