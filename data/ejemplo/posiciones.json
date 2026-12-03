@@ -187,9 +187,13 @@
       "candidaturaId": "ALFA",
       "enunciadoId": "EN009",
       "canal": "programa",
-      "valor": null,
-      "margen": null,
-      "confianza": "sin-evidencia",
+      "valor": -1,
+      "margen": 1,
+      "confianza": "media",
+      "cita": {
+        "fuenteId": "F-0001",
+        "localizador": "p. 11"
+      },
       "procedencia": {
         "codificacion": "ia",
         "modelos": [
