@@ -192,15 +192,41 @@ it('lo que la persona no movió pesa como en la web y el motor (1), y solo se no
     });
 
     it('con el mismo decisionId, dos escenas con otra pregunta cuentan como una decisión; con IDs distintos, como dos (CC-004)', () => {
+      const ca002 = casos.casos.find((c) => c.id === 'CA-002')!;
+      const marcar = (base: ArchivoCasos, ids: Record<string, string>) => {
+        const copia: ArchivoCasos = structuredClone(base);
+        for (const c of copia.casos) if (ids[c.id]) c.decisionId = ids[c.id];
+        return copia;
+      };
       for (const signo of [1, -1] as const) {
-        const resp = [r('CA-001', extremo(c1, signo), 0), r('CA-002', extremo(casos.casos.find((c) => c.id === 'CA-002')!, signo), 1)];
-        const marcada: ArchivoCasos = structuredClone(casos);
-        for (const c of marcada.casos) if (c.ejeId === 'D01') c.decisionId = 'D01-HORARIO';
-        expect(define(resp, marcada)).not.toContain('define-D01');
-        const distintas: ArchivoCasos = structuredClone(repetida);
-        distintas.casos.find((c) => c.id === 'CA-001')!.decisionId = 'D01-A';
-        distintas.casos.find((c) => c.id === 'CA-002')!.decisionId = 'D01-B';
-        expect(define(resp, distintas)).toContain('define-D01');
+        const resp = [r('CA-001', extremo(c1, signo), 0), r('CA-002', extremo(ca002, signo), 1)];
+        expect(define(resp, casos)).toContain('define-D01'); // control: sin marcas, dos decisiones
+        expect(define(resp, marcar(casos, { 'CA-001': 'D01-HORARIO', 'CA-002': 'D01-HORARIO' }))).not.toContain('define-D01');
+        expect(define(resp, marcar(casos, { 'CA-001': 'D01-A', 'CA-002': 'D01-B' }))).toContain('define-D01');
+      }
+    });
+
+    it('marcar solo uno de dos hermanos idénticos no los separa (revisión independiente del #97)', () => {
+      for (const signo of [1, -1] as const) {
+        const resp = [r('CA-001', extremo(c1, signo), 0), r('CA-002', extremo(c2, signo), 1)];
+        for (const id of ['CA-001', 'CA-002']) {
+          const parcial: ArchivoCasos = structuredClone(repetida);
+          parcial.casos.find((c) => c.id === id)!.decisionId = 'D01-X';
+          expect(define(resp, parcial)).not.toContain('define-D01');
+        }
+      }
+    });
+
+    it('tres o más casos con el mismo decisionId son una sola decisión, en cualquier orden de respuesta (CC-004)', () => {
+      const delEje = casosDe('D01');
+      expect(delEje.length).toBeGreaterThanOrEqual(3);
+      for (const signo of [1, -1] as const) {
+        const resp = delEje.map((c, i) => r(c.id, extremo(c, signo), i));
+        expect(define(resp, casos)).toContain('define-D01');
+        const todas: ArchivoCasos = structuredClone(casos);
+        for (const c of todas.casos) if (c.ejeId === 'D01') c.decisionId = 'D01-UNA';
+        expect(define(resp, todas)).not.toContain('define-D01');
+        expect(define([...resp].reverse(), todas)).not.toContain('define-D01');
       }
     });
 
