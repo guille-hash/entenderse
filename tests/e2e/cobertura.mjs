@@ -17,7 +17,7 @@ export async function probarCobertura(navegador, origen, tamano, tema, etapa) {
   });
   const captura = async (nombre, zona) => {
     await comprobarReflujo(pagina);
-    if (!etapa) return;
+    if (!etapa || (etapa === 'opciones' && nombre !== 'sin-respuestas')) return;
     await mkdir(carpeta, {recursive: true});
     await pagina.evaluate(() => document.fonts.ready);
     const ruta = new URL([etapa, nombre, tamano, tema].join('-') + '.jpg', carpeta);
@@ -62,7 +62,7 @@ export async function probarCobertura(navegador, origen, tamano, tema, etapa) {
     await expect(aviso).toContainText('3 de 4 propuestas');
     await expect(propuesta('C')).toContainText('Faltan posiciones documentadas');
     for (const letra of ['A', 'B', 'D']) {
-      await expect(propuesta(letra)).toContainText('Faltan respuestas');
+      await expect(propuesta(letra)).toContainText('Faltan opciones elegidas');
       await expect(propuesta(letra)).toContainText('8 casos en común');
     }
     assert.doesNotMatch(await pagina.locator('.propuestas').innerText(), /%|todavía/);
@@ -102,7 +102,7 @@ export async function probarCobertura(navegador, origen, tamano, tema, etapa) {
     const anexo = pagina.locator('.anexo');
     await expect(anexo.locator('.aviso-comparacion')).toHaveText(mensaje);
     await expect(anexo).toContainText('Faltan posiciones documentadas');
-    await expect(anexo).toContainText('Faltan respuestas');
+    await expect(anexo).toContainText('Faltan opciones elegidas');
     assert.doesNotMatch(await anexo.innerHTML(), identidades);
     await pagina.emulateMedia({media: 'screen'});
     await activar(pagina.locator('#comparar-informe'));

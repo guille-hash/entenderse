@@ -33,3 +33,19 @@ Cinco cargas por ruta, en sesiones nuevas de Chrome con caché desactivada. El n
 Para repetirlo, compila con `npm run app:build`. Ejecuta `npm run test:e2e:app -- --capturas-reflujo` y `node tests/e2e/rendimiento.mjs`. Para usar Chrome instalado, define `ENTENDERSE_CANAL_CHROMIUM=chrome`. La medición local devuelve un error si la mediana de alguna ruta llega a dos segundos.
 
 Quedan por comprobar las nuevas pantallas, el banco de España, el servicio de alojamiento, los móviles físicos y la lectura con tecnologías de apoyo. Este ensayo no acredita por sí solo la conformidad WCAG 2.2 AA de la web.
+
+## Segundo ensayo con el informe, el glosario y la revisión por eje
+
+3 de diciembre de 2026. [X-228 en `b57fc2b`](https://github.com/guille-hash/entenderse/pull/77), mismo Chrome, condiciones simuladas y órdenes del primer ensayo. En el enlace directo a la comparación, abrir el desglose podía pedir la fuente local de las cifras después de la carga. El HTML ahora la precarga. En la prueba sin conexión, consultar el desglose, abrir el eje, volver e imprimir no originan nuevas peticiones.
+
+| Acción desde la ruta inicial | Mínimo | Mediana | Máximo |
+| --- | ---: | ---: | ---: |
+| Comparación ficticia, revelar una sigla | 1618 ms | 1643 ms | 1674 ms |
+| Jardines, abrir el noveno caso | 1672 ms | 1677 ms | 1695 ms |
+| Glosario, abrir una definición | 1617 ms | 1641 ms | 1644 ms |
+| Portada, entrar y marcar la primera opción | 1689 ms | 1702 ms | 1710 ms |
+| Mapa ficticio, abrir la tabla | 1261 ms | 1649 ms | 1664 ms |
+| Tus datos, abrir el diálogo de borrado | 1628 ms | 1644 ms | 1660 ms |
+| Informe ficticio, abrir la comparación | 1684 ms | 1724 ms | 1735 ms |
+
+Las 35 cargas quedan por debajo de dos segundos. Hay menos margen que en el primer ensayo. La medición incluye la espera y la activación del control por Playwright. Conviene repetirla al incorporar los datos de España. La [prueba del desglose](../../tests/e2e/cobertura.mjs) cubre también el retorno del foco, la letra doble a 320 px y el anexo a ciegas. Se comprobaron dos impresiones A4 etiquetadas de tres y cuatro páginas. Las tarjetas se mantienen enteras y ambas indican el motivo de los porcentajes ausentes.
