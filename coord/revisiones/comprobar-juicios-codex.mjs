@@ -1,6 +1,8 @@
 // CC-005. Con el motor del #99. Solo datos inventados del pueblo.
 import assert from 'node:assert/strict';
 import {calcular, redactarInforme, textosPorId} from '../../core/src/index.ts';
+import {ArchivoCasos} from '../../data/schemas/contrato.ts';
+import {comprobarIntegridad} from '../../data/schemas/integridad.ts';
 import original from '../../data/ejemplo/casos.json' with {type:'json'};
 import ejes from '../../data/ejemplo/ejes.json' with {type:'json'};
 import base from '../../data/ejemplo/registro.json' with {type:'json'};
@@ -43,4 +45,25 @@ for (const a of 'abcd') for (const b of 'abcd') for (const c of 'abcd') {
   juicios[juicio.juicio] = (juicios[juicio.juicio] ?? 0) + 1;
 }
 console.log({soloMapa, soloGrupo, juicios});
+
+// El contrato permite una decisión en más de dos escenas. Grupo de 18 y seis
+// casos sueltos. No es la ola 1. Los dos márgenes excluyen el centro en lados opuestos.
+casos.casos = Array.from({length:24}, (_, i) => {
+  const c = structuredClone(original.casos[2]);
+  const id = 'CA-' + (101 + i);
+  for (const o of c.opciones) o.id = o.id.replace(c.id, id);
+  c.id = id;
+  if (i < 18) c.decisionId = 'HORARIO';
+  else c.pregunta = 'Horario ' + (i - 17) + '. ' + c.pregunta;
+  return c;
+});
+ArchivoCasos.parse(casos);
+assert.deepEqual(comprobarIntegridad({casos, ejes}), []);
+for (const [a,b] of [['d','a'], ['a','d']]) {
+  const {mapa, juicio, define} = horarios(a.repeat(18) + b.repeat(6));
+  console.log(mapa.intervalo, juicio.intervalo, juicio.juicio);
+  assert.equal(juicio.decisiones, 7);
+  assert.ok(!llega(mapa.intervalo) && !llega(juicio.intervalo));
+  assert.ok(mapa.valor * juicio.valor < 0 && !define);
+}
 assert.deepEqual(parcial.map(p => p.juicio.decisiones), [1, 1]);
