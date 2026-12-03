@@ -18,3 +18,11 @@ Scripts que sostienen las cifras marcadas como «cálculo propio» en `spec/dato
 - los cuatro scripts terminan sin errores y reproducen las cifras de la especificación;
 - con ε = 2 por respuesta, se acierta el lado del eje el 95 % de las veces si se vincula un registro;
 - `calc_spec.py` cuenta la campaña de mayo de 2027 desde el día del decreto (6-may), mientras que la especificación usa el 7-may (art. 51 LOREG).
+
+## Otros cálculos del método
+
+| Script | Qué calcula | Dónde se usa |
+| --- | --- | --- |
+| `ejes-resumen-2d.mjs` | Posición de cada candidatura por eje con las posiciones declaradas del 29-N, cobertura por eje y correlación entre ejes (C-201) | `spec/metodo.md` §7 |
+
+**Cómo se ejecuta:** `node stats/simulaciones/ejes-resumen-2d.mjs`, con Node 24 y sin dependencias. Lee `data/` y no usa azar ni red.
