@@ -1,11 +1,11 @@
 import { consultarSesion, sustituirSesion } from './almacen';
-import { compatibleConElPueblo, crearCopia, ErrorCopia, leerCopia } from './copia';
+import { avisoDeCopia, crearCopia, ErrorCopia, leerCopia } from './copia';
 import type { SesionCasos } from './datos';
 import { editorial, rotulosHtml, type Idioma } from './idiomas';
 
 export function tusDatos(idioma: Idioma, temporal: boolean, sesion: SesionCasos) {
   const t = (id: string) => editorial('datos.' + id, idioma);
-  const compatible = compatibleConElPueblo(sesion);
+  const aviso = avisoDeCopia(sesion);
   return `<main id="contenido" class="limite caso-app tus-datos" lang="es">
     <div><h1 id="titulo" tabindex="-1">${t('titulo')}</h1>
       <p class="entradilla">${t(temporal ? 'temporal-ejemplo' : 'donde')}</p>
@@ -14,8 +14,9 @@ export function tusDatos(idioma: Idioma, temporal: boolean, sesion: SesionCasos)
       <p class="aviso-almacen" role="status" id="estado-datos" tabindex="-1" hidden></p>
       <form id="descargar-copia" aria-labelledby="cabecera-copia">
         <h2 id="cabecera-copia">${t('copia')}</h2>
+        <p class="aviso-almacen" data-lectura="aviso-copia" id="aviso-copia" tabindex="-1"
+          ${aviso ? '' : 'hidden'} ${aviso === 'formato-ejemplo' ? 'data-no-copiable' : ''}>${aviso ? t(aviso) : ''}</p>
         <p id="explica-copia">${t('copia-explica')}</p>
-        <p class="aviso-almacen" data-lectura="aviso-copia" id="aviso-copia"${compatible ? ' hidden' : ''}>${compatible ? '' : t('anterior-ejemplo')}</p>
         <label>${t('contrasena')}<input id="clave-nueva" type="password" autocomplete="new-password" aria-describedby="explica-copia"></label>
         <label hidden>${t('repetir-ejemplo')}<input id="repetir-clave" type="password" autocomplete="new-password"></label>
         <button class="boton" type="submit" aria-describedby="aviso-copia">${t('sin-clave-ejemplo')}</button>
