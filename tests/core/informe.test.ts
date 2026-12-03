@@ -432,8 +432,8 @@ describe('con qué se juzgó la firmeza (CC-005)', () => {
 
   it('mapa firme y decisiones del mismo lado con el margen agrupado en el centro: centro-decisiones', () => {
     const banco = sintetico();
-    // 18 respuestas del grupo a un extremo, una suelta igual y tres al otro: el mapa es firme y, contando
-    // cada decisión una vez (2 a un lado, 3 al otro y una en el centro), no.
+    // 18 respuestas del grupo a un extremo, dos sueltas iguales y una al otro: el mapa es firme y, contando
+    // cada decisión una vez (tres decisiones hacia un extremo y una hacia el otro), no.
     for (const signo of [1, -1] as const) {
       const resp = [
         ...banco.casos.slice(0, 18).map((c, i) => r(c.id, extremo(c, signo), i)),
