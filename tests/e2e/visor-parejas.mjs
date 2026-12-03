@@ -34,6 +34,44 @@ function opciones(c) {
     `<li><strong>${h(o.texto)}</strong><p>${h(o.razon)} ${h(o.precio)}</p></li>`).join('')}</ul>`;
 }
 
+// Solo las marcas explícitas compartidas. El visor no juzga la firmeza de un perfil
+// ni deduce qué se decide por el texto, los valores de las opciones o las anclas.
+function decisionesMarcadas(pares, ejes) {
+  const porMarca = new Map();
+  const vuelta = new Map();
+  for (const par of pares) for (const caso of par.escenas) {
+    const marca = caso.decisionId;
+    if (!marca) continue;
+    if (!porMarca.has(marca)) porMarca.set(marca, []);
+    const grupo = porMarca.get(marca);
+    if (grupo.length && par.eje !== grupo[0].par.eje) throw new Error('Decisión en dos ejes: ' + marca);
+    grupo.push({par, caso});
+  }
+  const grupos = [...porMarca.values()].filter(g => g.length > 1);
+  const filas = grupos.map((grupo, i) => {
+    const titulo = 'Grupo ' + (i + 1);
+    const preguntas = grupo.map(({caso}) =>
+      `<p><small>${h(caso.id)}</small>${h(caso.pregunta)}</p>`).join('');
+    const enlaces = [...new Set(grupo.map(x => x.par))].map(par => {
+      const id = 'grupo-' + h(grupo.find(x => x.par === par).caso.id);
+      const enlace = `<a class="volver-grupo" href="#${id}">Volver al grupo ${i+1}</a>`;
+      vuelta.set(par, (vuelta.get(par) ?? '') + enlace);
+      return `<a id="${id}" href="#${h(par.id)}">Leer ${h(par.escenas.map(c => c.id).join(' y '))}</a>`;
+    }).join('');
+    return `<div class="grupo">
+      <h2><small>${titulo}</small>${h(ejes.get(grupo[0].par.eje).nombre)}</h2>
+      <div class="dos">${preguntas}</div><div class="enlaces-grupo">${enlaces}</div>
+    </div>`;
+  });
+  const cantidad = grupos.length === 1 ? '1 grupo' : grupos.length + ' grupos';
+  const indice = filas.length ? `<details id="decisiones">
+    <summary>Comparar preguntas · ${cantidad}</summary>
+    <p><strong>¿Piden decidir lo mismo?</strong> Para valorar si una inclinación es firme, el borrador propone contar cada grupo como una sola decisión. El mapa conserva cada respuesta.</p>
+    <p>Esta lista solo muestra los casos con una marca compartida. También puede haber decisiones repetidas sin marca.</p>
+    ${filas.join('')}</details>` : '';
+  return {indice, vuelta};
+}
+
 function variantes(c, situaciones) {
   return (c.variantes ?? []).map((v, i, todas) => {
     const cambios = new Map(v.opciones?.map(o => [o.id, o]));
@@ -90,6 +128,7 @@ export function visorParejas(banco, semilla) {
   const {casos, sha, fecha} = banco;
   const pares = parejas(casos, semilla);
   const ejes = new Map(banco.ejes.map(e => [e.id, e]));
+  const grupos = decisionesMarcadas(pares, ejes);
   const enunciados = new Map(banco.enunciados.map(e => [e.id, e]));
   const temas = new Map(banco.temas.map(t => [t.id, t.nombre]));
   const situaciones = new Map(banco.situaciones?.map(s => [s.id, s.texto]));
@@ -104,10 +143,12 @@ export function visorParejas(banco, semilla) {
   const fichas = pares.map((p, i) => {
     const ir = (par, texto) => par ? `<a href="#${h(par.id)}">${texto}</a>` : '';
     const volver = `<a href="#indice-${h(p.id)}">Índice</a>`;
+    const grupo = grupos.vuelta.get(p) ?? '';
     return `<article class="par" id="${h(p.id)}" tabindex="-1" aria-labelledby="eje-${h(p.id)}">
-      <nav>${volver}<span>Pareja ${i+1} de ${pares.length}</span></nav>
+      <nav>${volver}${grupo}<span>Pareja ${i+1} de ${pares.length}</span></nav>
       <h1 id="eje-${h(p.id)}">${h(ejes.get(p.eje).nombre)}</h1>
       <h2>${nombres(p)}</h2>${lectura(p, situaciones)}${interpretacion(p, ejes, enunciados)}
+      ${grupo ? `<div class="enlaces-grupo">${grupo}</div>` : ''}
       <nav>${ir(pares[i-1], '← Anterior')}${volver}${ir(pares[i+1], 'Siguiente →')}</nav>
     </article>`;
   });
@@ -126,5 +167,5 @@ export function visorParejas(banco, semilla) {
       <p>Lee las dos escenas y comprueba después qué polo se asigna a cada opción. Este archivo no recoge respuestas.</p>
       <p>${casos.length} casos · ${casos.filter(c => c.expres).length} en el recorrido exprés</p>
       <p>En ${pares.filter(p => p.comunes).length} de ${pares.length} parejas, la pregunta, las opciones y sus valores coinciden. Se muestran una sola vez.</p>
-      ${secciones.join('')}</section></main><template>${licencias}</template></body></html>`;
+      ${grupos.indice}${secciones.join('')}</section></main><template>${licencias}</template></body></html>`;
 }

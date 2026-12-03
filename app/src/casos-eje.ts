@@ -84,7 +84,7 @@ function tablaDeAportes(punto: number, filas: CasoLeido[], invertir: boolean, id
     const escena = nombres.some((n, j) => i !== j && nombres[i] === n) ? `<small>${escapar(caso.escena)}</small>` : '';
     const nota = parcial ? `<small>${editorial('eje.una-de-dos', idioma)}</small>` : '';
     const cantidad = conPesos ? `<span lang="${peso.lang}">${escapar(peso.texto)} ${formato.format(aporte.peso)}</span>` : '';
-    return `<tr role="row"><th role="rowheader" scope="row">${origen}${escena}
+    return `<tr role="row"><th role="rowheader" scope="row" lang="es">${origen}${escena}
       ${marcadas.map(o => `<span>${escapar(o.texto)}</span>`).join(' ')}${nota}</th>
       <td role="cell"><div>${marcado(porcentajes(posicion.lang, valor))}${cantidad}</div>
         ${tramo(valor, punto)}</td></tr>`;
@@ -110,10 +110,11 @@ export function respaldoEje(lectura: ReturnType<typeof lecturasDelMapa>[number],
   const eje = ejes.ejes.find(e => e.id === lectura.id)!;
   const id = 'respaldo-' + eje.id;
   const destino = (ejemplo ? 'ejemplo-' : 'mapa-') + eje.id;
+  const pregunta = textoEditorial('informe.respaldo', idioma);
   // Un patrón SVG distinto del de la tira que sale en papel.
-  return `<details class="respaldo desglose-eje" lang="es" data-lectura="${id}">
-    <summary id="${id}"><span class="pregunta-respaldo">${editorial('informe.respaldo', idioma)}</span>
-      <span class="solo-lector" id="eje-${id}">${escapar(eje.nombre)}</span>
+  return `<details class="respaldo desglose-eje" lang="${pregunta.lang}" data-lectura="${id}">
+    <summary id="${id}"><span class="pregunta-respaldo">${marcado(pregunta)}</span>
+      <span class="solo-lector" lang="es" id="eje-${id}">${escapar(eje.nombre)}</span>
       <span class="recuento-respaldo">${lectura.recuento}</span></summary>
     ${graficoEje({ ...lectura, id }, idioma, true)}
     ${tablaDeAportes(lectura.punto, filasDelEje(eje, registro), invertido(eje, registro), idioma, id)}

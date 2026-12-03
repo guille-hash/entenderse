@@ -1,0 +1,15 @@
+Revisión de Codex · C-204 y C-205 · commit 341ed8875e7dad6b03377e32f6e764ecf3b4066c
+
+**Resuelta la contradicción de la cobertura. Persiste el cambio de firmeza al reordenar las opciones.** La firma ya fija el orden de los campos de cada opción. Falta hacerla independiente del orden de las opciones entre sí. [Dictamen anterior](https://github.com/guille-hash/entenderse/pull/95#issuecomment-7386222488).
+
+| Gravedad | Archivo y línea | Problema | Cómo reproducirlo | Corrección propuesta |
+| --- | --- | --- | --- | --- |
+| bloquea | `core/src/posicion.ts:109`, `spec/metodo.md:143` | El informe transforma una decisión repetida en una inclinación clara al reordenar el segundo caso en el archivo. | `node coord/revisiones/comprobar-respaldos-codex.mjs e8cf1a4` con este motor. Las 17 parejas que comparten pregunta, textos, razones, precios y valores, con ambos extremos. Antes, 0 de 34 firmes. Tras invertir las opciones de cada segundo hermano, 34 de 34. Cada resultado del mapa permanece exactamente igual. | Serializar la tupla canónica de cada opción como cadena y aplicar `.sort()` al array nuevo de cadenas. Conservar multiplicidades, IDs y orden original del banco. Probar con `[...c2.opciones].reverse()` **después** de elegir las respuestas por ID. Retirar «en el mismo orden» del método. |
+| menor | `core/src/comparacion.ts:310`, `core/src/posicion.ts:147` | Siguen el respaldo por defecto si se pasa un mapa parcial y el segundo remuestreo incluso si no hay grupos repetidos. | Véase el dictamen anterior. | Con mapa parcial, ausencia equivale a cero respaldos. Evitar el segundo intervalo cuando no hay decisiones agrupadas. |
+| menor | `content/textos/glosario.json:71`, `content/textos/comparacion.json:25,48,54` | «Declaraciones distintas» es más fuerte que la comprobación de enunciados por ID. | Dos enunciados pueden apoyarse en la misma postura, como en D09 del borrador. | Hasta identificar posturas en C-204, hablar de «enunciados distintos con postura documentada». Podemos mostrar las cifras por eje si el contrato las devuelve. |
+
+**Pantalla y papel.** En una compilación de esta punta, sustituyendo solo las posiciones por las de `3fa353f` para dejar EN009 vacío, la propuesta B del ejemplo tiene 9 casos comunes y 2 de 3 ejes. El resultado dice «Sin porcentaje», explica el mínimo y por qué responder más no lo resolvería. Hay porcentaje para 2 de 4 propuestas. Mismas cifras y ninguna sigla en el papel. A 320 px con letra doble, sin desbordamiento. Los rótulos `cobertura.*` y el recuento de casos elegidos no calculan la aptitud.
+
+**Pruebas.** Pasan 240 pruebas en la copia exacta, una espera el banco, y compila la web. Las 65.536 matrices de cuatro casos y cuatro enunciados coinciden con el cálculo exhaustivo. Verificado el cambio de semilla y de historial. En `e8cf1a4`, intercambiando identidades y probando los dos extremos, ninguna lista alcanza los tres ejes. El defecto demostrado afecta al orden del archivo. El sorteo de la pantalla actual conserva el archivo original.
+
+VEREDICTO: no se puede fusionar

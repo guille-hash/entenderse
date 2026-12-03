@@ -8,6 +8,7 @@ import ejes from '../../data/ejemplo/ejes.json' with {type: 'json'};
 import enunciados from '../../data/ejemplo/enunciados.json' with {type: 'json'};
 import situaciones from '../../data/ejemplo/situaciones.json' with {type: 'json'};
 import { comprobarReflujo } from './accesibilidad.mjs';
+import { archivoDelVisor } from './leer-borrador.mjs';
 import { visorParejas } from './visor-parejas.mjs';
 
 function bancoDePrueba() {
@@ -21,10 +22,38 @@ function bancoDePrueba() {
   return {...ejes, casos, enunciados: enunciados.enunciados, situaciones: situaciones.situaciones};
 }
 
-export async function probarParejas(navegador, capturar = false) {
+function probarMarcas(banco, orden) {
+  const leer = casos => archivoDelVisor.parse({...ejemplo, casos}).casos;
+  const montar = casos => visorParejas({...banco, casos: leer(casos)}, orden);
+  const casos = structuredClone(banco.casos);
+  casos[0].decisionId = 'HORARIO';
+  assert.doesNotMatch(montar(casos), /<details id="decisiones"/);
+  for (const cambio of [{decisionId: ''}, {decisionId: 'a'}, {decisionId: 7}, {decisionId: 'A'.repeat(41)},
+    {datoAjeno: true}, {hermanoId: casos[0].id}]) {
+    assert.throws(() => leer([{...casos[0], ...cambio}]));
+  }
+  casos[1].decisionId = 'HORARIO';
+  const html = montar(casos);
+  casos[0].decisionId = casos[1].decisionId = 'OTRO-NOMBRE';
+  assert.equal(montar(casos), html);
+  casos[2].decisionId = casos[0].decisionId;
+  assert.throws(() => montar(casos), /dos ejes/);
+  // Un grupo puede recoger una pregunta de otra pareja, sin incluir a su hermano.
+  casos[2].ejeId = casos[3].ejeId = casos[0].ejeId;
+  const tres = montar(casos).split('<details id="decisiones">')[1].split('</details>')[0];
+  assert.match(tres, /1 grupo</);
+  assert.match(tres, /id="grupo-CA-004" href="#CA-004"/);
+  assert.doesNotMatch(tres, /<small>CA-005</);
+  return html;
+}
+
+export async function probarParejas(navegador, capturar = false, capturarGrupos = false) {
   const banco = bancoDePrueba();
   const orden = '01a2b3c4';
   const html = visorParejas(banco, orden);
+  const conMarcas = probarMarcas(banco, orden);
+  assert.doesNotMatch(html, /<details id="decisiones"/);
+  assert.equal(probarMarcas(banco, orden.toUpperCase()), conMarcas);
   assert.equal(visorParejas(banco, orden.toUpperCase()), html);
   const ids = texto => [...texto.matchAll(/<dt><small>(CA-\d+-\w)/g)].map(m => m[1]);
   assert.notDeepEqual(ids(visorParejas(banco, '01a2b3c5')), ids(html));
@@ -39,6 +68,7 @@ export async function probarParejas(navegador, capturar = false) {
     if (valor.secundario) valor.secundario.valor *= -1;
   }
   assert.equal(visorParejas(espejo, orden), html);
+  assert.equal(probarMarcas(espejo, orden), conMarcas);
   const cambio = structuredClone(banco);
   cambio.casos[3].opciones[0].valor.principal = .5;
   const distinto = visorParejas(cambio, orden);
@@ -53,7 +83,9 @@ export async function probarParejas(navegador, capturar = false) {
   assert.match(variantes, /Otra escena de CA-002 · 2 de 2<\/summary>/);
 
   const destino = 'tests/e2e/capturas/X-235';
+  const grupos = 'tests/e2e/capturas/X-237';
   if (capturar) mkdirSync(destino, {recursive: true});
+  if (capturarGrupos) mkdirSync(grupos, {recursive: true});
   mkdirSync('test-results', {recursive: true});
   const carpeta = mkdtempSync('test-results/parejas-');
   const archivo = join(carpeta, 'casos.html');
@@ -101,6 +133,46 @@ export async function probarParejas(navegador, capturar = false) {
     await comprobarReflujo(pagina);
     await pagina.locator('#indice-CA-004').press('Enter');
     await comprobarReflujo(pagina);
+    writeFileSync(archivo, conMarcas);
+    for (const [tamano,width] of [['movil',360],['escritorio',1366],['letra-doble',320]]) for (const tema of ['claro','oscuro']) {
+      await pagina.goto('about:blank');
+      await pagina.setViewportSize({width, height:800});
+      await pagina.goto(url);
+      await pagina.locator('#tema').selectOption(tema);
+      if (width === 320) await pagina.evaluate(() => document.documentElement.style.fontSize = '200%');
+      const comparar = pagina.locator('#decisiones');
+      const abrir = comparar.locator('summary');
+      const enlace = pagina.locator('#grupo-CA-001');
+      await expect(enlace).toBeHidden();
+      if (capturarGrupos && width !== 320) {
+        await pagina.evaluate(() => document.fonts.ready);
+        await pagina.screenshot({path:join(grupos, `indice-${tamano}-${tema}.jpg`), fullPage:true, type:'jpeg',quality:88});
+      }
+      await abrir.press('Space');
+      await expect(comparar.locator('.dos > p')).toHaveCount(2);
+      await comprobarReflujo(pagina);
+      if (capturarGrupos && width !== 320) {
+        const clip = await comparar.evaluate(n => {
+          const r = n.getBoundingClientRect();
+          return {x:0, y:scrollY + r.top - 16, width:innerWidth, height:r.height + 32};
+        });
+        await pagina.screenshot({path:join(grupos, `preguntas-${tamano}-${tema}.jpg`), fullPage:true, clip, type:'jpeg',quality:88});
+      }
+      await enlace.press('Enter');
+      const par = pagina.locator('article:visible');
+      await expect(par).toBeFocused();
+      await expect(par.locator('dd:visible')).toHaveCount(0);
+      await comprobarReflujo(pagina);
+      if (capturarGrupos && width !== 320) {
+        await pagina.screenshot({path:join(grupos, `pareja-${tamano}-${tema}.jpg`), type:'jpeg',quality:88});
+      }
+      const vueltas = par.getByRole('link', {name:'Volver al grupo 1'});
+      await expect(vueltas).toHaveCount(2);
+      await (tema === 'claro' ? vueltas.first() : vueltas.last()).press('Enter');
+      await expect(enlace).toBeFocused();
+      await abrir.press('Space');
+      await expect(enlace).toBeHidden();
+    }
     assert.deepEqual(problemas, []);
   } finally {
     await pagina.close();
