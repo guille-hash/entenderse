@@ -166,3 +166,9 @@ La prueba mide la **composición**. Repite la primera tira ficticia con los diez
 Para repetirlo, compila y ejecuta `npm run test:e2e:app -- --medir-rotulos`. Sin esa opción, la CI prueba rótulos ficticios, orden invertido, foco y reflujo. [Prueba](../../tests/e2e/mapa-amplio.mjs) · [Antes y después en ambos temas](../../tests/e2e/capturas/X-236/).
 
 **Tiempo hasta abrir la tabla del pueblo.** En cinco cargas con la misma configuración de 4G y CPU ×4 simuladas, 1651, 1631, 1639, 1677 y 1736 ms. Mediana de 1651 ms. El máximo de las 45 cargas de las nueve rutas fue 1854 ms. Queda medir con los datos de España y un móvil físico.
+
+## Al consultar una inclinación del informe
+
+X-313 en `88b4f9b`. [Prueba de teclado, toque y reflujo](../../tests/e2e/respaldo.mjs). En el perfil sintético se comprobaron tres tablas con dos, tres y cuatro aportes. Horarios muestra un 12,5 % con margen de 0 % a 25 %, dos respuestas y una duda. Al revisar la primera opción, sin cerrar la tabla, pasa al 25 % con el mismo valor en los dos extremos del margen. Si deja de ser firme, se cierra y el foco vuelve al título. Dos PDF etiquetados de cuatro páginas, con los tres controles abiertos, tienen las mismas páginas de mapa y comparación a ciegas. Solo incluye la cita el que se pidió con palabras propias.
+
+Se añadió el informe personal con nueve respuestas preparadas a la [prueba de rendimiento](../../tests/e2e/rendimiento.mjs). Cada carga empieza sin caché y termina cuando se ha tocado el control y se ve la tabla. En Chrome 157, Windows, 360 × 800 px, latencia de 150 ms, descarga de 1,6 Mbit/s y CPU ×4, se midieron 1644, 1615, 1634, 1628 y 1651 ms. Mediana de 1634 ms y máximo de 1716 ms en las 50 cargas de diez rutas. El ensayo cubre el pueblo, con red y dispositivo simulados.

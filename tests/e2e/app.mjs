@@ -361,7 +361,7 @@ try {
   await probarLecturaAmpliada(navegador, origen);
   await probarReflujoIntermedio(navegador, origen, process.argv.includes('--capturas-reflujo') ? 'despues' : undefined);
   await probarProgreso(navegador, origen, process.argv.includes('--capturas-progreso') ? 'despues' : undefined);
-  await probarParejas(navegador, process.argv.includes('--capturas-parejas'));
+  await probarParejas(navegador, process.argv.includes('--capturas-parejas'), process.argv.includes('--capturas-grupos'));
   await probarOpcionLarga(navegador, origen, process.argv.includes('--capturas-opcion-larga') ? 'despues' : undefined);
   if (process.argv.includes('--capturas-lectura')) await capturarLecturaAmpliada(navegador, origen);
   if (process.argv.includes('--capturas-pestanas')) await capturarMapaEntrePestanas(navegador, origen);

@@ -10,6 +10,7 @@ import { leerTextosRecorrido } from '../../app/textos-recorrido.ts';
 import textosComparacion from '../../content/textos/comparacion.json' with {type: 'json'};
 import { comprobarAnchoSelector, comprobarReflujo } from './accesibilidad.mjs';
 import { comprobarLecturaPng } from './compartir.mjs';
+import { prepararInformeFirme } from './respaldo.mjs';
 
 const capturas = fileURLToPath(new URL('./capturas/X-109/', import.meta.url));
 const rotulos = prepararRotulos(interfaz.textos);
@@ -340,6 +341,7 @@ export async function probarCatalogoParcial(navegador) {
     await mkdir(carpetaTextos, {recursive: true});
     await writeFile(join(carpetaTextos, 'interfaz.json'), JSON.stringify({...interfaz, textos}));
     const recorrido = leerTextosRecorrido().map(t => t.id === 'situacion.titulo' ? {...t, eu: 'Zure egoera'}
+      : t.id === 'informe.respaldo' ? {...t, eu: 'Zertan oinarritzen da?'}
       : t.id === 'glosario.margen' ? {...t, eu: alargar(t.es) + ' <b> &'}
       : /^(llegada|vacio)\./.test(t.id) ? {...t, eu: alargar(t.es)} : t);
     for (const nombre of ['recorrido', 'informe', 'glosario']) {
@@ -389,6 +391,16 @@ export async function probarCatalogoParcial(navegador) {
       const pasoEu = catalogo.paso.eu.replace('{actual}', '2').replace('{total}', '2');
       await expect(tarjeta).toHaveTitle(pasoEu + ' · ' + catalogo.marca.eu);
       await expect(tarjeta.locator('meta[property="og:title"]')).toHaveAttribute('content', textos.find(t => t.id === 'interfaz.titulo-pagina').es);
+      await prepararInformeFirme(tarjeta);
+      await tarjeta.goto(origen + '/?lang=eu#informe');
+      const base = tarjeta.locator('[data-lectura="respaldo-D01"]');
+      await expect(base).toHaveAttribute('lang', 'eu');
+      await expect(base.locator('summary')).toContainText('Zertan oinarritzen da?');
+      await expect(base.locator('#eje-respaldo-D01')).toHaveAttribute('lang', 'es');
+      await base.locator('summary').press('Enter');
+      await expect(base.getByRole('rowheader').first()).toHaveAttribute('lang', 'es');
+      await tarjeta.selectOption('#idioma', 'gl');
+      await expect(base).toHaveAttribute('lang', 'es');
     } finally { await contexto.close(); }
   } finally {
     await servidor?.close();

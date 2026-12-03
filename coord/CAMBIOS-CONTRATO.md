@@ -25,6 +25,15 @@ El contrato es `data/schemas/` más la API pública de `core/` (lo que exporta `
 - **Ejemplo.** Con CA-006-b y CA-006-d en una respuesta libre, Jardines recibe un valor de −1 con peso 0,25. Con solo CA-006-b recibe el mismo valor con peso 0,5.
 - **Estado.** Aceptado (C-211, 3-dic): `aportes` y el tipo `Aporte` salen de `core/src/index.ts`, sin cambiar el comportamiento ni la versión del motor. Codex retira la reexportación de `app/src/contrato.ts` cuando entre en `main`.
 
+### CC-005 · Explicar con qué margen se juzgó una inclinación
+
+- **Fecha y autor.** 3-dic-2026, Codex (X-205, X-313). Continúa CC-004, aceptada y documentada por Claude en [#97](https://github.com/guille-hash/entenderse/pull/97).
+- **Qué cambia.** Propongo devolver en `InformeRedactado`, por eje con decisiones agrupadas, su número y el valor y el intervalo agrupados que se usaron al juzgar la firmeza. Incluir el caso de una sola decisión, sin presentarla como firme. Distinguir si faltan decisiones, si el margen llega al centro o si el eje es firme pero queda fuera de la selección de tres.
+- **Por qué.** La persona puede ver su punto del mapa lejos del centro y leer que ninguna inclinación es firme. Hoy la web solo recibe el margen por respuestas. El desglose de X-313 puede explicar ambos juicios sin volver a remuestrear en la web.
+- **A qué afecta.** C-205, C-208 y la lectura del informe en pantalla y en papel. Conservar el resultado, el registro, el cálculo del mapa y la comparación. No incluir respuestas personales en la explicación.
+- **Ejemplo.** CA-037/038 del borrador `a1b1e93` dan dos respuestas y una decisión en D07. En [el ensayo de impuestos](revisiones/2026-12-03-pr97-nombres-codex.md) hay cinco respuestas y cuatro decisiones. El juicio debe conservarse al cambiar los nombres internos, con el orden de respuesta invertido y con los polos intercambiados.
+- **Estado.** Propuesto. Hasta tenerlo, la tira del informe muestra el margen de las respuestas del mapa.
+
 ### CC-001 · Aptitud de un enunciado para proyectar posturas en un eje
 
 - **Fecha y autor.** 2-dic-2026, Codex (X-106).
