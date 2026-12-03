@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { calcular, CANALES_DECLARADO, MINIMO_CASOS_POR_EJE, MINIMO_EJES_COMPARABLES, VERSION_MOTOR,
   redactarInforme, textosPorId } from '../../core/src/index.ts';
-import { valoresPorCaso } from '../../core/src/comparacion.ts';
+import * as comparacion from '../../core/src/comparacion.ts';
+const { valoresPorCaso } = comparacion;
 
 const sha = process.argv[2] ?? '';
 const motor = process.argv[3] ?? sha;
@@ -66,6 +67,33 @@ function contar(casos, hay, regla) {
 }
 const presente = (id,eje,a) => posturas.get(id)?.has(eje+a);
 const escenas = listas => listas.filter(l=>l.length).length;
+// Desde 0.4.0 varios enunciados pueden representar la misma declaración.
+// Comparar las etiquetas del motor con las anclas originales. La asignación
+// exhaustiva de arriba da un control independiente del emparejamiento del motor.
+const respaldos = casos => comparacion.respaldosPorCaso(casos, candidaturas.enunciados.enunciados,
+  candidaturas.posiciones.posiciones, {canales:CANALES_DECLARADO, soloValidadas:false});
+const declaradas = (casos, id, red) => distintos(casos.map(c => red.get(id)?.get(c.id) ?? []));
+if (comparacion.respaldosPorCaso) {
+  const red = respaldos(todos);
+  const listas = [...new Set(candidaturas.posiciones.posiciones.map(p=>p.candidaturaId))];
+  for (const ids of [referencia, listas]) {
+    let cambios = 0, fuera = 0, celdas = 0;
+    for (const id of ids) for (const eje of grupos) {
+      const casos = todos.filter(c => c.ejeId === eje);
+      const antes = casos.map(c => [...new Set(c.anclas.filter(a => presente(id,eje,a)))].sort());
+      const ahora = casos.map(c => red.get(id)?.get(c.id) ?? []);
+      ahora.forEach((fila, i) => {
+        if (fila.length) celdas++;
+        if (fila.some(a => !casos[i].anclas.includes(a))) fuera++;
+        if (JSON.stringify(fila) !== JSON.stringify(antes[i])) cambios++;
+      });
+      const n = distintos(ahora);
+      assert.equal(n, comparacion.casosConRespaldoDistinto(ahora));
+      if (n !== distintos(antes)) console.log(eje, id, distintos(antes), '→', n);
+    }
+    console.log('Efecto de agrupar declaraciones', {listas:ids.length, celdas, cambios, fuera});
+  }
+}
 for (const omitir of [[],['AF038'],['AF008','A-D06-12'],['AF066']]) {
   const casos = {meta, casos:todos.map(c=>({...c, anclas:c.anclas.filter(a=>!omitir.includes(a))}))};
   const corto = casos.casos.filter(c=>c.expres);
@@ -73,6 +101,13 @@ for (const omitir of [[],['AF038'],['AF008','A-D06-12'],['AF066']]) {
   const directo = contar(casos.casos,presente,escenas);
   const sinRepetir = contar(casos.casos,presente,distintos);
   assert.deepEqual(contar(ampliado,presente,distintos), sinRepetir);
+  const red = comparacion.respaldosPorCaso ? respaldos(casos.casos) : null;
+  const listasPorEje = red && comparables.map(eje => {
+    const grupo = casos.casos.filter(c => c.ejeId === eje);
+    return referencia.filter(id => declaradas(grupo,id,red) >= MINIMO_CASOS_POR_EJE);
+  });
+  const conCitas = listasPorEje && [...listasPorEje.map(l => l.length),
+    referencia.filter(id => listasPorEje.filter(l => l.includes(id)).length >= MINIMO_EJES_COMPARABLES).length];
   for (const opcion of [0,3]) {
     const comparar = (grupo,soloValidadas=false) => calcular({ejes, casos, candidaturas, registro:registro(grupo,opcion)},
       {soloValidadas, remuestreos:0}).comparacion;
@@ -80,8 +115,8 @@ for (const omitir of [[],['AF038'],['AF008','A-D06-12'],['AF066']]) {
     const completa = comparar(casos.casos);
     assert.equal(aptas(comparar(corto)), 0);
     assert.deepEqual(comparar(ampliado), completa);
-    assert.equal(aptas(completa), (VERSION_MOTOR === '0.2.0' ? directo : sinRepetir).at(-1));
-    console.log({opcion,omitir,ampliado:ampliado.length, directo, distintos:sinRepetir, validadas:aptas(comparar(casos.casos,true))});
+    assert.equal(aptas(completa), (conCitas ?? directo).at(-1));
+    console.log({opcion,omitir,ampliado:ampliado.length, directo, distintos:sinRepetir, conCitas, validadas:aptas(comparar(casos.casos,true))});
   }
 }
 
