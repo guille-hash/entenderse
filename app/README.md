@@ -14,7 +14,7 @@ El mapa también da acceso a la [comparación a ciegas](#comparar-las-respuestas
 
 ### Elegir recorrido y leer un mapa sin posiciones
 
-Los tiempos de la portada son estimaciones para responder a los casos del pueblo. Se redondean a 2 y 8 minutos a partir de unas 213 y 828 palabras, a razón de 150 palabras por minuto y 15 segundos para decidir en cada caso. La estimación excluye la lectura del resultado y está pendiente de contraste con personas. Al retomar se indica cuántos casos se han visto. El recorrido largo incluye los de la biblioteca y la plaza. Si ya se vieron el primero, el segundo, el cuarto y el quinto, se pasa del tercero al sexto. Al revisar una respuesta guardada se avanza de caso en caso.
+Los tiempos de la portada son estimaciones para responder a los casos del pueblo. Se calculan al contar las palabras de escenas, preguntas, opciones, razones y costes. Se redondean a 2 y 8 minutos a partir de unas 213 y 828 palabras, a razón de 150 palabras por minuto y 15 segundos para decidir en cada caso. La estimación excluye la lectura del resultado y está pendiente de contraste con personas. Al retomar se indica cuántos casos se han visto. El recorrido largo incluye los de la biblioteca y la plaza. Si ya se vieron el primero, el segundo, el cuarto y el quinto, se pasa del tercero al sexto. Si se llega al final con algún hueco anterior, se vuelve al primero. Al revisar una respuesta guardada se avanza de caso en caso.
 
 Con cero respuestas, solo saltos, dudas o respuestas de una versión antigua, la introducción del mapa explica la situación. Con una opción elegida, el mapa indica que hacen falta al menos dos aportes al eje. Hasta entonces se conservan los recuentos y no se pinta ningún punto. Con nueve dudas la portada ofrece revisar los casos. El aviso de conexión se actualiza con la señal del navegador, sin peticiones de prueba. Si el guardado falla, distingue los cambios temporales de los ya guardados.
 
@@ -24,7 +24,7 @@ Con cero respuestas, solo saltos, dudas o respuestas de una versión antigua, la
 | Sin respuestas | [Claro](../tests/e2e/capturas/X-207/antes-sin-respuestas-movil-claro.jpg) | [Claro](../tests/e2e/capturas/X-207/despues-sin-respuestas-movil-claro.jpg) | [Oscuro](../tests/e2e/capturas/X-207/despues-sin-respuestas-escritorio-oscuro.jpg) |
 | Dos dudas | [Oscuro](../tests/e2e/capturas/X-207/antes-dudas-movil-oscuro.jpg) | [Oscuro](../tests/e2e/capturas/X-207/despues-dudas-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-207/despues-dudas-escritorio-claro.jpg) |
 
-Tras compilar, `npm run test:e2e:app -- --capturas-llegada` repite la [prueba de las dos pestañas](../tests/e2e/llegada.mjs) y guarda doce capturas. En cinco cargas locales de Chrome a 360 px, sin caché, con 150 ms de latencia, 1,6 Mbit/s y CPU ×4, abrir «Recorrer el pueblo» y marcar una opción llevó entre 1153 y 1202 ms (mediana 1163 ms).
+Tras compilar, `npm run test:e2e:app -- --capturas-llegada` repite la [prueba de las dos pestañas](../tests/e2e/llegada.mjs) y guarda dieciséis capturas, incluido el [aviso de versión junto al mapa](../tests/e2e/capturas/X-207/despues-version-movil-claro.jpg). En cinco cargas locales de Chrome a 360 px, sin caché, con 150 ms de latencia, 1,6 Mbit/s y CPU ×4, abrir «Recorrer el pueblo» y marcar una opción llevó entre 1153 y 1202 ms (mediana 1163 ms).
 
 ### Recorrido completo sin IA
 

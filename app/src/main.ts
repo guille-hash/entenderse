@@ -187,7 +187,8 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
     } else if (!origen && paso.ruta.startsWith('pueblo-')) {
       // Al completar huecos conserva, por ejemplo, las respuestas de la plaza.
       // Al revisar una respuesta existente el avance sigue siendo de caso en caso.
-      const siguiente = pendientesPueblo(sesion.registro).find(p => p.numero > paso.numero);
+      const pendientes = pendientesPueblo(sesion.registro);
+      const siguiente = pendientes.find(p => p.numero > paso.numero) ?? pendientes[0];
       location.hash = siguiente?.ruta ?? 'importancia';
     } else location.hash = paso.siguiente;
   };

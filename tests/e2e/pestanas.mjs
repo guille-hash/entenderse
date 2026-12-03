@@ -59,7 +59,8 @@ export async function probarMapaEntrePestanas(navegador, origen) {
     });
     await contexto.setOffline(true);
     await responder(editora, 'CA-001-a', 'Continuar');
-    await expect(portada.getByRole('link', { name: 'Retomar en el caso 2' })).toBeFocused();
+    await expect(portada.getByRole('link', { name: /^Seguir por el caso 2 Biblioteca/ })).toBeFocused();
+    await expect(portada.getByRole('link', { name: /^Seguir por el caso 2 Pueblo/ })).toHaveAttribute('href', '#pueblo-2');
     await responder(editora, 'CA-002-a', 'Ver mi mapa');
     const verMapa = portada.getByRole('link', { name: 'Ver mi mapa', exact: true });
     await expect(verMapa).toBeFocused();

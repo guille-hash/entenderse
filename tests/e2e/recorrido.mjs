@@ -96,7 +96,7 @@ export async function probarRecorridoSinIA(navegador, origen, tamano, tema, capt
     await boton('Ver mi mapa');
     await expect(p.locator('.ejes .marca-punto')).toHaveCount(1);
     await enlace('Volver a la portada');
-    await expect(p.locator('#largo')).toHaveText('Pueblo · 2 de 9 casos');
+    await expect(p.locator('#largo')).toHaveText('Pueblo · 2 de 9 casos vistos');
     await captura('retomar');
     await enlace('Seguir por el caso 3');
     for (const [i, letra] of ['c', 'c', 'b', 'd', 'c', 'c', 'b'].entries()) {
