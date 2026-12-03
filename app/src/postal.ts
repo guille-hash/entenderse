@@ -45,6 +45,33 @@ export function postal(registro: Registro, ejemplo: boolean, idioma: Idioma) {
       <footer>${marcado(origen, { fecha: { texto: dia, lang: origen.lang } })}</footer></article></div></div></main>`;
 }
 
+// Conserva las cifras con sus unidades y parte una palabra solo si ocupa más que toda su columna.
+function lineasDelParrafo(ctx: CanvasRenderingContext2D, texto: string, ancho: number) {
+  const lineas: string[] = [];
+  let linea = '';
+  for (const palabra of texto.split(' ')) {
+    const juntas = linea ? linea + ' ' + palabra : palabra;
+    if (ctx.measureText(juntas).width <= ancho) {
+      linea = juntas;
+      continue;
+    }
+    if (linea) lineas.push(linea);
+    linea = palabra;
+    if (ctx.measureText(palabra).width > ancho) {
+      linea = '';
+      for (const letra of palabra.normalize('NFC')) {
+        if (linea && ctx.measureText(linea + letra).width > ancho) {
+          lineas.push(linea);
+          linea = '';
+        }
+        linea += letra;
+      }
+    }
+  }
+  if (linea) lineas.push(linea);
+  return lineas;
+}
+
 // La imagen lee solo los campos de la postal que la persona tiene delante. No recibe su registro.
 function imagenDePostal(articulo: HTMLElement) {
   const lienzo = document.createElement('canvas');
@@ -55,71 +82,72 @@ function imagenDePostal(articulo: HTMLElement) {
   const color = (nombre: string) => estilo.getPropertyValue(nombre).trim();
   const tinta = color('--tinta'), secundaria = color('--tinta-secundaria'), trazo = color('--trazo');
   const papel = color('--papel');
-  const borde = 64, ancho = lienzo.width - borde * 2;
-  const contenido = (elemento: Element) => (elemento.textContent ?? '').trim().replace(/\s+/gu, ' ');
+  // La composición usa el ancho del móvil. El PNG guarda más píxeles para abrirlo también en grande.
+  const anchoLectura = 320, escala = lienzo.width / anchoLectura;
+  const borde = 16, ancho = anchoLectura - borde * 2;
+  const contenido = (elemento: Element) => (elemento.textContent ?? '').trim().replace(/[\t\n\f\r ]+/g, ' ');
 
   // La primera pasada mide los saltos de línea, también en traducciones largas.
   function componer(g: CanvasRenderingContext2D, pintar: boolean) {
-    let y = 52;
+    let y = 16;
     g.textBaseline = 'top';
-    const texto = (cadena: string, tam: number, peso: number, tono = tinta) => {
+    const texto = (cadena: string, inicio: number, tam: number, peso: number, tono = tinta, polo?: 'primero' | 'segundo') => {
       g.font = `${peso} ${tam}px ${estilo.fontFamily}`;
       g.fillStyle = tono;
-      const salto = (linea: string) => {
-        if (pintar) g.fillText(linea, borde, y, ancho);
-        y += Math.ceil(tam * 1.25);
-      };
-      let linea = '';
-      for (const palabra of cadena.split(/\s+/u)) {
-        const prueba = linea ? linea + ' ' + palabra : palabra;
-        if (linea && g.measureText(prueba).width > ancho) { salto(linea); linea = palabra; }
-        else linea = prueba;
+      g.textAlign = polo === 'segundo' ? 'right' : 'left';
+      const x = polo === 'segundo' ? borde + ancho : borde;
+      for (const linea of lineasDelParrafo(g, cadena, polo ? (ancho - 12) / 2 : ancho)) {
+        if (pintar) g.fillText(linea, x, inicio);
+        inicio += Math.ceil(tam * 1.22);
       }
-      if (linea) salto(linea);
+      return inicio;
     };
     const regla = () => {
-      y += 14;
-      if (pintar) { g.fillStyle = trazo; g.fillRect(borde, y, ancho, 2); }
-      y += 16;
+      y += 8;
+      if (pintar) { g.fillStyle = trazo; g.fillRect(borde, y, ancho, 1); }
+      y += 9;
     };
-    texto(contenido(articulo.querySelector('.firma')!), 28, 600, secundaria);
-    texto(contenido(articulo.querySelector('h2')!), 58, 660);
+    y = texto(contenido(articulo.querySelector('.firma')!), y, 16, 600, secundaria);
+    y = texto(contenido(articulo.querySelector('h2')!), y + 3, 29, 660);
     for (const eje of articulo.querySelectorAll('.eje-postal')) {
       regla();
-      texto(contenido(eje.querySelector('h3')!), 38, 620);
+      y = texto(contenido(eje.querySelector('h3')!), y, 21, 620);
       const punto = eje.querySelector('circle.marca-punto');
       if (punto) {
         const x = (n: Element, atributo: string) => parseFloat(n.getAttribute(atributo)!) * ancho / 100;
         const franja = eje.querySelector('.franja');
         const extremo = eje.querySelector('.extremo');
-        y += 14;
+        y += 7;
         if (pintar) {
           g.fillStyle = trazo;
-          g.fillRect(borde, y, ancho, 2);
+          g.fillRect(borde, y, ancho, 1);
           if (franja) {
             const inicio = borde + x(franja, 'x'), fin = inicio + x(franja, 'width');
-            g.fillRect(inicio, y - 5, fin - inicio, 12);
-            g.fillRect(inicio, y - 10, 2, 22); g.fillRect(fin - 2, y - 10, 2, 22);
-          } else if (extremo) g.fillRect(borde + x(extremo, 'x1') - 1, y - 10, 2, 22);
+            g.fillRect(inicio, y - 2, fin - inicio, 5);
+            g.fillRect(inicio, y - 4, 1, 9); g.fillRect(fin - 1, y - 4, 1, 9);
+          } else if (extremo) g.fillRect(borde + x(extremo, 'x1') - .5, y - 4, 1, 9);
           g.fillStyle = tinta;
-          g.beginPath(); g.arc(borde + x(punto, 'cx'), y + 1, 10, 0, 2 * Math.PI); g.fill();
+          g.beginPath(); g.arc(borde + x(punto, 'cx'), y + .5, 4, 0, 2 * Math.PI); g.fill();
         }
-        y += 20;
-        texto([...eje.querySelectorAll('.polos > span')].map(contenido).join('   /   '), 28, 400, secundaria);
+        y += 8;
+        const polos = eje.querySelector('.polos')!;
+        y = Math.max(texto(contenido(polos.firstElementChild!), y, 16, 400, secundaria, 'primero'),
+          texto(contenido(polos.lastElementChild!), y, 16, 400, secundaria, 'segundo'));
       }
-      texto(contenido(eje.querySelector('p')!), 30, 400);
+      y = texto(contenido(eje.querySelector('p')!), y + 4, 16, 400);
     }
     regla();
-    texto(contenido(articulo.querySelector('.puentes-postal h3')!), 38, 620);
-    texto(contenido(articulo.querySelector('.puentes-postal p')!), 30, 400);
-    for (const puente of articulo.querySelectorAll('.puentes-postal li')) texto(contenido(puente), 30, 400);
+    y = texto(contenido(articulo.querySelector('.puentes-postal h3')!), y, 21, 620);
+    y = texto(contenido(articulo.querySelector('.puentes-postal p')!), y, 16, 400);
+    for (const puente of articulo.querySelectorAll('.puentes-postal li')) y = texto(contenido(puente), y + 4, 16, 600);
     regla();
-    texto(contenido(articulo.querySelector('footer')!), 27, 400, secundaria);
-    return y + 48;
+    y = texto(contenido(articulo.querySelector('footer')!), y, 16, 400, secundaria);
+    return y + 16;
   }
-  lienzo.height = componer(ctx, false);
+  lienzo.height = Math.ceil(componer(ctx, false) * escala);
   ctx.fillStyle = papel;
   ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+  ctx.scale(escala, escala);
   componer(ctx, true);
   return lienzo;
 }

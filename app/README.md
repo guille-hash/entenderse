@@ -12,6 +12,8 @@ La portada ofrece dos casos del banco ficticio. El mapa personal usa las respues
 
 El mapa también da acceso a la [comparación a ciegas](#comparar-las-respuestas-del-pueblo).
 
+La compilación cruza las citas de la ficha con el catálogo de fuentes del pueblo. Si falta una fuente, indica la candidatura, el enunciado, el canal y el identificador que falta. En una votación también indica la legislatura. [Pruebas con las dos citas ficticias](validar-ejemplo.test.mjs)
+
 El catálogo de C-101 aporta los textos editoriales disponibles en cada lengua. `?lang=ca`, `?lang=eu` y `?lang=gl` permiten comprobar el cambio de idioma. Los rótulos provisionales siguen la misma regla de D-009. Cada clave tiene texto en castellano y puede incorporar una traducción en cualquiera de las otras tres lenguas. La ficha de biblioteca es una ilustración original en HTML y CSS. La compilación incluye las licencias de ambas fuentes locales. [Catálogo de rótulos](src/rotulos.json)
 
 Después de compilar, `npm run test:e2e:app` recorre la aplicación con Chromium. La variable opcional `ENTENDERSE_CANAL_CHROMIUM=chrome` permite usar un Chrome local.
@@ -292,8 +294,14 @@ Playwright abre un registro ficticio con A, B y C ya asignadas. Antes, dos sorte
 
 Al revelar una sigla, «Fuentes» permite abrir su ficha completa. Cada enunciado muestra la posición declarada, el margen, la fuente con su localizador y fecha, y el estado de validación. En la Lista Delta se leen dos posiciones y siete huecos de documentación. La ficha de la Lista Beta incluye, en el historial de votaciones, el acta ficticia del pleno de la legislatura XVI. Al volver se recupera el foco en el enlace de esa lista. Una visita nueva a la dirección de la ficha empieza a ciegas. [Ficha en móvil](../tests/e2e/capturas/X-305/ficha-movil-claro.jpg) · [Votación en escritorio](../tests/e2e/capturas/X-305/votacion-escritorio-oscuro.jpg)
 
-Desde el mapa o la comparación se puede guardar una imagen PNG de 1080 píxeles de ancho. Incluye los ejes con sus polos orientados, posiciones y márgenes, los temas con puentes y la fecha de los datos ficticios. El navegador la dibuja a partir de los campos de la tarjeta y la descarga en el dispositivo. En el recorrido de prueba, intercambiar las letras de dos candidaturas y cambiar las palabras libres de la persona conservan el PNG byte por byte. [PNG de ejemplo en claro](../tests/e2e/capturas/X-305/imagen-claro.png) · [PNG en oscuro](../tests/e2e/capturas/X-305/imagen-oscuro.png)
+Desde el mapa o la comparación se puede guardar una imagen PNG de 1080 píxeles de ancho. Incluye los ejes con sus polos orientados, posiciones y márgenes, los temas con puentes y la fecha de los datos ficticios. El navegador la dibuja a partir de los campos de la tarjeta y la descarga en el dispositivo. En el recorrido de prueba, intercambiar las letras de dos candidaturas y cambiar las palabras libres de la persona conservan el PNG byte por byte. [PNG de ejemplo en claro](../tests/e2e/capturas/X-308/despues-escritorio-claro.png) · [PNG en oscuro](../tests/e2e/capturas/X-308/despues-escritorio-oscuro.png)
 
 Al copiar un enlace, los metadatos del HTML inicial identifican el pueblo de ejemplo y su portada genérica de 1200 × 630 píxeles. La compilación de Pages usa el origen de `CF_PAGES_URL`. Para generar una copia con la dirección de un despliegue privado ya asignado, se puede indicar `ENTENDERSE_URL_VISTA_PREVIA` al compilar. La compilación local ordinaria resuelve la imagen junto al documento. [Imagen genérica del enlace](public/vista-previa.png)
 
 Tras compilar, `npm run test:e2e:app -- --capturas-postal` regenera las vistas de móvil y escritorio en claro y oscuro y los dos PNG de ejemplo. La opción `--portada-social` regenera la imagen genérica desde la portada local. [Capturas de X-305](../tests/e2e/capturas/X-305/) · [Pruebas de archivos, fuentes y privacidad](../tests/e2e/compartir.mjs)
+
+### Leer la imagen en el móvil
+
+Al ajustar la imagen a 320 px de ancho, la fecha pasa de 8 a 16 px y la posición y el margen pasan de 8,9 a 16 px. Cada polo se lee junto a su extremo de la tira. La altura del PNG se adapta al texto. [Antes en móvil](../tests/e2e/capturas/X-308/antes-movil-claro.png) · [Ahora en claro](../tests/e2e/capturas/X-308/despues-movil-claro.png) · [Ahora en oscuro](../tests/e2e/capturas/X-308/despues-movil-oscuro.png)
+
+Playwright compara todas las palabras dibujadas con la tarjeta visible y mide el tamaño y los límites de cada línea, también con un catálogo parcial que contiene una palabra más ancha que la imagen. Tras compilar, `npm run test:e2e:app -- --capturas-lectura-png` guarda la descarga original y su lectura a 320 px en los dos temas. [Ocho capturas](../tests/e2e/capturas/X-308/)
