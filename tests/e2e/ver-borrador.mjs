@@ -6,7 +6,7 @@ import { leerBorrador } from './leer-borrador.mjs';
 import { visorParejas } from './visor-parejas.mjs';
 
 const banco = leerBorrador(process.argv[2]);
-const orden = process.argv[3] ?? randomBytes(4).toString('hex');
+const orden = process.argv[3]?.toLowerCase() ?? randomBytes(4).toString('hex');
 const html = visorParejas(banco, orden);
 const carpeta = resolve('test-results/lectura');
 mkdirSync(carpeta, {recursive: true});
