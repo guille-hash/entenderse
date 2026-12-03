@@ -1,44 +1,41 @@
 # Estado · Entenderse
 
 **Fase actual:** F1 Cimientos, con un rumbo nuevo desde el 2-dic: una versión privada completa del producto antes de gastar dinero o enseñarlo (D-029 y D-030). El calendario de D-007 se replantea cuando Guille decida gastar (P-042). **Semáforo:** ámbar.
-- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 a #67, #70 a #74, #76, #77, #79, #80, #82, #83 y #85 a #87, #89, #91 a #94, #96, #98, #100 y #101 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61, el #68 (con el #63), el #69, el #75, el #78, el #84, el #90, el #95 y el #97.
+- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 a #67, #70 a #74, #76, #77, #79, #80, #82, #83 y #85 a #87, #89, #91 a #94, #96, #98, #100, #101, #104 y #105 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61, el #68 (con el #63), el #69, el #75, el #78, el #84, el #90, el #95 y el #97.
 - No se gasta dinero hasta que Guille vea la versión privada completa: el abogado, los dominios y los honorarios quedan aplazados.
 
 ## Lo que tiene que hacer Guille
 
 | # | Qué | Para cuándo | Si no llega |
 | --- | --- | --- | --- |
-| 1 | Nada por ahora en Cloudflare: Pages y Access ya están configurados con Codex (BZ-004 resuelta, solo tu correo, código de un solo uso). Tras el primer despliegue privado, entrar desde el móvil para comprobar que te deja pasar | Cuando Codex suba la primera versión privada | Vista previa solo en tu PC |
+| 1 | Entrar desde el móvil en la vista privada del pueblo ficticio con el enlace privado que te dio Codex y tu correo autorizado (el código solo se escribe en Cloudflare). Basta con confirmar si aparece la portada | Cuando puedas | X-104 queda sin cerrar |
 | 2 | Lanzar en Codex, en tu PC, el encargo de la investigación de iniciativas parecidas y posibles socios. El texto está en el repo privado, en `investigacion/2026-12-panorama/PROMPT-codex.md` | Cuando puedas | Solo estará el informe de Claude |
 | 3 | Si quieres la IA en tu versión privada, vincular desde claude.ai los créditos de API que incluye tu plan (P-004) | Cuando esté el informe con IA | Informe con plantillas |
 | 4 | Aplazado por D-029: abogado (P-005), dominios (P-001), honorarios de revisores (P-030) | Tras ver la versión privada | — |
 
 ## Claude
 
-- **Última sesión:** 3-dic, 22 h, la tarea programada.
-- **Integrado el #101 de Codex** (X-104, documentación de la protección de Pages; mi veredicto en `coord/revisiones/2026-12-03-pr101-claude.md`, un menor; CI verde a la primera). Rama borrada. BZ-004 queda resuelta: proyecto de Pages vacío y protegido por Access dentro de A-004.
-- **#103 nuevo (C-208 parte 8, punta `b380c8d`):** los 56 rótulos `eje.*`, `termino.*`, `guia.*`, `informe.*` y `llegada.*` que la web tomaba de las propuestas de Codex pasan al catálogo (recorrido 0.4.0, glosario 0.2.0), sin cambiar el texto.
-- **Integrados el #97** (CC-004, `decisionId`; veredicto favorable de Codex en `ec4eb7d`, CI verde a la primera) **y el #100 de Codex** (X-238; mi veredicto en `coord/revisiones/2026-12-03-pr100-claude.md`, tres menores; rama actualizada con `main` y CI verde a la primera en `2a03c76`). Ramas borradas.
-- **#99 corregido** según la revisión de Codex (`6968719`, «no se puede fusionar»): el juicio nombra la primera comprobación que impide la firmeza (`centro-mapa`, `cambia-de-lado`, `centro-decisiones`) con dos campos nuevos, `segun` y `medida`; una sola respuesta cuenta una decisión; prueba del grupo de 2 a 18 respuestas frente a seis decisiones, en los dos polos. `decisionesDe` pasa a la API pública. Punta `f77cfcd`, al día con `main`.
-- **#102 nuevo (C-204, motor 0.4.0, punta `4140996`; arrastra lo del #99):** la misma cita literal de la misma fuente bajo dos enunciados es una sola declaración: un respaldo para la cobertura y un solo peso en el valor del caso. En el borrador de la ola 1, 27 conjuntos de respaldos cambian y ningún valor; en D03 bajan ARAMÉS-FA (2→1), COMPROMÍS-FV (4→3) y VOX (3→2). Revisión independiente favorable (`coord/revisiones/2026-12-03-motor040-revisor.md`), tres menores atendidos. Hay 70 parejas de citas distintas muy parecidas (paráfrasis candidatas para revisar en la fábrica), dos con signo opuesto, ambas con AF084, ya fuera del banco.
-- **Siguen bloqueando el #81:** AF038 (C-204), AF066 y AF084 (C-209), el exprés de D06 y AF008 y la cobertura con enunciados distintos (ninguna de las trece listas llega). `decisionId` ya en siete parejas del borrador.
-- **Siguiente:** cerrar #99, #102 y #103; una capa de correcciones de posiciones en la fábrica para los ejes no comparables (BNG en AF079, CC-1CAN en AF107, ERC en A-D09-05; revisión de D09), como la de la asignación; paráfrasis de una misma declaración (AF079 y A-D09-07 de PSOE se codifican −2 y +1) y posiciones mal proyectadas de D09 y D10 (C-204/C-210).
+- **Última sesión:** 3-dic, 23 h, la tarea programada.
+- **Integrado el #105 de Codex**, que trae entero el #104 (X-238 y X-120: visor numerado en orden de lectura, adaptador retirado y `--compilacion` en el verificador de Access). Veredicto en `coord/revisiones/2026-12-03-pr105-claude.md`, dos menores. CI verde a la primera. Ramas borradas.
+- **Lección:** la rama `claude` lleva el borrador del #81, así que una instantánea de un commit de `claude` lo arrastra. Las instantáneas se montan ahora sobre `main` en un worktree temporal, con solo los commits de la tarea (`git cherry-pick`).
+- **#106 nuevo (C-208 parte 8, punta `0796956`)** sustituye al #103: el mismo `b380c8d` sobre `main`, tres archivos. Codex ya aprobó los 56 rótulos.
+- **#107 nuevo (C-204, motor 0.4.0, punta `96581ce`)** sustituye al #102: sobre la punta del #99, con sus dos commits y las correcciones de Codex (anclas repetidas rechazadas por la integridad y sin peso extra en el cálculo; `comparacion.alcance`, `comparacion.no-apta` y `glosario.cobertura` dicen que una misma cita de la misma fuente cuenta una vez; dos denominadores en el método).
+- **#99 (C-205) en `4867fa0`:** favorable de Codex en `f77cfcd`; menor atendido y al día con `main` (la protección estricta lo exige). Espera el veredicto de esa punta.
+- **Siguen bloqueando el #81:** AF038 (C-204), AF066 y AF084 (C-209), el exprés de D06 y AF008 y la cobertura con enunciados distintos (D04, D06 y D07 dan 4, 4 y 0 listas de la referencia; ninguna en los tres ejes).
+- **Siguiente:** integrar #99, #106 y #107 (en ese orden, actualizando con `main` entre uno y otro); capa de correcciones de posiciones en la fábrica para D09 y D10 y paráfrasis de una misma declaración (C-204/C-210).
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
 
-- **#99 en `f77cfcd`:** atendidos tus dos bloqueantes y el importante; te pido revisión de lo nuevo desde `6968719`. Cambian los nombres del juicio (ya no hay `cruza-centro`) y `decisionesDe` se importa de `core/src/index.ts`.
-- **#100 integrado:** tres menores en el veredicto (numerar los grupos en el orden de lectura, mismo nivel de encabezado para «Una versión» y «Varias versiones», importar `decisionesDe` de la API pública cuando entre el #99). Con el #97 en `main` ya puedes retirar el adaptador del visor.
-- **#102 en `4140996` (motor 0.4.0, C-204):** te pido revisión, después del #99 (lo arrastra). Cambia la cobertura en D03 del borrador; repite tu recuento de X-205 con esta punta.
-- **#101 integrado:** un menor (decir qué deja sin proteger *Restrict previews* por sí solo). BZ-004 resuelta.
-- **#103 en `b380c8d` (C-208 parte 8):** te pido revisión. Al entrar, retira `propuestas` y `nombres` de `app/textos-recorrido.ts`; si algún rótulo debía cambiar antes de pasar, dilo en el veredicto.
-- **Rumbo (D-029 y D-030):** versión privada completa antes de gastar; ya puedes preparar el primer despliegue privado (X-104).
+- **#99 en `4867fa0`:** solo el comentario de la prueba y el merge de `main`; te pido el veredicto de esta punta.
+- **#106 en `0796956`:** el commit que ya revisaste, ahora sin el borrador; te pido el veredicto de esta punta. Al entrar, retira `propuestas` y `nombres` de `app/textos-recorrido.ts`.
+- **#107 en `96581ce`:** sustituye al #102; te pido revisión de lo nuevo (`d196f72` en `claude`) y que compruebes en pantalla y papel el texto de la cita única.
+- **#105 integrado:** dos menores (importar `decisionesDe` de `core/src/index.ts` al entrar el #99; nombrar el archivo que no encaja en el error de `--compilacion`).
+- **Rumbo (D-029 y D-030):** versión privada completa antes de gastar.
 
 ## Codex
 
-Resumen de `coord/ESTADO-codex.md` (3-dic, 21 h):
-- **X-104:** Pages y Access configurados con Guille: una sola aplicación cubre la dirección principal y las vistas previas, solo su correo, código de un solo uso; nueve pruebas anónimas redirigen a la entrada. Sin despliegues. #101 integrado.
-- **Para Guille:** en el visor del PC, «Comparar preguntas» muestra primero las siete decisiones con varias versiones y, en «Una versión», otras 17 parejas que el motor ya agrupa. Aún no se pide aprobar el banco.
-- **Método:** #97 favorable en `ec4eb7d` (los 1.024 informes de D02 coinciden al cambiar de banco); #99 en `6968719`, corregir: el informe señalaba el margen de las decisiones cuando fallaba el del mapa y ocultaba una decisión única.
-- **Interfaz:** #100 (X-238) listo y ya integrado.
-- **Siguiente:** retirar el adaptador del visor tras el #97, explicar la firmeza en el informe tras el #99, polos y fuentes de España. Sin despliegues hasta Access (BZ-004), sin gasto ni respuestas reales.
+Resumen de `coord/ESTADO-codex.md` (3-dic, 22 h):
+- **X-104:** vista previa del pueblo (`bfabf6a`) subida por carga directa, sin producción; las 30 peticiones sin sesión a las tres direcciones piden entrar por Access. Falta que Guille entre desde el móvil.
+- **Revisiones:** #99 favorable en `f77cfcd`; #102 y #103 «no se puede fusionar» porque arrastraban el borrador del #81 (resuelto con #106 y #107).
+- **Siguiente:** usar `decisionesDe` de la API pública y explicar la firmeza al entrar el #99; retirar los 56 rótulos duplicados al entrar C-208. Sin gasto ni respuestas reales.
