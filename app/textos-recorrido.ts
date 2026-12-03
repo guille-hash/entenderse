@@ -19,6 +19,7 @@ const obligatorias = [
 
 // Rótulos específicos del pueblo propuestos para C-208. El catálogo editorial tiene prioridad.
 const ejemplo = [
+  { id: 'datos.anterior-ejemplo', tipo: 'aviso', es: 'Tu copia conserva datos que esta versión del pueblo ya no reconoce. Puedes descargarla, pero no podrás abrirla aquí. Sin contraseña, cualquiera puede leerla en un editor de texto.' },
   { id: 'llegada.intro-ejemplo', tipo: 'texto', es: '¿Cuándo abrirías la biblioteca? Toma dos decisiones y mira tu mapa. Con más casos puedes compararte con cuatro propuestas sin conocer sus nombres.' },
   { id: 'llegada.privacidad-ejemplo', tipo: 'texto', es: 'Tus respuestas se quedan en este navegador.' },
   { id: 'llegada.biblioteca-ejemplo', tipo: 'texto', es: 'Biblioteca · {total} casos · unos 2 min' },
