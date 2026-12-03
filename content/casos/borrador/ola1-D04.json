@@ -4,7 +4,7 @@
     "version": "0.1.0",
     "contrato": "0.3.0",
     "fecha": "2026-12-03",
-    "generadoPor": "C-202: opciones de D04 de Claude sobre la rejilla v2, corregidas en parte con la revisión independiente; borrador fuera del banco hasta completar los diez ejes",
+    "generadoPor": "C-202: opciones de D04 de Claude sobre la rejilla v2, corregidas con la revisión independiente y la de Codex del #81; borrador fuera del banco hasta completar los diez ejes",
     "datosDeEjemplo": false
   },
   "casos": [
@@ -54,8 +54,7 @@
         }
       ],
       "anclas": [
-        "AF038",
-        "A-D04-05"
+        "AF038"
       ],
       "expres": true,
       "ola": 1,
@@ -69,7 +68,7 @@
         }
       },
       "hermanoId": "CA-020",
-      "porQueMide": "Enfrenta exigir la entrada ordinaria desde el país de origen con dar el permiso a quien ya vive y trabaja aquí, desde quien trabaja sin permiso.",
+      "porQueMide": "Enfrenta exigir la entrada ordinaria desde el país de origen con dar el permiso a quien ya vive y trabaja aquí, desde quien trabaja sin permiso. Sin A-D04-05: la regularización extraordinaria no responde a la pregunta sobre el plazo de la vía ordinaria (revisión de Codex del #81); falta un ancla sobre esa vía (C-204).",
       "riesgoSesgo": "Premisa comprobada (arraigo sociolaboral, RD 1155/2024): la vía exige dos años de permanencia. Diez meses y no un año, para no caer en la regularización extraordinaria de la DA 21.ª del RD 1155/2024 (RD 316/2026) [no verificado: leer en el BOE sus requisitos exactos]. El hermano pone la mirada de quien lo intenta desde fuera. Sin «ilegal» ni lemas (TV-166, TV-177, TV-194)."
     },
     {
@@ -77,7 +76,7 @@
       "version": 1,
       "temaId": "T05",
       "ejeId": "D04",
-      "escena": "Un hombre lleva tres años intentando venir a trabajar desde su país por la vía de los visados. Un conocido suyo entró sin permiso y, tras dos años aquí, consiguió los papeles.",
+      "escena": "Una mujer lleva tres años intentando venir a trabajar desde su país por la vía de los visados. Un conocido suyo entró sin permiso y, tras dos años aquí, consiguió los papeles.",
       "pregunta": "¿Qué debería exigir la ley a quien trabaja aquí sin permiso para que pueda tener contrato?",
       "opciones": [
         {
@@ -118,10 +117,9 @@
         }
       ],
       "anclas": [
-        "AF038",
-        "A-D04-05"
+        "AF038"
       ],
-      "expres": true,
+      "expres": false,
       "ola": 1,
       "procedencia": {
         "codificacion": "ia",
@@ -133,56 +131,57 @@
         }
       },
       "hermanoId": "CA-019",
-      "porQueMide": "Enfrenta exigir la entrada ordinaria desde el país de origen con dar el permiso a quien ya vive y trabaja aquí, desde quien espera por la vía ordinaria.",
+      "porQueMide": "Enfrenta exigir la entrada ordinaria desde el país de origen con dar el permiso a quien ya vive y trabaja aquí, desde quien espera por la vía ordinaria. Sin A-D04-05: la regularización extraordinaria no responde a la pregunta sobre el plazo de la vía ordinaria (revisión de Codex del #81); falta un ancla sobre esa vía (C-204).",
       "riesgoSesgo": "Que quien entró sin permiso parezca un tramposo: su situación y su trabajo van como razón fuerte del otro lado. La escena no afirma una cola de visados. Misma pregunta, con el sujeto explícito, y mismas opciones que el hermano."
     },
     {
       "id": "CA-021",
       "version": 1,
-      "temaId": "T06",
+      "temaId": "T13",
       "ejeId": "D04",
-      "escena": "Una mujer sin permiso de residencia tiene un dolor que no se le pasa. Para tener médico de cabecera debe pedirlo y acreditar dónde vive, y teme hacerlo.",
-      "pregunta": "¿Qué debería pedir la sanidad pública para atenderla?",
+      "escena": "Una mujer llegó de otro país hace tres años con permiso de residencia. Ella y sus dos hijos esperan una vivienda pública. En la misma lista hay familias con ingresos parecidos que han vivido siempre en su ciudad.",
+      "pregunta": "¿Qué debería contar para ordenar esa lista?",
       "opciones": [
         {
           "id": "CA-021-a",
-          "texto": "Atenderla solo en urgencias, salvo que tenga permiso o pague un seguro.",
-          "razon": "Reserva la atención ordinaria a quien vive aquí con permiso.",
-          "precio": "Aunque un dolor sin tratar puede acabar en urgencias y costar más.",
+          "texto": "Tener la nacionalidad española, por delante de quien no la tiene.",
+          "razon": "Lo público responde antes ante sus ciudadanos cuando no hay para todos.",
+          "precio": "Aunque trata distinto a quien vive y paga impuestos igual.",
           "valor": {
             "principal": -2
           }
         },
         {
           "id": "CA-021-b",
-          "texto": "Darle médico de cabecera tras un tiempo mínimo viviendo aquí.",
-          "razon": "Pide un vínculo con el lugar antes de dar todo el servicio.",
-          "precio": "Aunque durante ese tiempo su dolor seguirá sin médico.",
+          "texto": "Los años de residencia legal en España, además de la necesidad.",
+          "razon": "Tiene en cuenta el arraigo, sea cual sea el origen de cada familia.",
+          "precio": "Aunque quien llegó hace poco esperará más con la misma necesidad.",
           "valor": {
             "principal": -1
           }
         },
         {
           "id": "CA-021-c",
-          "texto": "Darle médico de cabecera con cualquier prueba de que vive aquí.",
-          "razon": "Basta con mostrar que reside, con los mismos trámites que otros.",
-          "precio": "Aunque hay quien no tiene ningún papel que lo pruebe.",
+          "texto": "Sobre todo la necesidad, y un poco los años de residencia en España.",
+          "razon": "Atiende antes a quien más lo necesita sin olvidar el arraigo.",
+          "precio": "Aunque llevar muchos años en España apenas da ventaja.",
           "valor": {
             "principal": 1
           }
         },
         {
           "id": "CA-021-d",
-          "texto": "Darle médico de cabecera con solo pedirlo, sin probar dónde vive.",
-          "razon": "La salud de cada persona protege también la de todos.",
-          "precio": "Aunque es más difícil saber a quién se atiende y cuánto cuesta.",
+          "texto": "Solo la necesidad, sin mirar la nacionalidad ni los años en España.",
+          "razon": "Una vivienda pública es para quien más la necesita ahora.",
+          "precio": "Aunque quien ha vivido siempre allí no tiene ninguna ventaja.",
           "valor": {
             "principal": 2
           }
         }
       ],
       "anclas": [
-        "A-D04-08"
+        "AF098",
+        "A-D04-01"
       ],
       "expres": false,
       "ola": 1,
@@ -196,21 +195,21 @@
         }
       },
       "hermanoId": "CA-022",
-      "porQueMide": "Enfrenta condicionar la atención sanitaria ordinaria a la residencia legal o al tiempo con darla a toda persona que viva aquí, desde quien la necesita.",
-      "riesgoSesgo": "Premisa comprobada (Ley 16/2003, art. 3 ter, y RD 180/2026): tiene derecho a la atención ordinaria con requisitos, y el padrón no es obligatorio (RD 180/2026, art. 2.4.b). La opción c es cercana a la norma actual. El miedo inclina: las opciones restrictivas llevan su mejor razón (quién lo sostiene, un vínculo previo)."
+      "porQueMide": "Enfrenta dar preferencia por nacionalidad o por años de residencia en España con ordenar solo por necesidad, desde la familia que llegó hace tres años. Las anclas (AF098, A-D04-01) solo separan la preferencia por nacionalidad (a) del resto; b a d no tienen ancla propia (falta para C-204).",
+      "riesgoSesgo": "Que sus hijos inclinen hacia d (el hermano también los tiene): las opciones a y b llevan su mejor razón (responder antes ante los ciudadanos, el arraigo). Misma pregunta y opciones que el hermano. Rehecho sobre vivienda: la versión sanitaria (médico de cabecera, A-D04-08) no era la misma decisión que su hermano (revisión independiente de D04) y pasa a la ola 2."
     },
     {
       "id": "CA-022",
       "version": 1,
       "temaId": "T13",
       "ejeId": "D04",
-      "escena": "Dos familias con ingresos parecidos esperan una vivienda pública en la misma ciudad. Una llegó de otro país hace tres años con permiso de residencia; la otra ha vivido siempre allí.",
+      "escena": "Un hombre que ha vivido siempre en su ciudad espera con sus dos hijos una vivienda pública. En la misma lista hay familias con ingresos parecidos que llegaron de otro país hace tres años con permiso de residencia.",
       "pregunta": "¿Qué debería contar para ordenar esa lista?",
       "opciones": [
         {
           "id": "CA-022-a",
           "texto": "Tener la nacionalidad española, por delante de quien no la tiene.",
-          "razon": "El Estado responde antes ante sus ciudadanos cuando no hay para todos.",
+          "razon": "Lo público responde antes ante sus ciudadanos cuando no hay para todos.",
           "precio": "Aunque trata distinto a quien vive y paga impuestos igual.",
           "valor": {
             "principal": -2
@@ -218,7 +217,7 @@
         },
         {
           "id": "CA-022-b",
-          "texto": "Los años con permiso de residencia en España, además de la necesidad.",
+          "texto": "Los años de residencia legal en España, además de la necesidad.",
           "razon": "Tiene en cuenta el arraigo, sea cual sea el origen de cada familia.",
           "precio": "Aunque quien llegó hace poco esperará más con la misma necesidad.",
           "valor": {
@@ -229,7 +228,7 @@
           "id": "CA-022-c",
           "texto": "Sobre todo la necesidad, y un poco los años de residencia en España.",
           "razon": "Atiende antes a quien más lo necesita sin olvidar el arraigo.",
-          "precio": "Aunque llevar muchos años aquí apenas da ventaja.",
+          "precio": "Aunque llevar muchos años en España apenas da ventaja.",
           "valor": {
             "principal": 1
           }
@@ -260,8 +259,8 @@
         }
       },
       "hermanoId": "CA-021",
-      "porQueMide": "Enfrenta dar preferencia por nacionalidad o por años de residencia en España con ordenar solo por necesidad, desde la familia que ha vivido siempre allí. Las anclas (AF098, A-D04-01) solo separan la preferencia por nacionalidad (a) del resto; b a d no tienen ancla propia (falta para C-204).",
-      "riesgoSesgo": "El más sensible del eje y cerca de lemas vetados (TV-170, TV-187): ninguna opción usa esas fórmulas. Revisar con el panel la correspondencia de b y c con las anclas."
+      "porQueMide": "Enfrenta dar preferencia por nacionalidad o por años de residencia en España con ordenar solo por necesidad, desde quien ha vivido siempre en la ciudad. Las anclas (AF098, A-D04-01) solo separan la preferencia por nacionalidad (a) del resto; b a d no tienen ancla propia (falta para C-204).",
+      "riesgoSesgo": "El más sensible del eje y cerca de lemas vetados (TV-170, TV-187): ninguna opción usa esas fórmulas. Revisar con el panel la correspondencia de b y c con las anclas. Misma pregunta y opciones que el hermano."
     },
     {
       "id": "CA-023",
@@ -333,7 +332,7 @@
       "version": 1,
       "temaId": "T04",
       "ejeId": "D04",
-      "escena": "Una mecánica trabaja desde hace años en un taller de un pueblo. La dueña quiere contratar a mecánicos de otro país, y ella teme que así los sueldos del oficio no suban nunca.",
+      "escena": "Un mecánico trabaja desde hace años en un taller de un pueblo. La dueña quiere contratar a mecánicos de otro país, y él teme que así los sueldos del oficio no suban nunca.",
       "pregunta": "¿Qué debería exigir la ley para que el taller contrate a mecánicos de otro país?",
       "opciones": [
         {
@@ -378,7 +377,7 @@
         "AF041",
         "AF031"
       ],
-      "expres": false,
+      "expres": true,
       "ola": 1,
       "procedencia": {
         "codificacion": "ia",
@@ -391,7 +390,7 @@
       },
       "hermanoId": "CA-023",
       "porQueMide": "Enfrenta limitar la contratación en otros países con abrir vías legales para venir a trabajar, desde quien ya trabaja en el oficio.",
-      "riesgoSesgo": "Que quien viene de fuera parezca una amenaza: la escena habla de sueldos, no de personas, y la falta de mecánicos va como razón fuerte del otro lado. La escena dice que se contrata en otro país (revisión de Codex del #75)."
+      "riesgoSesgo": "Que quien viene de fuera parezca una amenaza: la escena habla de sueldos, no de personas, y la falta de mecánicos va como razón fuerte del otro lado. La escena dice que se contrata en otro país (revisión de Codex del #75). Entra en el exprés en lugar de CA-020, para que el exprés de D04 no sean los dos hermanos de la misma decisión; CA-020 y CA-024 cambian el género de su protagonista para conservar el reparto (revisión de Codex del #81). Los dos casos exprés de D04 tienen protagonista hombre a propósito: el total del exprés queda en 7 mujeres, 7 hombres y 3 sin persona."
     }
   ]
 }
