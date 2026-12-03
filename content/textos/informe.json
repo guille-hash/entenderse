@@ -1,0 +1,325 @@
+{
+  "meta": {
+    "tipo": "textos",
+    "version": "0.1.0",
+    "contrato": "0.3.0",
+    "fecha": "2026-12-03",
+    "generadoPor": "C-208 parte 4: textos del informe, la empatía y los estados vacíos, redactados por Claude; borrador pendiente de revisión humana y, los del envío a la IA, de la puerta legal (D-021)",
+    "datosDeEjemplo": false
+  },
+  "textos": [
+    {
+      "id": "informe.titulo",
+      "tipo": "titulo",
+      "es": "Tu informe de criterio"
+    },
+    {
+      "id": "informe.intro",
+      "tipo": "texto",
+      "es": "Este informe describe cómo piensas a partir de tus respuestas. No te dice qué pensar ni a quién votar.",
+      "contexto": "Consentimiento, recordatorio de envío, marca de cada parte de la IA y avisos sin IA: los de legal/beta/consentimiento-ia.md §2, §3, §5 y §6 (puerta legal, D-021); no se duplican. «Tu mapa» y la comparación usan interfaz.perfil y comparacion.titulo."
+    },
+    {
+      "id": "informe.seccion-frase",
+      "tipo": "titulo",
+      "es": "Tu pensamiento en una frase",
+      "contexto": "Molde fijo para cualquier perfil: «Defiendes…, te importa… y no quieres…» (spec/producto-v2.md §6.3). El contenido es de C-206 o de C-301."
+    },
+    {
+      "id": "informe.seccion-define",
+      "tipo": "titulo",
+      "es": "Lo que te define"
+    },
+    {
+      "id": "informe.seccion-define-explica",
+      "tipo": "texto",
+      "es": "Tus posiciones más firmes en los temas que más te importan, con tus razones y tus palabras."
+    },
+    {
+      "id": "informe.sin-define",
+      "tipo": "texto",
+      "es": "Aún no hay respuestas suficientes para destacar posiciones firmes."
+    },
+    {
+      "id": "informe.seccion-abiertos",
+      "tipo": "titulo",
+      "es": "Tus temas abiertos"
+    },
+    {
+      "id": "informe.seccion-abiertos-explica",
+      "tipo": "texto",
+      "es": "Los temas en los que has marcado «No lo tengo claro». Tener temas abiertos es normal.",
+      "contexto": "spec/metodo.md §2: «No lo tengo claro» alimenta los temas abiertos. Si C-206 añade otro criterio, se cambia aquí."
+    },
+    {
+      "id": "informe.sin-abiertos",
+      "tipo": "texto",
+      "es": "Ahora mismo no hay temas en los que hayas marcado dudas."
+    },
+    {
+      "id": "informe.seccion-preguntas",
+      "tipo": "titulo",
+      "es": "Para seguir pensando"
+    },
+    {
+      "id": "informe.seccion-preguntas-explica",
+      "tipo": "texto",
+      "es": "Tres preguntas para hacerte a ti o para hablar con otra persona. Sirven para escuchar, no para ganar una discusión."
+    },
+    {
+      "id": "informe.como-leer",
+      "tipo": "titulo",
+      "es": "Cómo leer este informe"
+    },
+    {
+      "id": "informe.como-leer-metodo",
+      "tipo": "texto",
+      "es": "Cada opción tiene un valor en uno o dos ejes. Tu posición en cada eje es la media de esos valores. «No lo tengo claro» no la mueve. El margen sale de repetir el cálculo con muestras de tus respuestas.",
+      "contexto": "spec/metodo.md §2."
+    },
+    {
+      "id": "informe.como-leer-limites",
+      "tipo": "texto",
+      "es": "Con pocas respuestas en un eje, el margen es grande. Con menos de dos, no se muestra posición.",
+      "contexto": "Lo de las posiciones de las candidaturas ya lo dice comparacion.json (como-leer.limites)."
+    },
+    {
+      "id": "informe.como-leer-fechas",
+      "tipo": "texto",
+      "es": "Casos de la versión {versionDatos} del banco, del {fechaDatos}.",
+      "contexto": "Mismos campos que comparacion.json (como-leer.fuentes)."
+    },
+    {
+      "id": "informe.autoria-ia",
+      "tipo": "aviso",
+      "es": "El mapa y la comparación los calcula un programa fijo, sin IA. Las partes escritas por la IA llevan su marca.",
+      "contexto": "Nota global del informe con IA. La marca de cada parte es la de legal/beta/consentimiento-ia.md §5."
+    },
+    {
+      "id": "informe.autoria-plantilla",
+      "tipo": "aviso",
+      "es": "Las cuatro primeras secciones salen de plantillas fijas, iguales para cualquier perfil, que se rellenan con tus respuestas."
+    },
+    {
+      "id": "informe.ia-esperando",
+      "tipo": "aviso",
+      "es": "Redactando tu informe. Puede tardar unos segundos."
+    },
+    {
+      "id": "informe.sin-conexion-ia",
+      "tipo": "aviso",
+      "es": "El informe con IA necesita conexión. Mientras tanto, puedes leer la versión hecha con plantillas."
+    },
+    {
+      "id": "empatia.titulo",
+      "tipo": "titulo",
+      "es": "Quien piensa distinto"
+    },
+    {
+      "id": "empatia.intro",
+      "tipo": "texto",
+      "es": "Aquí ves qué piensan de verdad otras personas en los temas que más te importan. Los datos salen de encuestas publicadas, con su fuente y su fecha."
+    },
+    {
+      "id": "empatia.temas",
+      "tipo": "texto",
+      "es": "Te proponemos {temas}: te importan mucho y en ellos tus respuestas están lejos de otras posturas.",
+      "contexto": "{temas}: los dos o tres temas que elige el motor (spec/producto-v2.md §6.5), unidos como «Vivienda y Sanidad»."
+    },
+    {
+      "id": "empatia.elegir-tema",
+      "tipo": "boton",
+      "es": "Elegir otro tema"
+    },
+    {
+      "id": "empatia.aviso-duro",
+      "tipo": "aviso",
+      "es": "Algunos temas pueden resultar duros. Puedes saltar uno o salir cuando quieras."
+    },
+    {
+      "id": "empatia.saltar-tema",
+      "tipo": "boton",
+      "es": "Saltar este tema"
+    },
+    {
+      "id": "empatia.salir",
+      "tipo": "boton",
+      "es": "Salir de esta parte"
+    },
+    {
+      "id": "empatia.creemos-titulo",
+      "tipo": "titulo",
+      "es": "Lo que creemos del otro"
+    },
+    {
+      "id": "empatia.creemos-pregunta",
+      "tipo": "texto",
+      "es": "Antes de ver el dato, calcula: de cada 100 personas de {grupo}, ¿cuántas crees que están de acuerdo con esto?",
+      "contexto": "{grupo} sigue el mismo molde para todos los grupos; cómo se nombran los grupos de voto está en P-044."
+    },
+    {
+      "id": "empatia.creemos-tuyo",
+      "tipo": "texto",
+      "es": "Tu cálculo: {estimado} de cada 100."
+    },
+    {
+      "id": "empatia.creemos-dato",
+      "tipo": "texto",
+      "es": "Según {fuente} ({fecha}): {real} de cada 100, con un margen de {desde} a {hasta}."
+    },
+    {
+      "id": "empatia.creemos-dato-sin-margen",
+      "tipo": "texto",
+      "es": "Según {fuente} ({fecha}): {real} de cada 100.",
+      "contexto": "Cuando la fuente no publica margen."
+    },
+    {
+      "id": "empatia.creemos-dentro",
+      "tipo": "texto",
+      "es": "Tu cálculo cae dentro del margen de la encuesta.",
+      "contexto": "Solo cuando el dato trae margen; si no, empatia.creemos-fuera o, con diferencia 0, empatia.creemos-igual."
+    },
+    {
+      "id": "empatia.creemos-fuera",
+      "tipo": "texto",
+      "es": "Tu cálculo se separa del dato de la encuesta: {diferencia} de cada 100.",
+      "contexto": "{diferencia} se mide respecto a {real}, no al borde del margen. Mismo texto hacia arriba o hacia abajo: no se juzga la dirección."
+    },
+    {
+      "id": "empatia.creemos-igual",
+      "tipo": "texto",
+      "es": "Tu cálculo coincide con el dato de la encuesta."
+    },
+    {
+      "id": "empatia.argumenta-titulo",
+      "tipo": "titulo",
+      "es": "Argumenta como el otro"
+    },
+    {
+      "id": "empatia.argumenta-intro",
+      "tipo": "texto",
+      "es": "Escribe la mejor razón que daría alguien que elige otra opción. No tienes que estar de acuerdo: se trata de entenderla."
+    },
+    {
+      "id": "empatia.argumenta-elegir",
+      "tipo": "texto",
+      "es": "O elige de esta lista la razón que crees que daría."
+    },
+    {
+      "id": "empatia.argumenta-escribe",
+      "tipo": "texto",
+      "es": "Tu argumento"
+    },
+    {
+      "id": "empatia.argumenta-ver",
+      "tipo": "boton",
+      "es": "Ver sus razones"
+    },
+    {
+      "id": "empatia.argumenta-razones",
+      "tipo": "texto",
+      "es": "Así lo explican quienes defienden esa postura:",
+      "contexto": "Solo razones validadas por el panel (spec/producto-v2.md §6.5)."
+    },
+    {
+      "id": "empatia.argumenta-comparar",
+      "tipo": "texto",
+      "es": "¿Se parece tu razón a alguna de estas? Tu respuesta se queda en este navegador."
+    },
+    {
+      "id": "empatia.argumenta-si",
+      "tipo": "boton",
+      "es": "Sí"
+    },
+    {
+      "id": "empatia.argumenta-en-parte",
+      "tipo": "boton",
+      "es": "En parte"
+    },
+    {
+      "id": "empatia.argumenta-no",
+      "tipo": "boton",
+      "es": "No"
+    },
+    {
+      "id": "empatia.argumenta-validadas",
+      "tipo": "aviso",
+      "es": "Un panel con personas de distintas posturas ha revisado estas razones."
+    },
+    {
+      "id": "empatia.ia-titulo",
+      "tipo": "titulo",
+      "es": "Qué vive, teme y valora quien piensa distinto"
+    },
+    {
+      "id": "empatia.ia-aviso",
+      "tipo": "aviso",
+      "es": "Redactado con IA a partir de tus respuestas y de los datos de esta página. La IA puede equivocarse: comprueba cada cifra con su fuente. No habla en nombre de nadie ni busca convencerte.",
+      "contexto": "Marca de legal/beta/consentimiento-ia.md §5 adaptada a la empatía; se cambian a la vez."
+    },
+    {
+      "id": "empatia.ia-fallo",
+      "tipo": "aviso",
+      "es": "La IA no ha respondido. Puedes seguir leyendo los datos de esta página."
+    },
+    {
+      "id": "empatia.datos-mezclados",
+      "tipo": "aviso",
+      "es": "Estos grupos mezclan a quien recuerda su voto de 2023 y a quien dice su intención para 2026.",
+      "contexto": "Advertencia obligatoria con opiniones_votantes.csv del paquete del 29-N (spec/producto-v2.md §6.5)."
+    },
+    {
+      "id": "empatia.sin-datos",
+      "tipo": "texto",
+      "es": "No hay datos publicados sobre este tema. Preferimos no enseñarte nada antes que inventarlo."
+    },
+    {
+      "id": "empatia.reflexion",
+      "tipo": "texto",
+      "es": "¿Qué te llevas de esta parte? Lo que escribas se queda en este navegador."
+    },
+    {
+      "id": "vacio.sin-respuestas",
+      "tipo": "texto",
+      "es": "Aún no has respondido ningún caso. Cuando lo hagas, aquí verás tu mapa."
+    },
+    {
+      "id": "vacio.informe-pocas",
+      "tipo": "texto",
+      "es": "Tu informe necesita más respuestas. Responde algunos casos más y vuelve.",
+      "contexto": "El umbral lo fija C-206 parte 2."
+    },
+    {
+      "id": "vacio.empatia-pocas",
+      "tipo": "texto",
+      "es": "Para elegir tus temas necesitamos más respuestas. Responde algunos casos más y vuelve."
+    },
+    {
+      "id": "vacio.sin-conexion",
+      "tipo": "aviso",
+      "es": "Estás sin conexión. Puedes seguir respondiendo: lo que confirmes se guarda en este navegador.",
+      "contexto": "Solo con el guardado normal. En el modo de esta pestaña, vacio.sin-conexion-temporal."
+    },
+    {
+      "id": "vacio.sin-conexion-temporal",
+      "tipo": "aviso",
+      "es": "Estás sin conexión. Puedes seguir respondiendo en esta pestaña. Si la cierras o recargas, perderás tus respuestas."
+    },
+    {
+      "id": "vacio.error-carga",
+      "tipo": "aviso",
+      "es": "No hemos podido cargar los casos. Recarga la página. Tus respuestas siguen guardadas en este navegador.",
+      "contexto": "Solo con el guardado normal. En el modo de esta pestaña, vacio.error-carga-temporal."
+    },
+    {
+      "id": "vacio.error-carga-temporal",
+      "tipo": "aviso",
+      "es": "No hemos podido cargar los casos. Si recargas, perderás las respuestas de esta pestaña."
+    },
+    {
+      "id": "vacio.no-existe",
+      "tipo": "texto",
+      "es": "Esta página no existe."
+    }
+  ]
+}
