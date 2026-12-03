@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "tipo": "textos",
+    "version": "0.1.0",
+    "contrato": "0.3.0",
+    "fecha": "2026-12-03",
+    "generadoPor": "glosario de lectura fácil de C-208, redactado por Claude; pendiente de revisión humana",
+    "datosDeEjemplo": false
+  },
+  "textos": [
+    {
+      "id": "glosario.caso",
+      "tipo": "glosario",
+      "es": "Una escena cotidiana con varias opciones. Cada opción trae su mejor razón y su precio."
+    },
+    {
+      "id": "glosario.eje",
+      "tipo": "glosario",
+      "es": "Una línea entre dos maneras de decidir un mismo tipo de asunto, por ejemplo cuánto se recauda y cómo se reparte. Tus respuestas te sitúan en cada eje.",
+      "contexto": "Ejemplo genérico: no nombra ningún eje del codebook por su polo."
+    },
+    {
+      "id": "glosario.polo",
+      "tipo": "glosario",
+      "es": "Cada extremo de un eje. Los dos polos se escriben con el mismo molde y ninguno es el bueno."
+    },
+    {
+      "id": "glosario.posicion",
+      "tipo": "glosario",
+      "es": "Dónde quedas en un eje según tus respuestas, de 0 % a 100 %. El 0 % es un polo y el 100 %, el otro."
+    },
+    {
+      "id": "glosario.margen",
+      "tipo": "glosario",
+      "es": "El tramo en el que podría estar tu posición. Sale de repetir el cálculo con muestras de tus respuestas, así que depende de cuánto varían entre sí. Con dos respuestas iguales puede quedarse en un punto; con una sola todavía no se muestra.",
+      "contexto": "Intervalo del 90 % por remuestreo (spec/metodo.md §3.3)."
+    },
+    {
+      "id": "glosario.enunciado",
+      "tipo": "glosario",
+      "es": "Una frase sobre una política concreta. Una lista puede estar de acuerdo con ella, en contra o no haber dicho nada."
+    },
+    {
+      "id": "glosario.posicion-declarada",
+      "tipo": "glosario",
+      "es": "Lo que una lista ha dicho sobre un enunciado en su programa o en declaraciones públicas. Siempre lleva su fuente y la fecha de consulta."
+    },
+    {
+      "id": "glosario.votacion",
+      "tipo": "glosario",
+      "es": "Lo que una lista votó en el Congreso sobre un asunto. Se cuenta aparte de lo declarado y lleva su legislatura."
+    },
+    {
+      "id": "glosario.legislatura",
+      "tipo": "glosario",
+      "es": "El periodo de las Cortes entre dos elecciones generales. Se escribe en números romanos, como XV."
+    },
+    {
+      "id": "glosario.comparacion-a-ciegas",
+      "tipo": "glosario",
+      "es": "Las propuestas aparecen con letras, sin siglas, para que las mires por lo que dicen. Las siglas solo se ven cuando pides revelarlas, una a una o todas."
+    },
+    {
+      "id": "glosario.coincidencia",
+      "tipo": "glosario",
+      "es": "Cuánto se parecen tus respuestas a las de una propuesta, de 0 % a 100 %, en los casos que tenéis en común. La importancia que das a cada bloque se reparte a partes iguales entre sus temas con datos. Si todos los bloques con datos están en «Nada», todos esos temas cuentan igual."
+    },
+    {
+      "id": "glosario.cobertura",
+      "tipo": "glosario",
+      "es": "Los casos en común con una propuesta. Si no hay al menos 3 casos en cada uno de 3 ejes, esa propuesta no recibe porcentaje y se explica qué falta.",
+      "contexto": "Cobertura mínima de spec/metodo.md §3.2."
+    },
+    {
+      "id": "glosario.empate",
+      "tipo": "glosario",
+      "es": "Cuando los datos no permiten decir qué propuesta queda más cerca de ti. Entonces se dice claramente: no hay un partido tuyo."
+    },
+    {
+      "id": "glosario.criterio-propio",
+      "tipo": "glosario",
+      "es": "Los casos en los que te separas de la propuesta más cercana. Es pensamiento propio, no una contradicción."
+    },
+    {
+      "id": "glosario.puente",
+      "tipo": "glosario",
+      "es": "Un tema en el que coincides con quien queda lejos de ti en el mapa."
+    },
+    {
+      "id": "glosario.pendiente-de-validacion",
+      "tipo": "glosario",
+      "es": "Un dato que todavía no ha revisado una persona distinta de quien lo preparó. Se marca así hasta esa revisión, y al lado se dice quién lo preparó: una persona o una IA."
+    }
+  ]
+}

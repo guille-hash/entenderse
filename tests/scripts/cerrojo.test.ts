@@ -96,21 +96,27 @@ describe('cerrojo de sesiones', () => {
         path.join(repo, '.cerrojos', 'claude.json'),
         JSON.stringify({ agente: 'claude', sesion: `vieja-${ronda}`, inicio: viejo, latido: viejo }),
       );
-      const codigos = await Promise.all(
+      // Cada hijo devuelve su código y su salida: si falta un participante, el fallo dice qué imprimió cada uno.
+      const hijos = await Promise.all(
         Array.from(
           { length: 6 },
           () =>
-            new Promise<number | null>((listo) => {
+            new Promise<{ codigo: number | null; salida: string }>((listo) => {
               const p = spawn(process.execPath, [path.join(repo, 'scripts', 'cerrojo.mjs'), 'tomar', 'claude'], {
                 cwd: base,
-                stdio: 'ignore',
+                stdio: ['ignore', 'pipe', 'pipe'],
               });
-              p.on('close', listo);
+              let salida = '';
+              p.stdout.on('data', (d) => (salida += d));
+              p.stderr.on('data', (d) => (salida += d));
+              p.on('close', (codigo) => listo({ codigo, salida: salida.trim() }));
             }),
         ),
       );
-      expect(codigos.filter((c) => c === 0)).toHaveLength(1);
-      expect(codigos.filter((c) => c === 3)).toHaveLength(5);
+      const codigos = hijos.map((h) => h.codigo);
+      const detalle = `ronda ${ronda}: ${JSON.stringify(hijos)}`;
+      expect(codigos.filter((c) => c === 0), detalle).toHaveLength(1);
+      expect(codigos.filter((c) => c === 3), detalle).toHaveLength(5);
     }
   });
 
