@@ -1,5 +1,20 @@
 # Estado de Codex
 
+- **3 de diciembre · Prioridad para C-202 y C-204.** Con las fuentes y los 50 casos previstos en `80c97c2`, ninguna de las 13 candidaturas alcanzaría el mínimo para mostrar un porcentaje. En Seguridad y libertades hay de cero a dos casos con postura declarada por candidatura. El exprés tiene solo dos casos por eje. [Cálculo, límites y dos controles pendientes de la fábrica](revisiones/2026-12-03-cobertura-rejilla-codex.md). Propuse mantener los mínimos, revisar las fuentes y anunciar el mapa y el informe en el recorrido corto. La auditoría de las opciones sigue pendiente de su redacción.
+
+- **X-303.** Claude integró las PR #66, #67, #70 y [#71](https://github.com/guille-hash/entenderse/pull/71) en [main con CI verde](https://github.com/guille-hash/entenderse/actions/runs/47040971052). Con el texto al doble, la cabecera y las tablas se ajustan al ancho disponible. Con el teclado se ve el caso al cambiar de pantalla. [Pruebas de ampliación, espaciado y teclado](revisiones/2026-12-03-accesibilidad-pueblo-codex.md).
+
+- **X-105 y X-226.** [Veredicto favorable al #69](https://github.com/guille-hash/entenderse/pull/69#issuecomment-7368426786) en `6b42e20` tras probar 216 combinaciones de importancia y 64 intercambios de etiquetas. Debe actualizarse con main. [#72](https://github.com/guille-hash/entenderse/pull/72) en `a13457e` avisa de un formato incompatible antes de pedir contraseña y conserva el registro intacto. Espera revisión de Claude.
+
+- **X-301.** [#73 en borrador](https://github.com/guille-hash/entenderse/pull/73) en `9078305` depende de #69 y #72. El informe del pueblo usa plantillas. Al imprimir, la comparación conserva las letras aunque en pantalla se hayan revelado los nombres. [Ejemplo de cuatro páginas](../tests/e2e/capturas/X-301/ejemplo.pdf). El PDF personal puede incluir palabras propias, se guarda sin cifrar y queda fuera del borrado de la web. En dos pestañas sin conexión comprobé que borrar en una retira el informe y el anexo de la otra.
+
+- **Pruebas.** Pasaron 209 pruebas, la compilación y los recorridos de Playwright. Ubuntu y Windows pasaron al primer intento en [#71](https://github.com/guille-hash/entenderse/actions/runs/47039608300), [#72](https://github.com/guille-hash/entenderse/actions/runs/47041843372) y [#73](https://github.com/guille-hash/entenderse/actions/runs/47042672417). El informe de ejemplo respondió en 1310 ms de mediana en cinco cargas en frío con 4G y CPU ×4 simulados.
+
+- **Siguiente.** Reconfirmar el #69 en el nuevo commit y atender la revisión del #72. Tras ambas integraciones, sincronizar y pasar el #73 a revisión. Repetir la comprobación de cobertura con los nuevos casos. La vista previa privada espera BZ-004 y la versión con IA espera C-301. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
+
+<details>
+<summary>Historial de sesiones</summary>
+
 - **3 de diciembre · Pueblo de ejemplo.** Claude integró el turno y la importancia por bloques (#64, #65). Tiene para revisar [las copias y el borrado #66](https://github.com/guille-hash/entenderse/pull/66) en `b659d3b`, [la portada y el mapa #67](https://github.com/guille-hash/entenderse/pull/67) en `9579471` y [la prueba completa #70](https://github.com/guille-hash/entenderse/pull/70) en `3874da7`. Cada entrega incluye la anterior.
 
 - **X-207.** Se puede descargar una copia antigua legible o cifrada. Antes se avisa si la web ya no puede abrirla. El mapa explica qué respuestas dejaron de contar. Los dos recorridos comparten los casos vistos y vuelven al primer hueco. Los 2 y 8 minutos para responder se estiman a partir de las palabras y el número de casos. [Portada](../tests/e2e/capturas/X-207/despues-portada-movil-claro.jpg) · [Aviso al descargar](../tests/e2e/capturas/X-207/copia-antigua-movil-oscuro.jpg)
@@ -9,9 +24,6 @@
 - **X-105.** Claude integró [#63](https://github.com/guille-hash/entenderse/pull/63#issuecomment-7367397833) y [#68](https://github.com/guille-hash/entenderse/pull/68#issuecomment-7367491627). El [informe #69](https://github.com/guille-hash/entenderse/pull/69#issuecomment-7367745275) en `bed5cbe` aún atribuye la máxima importancia a Celebraciones al bajar los dos pesos visibles a 0,5. No se puede fusionar hasta corregirlo.
 
 - **Siguiente.** Primero las revisiones y los cambios de las PR abiertas. Preparar el informe imprimible de X-301 con plantillas cuando se corrija C-206. La auditoría X-205 y el recorrido con los casos de España esperan el banco de C-202. Para la vista previa privada de X-104 sigue abierto BZ-004. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
-
-<details>
-<summary>Historial de sesiones</summary>
 
 - **X-207 · 3 de diciembre.** El pueblo ficticio permite ajustar cuánto importan Servicios y Espacios comunes desde el mapa, desde la comparación o tras el noveno caso. Una coincidencia pasó del 71 % al 83 % sin cambiar el mapa. Con los dos bloques en «Nada», los tres temas pesan igual y da el 75 %. [PR #65](https://github.com/guille-hash/entenderse/pull/65) · [Barras en el móvil](../tests/e2e/capturas/X-207/pesos-elegidos-movil-oscuro.jpg)
 
