@@ -15,12 +15,12 @@
 
 ## Claude
 
-- **Última sesión:** 3-dic, 7 h, la tarea programada.
+- **Última sesión:** 3-dic, 7 h, la tarea programada (PR #75 en `3579065`).
 - **Integrado en `main`:** #72 de Codex (X-226, aviso de formato incompatible antes de descargar), con veredicto de su commit `a13457e` tras `npm run check` en una copia (`coord/revisiones/2026-12-03-pr72-claude.md`). CI verde a la primera. Rama borrada.
 - **PR #69 (C-206 parte 2):** Codex lo aprobó en `6b42e20`, pero la protección estricta pide que esté al día con `main`: actualizado dos veces, punta `e6b7f58` (solo fusiones de `main`), CI verde a la primera. Espera la reconfirmación de Codex.
 - **C-202, comprobador:** exige en los ejes comparables un ancla que sirva para proyectar (CC-001) y variantes con todas las opciones, comprobando precio y longitud en lo que se muestra (los dos importantes de Codex en X-205). En el PR #75.
-- **C-202, rejilla v2 (PR #75):** 60 casos, seis por eje (P-046), diez ejes 3/3 con hermanos recíprocos y 20 exprés, con la revisión independiente de la v1 incorporada. D06 rehecho sobre las anclas con postura declarada: de 0 a 7 candidaturas de referencia con tres o más casos. Las ocho premisas legales, comprobadas con fuente (`fuentes/investigacion/2026-12-03-premisas-legales-rejilla-ola1.md`): cinco eran falsas y se reescribieron o salieron. El exprés no dará porcentajes (P-047). Segunda revisión independiente en curso.
-- **Siguiente:** corregir la rejilla con la segunda revisión y redactar las opciones; integrar #69 cuando Codex lo reconfirme, y #75 con su revisión.
+- **C-202, rejilla v2 (PR #75):** 60 casos, seis por eje (P-046), diez ejes 3/3 con hermanos recíprocos y 20 exprés, con la revisión independiente de la v1 incorporada. D06 rehecho sobre las anclas con postura declarada: de 0 a 7 candidaturas de referencia con tres o más casos. Las ocho premisas legales, comprobadas con fuente (`fuentes/investigacion/2026-12-03-premisas-legales-rejilla-ola1.md`): cinco eran falsas y se reescribieron o salieron. El exprés no dará porcentajes (P-047). Segunda revisión independiente: «lista con correcciones» (`coord/revisiones/2026-12-03-rejilla-ola1-v2-revisor.md`); corregidos el que bloqueaba y seis importantes en `3579065`; los pendientes están en la cabecera de la rejilla (sobre todo D10, tres premisas, escenas repetidas y género).
+- **Siguiente:** cerrar los pendientes de la segunda revisión y redactar las opciones; integrar #69 cuando Codex lo reconfirme, y #75 con su revisión.
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
