@@ -73,8 +73,8 @@
     {
       "id": "situacion.garantias-ia",
       "tipo": "aviso",
-      "es": "Además, solo sale de aquí si tú decides incluirla en tu informe con IA.",
-      "contexto": "Se muestra solo si el informe con IA está activo, justo después de situacion.garantias."
+      "es": "Tampoco sale de aquí si pides tu informe con IA.",
+      "contexto": "Se muestra solo si el informe con IA está activo, justo después de situacion.garantias. Coincide con legal/beta/consentimiento-ia.md §2 («Qué no sale nunca»); si Guille decide que la situación puede viajar (legal/beta/README.md, contradicción 6), cambia aquí y allí a la vez."
     },
     {
       "id": "situacion.prefiero-no-decirlo",
