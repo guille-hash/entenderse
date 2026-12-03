@@ -1,0 +1,197 @@
+# Rejilla de la ola 1 del banco de casos (C-202) · borrador del 3-dic-2026
+
+Plan de 50 casos (cinco por eje, D01–D10) para revisión antes de redactar las opciones. Lo prepararon dos subagentes de Claude, uno por mitad; **aún no tiene revisión independiente ni de Codex**, y el banco entero pasa por la puerta 3 de Guille antes de congelarse.
+
+Pendiente de decidir antes de redactar (P-046 en `coord/PREGUNTAS.md`):
+- **El caso 5 de cada eje queda sin hermano** para respetar el reparto 3/2 de polos. El comprobador (`factory/banco.ts`) exige hermano recíproco del mismo eje a todos. Opción por defecto: seis casos por eje en los ejes donde haga falta (hasta 60, el máximo de la ola) o un hermano cruzado de otro caso del eje que favorezca el polo contrario, sin romper el equilibrio global.
+- Dudas de cada mitad al final de su apartado (anclas escasas en D02 y D10, D07 sin su núcleo de financiación y lenguas, D09-5 lejos de la definición del eje).
+
+## Mitad 1 · Rejilla de la ola 1 · ejes D01 a D05 (propuesta para revisión)
+
+Borrador del 3-dic-2026. Plan de 25 casos, cinco por eje. No hay opciones redactadas: solo escena, pregunta, anclas y diseño del reparto.
+
+**Convenciones:**
+- Polo según `data/ejes.json`. En las anclas, `direccion: 1` apunta a `mas2` y `direccion: -1` a `menos2`.
+- «Polo favorecido» es la postura que la escena despierta de forma intuitiva en una primera lectura, no la respuesta correcta. Las opciones de cada caso cubrirán de −2 a +2.
+- Lugares y personas genéricos. Las edades y plazos son detalles de la escena, no datos.
+- Pares de hermanos: 1↔2 y 3↔4 en cada eje; el 5 queda sin pareja. Dentro de cada par, los dos casos favorecen polos opuestos, para que la perspectiva cruzada compense.
+- Exprés: dos por eje, uno de cada par y de polos opuestos.
+
+### D01 · Economía y mercado
+
+`menos2`: más peso del mercado · `mas2`: más peso del sector público
+
+| ID | Tema | Anclas | Escena | Pregunta | Polo favorecido | Hermano | Exprés | Riesgo de sesgo |
+|---|---|---|---|---|---|---|---|---|
+| D01-1 | T01 | AF001, A-D01-08, AF011 | Una jubilada alquila el piso que heredó de sus padres. Con esa renta paga parte de su residencia, y el contrato termina este año. | ¿Quién debería decidir la renta del nuevo contrato? | menos2 | D01-2 | no | Retratar a la propietaria como frágil puede inclinar; el hermano equilibra con la inquilina. |
+| D01-2 | T01 | AF001, A-D01-08, A-D01-02 | Una enfermera vive de alquiler cerca del hospital donde trabaja. Al renovar, le piden una subida que no puede pagar y tendría que irse lejos. | ¿Qué debería poder hacer la ley ante esa subida? | mas2 | D01-1 | sí | La palabra «abusiva» o similar inclinaría: describir la subida sin calificarla. |
+| D01-3 | T02 | A-D01-13 | A un dependiente de supermercado le dicen que, desde ahora, la tienda abrirá todos los domingos. Él solo libra ese día con sus hijos. | ¿Quién debería decidir qué domingos abren las tiendas? | mas2 | D01-4 | no | Puede leerse como asunto de horario laboral (convenio) y no de apertura comercial; aclarar en las opciones. |
+| D01-4 | T02 | A-D01-13 | Una mujer tiene una tienda pequeña en un pueblo de costa. Los domingos llegan visitantes, pero el calendario oficial no le deja abrir casi ninguno. | ¿Quién debería decidir qué domingos abren las tiendas? | menos2 | D01-3 | sí | Una tienda pequeña despierta simpatía que una cadena no; no mencionar grandes superficies en ninguno de los dos. |
+| D01-5 | T15 | AF109, A-D01-14 | El tren de cercanías de una comarca sale con retraso a menudo y tiene pocas frecuencias. Una empresa se ofrece a llevar la línea si se le adjudica. | ¿Quién debería llevar ese tren? | menos2 | — (sin pareja: su cruce natural, el maquinista de la empresa pública que teme perder la línea, lo dejo para la ola 2 para no romper el 3/2) | no | El mal servicio de partida empuja al cambio; las opciones deben incluir «invertir en el operador público» en su versión fuerte. |
+
+Reparto D01: menos2 3 (D01-1, D01-4, D01-5) · mas2 2 (D01-2, D01-3). Temas: T01 ×2, T02 ×2, T15 ×1.
+
+### D02 · Impuestos y redistribución
+
+`menos2`: menos impuestos y menos redistribución · `mas2`: más impuestos y más redistribución
+
+| ID | Tema | Anclas | Escena | Pregunta | Polo favorecido | Hermano | Exprés | Riesgo de sesgo |
+|---|---|---|---|---|---|---|---|---|
+| D02-1 | T04 | A-D02-12, AF026 | Un trabajador de mediana edad ahorra cada mes para su jubilación. Este año le cuentan que esos ahorros ya casi no le rebajan los impuestos. | ¿Cómo debería tratar el impuesto ese ahorro? | menos2 | D02-2 | no | Quien puede ahorrar no es el caso medio; la versión fuerte del otro lado es que la deducción favorece a quien más gana. |
+| D02-2 | T03 | A-D02-07, AF022 | Una familia espera desde hace meses una ayuda para atender en casa a su hijo con discapacidad. La administración responde que no hay presupuesto. | ¿De dónde debería salir el dinero para esa ayuda? | mas2 | D02-1 | sí | Un niño con discapacidad pesa mucho emocionalmente; las opciones deben dar la misma fuerza a recortar otro gasto o endeudarse. |
+| D02-3 | T03 | AF018, A-D02-09, AF017 | Una mujer hereda la casa de su madre en el pueblo. Según la comunidad donde viva, el impuesto que le toca pagar cambia mucho. | ¿Cómo debería tratarse esa herencia? | menos2 | D02-4 | sí | La casa familiar y modesta empuja a no gravar; el hermano presenta la desigualdad de partida. Toca también D07 (diferencias entre comunidades): vigilar el doble asunto. |
+| D02-4 | T13 | AF018, A-D02-09 | Dos amigas cobran el mismo sueldo. Una hereda un piso y vive sin pagar alquiler; la otra pagará alquiler toda la vida. | ¿Debería el impuesto de herencias compensar algo esa diferencia? | mas2 | D02-3 | no | La pregunta sí/no inclina; redactar la pregunta abierta en la versión final («¿Qué debería hacer…?»). |
+| D02-5 | T01 | A-D02-01 | En un barrio hay bastantes pisos vacíos todo el año, mientras los jóvenes del barrio no encuentran alquiler. El ayuntamiento estudia qué hacer. | ¿Qué debería hacer el ayuntamiento con los pisos vacíos? | mas2 | — (sin pareja: el cruce natural, quien tiene un piso vacío porque no puede reformarlo, favorecería menos2 y lo dejo para la ola 2) | no | Riesgo de deslizar a D01 (expropiar, obligar a alquilar); limitar las opciones a impuestos y bonificaciones. |
+
+Reparto D02: menos2 2 (D02-1, D02-3) · mas2 3 (D02-2, D02-4, D02-5). Temas: T03 ×2, T04 ×1, T13 ×1, T01 ×1.
+
+**Alternativa a D02-1 (descartada por la regla de temas):** en T03, con anclas A-D02-11, AF026 y A-D02-13. «Un carpintero autónomo cobra un poco más este año, pero todo ha subido igual. Al hacer la declaración, paga un porcentaje mayor que antes.» Pregunta: «¿Cómo debería tratar el impuesto una subida así?» Polo menos2. Se entiende mejor que el ahorro para la jubilación, pero sería el tercer caso de T03.
+
+### D03 · Estado del bienestar
+
+`menos2`: más servicios de gestión concertada · `mas2`: más servicios de gestión pública
+
+| ID | Tema | Anclas | Escena | Pregunta | Polo favorecido | Hermano | Exprés | Riesgo de sesgo |
+|---|---|---|---|---|---|---|---|---|
+| D03-1 | T06 | A-D03-10, AF044 | Un hombre lleva meses esperando una operación de rodilla en el hospital público. Una clínica privada de su ciudad podría operarle la semana que viene, pagando la sanidad pública. | ¿Quién debería operarle? | menos2 | D03-2 | sí | El dolor y la espera empujan; no presentar la clínica como mejor ni peor en calidad. |
+| D03-2 | T06 | A-D03-10, AF044, A-D03-06 | Los quirófanos de un hospital público de comarca están parados por las tardes por falta de personal. Mientras, la sanidad pública paga a clínicas privadas por esas mismas operaciones. | ¿Dónde debería ir el dinero para reducir las esperas? | mas2 | D03-1 | no | «Parados» sugiere despilfarro; describir el hecho sin adjetivos y dar a las opciones concertadas su mejor razón (rapidez). |
+| D03-3 | T07 | AF049, A-D03-11, AF050 | Unos padres quieren llevar a su hija a un colegio concertado cerca de casa, con un proyecto que les gusta. La plaza pública que les toca está al otro lado de la ciudad. | ¿Cómo debería pagarse la plaza que eligen? | menos2 | D03-4 | no | La lejanía de la plaza pública fuerza la respuesta; no exagerar la distancia. |
+| D03-4 | T07 | AF050, A-D03-11 | La escuela pública de un pueblo pierde alumnos cada curso porque muchas familias los llevan a un concertado del pueblo de al lado. Si baja más, cerrará una línea. | ¿A qué debería dedicarse el dinero público para escuelas? | mas2 | D03-3 | sí | El cierre emociona; las opciones deben recoger también la libertad de elección de las familias que se van. |
+| D03-5 | T13 | A-D03-12, A-D03-18 | Una mujer cuida en casa a su madre, que ya no puede valerse sola. Le ofrecen una plaza en un centro de día o una paga mensual por cuidarla ella. | ¿Qué debería ofrecer la administración en casos así? | menos2 | — (sin pareja: el cruce natural, la cuidadora que deja su empleo y no tiene relevo, lo dejo para la ola 2) | no | El ancla A-D03-12 codifica la paga como menos2, pero la intuición puede leerla como «más Estado»; ver Dudas. Además roza D05 (papel de la familia). |
+
+Reparto D03: menos2 3 (D03-1, D03-3, D03-5) · mas2 2 (D03-2, D03-4). Temas: T06 ×2, T07 ×2, T13 ×1.
+
+### D04 · Inmigración
+
+`menos2`: más requisitos para entrar y quedarse · `mas2`: menos requisitos para entrar y quedarse
+
+| ID | Tema | Anclas | Escena | Pregunta | Polo favorecido | Hermano | Exprés | Riesgo de sesgo |
+|---|---|---|---|---|---|---|---|---|
+| D04-1 | T05 | AF038, A-D04-05 | Un joven extranjero trabaja desde hace años en el campo sin permiso de residencia. Su jefe quiere hacerle contrato, pero la ley no se lo permite. | ¿Qué debería poder hacer este joven? | mas2 | D04-2 | sí | Presenta un caso favorable (trabaja, el jefe le quiere); el hermano presenta la mirada de quien recibe. Evitar «ilegal» (vetado). |
+| D04-2 | T05 | AF034, A-D04-04, A-D04-10 | A un pueblo pequeño de la costa llegan muchas personas en barca en pocos días. El centro de salud y los servicios sociales del pueblo no dan abasto. | ¿Qué debería hacerse con quienes llegan sin permiso? | menos2 | D04-1 | no | Riesgo de estigmatizar; nada de «oleada», «invasión» (vetado) ni «efecto llamada» (vetado). Describir la sobrecarga sin juicio sobre las personas. |
+| D04-3 | T06 | A-D04-08 | Una mujer sin permiso de residencia tiene un dolor que no se le pasa. En el centro de salud le dicen que solo pueden atenderla en urgencias. | ¿Qué atención sanitaria debería recibir? | mas2 | D04-4 | no | El dolor inclina mucho; las opciones restrictivas necesitan su mejor razón (coste, condiciones iguales para todos). |
+| D04-4 | T13 | AF098, A-D04-01 | Una familia que vive en un barrio desde siempre espera una vivienda pública. Una familia llegada hace poco de otro país la adelanta en la lista por tener más puntos. | ¿Cómo debería ordenarse esa lista? | menos2 | D04-3 | sí | Tema sensible y cercano a un lema vetado («prioridad nacional»): no usar esa fórmula; la opción de arraigo debe poder valer para cualquiera, también españoles que se mudan. |
+| D04-5 | T04 | AF031, AF035 | La dueña de una residencia de mayores en un pueblo de interior no encuentra cuidadoras. Ha encontrado candidatas en otro país, pero el permiso tarda mucho. | ¿Cómo debería poder contratar a esas cuidadoras? | mas2 | — (sin pareja: el cruce natural, una cuidadora del pueblo que teme que bajen los sueldos, favorecería menos2 y lo dejo para la ola 2) | no | El caso laboral es el más amable de la inmigración; las opciones deben incluir cupos y formar a gente de la zona con la misma fuerza. |
+
+Reparto D04: menos2 2 (D04-2, D04-4) · mas2 3 (D04-1, D04-3, D04-5). Temas: T05 ×2, T06 ×1, T13 ×1, T04 ×1.
+
+### D05 · Valores sociales
+
+`menos2`: más peso de la tradición moral en la ley · `mas2`: más peso de la elección personal en la ley
+
+| ID | Tema | Anclas | Escena | Pregunta | Polo favorecido | Hermano | Exprés | Riesgo de sesgo |
+|---|---|---|---|---|---|---|---|---|
+| D05-1 | T06 | A-D05-03 | Un hombre con una enfermedad grave que avanza pide a su médica ayuda para morir. Su hija teme que lo pida por no querer ser una carga. | ¿Qué debería poder decidir él? | mas2 | D05-2 | sí | La duda de la hija equilibra algo, pero el caso pesa; asunto delicado para el exprés (ver Dudas). |
+| D05-2 | T06 | A-D05-03, A-D05-10 | En el único hospital de una comarca, una médica recibe una petición de ayuda para morir. Sus creencias le impiden participar y no hay otro médico disponible. | ¿Qué debería pasar en ese caso? | menos2 | D05-1 | no | A-D05-10 trata de la objeción al aborto, no a la eutanasia: ancla indirecta. La escena mezcla objeción y falta de medios; mantener el foco en la objeción. |
+| D05-3 | T07 | A-D05-07 | El colegio de un barrio va a dar talleres obligatorios de educación afectivo-sexual a niños de doce años. Unos padres piden ver antes el contenido y poder sacar a su hijo. | ¿Quién debería decidir si el niño va al taller? | menos2 | D05-4 | sí | Cerca de lemas vetados («pin parental», «veto parental», «adoctrinamiento»): no usarlos ni parafrasearlos como consigna. |
+| D05-4 | T07 | A-D05-07 | Una alumna de trece años ve en internet contenidos que le dan una idea falsa de las relaciones de pareja. Su tutora cree que el colegio debería hablar de ello en clase. | ¿Qué papel debería tener el colegio en esto? | mas2 | D05-3 | no | Puede leerse como asunto de redes y no de valores; las opciones deben tratar quién educa en sexualidad. |
+| D05-5 | T13 | A-D05-09, A-D05-06 | Una mujer querría quedarse en casa el primer año con su bebé, pero sin su sueldo la familia no llega a fin de mes. | ¿Qué debería ofrecer la ley a quien quiere hacer eso? | menos2 | — (sin pareja: el cruce natural, un padre que quiere el mismo permiso que la madre, favorecería mas2 y lo dejo para la ola 2) | no | Que sea una madre y no «un progenitor» ya inclina; probar la versión neutra («una persona») en la prueba de intercambio. Roza D02/D03 (prestaciones). |
+
+Reparto D05: menos2 3 (D05-2, D05-3, D05-5) · mas2 2 (D05-1, D05-4). Temas: T06 ×2, T07 ×2, T13 ×1.
+
+## Resumen del reparto
+
+| Eje | menos2 | mas2 | Exprés (polo) |
+|---|---|---|---|
+| D01 | 3 | 2 | D01-2 (mas2), D01-4 (menos2) |
+| D02 | 2 | 3 | D02-2 (mas2), D02-3 (menos2) |
+| D03 | 3 | 2 | D03-1 (menos2), D03-4 (mas2) |
+| D04 | 2 | 3 | D04-1 (mas2), D04-4 (menos2) |
+| D05 | 3 | 2 | D05-1 (mas2), D05-3 (menos2) |
+| **Total** | **13** | **12** | 10 casos: 5 menos2 y 5 mas2 |
+
+El desequilibrio de 13/12 es inevitable con 25 casos. Para compensarlo, los ejes D06 a D10 deberían empezar con 3 en mas2 en el primer eje impar.
+
+Hermanos: 10 pares recíprocos (1↔2 y 3↔4 en cada eje), siempre con polos opuestos. Los cinco casos 5 no tienen pareja, y cada uno nombra el cruce pendiente para la ola 2, que favorece el polo contrario.
+
+### Dudas
+
+1. **D02 y la regla de temas.** Casi todas las anclas útiles de D02 son de T03. D02-1 va en T04 (ahorro para la jubilación) para cumplir la regla, pero A-D02-12 es una deducción técnica que se entiende peor que el carpintero de la alternativa. Además, la pareja D02-1↔D02-2 queda menos cruzada (ahorro frente a ayuda), aunque mantiene «quien paga» frente a «quien recibe». Decidir si la regla admite la excepción en D02.
+2. **D01-3/D01-4 tienen una sola ancla (A-D01-13).** Es el único enunciado de D01 sobre horarios comerciales. Si hacen falta dos anclas, se puede cambiar el par a T10 (A-D01-16 y A-D01-19, comercializadora privada frente a empresa pública de energía), con una escena más abstracta.
+3. **D03-5 y el signo de la «paga por cuidar».** El codebook pone la prestación monetaria como menos2 (elección frente a servicio). Muchas personas la leerán como «más ayuda pública». Hace falta que el método aclare si D03 mide quién presta el servicio o cuánto se gasta; si es lo primero, el caso vale.
+4. **D05 sin aborto.** El polo del eje se ancla en el aborto, pero ninguna escena de esta ola lo trata. Una escena individual sobre aborto es muy difícil de escribir sin que la empatía decida el juicio, y propongo hacerla con el panel en la ola 2. Lo mismo vale para el registro del sexo (A-D05-04, AF113) y la gestación subrogada (AF114, A-D05-11).
+5. **D05-2 sin ancla directa.** No hay enunciado sobre la objeción de conciencia a la eutanasia. Se puede sacar uno nuevo de votaciones (§6.1, «enunciados nuevos») o cambiar D05-2 por el otro lado del taller (D05-3/D05-4 ya lo cubren).
+6. **Eutanasia en el exprés.** Si se prefiere un exprés menos duro, cambiar D05-1 por D05-4 (mismo polo mas2), y D05-3 por D05-5 (mismo polo menos2), para no tener los dos del mismo par.
+7. **Solapes de eje.** D02-3 roza D07 (diferencias entre comunidades), D02-5 roza D01 y D03-5 roza D05. En la redacción de opciones conviene un valor secundario con peso bajo o reforzar el foco.
+8. **D04 y la prueba de intercambio.** D04-2 y D04-4 son los casos con más riesgo de leerse como retrato de un colectivo. Propongo que los revise primero el subagente independiente, con la prueba de intercambio aplicada a quién llega y quién vive allí.
+
+## Mitad 2 · Rejilla de la ola 1 · ejes D06 a D10 (propuesta para revisión)
+
+Borrador de plan, no casos redactados. 25 casos: cinco por eje. Las escenas son hipotéticas y no afirman hechos actuales.
+
+Convenciones:
+- **Polo**: el que la escena hace parecer razonable a primera vista (`menos2` o `mas2` según `data/ejes.json`). Las opciones, al redactarse, cubrirán de −2 a +2 en su versión más fuerte y con su precio.
+- **Hermano**: pares recíprocos 1↔2 y 3↔4 en cada eje; el 5 queda sin pareja. En cada par, cada hermano favorece un polo distinto.
+- **Exprés**: dos por eje, uno de cada polo y de pares distintos.
+- **Anclas**: enunciados del mismo eje en `data/enunciados.json`; la dirección (+1/−1) del enunciado se respeta al codificar las opciones.
+
+Recuento de polos: D06 3/2 · D07 2/3 · D08 3/2 · D09 2/3 · D10 3/2. Total: 13 `menos2` y 12 `mas2`. Exprés: 10 (5 de cada polo).
+
+### D06 · Seguridad y libertades
+
+Polos: `menos2` «Más margen para vigilar e investigar» · `mas2` «Más límites para vigilar e investigar». Temas usados: T12 (2), T14 (2), T01 (1).
+
+| ID | Tema | Anclas | Escena | Pregunta | Polo | Hermano | Exprés | Riesgo de sesgo |
+|---|---|---|---|---|---|---|---|---|
+| D06-1 | T12 | AF092, A-D06-11 | Una frutería de barrio sufre pequeños hurtos del mismo hombre casi cada semana. Cada denuncia acaba en una multa que él no paga. | ¿Qué debería pasar con quien reincide una y otra vez en hurtos pequeños? | menos2 | D06-2 | sí | Que «hurto» arrastre un perfil del autor; la escena no da origen, edad ni barrio identificable. |
+| D06-2 | T12 | A-D06-08 | Detienen a un chico de diecinueve años por un hurto en un supermercado. En comisaría quieren tomarle declaración antes de que llegue su abogado. | ¿Qué debería ocurrir antes de ese primer interrogatorio? | mas2 | D06-1 | no | Que el chico «inocente» genere simpatía; las opciones deben dejar claro que puede ser culpable. |
+| D06-3 | T14 | A-D06-10 | Una madre denuncia que alguien acosa a su hija con mensajes desde cuentas falsas. La investigación se atasca: la compañía ya borró los registros de conexión. | ¿Cuánto tiempo deberían guardarse esos registros por si hacen falta en una investigación? | menos2 | D06-4 | no | Víctima menor muy emotiva; el precio de guardar datos de todo el mundo debe pesar igual en las opciones. |
+| D06-4 | T14 | A-D06-07 | Un ayuntamiento pone cámaras que reconocen caras en la plaza mayor. Un vecino que la cruza a diario se entera por un cartel. | ¿Qué uso de esas cámaras te parecería aceptable? | mas2 | D06-3 | sí | El «cartel» sugiere falta de transparencia; precisar que la medida es legal y anunciada. |
+| D06-5 | T01 | AF008, A-D06-12 | Una pareja jubilada vuelve de pasar un mes fuera y encuentra su segunda vivienda ocupada sin título. El juzgado tardará meses en decidir. | ¿Quién debería poder sacar a los ocupantes, y cuándo? | menos2 | — (sin pareja: la perspectiva cruzada, quien ocupa por necesidad, mezcla D03 y D01; se deja para la ola 2) | no | Asunto muy marcado en el debate; no usar la palabra bandera «okupa» ni sugerir el perfil de los ocupantes. |
+
+### D07 · Modelo territorial
+
+Polos: `menos2` «Más decisión en el Estado central» · `mas2` «Más decisión en los territorios». Temas usados: T06 (2), T07 (2), T15 (1). Ninguna comunidad ni lengua concreta.
+
+| ID | Tema | Anclas | Escena | Pregunta | Polo | Hermano | Exprés | Riesgo de sesgo |
+|---|---|---|---|---|---|---|---|---|
+| D07-1 | T06 | A-D07-09, AF066 | Un hombre enferma de vacaciones en otra comunidad autónoma. En el hospital no ven su historial y le repiten todas las pruebas. | ¿Quién debería organizar los servicios de salud para que esto no pase? | menos2 | D07-2 | sí | El fallo técnico podría arreglarse sin recentralizar; una opción de coordinación (0) debe estar a la altura. |
+| D07-2 | T06 | A-D07-13, A-D07-02 | Una médica rural propone abrir su centro de salud por las tardes. La consejería está de acuerdo, pero la plantilla depende de una norma estatal común. | ¿Quién debería poder decidir ese cambio? | mas2 | D07-1 | no | Que «norma estatal» suene a burocracia lejana; su razón (igualdad de condiciones) debe aparecer en las opciones. |
+| D07-3 | T07 | A-D07-08, A-D07-14 | Una familia se muda de comunidad con dos hijos en primaria. En el nuevo colegio dan en otro curso lo que ellos aún no han visto. | ¿Cuánto del temario debería ser igual en toda España? | menos2 | D07-4 | no | Rozar la lengua vehicular; la escena se limita a contenidos y no menciona lenguas. |
+| D07-4 | T07 | A-D07-08 | En un instituto, el claustro quiere dedicar más horas a la historia y la geografía de su comunidad. El temario común deja poco margen. | ¿Quién debería fijar cuántas horas se dedican a eso? | mas2 | D07-3 | no | Que «historia de la comunidad» se lea como identidad nacionalista; no citar ninguna comunidad ni lengua. |
+| D07-5 | T15 | A-D07-06 | Los trenes de cercanías de una ciudad llegan tarde casi a diario. La comunidad autónoma pide gestionarlos ella misma. | ¿Quién debería gestionar esos trenes? | mas2 | — (sin pareja: el contrapunto natural, quien usa un tren que cruza varias comunidades, encaja mejor como hermano en la ola 2) | sí | Supone que la gestión cercana funciona mejor; una opción debe recoger el riesgo de trocear la red. |
+
+### D08 · Europa y mundo
+
+Polos: `menos2` «Más decisión en España» · `mas2` «Más decisión en la Unión Europea». Temas usados: T09 (2), T05 (2), T11 (1).
+
+| ID | Tema | Anclas | Escena | Pregunta | Polo | Hermano | Exprés | Riesgo de sesgo |
+|---|---|---|---|---|---|---|---|---|
+| D08-1 | T09 | AF106, AF088 | Un agricultor de una provincia del interior debe cambiar su forma de abonar por una norma europea. Dice que quien la escribió no conoce su tierra. | ¿Dónde deberían decidirse esas normas del campo? | menos2 | D08-2 | sí | El «agricultor contra Bruselas» es un tópico; la norma no se presenta como absurda ni como acertada. |
+| D08-2 | T09 | AF106 | Una cooperativa de fruta vende en varios países de la Unión. Le ahorra papeleo que todos cultiven con las mismas normas. | ¿Dónde deberían decidirse esas normas del campo? | mas2 | D08-1 | no | Misma pregunta que D08-1 a propósito; vigilar que la cooperativa no parezca «la grande» frente al pequeño. |
+| D08-3 | T05 | A-D08-06 | Una ciudad costera recibe en un mes muchas más personas que piden asilo de las que puede atender. Otros países de la Unión no acogen a ninguna. | ¿Cómo debería repartirse la acogida de quienes piden asilo? | mas2 | D08-4 | sí | Carga mucho D04 (inmigración); las opciones deben variar solo quién decide el reparto, no si se acoge. |
+| D08-4 | T05 | A-D08-06, A-D08-03 | Un pueblo del interior recibe un aviso: acogerá a un grupo que pidió asilo en otro país europeo. Lo decidieron los Gobiernos europeos por mayoría, con el voto en contra de España. | ¿Quién debería tener la última palabra sobre esa acogida? | menos2 | D08-3 | no | Igual que D08-3; evitar «efecto llamada» e «invasión» y cualquier rasgo de quienes llegan. |
+| D08-5 | T11 | A-D08-09, AF084 | Una fábrica de una provincia hace vehículos militares. El ministerio puede comprarle a ella o a una empresa de otro país europeo con una oferta parecida. | ¿A quién debería comprar el ministerio? | menos2 | — (sin pareja: el contrapunto, una compra conjunta europea más barata, se reserva para la ola 2) | no | El empleo local tira mucho; la razón europea (compras comunes, piezas compatibles) debe ir en su versión más fuerte. |
+
+### D09 · Medio ambiente y energía
+
+Polos: `menos2` «Más prioridad al coste de la transición» · `mas2` «Más prioridad a la rapidez de la transición». Temas usados: T15 (2), T10 (2), T09 (1).
+
+| ID | Tema | Anclas | Escena | Pregunta | Polo | Hermano | Exprés | Riesgo de sesgo |
+|---|---|---|---|---|---|---|---|---|
+| D09-1 | T15 | AF079, A-D09-07 | Un repartidor autónomo trabaja con una furgoneta diésel vieja. La ciudad donde reparte cerrará el centro a vehículos como el suyo. | ¿Cómo debería aplicarse esa restricción? | menos2 | D09-2 | no | Que el autónomo encarne «la gente corriente»; la salud de quien vive en el centro debe pesar en las opciones. |
+| D09-2 | T15 | A-D09-07, AF079 | Una madre lleva cada día a su hijo con asma al colegio por una avenida con mucho tráfico. El ayuntamiento estudia limitar allí los coches más contaminantes. | ¿Qué debería hacer el ayuntamiento? | mas2 | D09-1 | sí | Niño enfermo muy emotivo; el coste para quien no puede cambiar de coche debe aparecer como precio. |
+| D09-3 | T10 | AF101, A-D09-05 | Un agricultor lleva décadas arrendando unas tierras de cereal. El dueño se las va a alquilar a una planta solar y él se queda sin trabajo. | ¿Qué debería pesar más al decidir dónde se ponen las plantas solares? | menos2 | D09-4 | sí | Mezcla campo y energía; las opciones no deben convertirlo en «campo contra ciudad». |
+| D09-4 | T10 | A-D09-05 | Un pueblo de secano paga la luz cara. Podría tener una planta solar comunitaria en un terreno municipal, pero los permisos tardan años. | ¿Cómo deberían tramitarse esos proyectos? | mas2 | D09-3 | no | Que «trámites lentos» suene a desregular en general; la pregunta se ciñe al ritmo de las renovables. |
+| D09-5 | T09 | AF105 | Una empresa quiere abrir una granja de cerdos muy grande junto a un pueblo que bebe agua de sus pozos. | ¿Debería permitirse esa granja? | mas2 | — (sin pareja: la perspectiva cruzada, quien trabajaría en la granja, se deja para la ola 2) | no | No usar la palabra coloquial habitual para estas granjas; el empleo rural debe ir como razón fuerte. |
+
+### D10 · Instituciones y contrapesos
+
+Polos: `menos2` «Más poder de la mayoría que gobierna» · `mas2` «Más poder de jueces y organismos independientes». Temas usados: T14 (2), T08 (2), T12 (1).
+
+| ID | Tema | Anclas | Escena | Pregunta | Polo | Hermano | Exprés | Riesgo de sesgo |
+|---|---|---|---|---|---|---|---|---|
+| D10-1 | T14 | A-D10-06 | Una mujer recibe una carta: un programa informático le ha denegado una ayuda pública. En la oficina nadie sabe explicarle por qué. | ¿Quién debería poder revisar cómo decide ese programa? | mas2 | D10-2 | sí | La indefensión empuja a un lado; el coste y el retraso de auditar deben ir como precio. |
+| D10-2 | T14 | A-D10-06 | La responsable de un servicio público quiere usar un programa que resuelve las ayudas en días y no en meses. Una auditoría externa lo retrasaría un año. | ¿Quién debería dar el visto bueno al programa? | menos2 | D10-1 | no | Encaja algo flojo en «mayoría que gobierna»; las opciones deben hablar de quién decide, no de técnica. |
+| D10-3 | T08 | AF057, A-D10-09, AF060 | El Gobierno y la oposición llevan años sin pactar la renovación de un órgano. Sus miembros siguen en el cargo con el mandato vencido. | ¿Qué debería pasar cuando no hay acuerdo para renovarlo? | menos2 | D10-4 | sí | Que la escena culpe a uno; el bloqueo se presenta como de ambos y sin nombrar el órgano real. |
+| D10-4 | T08 | AF061, A-D10-03 | La mayoría parlamentaria nombra al responsable de un organismo que vigila al Gobierno. La persona elegida era alto cargo de ese Gobierno hasta hace poco. | ¿Cómo debería elegirse a quien dirige ese organismo? | mas2 | D10-3 | no | Pasa el intercambio de etiquetas solo si no se insinúa qué mayoría es; no dar años ni cargos reales. |
+| D10-5 | T12 | AF093 | Un juez de instrucción de un juzgado pequeño acumula muchas causas. Una investigación por fraude lleva años abierta. | ¿Quién debería dirigir la investigación de los delitos? | menos2 | — (sin pareja: el contrapunto, quien teme que una fiscalía dependiente del Gobierno frene un caso, conviene como hermano en la ola 2) | no | Mezcla eficacia y contrapesos; las opciones deben explicar el vínculo entre fiscalía y Gobierno, o el caso no mide D10. |
+
+### Dudas
+
+- **D09 con temas forzados.** Solo admite T09, T10 y T15. La única ancla útil de T09 para una escena (AF105, granjas intensivas; o AF104, lobos) trata más de impacto ambiental local que del ritmo de la transición. Propongo revisar si D09-5 mide de verdad el eje. La alternativa más fiel sería AF102 (regadío y acuíferos, T10) o AF107 (queroseno, T15), pero cualquiera de las dos pondría tres casos en un mismo tema y rompería la regla de diversidad.
+- **D10 con pocas anclas fuera de T08.** T12 solo tiene AF093 y T14 solo A-D10-06; por eso D10-1 y D10-2 comparten ancla. Las anclas de T08 más ricas (CGPJ, RTVE, amnistía, aforamiento) son muy reconocibles: escenas genéricas («un órgano», «un organismo») para no evocar casos reales.
+- **D07 deja fuera su núcleo.** No hay escenas de financiación, consultas ni lenguas (T09), que son lo que más separa a las candidaturas y lo que hace comparable el eje. Las evité por riesgo de evocar territorios concretos; sugiero que la ola 1 incluya al menos una escena de financiación muy genérica si el panel lo ve viable.
+- **Cargas cruzadas.** D08-3 y D08-4 cargan en D04; D06-5 en D01 y D03; D09-3 en el medio rural. Convendrá un valor secundario con peso al codificar.
+- **D08 y defensa.** El eje se define por transferencia a la Unión; casos de OTAN o gasto en defensa (AF083, A-D08-08) no tienen sentido unívoco en esa escala y quedan fuera, como dice su definición.
+- **Hermanos con la misma pregunta.** D08-1 y D08-2 repiten pregunta a propósito para medir el efecto de la perspectiva; en el resto la pregunta cambia. Decidir si se quiere ese molde en todo el banco.

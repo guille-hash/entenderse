@@ -248,13 +248,13 @@
     },
     {
       "id": "datos.copia",
-      "tipo": "boton",
+      "tipo": "titulo",
       "es": "Descargar una copia"
     },
     {
       "id": "datos.anterior-ejemplo",
       "tipo": "aviso",
-      "es": "Tu copia conserva datos que esta versión del pueblo ya no reconoce. Puedes descargarla, pero no podrás abrirla aquí. Si la descargas sin contraseña, cualquiera podrá leerla con un editor de texto.",
+      "es": "Tus datos incluyen respuestas que esta versión del pueblo ya no reconoce. Puedes descargarlos, pero no podrás abrir la copia aquí.",
       "contexto": "Antes de descargar, si el registro tiene respuestas de una versión anterior (propuesta de Codex en el #66)."
     },
     {
