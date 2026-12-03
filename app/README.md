@@ -98,6 +98,21 @@ Playwright prueba el banco 0.0.9 y una versión distinta de una respuesta. Compr
 | Abrir una copia cifrada | [Ver](../tests/e2e/capturas/X-207/confirmar-copia-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-copia-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-copia-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-copia-escritorio-oscuro.jpg) |
 | Borrar todo | [Ver](../tests/e2e/capturas/X-207/confirmar-borrado-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-borrado-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-borrado-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-borrado-escritorio-oscuro.jpg) |
 
+### Si aparece un registro de otro banco
+
+El banco del pueblo y el borrador de España pueden compartir números de caso, opción y versión. La web comprueba `meta.datosDeEjemplo` antes de actualizar un registro antiguo, revisar respuestas o calcular un perfil. También comprueba la procedencia de las fuentes de la comparación. Dentro de cada transacción verifica de nuevo el registro que hay y el que se va a escribir. Si falta la marca, tiene otro tipo o no coincide, deja intacto el original.
+
+La base de datos y el canal entre pestañas conservan el nombre `entenderse-ejemplo`. Queda reservado `entenderse-espana` para la futura conexión al banco político. Hoy la web solo abre el primero. La copia `entenderse-pueblo-v1` es exclusiva del pueblo. La marca distingue ambos bancos, pero no acredita el origen de un archivo editado a mano. Tampoco distingue dos bancos futuros con la misma marca.
+
+Si esto ocurre al entrar, puedes seguir en la pestaña y descargar sus respuestas antes de cerrarla. No puedes borrar ni sustituir el registro que no se ha podido identificar. Si ocurre al confirmar una respuesta, la web te permite decidir si sigues solo en la pestaña.
+
+La [prueba de dos pestañas](../tests/e2e/banco-local.mjs) cambia solo la marca del registro de muestra y deja intactas las once respuestas. En `58093eb` la migración de la cabecera antigua cambiaba la marca a la del pueblo y aparecían tres puntos en el mapa. La versión actual deja el mapa vacío y el original intacto. La [prueba del banco](banco-local.test.mjs) invierte también el sentido del cambio. Para repetir las capturas actuales tras compilar, usa `npm run test:e2e:app -- --capturas-banco`.
+
+| Tus datos | Móvil claro | Móvil oscuro | Escritorio claro | Escritorio oscuro |
+| --- | --- | --- | --- | --- |
+| Antes | [Ver](../tests/e2e/capturas/X-229/antes-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-229/antes-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-229/antes-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-229/antes-escritorio-oscuro.jpg) |
+| Con X-229 | [Ver](../tests/e2e/capturas/X-229/registro-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-229/registro-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-229/registro-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-229/registro-escritorio-oscuro.jpg) |
+
 ## Dar importancia a los bloques
 
 Tras los nueve casos del pueblo se abre «Lo que más te importa». También se puede entrar desde el mapa y la comparación personales. Los recorridos de dos casos llevan directamente al mapa. El ejemplo resuelto mantiene sus pesos originales.

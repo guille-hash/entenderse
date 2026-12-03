@@ -33,6 +33,8 @@ const nombres: Record<Palabra, string> = {
   'pendiente-de-validacion': 'Pendiente de validación',
 };
 const propuestas = [
+  { id: 'datos.copia-temporal-ejemplo', tipo: 'texto', es: 'La copia solo incluye los datos de esta pestaña. Sin contraseña, cualquiera que tenga el archivo puede leer tus respuestas. Con contraseña, el archivo queda cifrado. Si la olvidas, no podrás abrirlo.' },
+  { id: 'datos.banco-ejemplo', tipo: 'aviso', es: 'No hemos podido comprobar que los datos guardados sean de este pueblo. Los dejamos intactos. Puedes descargar las respuestas de esta pestaña en «Tus datos».' },
   { id: 'metodo.titulo', tipo: 'titulo', es: 'Cómo se calcula' },
   { id: 'metodo.probar', tipo: 'texto', es: 'Mueve las barras de dos respuestas inventadas. Fíjate en el punto y en la banda rayada. Tu mapa no cambia.' },
   { id: 'metodo.apertura', tipo: 'texto', es: 'Horario de la biblioteca' },

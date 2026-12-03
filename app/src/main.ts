@@ -2,6 +2,7 @@ import './estilo.css';
 import './informe.css';
 import './glosario.css';
 import { actualizarSesion, consultarSesion, observarSesion } from './almacen';
+import { BancoIncompatible } from './banco-local';
 import { casosEje, rutaDeEje } from './casos-eje';
 import { comparacion, revelar } from './comparacion';
 import { consultar } from './consultas';
@@ -27,6 +28,7 @@ let idioma = elegirIdioma(url.searchParams.get('lang'));
 let tema = 'sistema';
 let sesion: SesionCasos;
 let temporal = false;
+let bancoIncompatible = false;
 let lecturaPendiente = 0;
 let reflejarCambio: () => void;
 // Las identidades abiertas pertenecen solo a esta visita a la comparación.
@@ -42,7 +44,7 @@ let editorPesos: ReturnType<typeof prepararPesos> | undefined;
 function vistaDeLectura(ruta: string) {
   if (ruta === 'metodo') return metodo(idioma);
   if (ruta.startsWith('glosario')) return glosario(ruta, idioma) ?? paginaNoEncontrada(idioma);
-  if (ruta === 'datos') return tusDatos(idioma, temporal, sesion);
+  if (ruta === 'datos') return tusDatos(idioma, temporal, sesion, bancoIncompatible);
   if (ruta === 'situacion') return situacion(idioma);
   if (ruta === 'importancia') return importancia(idioma);
   if (ruta === 'mapa') return mapa(sesion.registro, false, idioma);
@@ -80,7 +82,8 @@ function avisarConexion() {
   const mensaje = navigator.onLine === false
     ? editorial(temporal ? 'vacio.sin-conexion-temporal' : 'vacio.sin-conexion', idioma)
     : temporal ? rotulosHtml(idioma)('temporal') : '';
-  zona.innerHTML = mensaje ? `<p class="limite aviso-almacen">${mensaje}</p>` : '';
+  const aviso = temporal && bancoIncompatible ? editorial('datos.banco-ejemplo', idioma) + ' ' : '';
+  zona.innerHTML = mensaje ? `<p class="limite aviso-almacen">${aviso}${mensaje}</p>` : '';
 }
 
 function actualizarTitulo(titular: HTMLElement) {
@@ -125,7 +128,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
       const foco = document.activeElement;
       const enCopia = foco?.closest('#descargar-copia');
       document.getElementById('estado-datos')!.hidden = true;
-      actualizarLecturas(aplicacion, tusDatos(idioma, temporal, sesion));
+      actualizarLecturas(aplicacion, tusDatos(idioma, temporal, sesion, bancoIncompatible));
       if (enCopia && foco && !foco.getClientRects().length) {
         const aviso = document.getElementById('aviso-copia')!;
         (aviso.hidden ? document.getElementById('clave-nueva')! : aviso).focus();
@@ -330,7 +333,8 @@ async function iniciar() {
     history.replaceState(history.state, '', url);
   }
   try { sesion = await consultarSesion(); }
-  catch {
+  catch (error) {
+    bancoIncompatible = error instanceof BancoIncompatible;
     sesion = prepararSesion();
     temporal = true;
   }
@@ -376,7 +380,11 @@ async function guardarVigente(aplicar: (base: SesionCasos) => SesionCasos) {
   const actual = await actualizarSesion(sesion, previa => {
     vigente = true;
     return aplicar(previa);
+  }).catch(error => {
+    bancoIncompatible = error instanceof BancoIncompatible;
+    throw error;
   });
+  bancoIncompatible = false;
   if (!vigente) {
     mostrarSesion(actual);
     throw new Error('Se ha sustituido el registro');
