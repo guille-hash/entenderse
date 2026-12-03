@@ -139,7 +139,7 @@
       "version": 1,
       "temaId": "T08",
       "ejeId": "D10",
-      "escena": "Imagina que el órgano que gobierna a los jueces tiene el mandato vencido. La ley exige que cada cámara del Parlamento elija por una mayoría amplia a sus miembros, también a los doce que son jueces, y ese acuerdo no llega. Mientras tanto, siguen los anteriores.",
+      "escena": "Imagina que el órgano que gobierna a los jueces tiene el mandato vencido. Cada cámara del Parlamento elige a sus miembros por una mayoría amplia, también a los doce que son jueces. Ese acuerdo no llega. Mientras tanto, siguen los anteriores.",
       "pregunta": "Si no hay acuerdo, ¿cómo deberían elegirse los doce que son jueces?",
       "opciones": [
         {
@@ -195,7 +195,7 @@
         }
       },
       "hermanoId": "CA-058",
-      "porQueMide": "Enfrenta rebajar a mayoría absoluta la renovación bloqueada (AF057 y A-D10-09 muy a favor, −2) con mantener la mayoría amplia sin atajos (muy en contra, +2). Las intermedias siguen sus opciones razonadas: mayoría absoluta tras un plazo con el apoyo de al menos la mitad de los grupos (AF057 algo a favor, −1; proponer nombres no basta para atribuir esta salvaguarda, revisión de Codex de `6c0520b`) y otra salida sin rebajar la mayoría, con plazos (AF057) o más voz de los jueces (A-D10-09), algo en contra, +1. Sin AF060, que trata de otro órgano. Para C-209: A-D10-09 habla solo de los vocales jueces y del Congreso; AF057, de todo el órgano y de las dos cámaras.",
+      "porQueMide": "Enfrenta rebajar a mayoría absoluta la renovación bloqueada (AF057 y A-D10-09 muy a favor, −2) con mantener la mayoría amplia sin atajos (muy en contra, +2). Las intermedias siguen sus opciones razonadas: mayoría absoluta tras un plazo con el apoyo de la mitad de los grupos (AF057 algo a favor, −1; proponer nombres no la acredita) y otra salida sin rebajar la mayoría, con plazos (AF057) o más voz de los jueces (A-D10-09), algo en contra, +1. Sin AF060, que trata de otro órgano. Para C-209: A-D10-09 habla solo de los vocales jueces y del Congreso; AF057, de todo el órgano y de las dos cámaras.",
       "riesgoSesgo": "El bloqueo empuja hacia −2: el riesgo de que una sola mayoría elija va como precio de la a y razón de la d. Planteada como supuesto («Imagina»): nombrar la función evoca un bloqueo real, sin atribuirlo a nadie ni dar años ni la mayoría exacta. Se nombra la función del órgano para que las anclas respondan a lo que pregunta (lección de D07 y D08)."
     },
     {
