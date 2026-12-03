@@ -55,6 +55,18 @@ Los enlaces identifican el eje o el número del caso. El orden del recorrido y e
 
 Para repetir la prueba tras compilar, ejecuta `npm run test:e2e:app -- --capturas-eje`. Sin la opción de capturas se prueban las dos orientaciones de Jardines. [Datos ficticios](../data/ejemplo/casos.json) y [prueba de X-227](../tests/e2e/casos-eje.mjs). Los rótulos `eje.*` son propuestas para el catálogo de Claude.
 
+### De dónde sale el punto
+
+Abre **Ver un mapa de ejemplo → Horarios → Ver casos → ¿De dónde sale el 50 %?**. La raya sitúa cada respuesta en la escala del eje. El punto marca su media. En el ejemplo son 25 %, 50 % y 75 %. La segunda fila reúne dos opciones de un mismo caso y cuenta una sola vez.
+
+En el otro ejemplo, con Jardines orientado hacia Prado silvestre, la respuesta propia vale 100 % y pesa 1. La del festival vale 25 % y pesa 0,25. Solo una de sus dos opciones cuenta en Jardines, con la mitad del peso que tendría sola. La media del motor es `(100 + 25 × 0,25) / 1,25 = 85 %`. Al invertir los polos se lee 15 %. El margen sigue en la tira principal.
+
+La tabla se abre solo si hay punto. Si coinciden los textos de las opciones, identifica cada respuesta por su escena. Omite las palabras libres, las dudas, los saltos y las respuestas de otra versión. Consultarla funciona sin conexión y conserva el registro. Al cambiar otra pestaña las respuestas, la tabla se actualiza. Si desaparece el punto, desaparecen también los valores de la tabla.
+
+[Antes en móvil](../tests/e2e/capturas/X-233/antes-iguales-movil-claro.jpg) · [Horarios en móvil](../tests/e2e/capturas/X-233/despues-iguales-movil-claro.jpg) · [Jardines en móvil](../tests/e2e/capturas/X-233/despues-pesos-movil-claro.jpg) · [Jardines invertido en escritorio](../tests/e2e/capturas/X-233/despues-pesos-escritorio-oscuro.jpg) · [Todas las capturas](../tests/e2e/capturas/X-233/)
+
+Después de compilar, `npm run test:e2e:app -- --capturas-desglose` repite las [pruebas](../tests/e2e/casos-eje.mjs) y genera las imágenes actuales. [CC-003](../coord/CAMBIOS-CONTRATO.md#cc-003--consultar-qué-aporta-una-respuesta-al-punto-del-mapa) propone hacer pública la función del motor que ya usa el adaptador.
+
 ### Consultar el glosario sin interrumpir el recorrido
 
 En el mapa, toca **Posición** o **Margen de incertidumbre**. En la comparación, abre **¿Cuándo se muestra un porcentaje?** y en la ficha, **¿Qué significa «pendiente de validación»?**. La explicación aparece en primer lugar. Puedes abrir otras a la vez. Con **Cerrar** o Escape vuelves al enlace desde el que preguntaste. El pie del recorrido da acceso a las 16 palabras, también mientras escribes una respuesta.

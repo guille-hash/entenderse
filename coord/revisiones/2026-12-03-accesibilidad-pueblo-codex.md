@@ -138,3 +138,9 @@ En los 512 subconjuntos de los nueve casos del pueblo, invertir el orden de los 
 Los dos PDF de prueba tienen cuatro páginas A4 etiquetadas en Chrome 157. Tras revelar todas las siglas, la inspección visual y el texto extraído muestran solo las letras en ambos anexos. Uno tiene tres propuestas con porcentaje y empate. El otro tiene una sola con porcentaje y explica el límite del criterio propio. Se conserva el tamaño de letra.
 
 La [segunda corrección de D04](2026-12-03-pr81-plazos-codex.md) deja la proyección de España en 27 y 81 minutos. El cálculo usa los 24 casos disponibles, no mide cuánto tardará una persona. Sigue pendiente repetirlo con las opciones definitivas de los diez ejes.
+
+### Al consultar cómo sale el punto
+
+X-233 añade la consulta del detalle de Horarios a [la prueba de uso](../../tests/e2e/rendimiento.mjs). Desde el inicio de la navegación hasta abrir la tabla y ver el primer valor pasaron 1619, 1613, 1612, 1618 y 1636 ms. La mediana fue 1618 ms. En las nueve rutas, con la misma configuración, las 45 cargas quedaron entre 1606 y 1703 ms.
+
+En Jardines invertido, a 320 px y con letra doble, el árbol de accesibilidad de Chrome conserva la tabla, los dos encabezados de columna y el encabezado de cada respuesta. Una celda se lee «0 % Peso 1» y otra «75 % Peso 0,25». El detalle se puede abrir con Espacio, Intro o un toque. La animación de la raya al punto se omite si se pide reducir el movimiento. [Pruebas y capturas](../../app/README.md#de-dónde-sale-el-punto).
