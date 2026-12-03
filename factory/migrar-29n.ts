@@ -151,13 +151,26 @@ export interface AsignacionV2 {
 /**
  * Cada corrección tiene que encontrar su enunciado y hacer algo: si el manual ya lo descarta o el enunciado no
  * existe, la capa está desfasada y se para en lugar de dar por aplicada una corrección que no hace nada.
+ * Sin el politólogo, la capa no toca los ejes comparables (spec/metodo.md §7): una corrección en uno de ellos se para.
  */
-export function comprobarAsignacion(asignacion: AsignacionV2, aptosDelManual: ReadonlyMap<string, boolean>): void {
+export function comprobarAsignacion(
+  asignacion: AsignacionV2,
+  aptosDelManual: ReadonlyMap<string, boolean>,
+  ejeComparable: (id: string) => boolean = () => false,
+): void {
   const problemas: string[] = [];
-  for (const [id, { motivo, origen }] of Object.entries(asignacion.noAptos)) {
+  if (typeof asignacion?.version !== 'string' || !asignacion.version.trim()) problemas.push('falta la versión');
+  const noAptos = asignacion?.noAptos;
+  if (!noAptos || typeof noAptos !== 'object' || Object.keys(noAptos).length === 0) problemas.push('noAptos falta o está vacío');
+  const sobran = Object.keys(asignacion ?? {}).filter((k) => !['version', 'tarea', 'criterio', 'noAptos'].includes(k));
+  if (sobran.length) problemas.push(`campos desconocidos: ${sobran.join(', ')}`);
+  for (const [id, correccion] of Object.entries(noAptos ?? {})) {
     if (!aptosDelManual.has(id)) problemas.push(`${id}: no está en el paquete`);
     else if (!aptosDelManual.get(id)) problemas.push(`${id}: el manual ya lo descarta`);
+    else if (ejeComparable(id)) problemas.push(`${id}: está en un eje comparable y espera al politólogo`);
+    const { motivo, origen, ...resto } = correccion ?? ({} as { motivo?: string; origen?: string });
     if (!motivo?.trim() || !origen?.trim()) problemas.push(`${id}: falta el motivo o el origen`);
+    if (Object.keys(resto).length) problemas.push(`${id}: campos desconocidos: ${Object.keys(resto).join(', ')}`);
   }
   if (problemas.length) throw new Error(`La capa de asignación ${asignacion.version} no cuadra con el paquete:\n${problemas.join('\n')}`);
 }
@@ -533,7 +546,10 @@ export function migrar(entrada: Entrada): Salida {
   };
 
   // ── Enunciados ──
-  if (entrada.asignacion) comprobarAsignacion(entrada.asignacion, new Map(afirmaciones.map((a) => [a.afirmacion_id as string, a.apto_proyeccion !== 'no'])));
+  if (entrada.asignacion) {
+    const ejeDe = new Map(afirmaciones.map((a) => [a.afirmacion_id as string, a.eje_id as string]));
+    comprobarAsignacion(entrada.asignacion, new Map(afirmaciones.map((a) => [a.afirmacion_id as string, a.apto_proyeccion !== 'no'])), (id) => aptitud.get(ejeDe.get(id) ?? '') === true);
+  }
   const test = new Map(csv('test_40.csv').map((t) => [t.afirmacion_id as string, Number(t.numero)]));
   const enunciados: Enunciado[] = afirmaciones.map((a) => {
     if (a.eje_secundario) avisos.ejesSecundarios += 1;

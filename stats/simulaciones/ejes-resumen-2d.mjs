@@ -76,7 +76,7 @@ for (const invertido of ids) {
   const otro = elegirPar((e) => (e === invertido ? -1 : 1));
   if (otro?.par !== elegido?.par) throw new Error(`Invertir ${invertido} cambia el par elegido: ${otro?.par} frente a ${elegido?.par}`);
 }
-console.log(`\nPar provisional (menor |r|, estable al invertir cualquier eje): ${elegido ? `${elegido.par}, |r| = ${elegido.m.toFixed(3)}, ${elegido.n} candidaturas` : 'ninguno'}`);
+console.log(`\nPar de menor |r| sin criterio de dominios (estable al invertir cualquier eje): ${elegido ? `${elegido.par}, |r| = ${elegido.m.toFixed(3)}, ${elegido.n} candidaturas` : 'ninguno'}`);
 // Los tres pares de menor |r|, para ver lo cerca que queda el segundo del elegido.
 const pares = [];
 for (let i = 0; i < ids.length; i++)
@@ -94,4 +94,4 @@ const conDominios = pares.find(({ par }) => {
   const [x, y] = par.split(' y ');
   return (ECONOMICOS.has(x) && LIBERTADES_TERRITORIO_INSTITUCIONES.has(y)) || (ECONOMICOS.has(y) && LIBERTADES_TERRITORIO_INSTITUCIONES.has(x));
 });
-console.log(`Con dominios distintos (económico y libertades, territorio o instituciones): ${conDominios ? `${conDominios.par} (${conDominios.m.toFixed(3)}, ${conDominios.n})` : 'ninguno'}`);
+console.log(`Par provisional, con dominios distintos (económico y libertades, territorio o instituciones; spec/metodo.md §7 y P-043): ${conDominios ? `${conDominios.par} (${conDominios.m.toFixed(3)}, ${conDominios.n})` : 'ninguno'}`);

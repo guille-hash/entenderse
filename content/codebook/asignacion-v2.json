@@ -16,11 +16,11 @@
       "origen": "coord/revisiones/2026-12-02-c201-asignacion-revision.md (importante)"
     },
     "AF028": {
-      "motivo": "No ordena: bajar el IVA de los productos básicos lo pueden apoyar los dos polos, porque es un impuesto regresivo.",
+      "motivo": "No ordena: bajar el IVA de los productos básicos se puede defender desde los dos polos, como rebaja de impuestos o como alivio para los hogares de menos renta, que dedican a esos productos una parte mayor de su gasto [no verificado: falta una fuente con datos de la encuesta de presupuestos familiares del INE].",
       "origen": "coord/revisiones/2026-12-02-c201-asignacion-revision.md (importante)"
     },
     "AF029": {
-      "motivo": "No ordena: las 10 candidaturas con posición declarada en data/posiciones.json lo apoyan (canal síntesis, consultado el 3-dic); de las demás no hay posición. Además mide gasto en pensiones más que impuestos.",
+      "motivo": "No ordena: las 10 candidaturas con posición declarada en data/posiciones.json lo apoyan (canal síntesis, consultado el 3-dic); de las demás no hay posición. Además mide gasto en pensiones más que impuestos. La unanimidad sola no basta para descartar un enunciado (A-D03-02, AF006 o AF003 también la tienen y siguen aptos): lo decide que no ordene en su eje.",
       "origen": "coord/revisiones/2026-12-02-c201-asignacion-revision.md (importante)"
     },
     "AF097": {

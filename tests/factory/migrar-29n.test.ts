@@ -8,6 +8,8 @@ import {
   ARCHIVO_FIABILIDAD,
   ARCHIVOS_PERMITIDOS,
   aptitudEjes,
+  ASIGNACION,
+  comprobarAsignacion,
   comprobarCodebook,
   comprobarPolos,
   comprobarResultado,
@@ -444,6 +446,33 @@ describe('migración del 29-N', () => {
     expect(otra({ AF999: { motivo: 'm', origen: 'o' } })).toThrow(/AF999: no está en el paquete/);
     expect(otra({ 'A-D04-01': { motivo: 'm', origen: 'o' } })).toThrow(/A-D04-01: el manual ya lo descarta/);
     expect(otra({ AF001: { motivo: ' ', origen: 'o' } })).toThrow(/AF001: falta el motivo o el origen/);
+  });
+
+  it('la capa no toca ejes comparables y rechaza una forma rara: sin versión, vacía o con campos de más (revisión independiente)', () => {
+    const aptos = new Map([['AF001', true], ['AF002', true]]);
+    const capa = (noAptos: unknown, extra = {}) => ({ version: 'x', noAptos, ...extra }) as never;
+    const ok = { motivo: 'm', origen: 'o' };
+    expect(() => comprobarAsignacion(capa({ AF002: ok }), aptos, (id) => id === 'AF002')).toThrow(/AF002: está en un eje comparable/);
+    expect(() => comprobarAsignacion(capa({}), aptos)).toThrow(/noAptos falta o está vacío/);
+    expect(() => comprobarAsignacion({ noAptos: { AF001: ok } } as never, aptos)).toThrow(/falta la versión/);
+    expect(() => comprobarAsignacion(capa({ AF001: ok }, { noAptoz: {} }), aptos)).toThrow(/campos desconocidos: noAptoz/);
+    expect(() => comprobarAsignacion(capa({ AF001: { ...ok, eje: 'D02' } }), aptos)).toThrow(/AF001: campos desconocidos: eje/);
+    expect(() => comprobarAsignacion(capa({ AF001: ok }), aptos)).not.toThrow();
+  });
+
+  it('data/ lleva aplicada la capa real de la asignación, que tiene que existir (revisión independiente)', () => {
+    const raiz = path.resolve(__dirname, '../..');
+    expect(fs.existsSync(path.join(raiz, ASIGNACION))).toBe(true);
+    const capa = JSON.parse(fs.readFileSync(path.join(raiz, ASIGNACION), 'utf8'));
+    const datos = JSON.parse(fs.readFileSync(path.join(raiz, 'data/enunciados.json'), 'utf8')).enunciados as any[];
+    const ejes = JSON.parse(fs.readFileSync(path.join(raiz, 'data/ejes.json'), 'utf8')).ejes as any[];
+    const comparables = new Set(ejes.filter((e) => e.uso === 'comparable').map((e) => e.id));
+    for (const id of Object.keys(capa.noAptos)) {
+      const e = datos.find((x) => x.id === id);
+      expect(e?.aptoProyeccion, id).toBe(false);
+      expect(e.procedencia.modelos, id).toContain(`no apto en la asignación ${capa.version}: Claude`);
+      expect(comparables.has(e.ejeId), id).toBe(false);
+    }
   });
 
   it('antes de escribir, ningún polo ni ancla lleva un término vetado', () => {
