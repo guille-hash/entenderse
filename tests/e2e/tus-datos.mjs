@@ -3,6 +3,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
+import { leerTextosRecorrido } from '../../app/textos-recorrido.ts';
 import muestra from '../../data/ejemplo/registro.json' with { type: 'json' };
 import { comprobarReflujo } from './accesibilidad.mjs';
 import { retenerSiguienteApertura } from './foco-inicial.mjs';
@@ -10,6 +11,7 @@ import { guardarSesionDePrueba } from './registro.mjs';
 import { interrumpirSiguienteGuardado, leerSesion } from './tarjeta.mjs';
 
 const carpeta = fileURLToPath(new URL('./capturas/X-207/', import.meta.url));
+const fallo = leerTextosRecorrido().find(t => t.id === 'datos.fallo-ejemplo').es;
 const subir = (p, buffer, name = 'pueblo.enc') => p.locator('#archivo').setInputFiles({name, buffer, mimeType: 'application/octet-stream'});
 const boton = (p, name) => p.getByRole('button', {name, exact: true});
 const copiar = p => p.getByRole('button', {name: /Descargar (con|sin) contraseña/});
@@ -145,7 +147,7 @@ export async function probarCopias(navegador, origen, tamano, tema, capturar) {
     await expect(contrasena).toBeHidden();
     await interrumpirSiguienteGuardado(p);
     await abrir(p).click();
-    await expect(p.getByRole('alert')).toContainText('no pudo completar');
+    await expect(p.getByRole('alert')).toHaveText(fallo);
     assert.deepEqual(await leerSesion(p), {reinicio, ...inicial});
     await abrir(p).click();
     await expect(estado).toContainText('lo que guardaste en la copia');
@@ -250,7 +252,7 @@ export async function probarBorradoEntrePestanas(navegador, origen) {
       };
     });
     await borrar(datos).click();
-    await expect(datos.getByRole('alert')).toContainText('no pudo completar');
+    await expect(datos.getByRole('alert')).toHaveText(fallo);
     assert.deepEqual(await leerSesion(datos), actual);
     await cancelar(datos).click();
     // Al descartar una confirmación con la apertura de IndexedDB pendiente no se sustituye el registro.
@@ -287,7 +289,7 @@ export async function probarCopiaTemporal(navegador, origen) {
     await p.getByLabel('Contraseña (opcional)').fill(clave);
     await p.getByLabel('Repite la contraseña').fill(clave);
     await copiar(p).click();
-    await expect(p.locator('#estado-datos')).toContainText('no pudo completar');
+    await expect(p.locator('#estado-datos')).toHaveText(fallo);
     await expect(copiar(p)).toHaveText('Descargar con contraseña');
     assert.deepEqual(descargas, []);
   } finally { await p.close(); }
