@@ -19,9 +19,8 @@ export async function leerSesion(pagina, validar = true) {
     abrir.onsuccess = () => {
       const base = abrir.result;
       const lectura = base.transaction('sesiones').objectStore('sesiones').get('biblioteca');
-      lectura.onsuccess = () => resolve(lectura.result);
-      lectura.onerror = () => reject(lectura.error);
-      lectura.transaction.oncomplete = () => base.close();
+      lectura.transaction.oncomplete = () => { base.close(); resolve(lectura.result); };
+      lectura.transaction.onabort = () => { base.close(); reject(lectura.transaction.error); };
     };
   }));
   if (validar) Registro.parse(sesion.registro);
