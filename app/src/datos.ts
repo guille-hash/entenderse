@@ -142,6 +142,29 @@ export function respuestaDelCaso(caso: Caso, registro: Registro) {
   return registro.respuestas.find(r => r.casoId === caso.id && respuestasVigentes([r], porId).length > 0);
 }
 
+// La tarjeta adapta la redacción. El motor y el registro siguen usando el caso del banco.
+export function casoEnSituacion(caso: Caso, situaciones: readonly string[] = []): Caso {
+  const aplicables = caso.variantes?.filter(v => situaciones.includes(v.situacionId));
+  // Con dos perspectivas aplicables, la escena común evita elegir una por la persona.
+  if (aplicables?.length !== 1) return caso;
+  const variante = aplicables[0]!;
+  return {
+    ...caso,
+    escena: variante.escena,
+    pregunta: variante.pregunta ?? caso.pregunta,
+    opciones: caso.opciones.map(opcion => {
+      const cambio = variante.opciones?.find(o => o.id === opcion.id);
+      if (!cambio) return opcion;
+      return {
+        ...opcion,
+        texto: cambio.texto ?? opcion.texto,
+        razon: cambio.razon ?? opcion.razon,
+        precio: cambio.precio ?? opcion.precio,
+      };
+    }),
+  };
+}
+
 export function invertido(eje: Eje, registro: Registro): boolean {
   return (eje.orientacion === 'sorteo' ? registro.orientaciones?.[eje.id] : eje.orientacion) === 'invertida';
 }

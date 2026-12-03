@@ -249,8 +249,11 @@ async function probarCopia(navegador, origen, catalogo) {
     await comprobarReflujo(pagina);
     await primera.locator('button').click();
     await primera.locator('summary').press('Enter');
+    const procedencia = catalogo.codificadaPersona.eu + ' · ' + catalogo.corregidaPosicion.eu;
+    await expect(primera.locator('details li').first().locator('small').last()).toHaveText(procedencia);
     await primera.locator('details > a').click();
     await expect(pagina.locator('h1 [lang="eu"] [lang="es"]')).toHaveText('Lista Beta');
+    await expect(pagina.locator('.evidencia').first().locator('small').last()).toHaveText(procedencia);
     await comprobarReflujo(pagina);
     await pagina.goto(origen + '/?lang=eu#tarjeta-ejemplo');
     await expect(pagina.locator('#guardar-postal')).toHaveText(catalogo.guardarImagen.eu);
@@ -291,6 +294,13 @@ export async function probarCatalogoParcial(navegador) {
     jardines.orientacion = 'invertida';
     jardines.polos.menos2.etiqueta = 'Cuidar el césped y las flores de los jardines del pueblo';
     await writeFile(rutaEjes, JSON.stringify(ejes));
+    const rutaPosiciones = join(copia, 'data', 'ejemplo', 'posiciones.json');
+    const posiciones = JSON.parse(await readFile(rutaPosiciones, 'utf8'));
+    const primeraFuente = posiciones.posiciones.find(p => p.candidaturaId === 'BETA' && p.enunciadoId === 'EN001');
+    primeraFuente.procedencia.codificacion = 'humana';
+    delete primeraFuente.procedencia.modelos;
+    primeraFuente.procedencia.validacion.estado = 'corregida';
+    await writeFile(rutaPosiciones, JSON.stringify(posiciones));
     const carpetaTextos = join(copia, 'content', 'textos');
     await mkdir(carpetaTextos, {recursive: true});
     await writeFile(join(carpetaTextos, 'interfaz.json'), JSON.stringify({...interfaz, textos}));

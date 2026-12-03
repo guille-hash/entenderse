@@ -1,5 +1,5 @@
 import type { Caso, Respuesta } from './contrato';
-import { respuestaDelCaso, type Paso, type SesionCasos } from './datos';
+import { casoEnSituacion, respuestaDelCaso, type Paso, type SesionCasos } from './datos';
 import { editorial, escapar, rotulo, rotulosHtml, type Idioma } from './idiomas';
 
 const limiteTexto = 1000;
@@ -26,7 +26,8 @@ export function mismaSeleccion(anterior: Respuesta | undefined, actual: Respuest
 }
 
 export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos, edicion?: Borrador): string {
-  const { caso, numero, total } = paso;
+  const { numero, total } = paso;
+  const caso = casoEnSituacion(paso.caso, sesion.registro.situaciones);
   const borrador = edicion ?? desdeRespuesta(respuestaDelCaso(caso, sesion.registro));
   const marcado = (id: string) => borrador.eleccion === id ? ' checked' : '';
   const t = rotulosHtml(idioma);
@@ -34,14 +35,15 @@ export function tarjeta(paso: Paso, idioma: Idioma, sesion: SesionCasos, edicion
   const ordenadas = sesion.orden[caso.id]!.map(id => caso.opciones.find(opcion => opcion.id === id)!);
   const opciones = ordenadas.map(opcion =>
     `<label class="opcion"><input type="radio" name="eleccion" value="${escapar(opcion.id)}" required${marcado(opcion.id)}>
-    <span><strong>${escapar(opcion.texto)}</strong><small>${escapar(opcion.razon)} ${escapar(opcion.precio)}</small></span></label>`);
+    <span data-lectura="opcion-${opcion.id}"><strong>${escapar(opcion.texto)}</strong><small>${escapar(opcion.razon)} ${escapar(opcion.precio)}</small></span></label>`);
   const parecidas = ordenadas.map(opcion =>
     `<label><input type="checkbox" name="parecida" value="${escapar(opcion.id)}"${borrador.parecidas.includes(opcion.id) ? ' checked' : ''}>
-    <span>${escapar(opcion.texto)}</span></label>`);
+    <span data-lectura="parecida-${opcion.id}">${escapar(opcion.texto)}</span></label>`);
   const progreso = Array.from({ length: total }, (_, i) => `<i${i < numero ? ' class="activo"' : ''}></i>`).join('');
   return `<main id="contenido" class="caso-app" lang="es"><div class="columna-caso">
     <div class="metadatos">${t('paso', { actual: numero, total })}<div class="progreso" aria-hidden="true">${progreso}</div></div>
-    <p class="escena">${escapar(caso.escena)}</p><h1 id="titulo" tabindex="-1">${escapar(caso.pregunta)}</h1>
+    <p class="escena" data-lectura="escena">${escapar(caso.escena)}</p>
+    <h1 id="titulo" tabindex="-1"><span data-lectura="pregunta">${escapar(caso.pregunta)}</span></h1>
     <form id="responder"><p id="aviso-cambio" class="aviso-almacen" tabindex="-1" lang="${aviso.lang}" hidden>${escapar(aviso.texto)}</p>
       <fieldset class="respuestas"><legend>${t('selecciona')}</legend><div class="opciones">${opciones.join('')}</div>
       <div class="alternativas">
