@@ -63,7 +63,7 @@ function contar(casos, hay, regla) {
 }
 const presente = (id,eje,a) => posturas.get(id)?.has(eje+a);
 const escenas = listas => listas.filter(l=>l.length).length;
-for (const omitir of [[],['AF038'],['AF008','A-D06-12']]) {
+for (const omitir of [[],['AF038'],['AF008','A-D06-12'],['AF066']]) {
   const casos = {meta, casos:todos.map(c=>({...c, anclas:c.anclas.filter(a=>!omitir.includes(a))}))};
   const corto = casos.casos.filter(c=>c.expres);
   const ampliado = casos.casos.filter(c=>c.expres || comparables.includes(c.ejeId));
@@ -101,12 +101,30 @@ if (duplicadas.every(id=>redactados.some(c=>c.id===id))) {
 }
 
 const v = valores(redactados);
-for (const c of redactados.filter(c=>c.ejeId==='D06')) {
+for (const c of redactados.filter(c=>['D06','D07','D08'].includes(c.ejeId))) {
   const n = referencia.map(id=>v.get(id)?.get(c.id)).filter(x=>x!==undefined).sort((a,b)=>a-b);
   console.log(c.id, c.anclas, n);
 }
+if (grupos.has('D07')) {
+  const eje = redactados.filter(c => c.ejeId === 'D07');
+  const cubiertas = referencia.map(id => eje.filter(c => v.get(id)?.has(c.id))
+    .map(c => ({tema:c.temaId, valor:v.get(id).get(c.id)}))).filter(f => f.length >= MINIMO_CASOS_POR_EJE);
+  console.log('D07 con tres casos', {total:cubiertas.length,
+    soloPositivas:cubiertas.filter(f => f.every(c => c.valor > 0)).length,
+    soloNegativas:cubiertas.filter(f => f.every(c => c.valor < 0)).length,
+    temas:cubiertas.map(f => new Set(f.map(c => c.tema)).size)});
+  // Prueba de sensibilidad del borrador del 3 de diciembre, sin asignar puntuaciones.
+  // Mencionar la sanidad es un filtro incompleto. No implica aceptar las condiciones del caso.
+  const mencion = new Set(candidaturas.posiciones.posiciones
+    .filter(p => p.enunciadoId === 'AF066' && CANALES_DECLARADO.includes(p.canal)
+      && p.procedencia.validacion.estado !== 'rechazada' && /sanitari|sanidad|salud|salut|saúde/i.test(p.cita.cita))
+    .map(p => p.candidaturaId));
+  const filtro = (id, eje, a) => presente(id, eje, a) && (a !== 'AF066' || mencion.has(id));
+  console.log('Mención sanitaria en AF066', referencia.filter(id => mencion.has(id)).length,
+    contar(todos, filtro, escenas), contar(todos, filtro, distintos));
+}
 const textos = textosPorId(JSON.parse(archivo('content/textos/informe.json')), 'es');
-for (const ids of [['CA-027','CA-029'],['CA-031','CA-034'],['CA-033','CA-035']]) {
+for (const ids of [['CA-027','CA-029'],['CA-031','CA-034'],['CA-033','CA-035'],['CA-037','CA-038'],['CA-041','CA-042']]) {
   const grupo = redactados.filter(c=>ids.includes(c.id));
   if (grupo.length!==ids.length) continue;
   for (const opcion of [1,3]) {
