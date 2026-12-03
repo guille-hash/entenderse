@@ -3,8 +3,8 @@
     "tipo": "textos",
     "version": "0.2.0",
     "contrato": "0.2.0",
-    "fecha": "2026-12-02",
-    "generadoPor": "a mano (C-206): plantillas fijas de la comparación a ciegas; nunca las escribe la IA",
+    "fecha": "2026-12-03",
+    "generadoPor": "a mano (C-206 y C-208 parte 6): plantillas fijas de la comparación a ciegas; nunca las escribe la IA",
     "datosDeEjemplo": false
   },
   "textos": [
@@ -45,8 +45,8 @@
     {
       "id": "comparacion.no-apta",
       "tipo": "texto",
-      "es": "Sin porcentaje todavía: hacen falta {minimoCasos} en común en cada uno de al menos {minimoEjes}. Ahora hay {casos} en común. Ejes con ese mínimo: {listos} de {necesarios}.",
-      "contexto": "Tarjeta de una candidatura por debajo de la cobertura mínima. {listos} y {necesarios} son números («0 de 3»)."
+      "es": "Hay {casos} en común. Hacen falta {minimoCasos} en común en cada uno de al menos {minimoEjes}. Ejes con ese mínimo: {listos} de {necesarios}.",
+      "contexto": "Tarjeta de una candidatura por debajo de la cobertura mínima; la tarjeta ya dice «Sin porcentaje». No promete que responder más lo cambie: puede que falten posiciones documentadas. {listos} y {necesarios} son números («0 de 3»)."
     },
     {
       "id": "comparacion.tema",
@@ -61,7 +61,7 @@
     {
       "id": "comparacion.tema-sin-porcentaje",
       "tipo": "texto",
-      "es": "{tema}: {casos} en común, todavía sin porcentaje.",
+      "es": "{tema}: {casos} en común.",
       "contexto": "Temas de una tarjeta sin porcentaje: se dicen los casos en común, pero no la coincidencia."
     },
     {
@@ -111,7 +111,7 @@
     {
       "id": "sin-comparacion.cobertura-insuficiente",
       "tipo": "texto",
-      "es": "Ninguna candidatura tiene posiciones documentadas en suficientes casos de los que has respondido. Si respondes más casos, se podrá comparar."
+      "es": "Ninguna candidatura tiene posiciones documentadas en suficientes casos de los que has respondido."
     },
     {
       "id": "sin-comparacion.sin-respuestas",
