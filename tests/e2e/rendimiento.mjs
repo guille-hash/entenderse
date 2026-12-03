@@ -21,6 +21,10 @@ const tareas = {
     await p.locator('#borrar-todo').tap();
     await expect(p.getByRole('dialog')).toBeVisible();
   },
+  'informe-ejemplo': async p => {
+    await p.locator('#comparar-informe').tap();
+    await expect(p.locator('#ver-todas')).toBeVisible();
+  },
 };
 
 let navegador;

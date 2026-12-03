@@ -1,11 +1,13 @@
 import './estilo.css';
+import './informe.css';
 import { actualizarSesion, consultarSesion, observarSesion } from './almacen';
 import { comparacion, revelar } from './comparacion';
 import type { Respuesta } from './contrato';
 import { anotarRespuesta, muestra, pendientesPueblo, porRuta, prepararSesion, respuestaDelCaso, type Guardar, type SesionCasos } from './datos';
 import { fichaCandidatura, rutaDeFicha } from './ficha-candidatura';
-import { editorial, elegirIdioma, rotulo, rotulosHtml } from './idiomas';
+import { editorial, elegirIdioma, rotulo, rotulosHtml, textoEditorial } from './idiomas';
 import { importancia, prepararPesos, type EdicionPesos } from './importancia';
+import { informe } from './informe';
 import { mapa } from './mapa';
 import { guardarPostal, postal } from './postal';
 import { prepararTurno, situacion, type BorradorTurno } from './situacion';
@@ -38,6 +40,8 @@ function vistaDeLectura(ruta: string) {
   if (ruta === 'importancia') return importancia(idioma);
   if (ruta === 'mapa') return mapa(sesion.registro, false, idioma);
   if (ruta === 'ejemplo') return mapa(muestra(sesion.registro), true, idioma);
+  if (ruta === 'informe') return informe(sesion.registro, false, idioma);
+  if (ruta === 'informe-ejemplo') return informe(muestra(sesion.registro), true, idioma);
   if (ruta === 'comparacion') return comparacion(sesion.registro, false, idioma, siglasVisibles);
   if (ruta === 'comparacion-ejemplo') return comparacion(muestra(sesion.registro), true, idioma, siglasVisibles);
   if (ruta === 'tarjeta' || ruta === 'tarjeta-ejemplo') {
@@ -142,7 +146,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
     leerEdicion = undefined;
     reflejarCambio = () => {
       if (hash === 'comparacion-ejemplo' || hash === 'tarjeta-ejemplo' || rutaDeFicha(hash)) return;
-      if (hash === 'tarjeta') {
+      if (hash === 'tarjeta' || hash === 'informe' || hash === 'informe-ejemplo') {
         const foco = document.activeElement;
         actualizarLecturas(aplicacion, vistaDeLectura(hash));
         if (foco?.id && !foco.isConnected) (document.getElementById(foco.id) ?? titular).focus({ preventScroll: true });
@@ -254,6 +258,14 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   });
 }
 
+// Los navegadores con cajas de margen identifican también las páginas de continuación.
+addEventListener('beforeprint', () => {
+  if (aplicacion.querySelector('.informe')) {
+    document.documentElement.style.setProperty('--pie-informe', JSON.stringify(textoEditorial('llegada.titulo', idioma).texto));
+  }
+});
+addEventListener('afterprint', () => document.documentElement.style.removeProperty('--pie-informe'));
+
 // Al navegar o saltar la cabecera, conserva el contexto que precede a la pregunta.
 aplicacion.addEventListener('focusin', evento => {
   const titulo = evento.target;
@@ -267,6 +279,7 @@ aplicacion.addEventListener('click', evento => {
   const boton = evento.target instanceof Element ? evento.target.closest('button') : null;
   if (!boton) return;
   if (boton.id === 'guardar-postal') void guardarPostal(boton);
+  if (boton.id === 'imprimir-informe') window.print();
   if (boton.dataset.revelar) {
     const ejemplo = location.hash === '#comparacion-ejemplo';
     revelar(boton, ejemplo ? muestra(sesion.registro) : sesion.registro, idioma, siglasVisibles, ejemplo);

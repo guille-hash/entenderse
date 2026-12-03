@@ -35,7 +35,7 @@ function margen(banda: Lectura['banda'], lang: Idioma): TextoLocalizado {
   return banda ? porcentajes(lang, ...banda) : rotulo('sinMargen', lang);
 }
 
-function tarjetaEje(eje: Lectura, idioma: Idioma): string {
+export function tarjetaEje(eje: Lectura, idioma: Idioma): string {
   const t = rotulosHtml(idioma);
   const posicion = rotulo('posicion', idioma);
   const incertidumbre = rotulo('margen', idioma);
@@ -43,7 +43,7 @@ function tarjetaEje(eje: Lectura, idioma: Idioma): string {
   const polo = (nombre: string, extremo: number) => eje.punto === null ? `<span>${escapar(nombre)}</span>`
     : marcado(escala, { polo: { texto: nombre, lang: 'es' }, porcentaje: porcentajes(escala.lang, extremo) });
   const aviso = eje.punto === null ? t('insuficiente') : !eje.banda ? t('sinMargen') : '';
-  const lectura = eje.punto === null ? '' : `<span class="solo-lector">${marcado(posicion)} ${marcado(porcentajes(posicion.lang, eje.punto))}. ${marcado(incertidumbre)} ${marcado(margen(eje.banda, incertidumbre.lang))}.</span>`;
+  const lectura = eje.punto === null ? '' : `<span class="solo-lector">${marcado(posicion)} ${marcado(porcentajes(posicion.lang, eje.punto))}. <span class="intervalo-eje">${marcado(incertidumbre)} ${marcado(margen(eje.banda, incertidumbre.lang))}.</span></span>`;
   return `<li class="eje" data-eje="${eje.id}" data-lectura="tira-${eje.id}"><div class="eje-cab">
     <h3>${escapar(eje.nombre)}</h3><span>${eje.recuento}</span></div>
     ${tiraContinua(eje.id, eje.punto, eje.banda)}<div class="polos">${polo(eje.primero, 0)}${polo(eje.segundo, 1)}</div>
@@ -139,7 +139,8 @@ export function mapa(registro: Registro, ejemplo: boolean, idioma: Idioma): stri
       <th scope="col" role="columnheader">${t('posicion')}</th><th scope="col" role="columnheader">${t('margenTabla')}</th></tr></thead>
       <tbody role="rowgroup">${lecturas.map(eje => filaTabla(eje, idioma)).join('')}</tbody></table></details>
     ${horizontal && vertical ? resumen(horizontal, vertical, registro, ejemplo, idioma) : ''}
-    <div class="acciones"><a class="boton" href="#${ejemplo ? 'comparacion-ejemplo' : 'comparacion'}">${t(ejemplo ? 'verComparacionEjemplo' : 'verComparacion')}</a>
+    <div class="acciones"><a class="boton" href="#${ejemplo ? 'informe-ejemplo' : 'informe'}">${editorial('informe.leer', idioma)}</a>
+      <a class="enlace" href="#${ejemplo ? 'comparacion-ejemplo' : 'comparacion'}">${t(ejemplo ? 'verComparacionEjemplo' : 'verComparacion')}</a>
       <a class="enlace" href="#inicio">${t('volverPortada')}</a>
       <a class="enlace" href="#${ejemplo ? 'tarjeta-ejemplo' : 'tarjeta'}">${t('verTarjeta')}</a>
       ${ejemplo ? '' : `<a class="enlace" href="#importancia">${editorial('importancia.titulo', idioma)}</a>

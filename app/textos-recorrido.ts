@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
 import type { Texto } from './src/contrato';
+import { TEXTOS_INFORME } from '../core/src/index.ts';
 
 const obligatorias = [
+  ...TEXTOS_INFORME, 'vacio.informe-pocas', 'datos.imprimir',
+  'datos.anterior-ejemplo', 'llegada.intro-ejemplo', 'llegada.biblioteca-ejemplo', 'llegada.pueblo-ejemplo',
+  'llegada.avance-biblioteca', 'llegada.avance-pueblo', 'llegada.recorrer-ejemplo', 'llegada.seguir-ejemplo',
+  'llegada.casos-ejemplo', 'vacio.dudas', 'vacio.saltos', 'vacio.version',
   'situacion.intro-ejemplo', 'importancia.intro-ejemplo', 'importancia.efecto-ejemplo',
   'datos.clave-ejemplo', 'datos.repetir-ejemplo', 'datos.sin-clave-ejemplo', 'datos.con-clave-ejemplo',
   'datos.distintas-ejemplo', 'datos.cambios-ejemplo', 'datos.fallo-ejemplo', 'datos.temporal-ejemplo',
@@ -20,19 +25,13 @@ const obligatorias = [
 // Rótulos específicos del pueblo propuestos para C-208. El catálogo editorial tiene prioridad.
 const ejemplo = [
   { id: 'datos.formato-ejemplo', tipo: 'aviso', es: 'Esta versión del pueblo no puede crear una copia con el formato de estos datos. Para conservarlos, no los borres ni abras otra copia en este navegador.' },
-  { id: 'datos.anterior-ejemplo', tipo: 'aviso', es: 'Tu copia conserva datos que esta versión del pueblo ya no reconoce. Puedes descargarla, pero no podrás abrirla aquí. Sin contraseña, cualquiera puede leerla en un editor de texto.' },
-  { id: 'llegada.intro-ejemplo', tipo: 'texto', es: '¿Cuándo abrirías la biblioteca? Toma dos decisiones y mira tu mapa. Con más casos puedes compararte con varias propuestas a ciegas. Sus nombres solo aparecen si los pides.' },
+  { id: 'informe.leer', tipo: 'boton', es: 'Leer el informe' },
+  { id: 'informe.ejemplo', tipo: 'titulo', es: 'El informe de una persona ficticia' },
+  { id: 'informe.intro-ejemplo', tipo: 'texto', es: 'Estás leyendo un ejemplo resuelto. Las respuestas y las palabras son de una persona inventada.' },
+  { id: 'informe.impresion', tipo: 'aviso', es: 'La versión para imprimir incluye el mapa y la comparación a ciegas. Puede contener tus propias palabras. Si la guardas en PDF, queda sin contraseña y no se borra desde esta web.' },
+  { id: 'informe.impresion-ejemplo', tipo: 'texto', es: 'La versión para imprimir incluye el mapa y la comparación a ciegas de la persona ficticia.' },
+  { id: 'informe.fuentes-ejemplo', tipo: 'texto', es: 'En la web puedes ver los nombres de las propuestas y consultar las fuentes ficticias en cada ficha.' },
   { id: 'llegada.privacidad-ejemplo', tipo: 'texto', es: 'Tus respuestas se quedan en este navegador.' },
-  { id: 'llegada.biblioteca-ejemplo', tipo: 'texto', es: 'Biblioteca · {total} casos · unos {minutos} min' },
-  { id: 'llegada.pueblo-ejemplo', tipo: 'texto', es: 'Pueblo · {total} casos · unos {minutos} min' },
-  { id: 'llegada.avance-biblioteca', tipo: 'texto', es: 'Biblioteca · {vistos} de {total} casos vistos' },
-  { id: 'llegada.avance-pueblo', tipo: 'texto', es: 'Pueblo · {vistos} de {total} casos vistos' },
-  { id: 'llegada.recorrer-ejemplo', tipo: 'boton', es: 'Recorrer el pueblo' },
-  { id: 'llegada.seguir-ejemplo', tipo: 'boton', es: 'Seguir por el caso {actual}' },
-  { id: 'llegada.casos-ejemplo', tipo: 'texto', es: 'El recorrido del pueblo incluye los casos de la biblioteca. Puedes seguir donde lo dejaste sin repetirlos.' },
-  { id: 'vacio.dudas', tipo: 'texto', es: 'Has marcado «No lo tengo claro». Cada duda cuenta en su eje sin situarte en ningún punto.' },
-  { id: 'vacio.saltos', tipo: 'texto', es: 'En este recorrido solo has saltado casos. Puedes volver a ellos cuando quieras.' },
-  { id: 'vacio.version', tipo: 'texto', es: 'Algunas respuestas son de una versión anterior de los casos y ya no cuentan. Vuelve a responderlos para ver tu mapa.' },
 ] satisfies Texto[];
 
 export function leerTextosRecorrido(): Texto[] {

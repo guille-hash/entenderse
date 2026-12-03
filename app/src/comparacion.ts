@@ -47,12 +47,21 @@ export function lecturasPorIdioma(resultado: Resultado, registro: Registro, idio
 }
 
 export function comparacion(registro: Registro, ejemplo: boolean, idioma: Idioma, visibles: ReadonlySet<string>) {
+  return presentarComparacion(perfil(registro, datosDelPueblo), registro, ejemplo, idioma, visibles);
+}
+
+// La impresión usa el mismo orden, márgenes y textos. No recibe el estado del revelado.
+export function comparacionImpresa(resultado: Resultado, registro: Registro, ejemplo: boolean, idioma: Idioma) {
+  return presentarComparacion(resultado, registro, ejemplo, idioma);
+}
+
+function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo: boolean, idioma: Idioma, visibles?: ReadonlySet<string>) {
   const t = rotulosHtml(idioma);
-  const resultado = perfil(registro, datosDelPueblo);
   const { base, en, lineas } = lecturasPorIdioma(resultado, registro, idioma);
+  const h = visibles ? 'h2' : 'h3';
   const lista = (textos: string[]) => `<ul>${textos.map(texto => `<li>${texto}</li>`).join('')}</ul>`;
   const apartado = (campo: 'criterioPropio' | 'lejanas' | 'puentes', prefijo: string) => base[campo] ? `<section class="apartado-comparacion">
-    <div><h2>${en(prefijo + '.titulo')[campo]!.titulo}</h2><p>${en(prefijo + '.explicacion')[campo]!.explicacion}</p></div>
+    <div><${h}>${en(prefijo + '.titulo')[campo]!.titulo}</${h}><p>${en(prefijo + '.explicacion')[campo]!.explicacion}</p></div>
     ${lista(lineas(c => c[campo]!.lineas))}</section>` : '';
 
   const porId = new Map(resultado.comparacion?.candidaturas.map(c => [c.candidaturaId, c]));
@@ -62,31 +71,42 @@ export function comparacion(registro: Registro, ejemplo: boolean, idioma: Idioma
     const { coincidencia, intervalo, apta } = porId.get(candidaturaId)!;
     const tira = tiraContinua('propuesta-' + letra, apta && coincidencia !== null ? coincidencia / 100 : null,
       apta && intervalo ? intervalo.map(valor => valor / 100) : null);
-    const accion = visibles.has(candidaturaId) ? fichaDeFuentes(candidaturaId, letra, idioma, ejemplo)
+    const accion = !visibles ? '' : visibles.has(candidaturaId) ? fichaDeFuentes(candidaturaId, letra, idioma, ejemplo)
       : `<button id="ver-${letra}" class="enlace discreto" type="button" data-revelar="${letra}" aria-labelledby="ver-${letra} propuesta-${letra}">${en('comparacion.ver-sigla').botones.verSigla}</button>`;
     return `<article class="propuesta" aria-labelledby="propuesta-${letra}">
-      <h2 id="propuesta-${letra}">${titulo}</h2>${tira}
+      <${h} id="propuesta-${letra}">${titulo}</${h}>${tira}
       ${lineas(c => c.tarjetas[i]!.lineas).map(texto => `<p>${texto}</p>`).join('')}${temas.length ? lista(temas) : ''}
-      <div class="identidad">${accion}</div></article>`;
+      ${accion ? `<div class="identidad">${accion}</div>` : ''}</article>`;
   });
+  const titulo = ejemplo ? t('comparacionEjemplo') : en('comparacion.titulo').titulo;
+  const explicacion = en('comparacion.explicacion').explicacion;
+  const aviso = resultado.sinComparacion ? en('sin-comparacion.' + resultado.sinComparacion).sinComparacion
+    : base.empate && en(causaDelEmpate(resultado)).empate;
+  const apartados = apartado('criterioPropio', 'criterio-propio') + apartado('lejanas', 'lejanas') + apartado('puentes', 'puentes');
+  const metodo = lineas(c => c.comoLeer.lineas).map(texto => `<p>${texto}</p>`).join('');
+  const propuestas = tarjetas.length ? `<div class="propuestas">${tarjetas.join('')}</div>` : '';
+  if (!visibles) return `<section class="comparacion-impresa">
+    <h2>${titulo}</h2><p>${explicacion}</p>${aviso ? `<p class="aviso-comparacion">${aviso}</p>` : ''}
+    ${propuestas}
+    ${apartados ? `<p class="firma-informe"><b>${t('marca')}</b> · ${editorial('aviso.ejemplo', idioma)}</p>` + apartados : ''}
+    <section class="metodo-impreso"><h3>${en('como-leer.titulo').comoLeer.titulo}</h3>${metodo}</section>
+    </section>`;
   const quedan = base.tarjetas.some(c => !visibles.has(c.candidaturaId));
   const acciones = tarjetas.length ? `<div class="revelado"><p>${en('comparacion.ver-aviso').botones.aviso}</p>
     <button class="boton" type="button" data-revelar="todas" id="ver-todas"${quedan ? '' : ' hidden'}>${en('comparacion.ver-todas').botones.verTodas}</button></div>` : '';
   const pendiente = pendientesPueblo(registro)[0];
   const responder = ejemplo ? '' : `<a class="enlace" id="responder-pueblo" href="#${(pendiente ?? pueblo[0]!).ruta}">
     ${t(pendiente ? 'continuarPueblo' : 'revisarPueblo')}</a>`;
-  const aviso = resultado.sinComparacion ? en('sin-comparacion.' + resultado.sinComparacion).sinComparacion
-    : base.empate && en(causaDelEmpate(resultado)).empate;
   return `<main id="contenido" class="atlas comparacion" lang="es"><div class="limite">
-    <div class="apertura-mapa"><h1 id="titulo" tabindex="-1">${ejemplo ? t('comparacionEjemplo') : en('comparacion.titulo').titulo}</h1>
-      <p class="entradilla">${en('comparacion.explicacion').explicacion}</p></div>
+    <div class="apertura-mapa"><h1 id="titulo" tabindex="-1">${titulo}</h1>
+      <p class="entradilla">${explicacion}</p></div>
     <div data-lectura="comparacion">
       ${aviso ? `<div class="aviso-comparacion"><p>${aviso}</p>${base.sinComparacion ? responder : ''}</div>` : ''}
-      ${tarjetas.length ? `<div class="propuestas">${tarjetas.join('')}</div>` + acciones : ''}
-      ${apartado('criterioPropio', 'criterio-propio')}${apartado('lejanas', 'lejanas')}${apartado('puentes', 'puentes')}
+      ${propuestas}${acciones}${apartados}
       <details class="lectura" id="metodo-comparacion"><summary id="leer-comparacion">${en('como-leer.titulo').comoLeer.titulo}</summary>
-        ${lineas(c => c.comoLeer.lineas).map(texto => `<p>${texto}</p>`).join('')}</details>
+        ${metodo}</details>
       <div class="acciones"><a class="enlace" id="volver-mapa" href="#${ejemplo ? 'ejemplo' : 'mapa'}">${t('volverMapa')}</a>
+        <a class="enlace" id="abrir-informe" href="#${ejemplo ? 'informe-ejemplo' : 'informe'}">${editorial('informe.leer', idioma)}</a>
         <a class="enlace" id="abrir-postal" href="#${ejemplo ? 'tarjeta-ejemplo' : 'tarjeta'}">${t('verTarjeta')}</a>
         ${ejemplo ? '' : `<a class="enlace" id="ajustar-pesos" href="#importancia">${editorial('importancia.titulo', idioma)}</a>`}
         ${base.sinComparacion ? '' : responder}</div>

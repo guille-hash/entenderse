@@ -380,3 +380,15 @@ Al ajustar la imagen a 320 px de ancho, la fecha pasa de 8 a 16 px y la posició
 El 0 % y el 100 % comparten una fila debajo de los dos nombres. En la tarjeta web cada nombre queda asociado a su cifra como término y definición. En el PNG a 320 px, «Prado silvestre» y «Jardín cuidado» empiezan a la altura de 413 px y las dos cifras a 433 px, en las dos orientaciones del eje. [Antes en móvil](../tests/e2e/capturas/X-310/antes-movil-claro.png) · [Ahora en claro](../tests/e2e/capturas/X-310/despues-movil-claro.png) · [Ahora en oscuro](../tests/e2e/capturas/X-310/despues-movil-oscuro.png)
 
 Playwright compara las palabras de la descarga con las de la tarjeta y comprueba la altura y el tamaño de las cifras en ambas columnas. La copia de prueba incluye nombres de varias líneas en cada lado, un catálogo parcial y una palabra más ancha que la imagen. Tras compilar, `npm run test:e2e:app -- --capturas-lectura-png` guarda la descarga original y su lectura a 320 px en los dos temas. [Ocho capturas](../tests/e2e/capturas/X-310/)
+
+## Leer e imprimir el informe del pueblo
+
+En el mapa, pulsa «Leer el informe». La pantalla muestra una frase, las posiciones firmes con ejemplos de respuestas, los temas en los que marcaste dudas y tres preguntas. Desde ahí puedes pasar a la comparación. También conservamos el acceso directo a la comparación desde el mapa. El informe del ejemplo resuelto usa el registro ficticio. Las rutas son `#informe` e `#informe-ejemplo`.
+
+X-301 usa `redactarInforme`, las plantillas de C-206 y los textos de C-208. Las secciones personales se leen en castellano si la traducción de sus plantillas está incompleta. No se ofrece IA ni se inicia ningún envío. Un cambio confirmado en otra pestaña actualiza el informe. Si todas las respuestas son dudas, se presentan los temas abiertos. Si aún no hay posición ni dudas, se ofrece continuar el recorrido.
+
+«Imprimir o guardar en PDF» abre el diálogo del navegador. Añade el mapa con los márgenes, la comparación con las letras del sorteo, el criterio propio y los puentes que haya. El anexo se construye sin acceso al estado del revelado. **El informe puede incluir palabras propias.** La web no cifra el PDF ni puede borrarlo una vez guardado. La copia con contraseña se descarga por separado en «Tus datos». El número de página y el pie dependen de que el navegador admita los márgenes de página CSS.
+
+Tras `npm run app:build`, ejecuta `npm run test:e2e:app -- --capturas-informe`. El ejemplo de Chromium incluye etiquetas de estructura y cuatro páginas A4. La prueba comprueba que los nombres siguen ocultos al imprimir aunque antes se hayan revelado, que el texto propio se lee literalmente y que no se cita al cambiar la versión de su caso.
+
+[Ejemplo imprimible](../tests/e2e/capturas/X-301/ejemplo.pdf) · [Informe en el móvil](../tests/e2e/capturas/X-301/despues-personal-movil-claro.jpg) · [Todas las capturas](../tests/e2e/capturas/X-301/)
