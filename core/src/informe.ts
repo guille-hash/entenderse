@@ -89,22 +89,47 @@ export interface InformeRedactado {
 }
 
 /**
- * Juicio de firmeza de un eje (CC-005):
+ * Juicio de firmeza de un eje (CC-005). Las comprobaciones se hacen en este orden y el juicio nombra la
+ * primera que impide la firmeza:
  * - `sin-posicion`: el eje no es informable (menos de `MINIMO_RESPUESTAS_EJE` respuestas);
  * - `pocas-decisiones`: hay respuestas repetidas y, contando cada decisión una vez, no llegan al mínimo;
- * - `cruza-centro`: el margen con el que se juzga llega al centro (o cambia de lado al agrupar);
+ * - `centro-mapa`: el margen del mapa llega al centro (o, sin margen, el punto queda a menos de
+ *   `FIRMEZA_SIN_MARGEN` de él);
+ * - `cambia-de-lado`: contando cada decisión una vez, el punto cae al otro lado del centro;
+ * - `centro-decisiones`: contando cada decisión una vez, el margen (o la distancia) llega al centro;
  * - `define`: firme y en «Lo que te define»;
  * - `firme-fuera`: firme, pero fuera de los `MAXIMO_EJES_DEFINE` que se muestran.
  */
-export type JuicioFirmeza = 'sin-posicion' | 'pocas-decisiones' | 'cruza-centro' | 'define' | 'firme-fuera';
+export type JuicioFirmeza =
+  | 'sin-posicion'
+  | 'pocas-decisiones'
+  | 'centro-mapa'
+  | 'cambia-de-lado'
+  | 'centro-decisiones'
+  | 'define'
+  | 'firme-fuera';
 
 export interface FirmezaEje {
   ejeId: string;
-  /** Decisiones distintas con respuesta en el eje (las repetidas cuentan una vez); 0 si el juicio es `sin-posicion`. */
+  /**
+   * Decisiones distintas con respuesta válida en el eje (las repetidas cuentan una vez), también sin
+   * posición: una sola respuesta da 1. Dudas, saltos y respuestas a versiones caducadas no cuentan.
+   */
   decisiones: number;
-  /** Si alguna decisión se respondió más de una vez; entonces valor e intervalo son los agrupados. */
+  /** Si alguna decisión se respondió más de una vez. */
   agrupadas: boolean;
-  /** Valor e intervalo con los que se juzgó: los agrupados si `agrupadas`; si no, los del mapa. */
+  /**
+   * De dónde son `valor` e `intervalo`: `mapa` (los del resultado) o `decisiones` (contando cada
+   * decisión una vez). Con `centro-mapa` y `sin-posicion`, del mapa; con `pocas-decisiones`,
+   * `cambia-de-lado` y `centro-decisiones`, de las decisiones; si es firme, de las decisiones si se
+   * agruparon y, si no, del mapa.
+   */
+  segun: 'mapa' | 'decisiones';
+  /**
+   * Cómo se midió la cercanía al centro: `margen` (el intervalo) o `distancia` (sin remuestreo, el
+   * punto frente a `FIRMEZA_SIN_MARGEN`; entonces `intervalo` es null).
+   */
+  medida: 'margen' | 'distancia';
   valor: number | null;
   intervalo: [number, number] | null;
   juicio: JuicioFirmeza;
@@ -142,18 +167,22 @@ function firmePorDecisiones(
   decisionDe: ReadonlyMap<string, string>,
   semilla: number,
 ): Omit<FirmezaEje, 'juicio'> & { juicio: Exclude<JuicioFirmeza, 'define' | 'firme-fuera'> | 'firme' } {
-  const base = { ejeId: p.ejeId, valor: p.valor, intervalo: p.intervalo };
-  if (!p.informable) return { ...base, decisiones: 0, agrupadas: false, juicio: 'sin-posicion' };
+  const conMargen = p.informable && p.intervalo !== null;
   const g = posicionPorDecisiones(p.ejeId, respuestas, casos, decisionDe, {
     semilla,
-    remuestreos: p.intervalo === null ? 0 : REMUESTREOS,
+    remuestreos: conMargen ? REMUESTREOS : 0,
     nivel: NIVEL,
   });
-  if (!g.agrupadas) return { ...base, decisiones: g.decisiones, agrupadas: false, juicio: esFirme(p) ? 'firme' : 'cruza-centro' };
-  const agrupado = { ejeId: p.ejeId, decisiones: g.decisiones, agrupadas: true, valor: g.valor, intervalo: g.intervalo };
-  if (g.decisiones < MINIMO_RESPUESTAS_EJE || g.valor === null) return { ...agrupado, juicio: 'pocas-decisiones' };
-  const firme = esFirme(p) && Math.sign(g.valor) === Math.sign(p.valor as number) && esFirme({ ...p, valor: g.valor, intervalo: g.intervalo });
-  return { ...agrupado, juicio: firme ? 'firme' : 'cruza-centro' };
+  const comun = { ejeId: p.ejeId, decisiones: g.decisiones, agrupadas: g.agrupadas, medida: conMargen ? ('margen' as const) : ('distancia' as const) };
+  const mapa = { ...comun, segun: 'mapa' as const, valor: p.valor, intervalo: p.intervalo };
+  const agrupado = { ...comun, segun: 'decisiones' as const, valor: g.valor, intervalo: g.intervalo };
+  if (!p.informable) return { ...mapa, juicio: 'sin-posicion' };
+  if (g.agrupadas && (g.decisiones < MINIMO_RESPUESTAS_EJE || g.valor === null)) return { ...agrupado, juicio: 'pocas-decisiones' };
+  if (!esFirme(p)) return { ...mapa, juicio: 'centro-mapa' };
+  if (!g.agrupadas) return { ...mapa, juicio: 'firme' };
+  const valor = g.valor as number;
+  if (valor !== 0 && Math.sign(valor) !== Math.sign(p.valor as number)) return { ...agrupado, juicio: 'cambia-de-lado' };
+  return { ...agrupado, juicio: esFirme({ ...p, valor, intervalo: g.intervalo }) ? 'firme' : 'centro-decisiones' };
 }
 
 const importanciaDe = (importancias: Registro['importancias'], bloqueId: string) => importancias[bloqueId] ?? IMPORTANCIA_POR_DEFECTO;
