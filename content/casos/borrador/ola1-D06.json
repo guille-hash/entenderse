@@ -321,6 +321,7 @@
         }
       },
       "hermanoId": "CA-036",
+      "decisionId": "D06-DESALOJO",
       "porQueMide": "De la policía sin juez en 24 horas (AF008, −2) y el desalojo antes de la sentencia como regla (A-D06-12, −1) a dejarlo al juez en cada caso, como hoy (+1), o solo tras la sentencia (+2, lo contrario de A-D06-12). Sin realojo en la d, que sería vivienda. Premisa comprobada (premisas de la rejilla, §6): una segunda residencia puede ser morada, hay juicio rápido desde el 3-4-2025, el juez ya puede adelantar el desalojo y no se afirma cuánto se tarda.",
       "riesgoSesgo": "El caso de la pareja empuja hacia −2: oír cada caso va como razón de la c y no perder el techo sin juicio, como razón de la d. Sin la palabra bandera y sin sugerir el perfil de quienes ocupan. Pendiente de comprobar con fuente si la policía puede actuar hoy en flagrancia en una morada (revisión de D06, n.º 14) [no verificado]; la a no afirma la ley vigente."
     },
@@ -385,6 +386,7 @@
         }
       },
       "hermanoId": "CA-035",
+      "decisionId": "D06-DESALOJO",
       "porQueMide": "La misma escala que CA-035, desde quien ocupa y con las mismas anclas (AF008 en la a, A-D06-12 en la b); la escena plantea como hipótesis el desalojo policial sin juez. Otra pregunta que la del hermano: aquí, quién decide y con qué garantías.",
       "riesgoSesgo": "La familia con niños empuja hacia +2: el daño a quien es dueño y espera va como razón de la a y precio de la d. La escena no juzga si la familia tenía otra salida."
     }

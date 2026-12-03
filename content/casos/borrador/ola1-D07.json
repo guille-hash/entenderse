@@ -69,6 +69,7 @@
         }
       },
       "hermanoId": "CA-038",
+      "decisionId": "D07-GESTION-SANITARIA",
       "porQueMide": "Enfrenta devolver al Estado la gestión de la sanidad (AF066 y A-D07-09 de acuerdo, −2) con que cada comunidad la gestione según su población (+2); intermedias según AF066 (−1 y +1). Pregunta por la gestión, como CA-038: los hermanos cuentan como una sola decisión. La prueba es adicional a la cartera común (Ley 16/2003; premisas de la ola 1, §12). **No entra en el banco con AF066 proyectando** hasta que C-209 aplique la regla de enunciados compuestos (§3.1): AF066 junta sanidad y educación y aquí solo cuentan las posiciones que hablen de sanidad, con cualquier signo (Codex, `73b6766`, bloquea).",
       "riesgoSesgo": "La diferencia entre vecinas empuja hacia −2: la razón de adaptar el gasto a cada población va en su versión fuerte en la d y la escena no dice cuál de las dos comunidades acierta. Sin enfermedad concreta, para no evocar una campaña real. Dos mujeres aquí y una mujer en el hermano: cambiar si la revisión de papeles lo pide. Firmeza: mientras el motor cuente escenas y no decisiones (C-205, CC-002), responder igual en los dos hermanos pesa doble."
     },
@@ -133,6 +134,7 @@
         }
       },
       "hermanoId": "CA-037",
+      "decisionId": "D07-GESTION-SANITARIA",
       "porQueMide": "Mismas opciones que CA-037: una sola decisión. AF066 y A-D07-09 responden a quién gestiona la sanidad: de acuerdo, −2; en contra, +2. Sin A-D07-02 (modelo federal), que no responde. **No entra en el banco con AF066 proyectando** hasta que C-209 aplique la regla de enunciados compuestos (§3.1): AF066 junta sanidad y educación y aquí solo cuentan las posiciones que hablen de sanidad, con cualquier signo (Codex, `73b6766`, bloquea).",
       "riesgoSesgo": "La iniciativa de la gerente empuja hacia +2: la igualdad entre comunidades va como razón fuerte de la a y el precio de la d dice lo que pierde quien vive al otro lado de la raya. «Un modelo pensado para ciudades» es la objeción de la escena, no un hecho: ninguna opción lo da por cierto."
     },
@@ -196,6 +198,7 @@
         }
       },
       "hermanoId": "CA-040",
+      "decisionId": "D07-TEMARIO",
       "porQueMide": "Enfrenta aumentar la parte del temario que fija el Estado (A-D07-08 de acuerdo, −2) con reducirla (muy en contra, +2). La c, mantenerla como está con apoyo al que llega, es estar algo en contra del aumento; la b, aumentarla dejando margen, algo a favor. Sin A-D07-14 (prueba de acceso a la universidad), que no responde a la pregunta. Para C-209: A-D07-08 solo pide aumentar la parte común; estar muy a favor no documenta «mucho más» ni estar muy en contra documenta reducirla. Hace falta un segundo ancla o la validación del politólogo (revisión de D07, n.º 4).",
       "riesgoSesgo": "La mudanza empuja hacia −2: el margen de cada comunidad va como razón fuerte de la d y la c ofrece una salida al problema de la familia sin cambiar el reparto. Solo contenidos: ni lenguas ni ninguna comunidad concreta. «Ahora» es el reparto de la LOE, art. 6.3 a 6.5: mínimos del 50 % o el 60 % del horario (premisas de la ola 1, §12)."
     },
@@ -259,6 +262,7 @@
         }
       },
       "hermanoId": "CA-039",
+      "decisionId": "D07-TEMARIO",
       "porQueMide": "Misma ancla que CA-039 desde el otro lado: A-D07-08 de acuerdo (−2) amplía la parte común; muy en contra (+2) la reduce. La c deja la parte común como está y la b la amplía con margen, como en el hermano. Otra pregunta que la del hermano: quién fija las horas, no cuánta parte es común.",
       "riesgoSesgo": "La propuesta del claustro empuja hacia +2: que todos aprendan lo mismo va como razón fuerte de la a y el precio de la d es el del hermano. «Historia de la comunidad» puede leerse como identidad: no se cita ninguna comunidad ni lengua. «La parte común que hay ahora» es la misma de CA-039 (enseñanzas mínimas, 50 % o 60 % del horario)."
     },

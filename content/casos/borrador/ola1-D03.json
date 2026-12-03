@@ -68,6 +68,7 @@
         }
       },
       "hermanoId": "CA-014",
+      "decisionId": "D03-ESPERAS",
       "porQueMide": "Enfrenta concertar con centros privados con atender con medios públicos propios, desde quien espera una operación.",
       "riesgoSesgo": "El dolor y la espera empujan; ninguna opción presenta la clínica como mejor ni peor en calidad. Hay garantías de tiempo máximo y derivaciones al superarlas (RD 1039/2011) [no verificado: vigencia y aplicación autonómica]; la escena no afirma nada que lo contradiga. AF044 (gestión privada de hospitales públicos) sale: es otra decisión; falta un ancla +1 sobre derivaciones, para C-204."
     },
@@ -131,6 +132,7 @@
         }
       },
       "hermanoId": "CA-013",
+      "decisionId": "D03-ESPERAS",
       "porQueMide": "Enfrenta concertar con centros privados con atender con medios públicos propios, desde el hospital que podría operar.",
       "riesgoSesgo": "«Parados» sugería despilfarro: la escena dice «no se usan» y las opciones concertadas llevan su mejor razón, la rapidez. Fuera AF044 (otra decisión) y A-D03-06 (gasto total, D02)."
     },
@@ -196,6 +198,7 @@
         }
       },
       "hermanoId": "CA-016",
+      "decisionId": "D03-FINANCIACION-ESCOLAR",
       "porQueMide": "Enfrenta financiar la enseñanza concertada que eligen las familias con concentrar el dinero en la escuela pública, desde la familia que elige.",
       "riesgoSesgo": "La distancia fuerza la respuesta; la escena no la exagera (media hora). La plaza pública lejana depende del sistema de zonas de cada comunidad [no verificado]. Escalera común con el hermano, la de AF050: −2 cheque, −1 financiar los conciertos que se piden, +1 prioridad a la pública sin retirar conciertos, +2 reducirlos."
     },
@@ -261,6 +264,7 @@
         }
       },
       "hermanoId": "CA-015",
+      "decisionId": "D03-FINANCIACION-ESCOLAR",
       "porQueMide": "Enfrenta financiar la enseñanza concertada que eligen las familias con concentrar el dinero en la escuela pública, desde la escuela que pierde alumnos.",
       "riesgoSesgo": "El cierre emociona; las opciones recogen también la libertad de elección de las familias que se van. Misma escalera que el hermano (AF050)."
     },

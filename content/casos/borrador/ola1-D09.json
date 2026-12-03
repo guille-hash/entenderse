@@ -68,6 +68,7 @@
         }
       },
       "hermanoId": "CA-050",
+      "decisionId": "D09-RESTRICCION-URBANA",
       "porQueMide": "Enfrenta que la zona sea voluntaria y no restrinja los coches antiguos (AF079 muy a favor, −2) con aplicarla ya a todos (muy en contra, +2). Las intermedias siguen las opciones razonadas de AF079: restringir solo en episodios de contaminación alta (algo a favor, −1) y aplicarla con plazos y excepciones para rentas bajas y profesionales (algo en contra, +1). Sin A-D09-07, que trata de extender las zonas a más municipios y no de cómo se aplica en una ciudad que ya la tiene.",
       "riesgoSesgo": "El repartidor empuja hacia −2: la salud de quien vive en el centro va como razón fuerte de la d y el precio de la a dice que sin restricciones la zona apenas sirve. La d incluye ayudas para que el extremo no parezca un castigo, y su precio dice a quién deja fuera. Sin ciudad concreta. Comparte AF079 con CA-050: mientras el motor cuente escenas y no decisiones (C-205, CC-002), esa postura pesa doble."
     },
@@ -132,6 +133,7 @@
         }
       },
       "hermanoId": "CA-049",
+      "decisionId": "D09-RESTRICCION-URBANA",
       "porQueMide": "Enfrenta no restringir los coches antiguos (AF079 muy a favor, −2) con crear ya la zona (muy en contra, +2), con las mismas intermedias que CA-049. La ciudad aún no tiene zona, para que A-D09-07 (extenderlas a más municipios) responda: de acuerdo apunta a c o d; muy en contra, a la a. Para C-209: A-D09-07 no distingue el ritmo, así que no documenta por sí sola la diferencia entre c y d. Otra decisión que la del hermano: allí cómo se aplica una zona que ya existe; aquí si se crea.",
       "riesgoSesgo": "El asma empuja hacia +2: el coste para quien no puede cambiar de coche va como razón fuerte de la a y como precio de la d. La escena no dice cuánto mejoraría el aire con cada opción. Premisa: que haya ciudades obligadas a tener zona y otras que no depende del tamaño y la contaminación; la escena no dice si esta está obligada [no verificado]."
     },

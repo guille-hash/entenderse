@@ -197,6 +197,7 @@
         }
       },
       "hermanoId": "CA-010",
+      "decisionId": "D02-HERENCIA",
       "porQueMide": "Enfrenta no gravar lo que se hereda con gravarlo para repartir, desde quien hereda algo modesto.",
       "riesgoSesgo": "La casa familiar y modesta empuja a no gravar; el hermano presenta la desigualdad de partida. Sin diferencias entre comunidades, que son de D07: ni la escena ni las opciones dicen cuánto se paga hoy. Anclas provisionales: AF018 y A-D02-09 piden un mínimo común entre comunidades, que no es la decisión del caso; sirven solo de contexto hasta tener en C-204 un ancla general sobre sucesiones (revisión independiente de D02, «bloquea»)."
     },
@@ -261,6 +262,7 @@
         }
       },
       "hermanoId": "CA-009",
+      "decisionId": "D02-HERENCIA",
       "porQueMide": "Enfrenta no gravar lo que se hereda con gravarlo para repartir, desde la diferencia entre quien hereda y quien no.",
       "riesgoSesgo": "La herencia de un piso puede leerse como suerte o como esfuerzo de los padres: las dos lecturas van en las opciones. Anclas provisionales: AF018 y A-D02-09 piden un mínimo común entre comunidades, que no es la decisión del caso; sirven solo de contexto hasta tener en C-204 un ancla general sobre sucesiones (revisión independiente de D02, «bloquea»)."
     },
