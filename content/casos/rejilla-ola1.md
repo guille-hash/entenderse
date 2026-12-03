@@ -1,6 +1,6 @@
 # Rejilla de la ola 1 del banco de casos (C-202) · borrador del 3-dic-2026
 
-Plan de 50 casos (cinco por eje, D01–D10) para revisión antes de redactar las opciones. Lo prepararon dos subagentes de Claude, uno por mitad; **aún no tiene revisión independiente ni de Codex**, y el banco entero pasa por la puerta 3 de Guille antes de congelarse.
+Plan de 50 casos (cinco por eje, D01–D10) para revisión antes de redactar las opciones. Lo prepararon dos subagentes de Claude, uno por mitad. **Revisión independiente (3-dic): «lista con correcciones»** (`coord/revisiones/2026-12-03-rejilla-ola1-revisor.md`): bloquea la falta de hermano de los casos 5; hay que comprobar con fuente y fecha ocho premisas legales, rehacer seis casos de polo dudoso o fuera de eje, quitar dos duplicados (D04-2/D08-3 y D01-5/D07-5) y equilibrar cuatro pares. Esta versión aún no incorpora esas correcciones. El banco entero pasa por la puerta 3 de Guille antes de congelarse.
 
 Pendiente de decidir antes de redactar (P-046 en `coord/PREGUNTAS.md`):
 - **El caso 5 de cada eje queda sin hermano** para respetar el reparto 3/2 de polos. El comprobador (`factory/banco.ts`) exige hermano recíproco del mismo eje a todos. Opción por defecto: seis casos por eje en los ejes donde haga falta (hasta 60, el máximo de la ola) o un hermano cruzado de otro caso del eje que favorezca el polo contrario, sin romper el equilibrio global.

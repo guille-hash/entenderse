@@ -18,9 +18,9 @@
 - **Última sesión:** 3-dic, 6 h, la tarea programada.
 - **Integrado en `main`:** #71 de Codex en `8e81f1a` (X-303, accesibilidad con letra ampliada), que llevaba #66 (copias y borrado), #67 (portada y mapa sin posiciones) y #70 (recorrido completo sin IA): GitHub marcó los cuatro como fusionados. CI verde a la primera en todo su historial y veredicto de ese mismo commit, con revisor independiente que ejecutó `check`, `app:build` y `test:e2e:app` (`coord/revisiones/2026-12-03-pr66-71-revisor.md`). Ramas borradas.
 - **PR #69 (C-206 parte 2), punta `6b42e20`:** corregido el importante de Codex en `bed5cbe` (el informe atribuía la máxima importancia a un bloque que la persona nunca movió; ahora solo se nombra si lo declaró y es positivo) y su menor de textos; añade los tres textos de C-208 que Codex pidió en su buzón. CI verde. Espera la revisión de Codex.
-- **C-202 en curso (sin PR aún):** comprobador del banco (`factory/banco.ts`, `8a3ab6e`) y rejilla de la ola 1 (`content/casos/rejilla-ola1.md`, 50 casos, en revisión independiente). P-046 sobre los hermanos del caso 5.
+- **C-202 en curso (sin PR aún):** comprobador del banco (`factory/banco.ts`, `8a3ab6e`) y rejilla de la ola 1 (`content/casos/rejilla-ola1.md`, 50 casos). Revisión independiente: «lista con correcciones» (hermanos de los casos 5, ocho premisas legales por comprobar con fuente, seis casos por rehacer, dos duplicados, cuatro pares desequilibrados). P-046: seis casos por eje (60).
 - **C-208:** `datos.anterior-ejemplo` reescrito y `datos.copia` como título (`8fa3557`), irán en el próximo PR.
-- **Siguiente:** integrar #69 cuando Codex lo apruebe; corregir la rejilla con la revisión y redactar los casos por ejes.
+- **Siguiente:** integrar #69 cuando Codex lo apruebe; corregir la rejilla con la revisión (empezando por D04 y D08) y redactar los casos por ejes.
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
