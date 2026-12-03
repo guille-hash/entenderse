@@ -294,6 +294,26 @@ Si la escena necesita que a España le impongan algo contra su voto, este mecani
 
 ---
 
+## 9. D02-1 · Un autónomo cobra algo más, lo justo para cubrir la inflación, y paga una parte mayor de impuestos
+
+**Veredicto: CIERTA para la parte estatal del impuesto.** Comprobada el 3-dic-2026 (tercera sesión) con la API de datos abiertos del BOE, bloques `a56` a `a63` de la Ley 35/2006 (BOE-A-2006-20764).
+
+- La escala general estatal (art. 63.1) es una tabla de cantidades fijas en euros. La vigente se aplica desde el 1 de enero de 2021 (art. 58 de la Ley 11/2020, BOE-A-2020-17339): primer tramo hasta 12.450 euros al 9,5 %, y el último desde 300.000 euros al 24,5 %.
+- Los mínimos personal y familiar (arts. 57 a 61) también son cantidades fijas: 5.550 euros el del contribuyente.
+- En los artículos 56 a 63 no hay ninguna actualización automática con el IPC. La escala solo cambia por ley. El historial del bloque lo muestra: la Ley 51/2007 la elevó un 2 % solo para el ejercicio 2008.
+- Si la renta sube lo mismo que los precios, parte del aumento cae en tramos con tipo más alto: la parte del impuesto que se paga crece aunque la renta real no suba.
+- **Matiz:** la escala autonómica la fija cada comunidad, y alguna puede haberla actualizado [no verificado]. La escena no habla de ella.
+
+## 10. D10-5 · A quien dirige la fiscalía lo propone el Gobierno, y puede dar instrucciones a una fiscal sobre un asunto
+
+**Veredicto: CIERTA.** Comprobada el 3-dic-2026 con el texto consolidado de la Ley 50/1981, Estatuto Orgánico del Ministerio Fiscal (BOE-A-1982-837; última actualización publicada el 3-1-2025). Lectura hecha por un subagente de Claude en boe.es.
+
+- **Art. 29.1:** el Fiscal General del Estado lo nombra el Rey «a propuesta del Gobierno», oído el Consejo General del Poder Judicial; el Gobierno comunica su propuesta al Congreso para una comparecencia (art. 29.2). Cesa, entre otras causas, cuando cesa el Gobierno que lo propuso (art. 31.1.e).
+- **Art. 25:** puede dar a sus subordinados órdenes e instrucciones generales «y referidas a asuntos específicos». Si afectan directamente a un miembro del Gobierno, oye antes a la Junta de Fiscales de Sala. Un fiscal que considere una orden contraria a la ley puede decirlo en un informe razonado (art. 27).
+- **Art. 8:** el Gobierno solo puede «interesar» actuaciones del Fiscal General, que decide si proceden. El Gobierno no da instrucciones a los fiscales.
+- **Para la redacción:** la escena dice que puede dar instrucciones quien dirige la fiscalía, no el Gobierno. Las opciones no deben sugerir que el Gobierno ordena a la fiscal.
+- **Quién instruye hoy:** no se pudo confirmar con el texto de la Ley de Enjuiciamiento Criminal si alguna ley de 2026 ha pasado la instrucción a los fiscales [no verificado]. Por eso D10-6 ya no trata de ello.
+
 ## Resumen de veredictos
 
 | Premisa | Veredicto | Clave |
@@ -306,3 +326,5 @@ Si la escena necesita que a España le impongan algo contra su voto, este mecani
 | D06-5 | Matizable | Segunda residencia = morada; juicio rápido desde el 3-4-2025; vía civil con plazo de 5 días |
 | D07-2 | Matizable | Gestión autonómica; el Estado fija bases y tasa de reposición |
 | D08-4 | Falsa | España es beneficiaria; se abstuvo; cada contribuyente elige el tipo de solidaridad |
+| D02-1 | Cierta (parte estatal) | Escala y mínimos en euros fijos, sin actualización con el IPC (arts. 57-63 Ley 35/2006; escala de la Ley 11/2020) |
+| D10-5 | Cierta | Lo propone el Gobierno (art. 29.1) y puede dar instrucciones sobre asuntos específicos (art. 25 Ley 50/1981) |
