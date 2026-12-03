@@ -1,7 +1,11 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import type { Texto } from './src/contrato';
 
 const obligatorias = [
+  'situacion.intro-ejemplo', 'importancia.intro-ejemplo', 'importancia.efecto-ejemplo',
+  'datos.clave-ejemplo', 'datos.repetir-ejemplo', 'datos.sin-clave-ejemplo', 'datos.con-clave-ejemplo',
+  'datos.distintas-ejemplo', 'datos.cambios-ejemplo', 'datos.fallo-ejemplo', 'datos.temporal-ejemplo',
+  'vacio.sin-respuestas', 'vacio.no-existe', 'vacio.sin-conexion', 'vacio.sin-conexion-temporal',
   'llegada.que-no-es', 'llegada.datos', 'llegada.saber-mas',
   'situacion.titulo', 'situacion.garantias', 'situacion.prefiero-no-decirlo', 'situacion.saltar',
   'situacion.guardar', 'situacion.otro-lado', 'situacion.otro-lado-explica', 'importancia.titulo',
@@ -27,34 +31,19 @@ const ejemplo = [
   { id: 'vacio.dudas', tipo: 'texto', es: 'Has marcado «No lo tengo claro». Cada duda cuenta en su eje sin situarte en ningún punto.' },
   { id: 'vacio.saltos', tipo: 'texto', es: 'En este recorrido solo has saltado casos. Puedes volver a ellos cuando quieras.' },
   { id: 'vacio.version', tipo: 'texto', es: 'Las respuestas anteriores no corresponden a la versión actual de los casos.' },
-  { id: 'situacion.intro-ejemplo', tipo: 'texto', es: 'Si quieres, indica algo de tu vida para que los casos te resulten más cercanos.' },
-  { id: 'importancia.intro-ejemplo', tipo: 'texto', es: 'Mueve la barra de cada bloque según lo que te importe. Su peso se reparte entre sus temas.' },
-  { id: 'importancia.efecto-ejemplo', tipo: 'aviso', es: 'La importancia no mueve tu posición en el mapa. Sirve para comparar tus respuestas con las propuestas.' },
-  { id: 'datos.clave-ejemplo', tipo: 'texto', es: 'Contraseña de la copia' },
-  { id: 'datos.repetir-ejemplo', tipo: 'texto', es: 'Repite la contraseña' },
-  { id: 'datos.sin-clave-ejemplo', tipo: 'boton', es: 'Descargar sin contraseña' },
-  { id: 'datos.con-clave-ejemplo', tipo: 'boton', es: 'Descargar con contraseña' },
-  { id: 'datos.distintas-ejemplo', tipo: 'aviso', es: 'Las contraseñas no coinciden. Revísalas antes de descargar la copia.' },
-  { id: 'datos.cambios-ejemplo', tipo: 'aviso', es: 'Tus datos han cambiado. Revisa lo guardado antes de volver a intentarlo.' },
-  { id: 'datos.fallo-ejemplo', tipo: 'aviso', es: 'El navegador no pudo completar la operación. Puedes intentarlo otra vez.' },
-  { id: 'datos.temporal-ejemplo', tipo: 'aviso', es: 'Puedes descargar lo que hay en esta pestaña. Para abrir una copia o borrar los datos guardados, vuelve a entrar cuando el navegador permita guardarlos.' },
-] satisfies Texto[];
-
-// C-208 parte 4, hasta su integración en main. Solo se incluyen las claves usadas por la web.
-const vacios = [
-  { id: 'vacio.sin-respuestas', tipo: 'texto', es: 'Aún no has respondido ningún caso. Cuando lo hagas, aquí verás tu mapa.' },
-  { id: 'vacio.no-existe', tipo: 'texto', es: 'Esta página no existe.' },
-  { id: 'vacio.sin-conexion', tipo: 'aviso', es: 'Estás sin conexión. Puedes seguir respondiendo: lo que confirmes se guarda en este navegador.' },
-  { id: 'vacio.sin-conexion-temporal', tipo: 'aviso', es: 'Estás sin conexión. Puedes seguir respondiendo en esta pestaña. Si la cierras o recargas, perderás los cambios hechos solo aquí; lo que ya estaba guardado en este navegador se conserva.' },
 ] satisfies Texto[];
 
 export function leerTextosRecorrido(): Texto[] {
-  const ruta = new URL('../content/textos/recorrido.json', import.meta.url);
-  const archivo: { textos: Texto[] } = JSON.parse(readFileSync(ruta, 'utf8'));
-  const rutaInforme = new URL('../content/textos/informe.json', import.meta.url);
-  const informe: Texto[] = existsSync(rutaInforme) ? JSON.parse(readFileSync(rutaInforme, 'utf8')).textos : vacios;
-  const porId = new Map([...informe, ...archivo.textos].map(t => [t.id, t]));
-  const textos = [...obligatorias, ...vacios.map(t => t.id)].map(id => {
+  const porId = new Map<string, Texto>();
+  for (const nombre of ['recorrido', 'informe']) {
+    const ruta = new URL(`../content/textos/${nombre}.json`, import.meta.url);
+    const archivo: { textos: Texto[] } = JSON.parse(readFileSync(ruta, 'utf8'));
+    for (const ficha of archivo.textos) {
+      if (porId.has(ficha.id)) throw new Error('Texto repetido del recorrido ' + ficha.id);
+      porId.set(ficha.id, ficha);
+    }
+  }
+  const textos = obligatorias.map(id => {
     const texto = porId.get(id);
     if (!texto?.es) throw new Error('Falta el texto del recorrido ' + id);
     return texto;
