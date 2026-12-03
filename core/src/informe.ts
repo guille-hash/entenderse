@@ -102,13 +102,20 @@ function esFirme(p: Resultado['ejes'][number]): boolean {
 
 const importanciaDe = (importancias: Registro['importancias'], bloqueId: string) => importancias[bloqueId] ?? IMPORTANCIA_POR_DEFECTO;
 
-/** El bloque con más importancia, solo si hay dos o más y la persona le dio más que a todos los demás. */
+/**
+ * El bloque con más importancia, solo si hay dos o más, la persona le dio más que a todos los demás
+ * (lo no movido cuenta 1) y ese máximo lo declaró ella expresamente y es positivo: un bloque que nunca
+ * tocó, aunque quede arriba al rebajar los otros, no se le atribuye.
+ */
 function bloqueMasImportante(ejes: ArchivoEjes, importancias: Registro['importancias']): string | null {
   if (ejes.bloques.length < 2) return null;
   const valores = ejes.bloques.map((b) => ({ id: b.id, nombre: b.nombre, valor: importanciaDe(importancias, b.id) }));
   const maximo = Math.max(...valores.map((v) => v.valor));
   const arriba = valores.filter((v) => v.valor === maximo);
-  return arriba.length === 1 ? (arriba[0] as (typeof valores)[number]).nombre : null;
+  if (arriba.length !== 1) return null;
+  const unico = arriba[0] as (typeof valores)[number];
+  const declarado = importancias[unico.id];
+  return declarado !== undefined && declarado > 0 ? unico.nombre : null;
 }
 
 const capitalizar = (s: string) => s.charAt(0).toLocaleUpperCase('es') + s.slice(1);

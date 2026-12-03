@@ -118,6 +118,16 @@ it('lo que la persona no movió pesa como en la web y el motor (1), y solo se no
     expect(redactarInforme(entrada(resp, { importancias: {} }, unBloque)).frase.texto).not.toContain('te importa');
   });
 
+  it('no atribuye la máxima importancia a un bloque que la persona nunca movió (revisión de Codex del #69)', () => {
+    const resp = [...firmeEn('D01', 1), ...firmeEn('D04', 1, 10)];
+    for (const importancias of [{ B01: 0.5, B02: 0.5 }, { B01: 0, B02: 0 }, { B02: 0 }]) {
+      expect(redactarInforme(entrada(resp, { importancias })).frase.texto, JSON.stringify(importancias)).not.toContain('te importa');
+    }
+    // Declarado expresamente y positivo, sí.
+    expect(redactarInforme(entrada(resp, { importancias: { B01: 0.5, B02: 0.5, B03: 1 } })).frase.texto).toContain('te importa');
+    expect(redactarInforme(entrada(resp, { importancias: { B01: 0, B02: 0, B03: 0 } })).frase.texto).not.toContain('te importa');
+  });
+
   it('con posición pero ningún eje firme no dice que falten respuestas', () => {
     const i = redactarInforme(entrada(registro.respuestas, { importancias: {} }));
     expect(i.frase.texto).toBe(textos['informe.frase-mixta']);

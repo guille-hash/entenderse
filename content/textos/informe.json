@@ -56,7 +56,7 @@
     {
       "id": "informe.frase-mixta",
       "tipo": "texto",
-      "es": "En cada eje, tus respuestas combinan razones de los dos lados: ninguno se inclina con claridad.",
+      "es": "En los ejes que ya se pueden mostrar, ninguna inclinación destaca con claridad.",
       "contexto": "Con posición en algún eje pero ninguno firme: no es que falten respuestas."
     },
     {
@@ -94,7 +94,7 @@
     {
       "id": "informe.sin-firmes",
       "tipo": "texto",
-      "es": "Tus respuestas combinan razones de los dos lados en cada eje, así que ninguna posición destaca como firme. Es una forma de pensar tan válida como cualquier otra.",
+      "es": "En los ejes que ya se pueden mostrar, ninguna posición destaca como firme. Es una forma de pensar tan válida como cualquier otra.",
       "contexto": "Con posición en algún eje pero ninguno firme."
     },
     {
