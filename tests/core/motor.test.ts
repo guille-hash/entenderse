@@ -531,6 +531,15 @@ describe('motor: casos con respaldo distinto (CC-002, C-204)', () => {
       expect(respaldosPorCaso(casos.casos, enunciados.enunciados, posiciones.posiciones, op).get('ALFA')!.get('CA-008')).toEqual(['EN008', 'EN009']);
     });
 
+    it('la misma cita en otra candidatura es otra declaración: no cambia los respaldos de Alfa (revisión independiente)', () => {
+      // En Beta, EN007 (id menor) y EN009 citan el mismo texto y la misma fuente que EN008 y EN009 de Alfa.
+      const comun = { fuenteId: 'F-0001', cita: frase };
+      const lista = conCita(conCita(posiciones.posiciones, { EN008: comun, EN009: comun }, 'ALFA'), { EN007: comun, EN009: comun }, 'BETA');
+      const r = respaldosPorCaso(casos.casos, enunciados.enunciados, lista, op);
+      expect([r.get('ALFA')!.get('CA-007'), r.get('ALFA')!.get('CA-008')]).toEqual([['EN007', 'EN008'], ['EN008']]);
+      expect(r.get('BETA')!.get('CA-008')).toEqual(['EN007', 'EN008']);
+    });
+
     it('dentro de un caso, una declaración pesa una vez: media de sus anclas y luego media de declaraciones', () => {
       const tres = { ...casos, casos: casos.casos.map((c) => (c.id === 'CA-008' ? { ...c, anclas: ['EN007', 'EN008', 'EN009'] } : c)) };
       // Beta: EN007 aporta (−1)·(−1) = 1; EN008 y EN009, la misma cita codificada +1 y −1.
