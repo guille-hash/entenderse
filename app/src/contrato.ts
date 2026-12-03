@@ -1,6 +1,4 @@
 export * from '../../core/src/index.ts';
-// CC-003. Retirar al incorporarse a la API pública. Misma función que usa el mapa.
-export { aportes } from '../../core/src/posicion.ts';
 export { default as casosEjemplo } from '../../data/ejemplo/casos.json';
 export { default as ejesEjemplo } from '../../data/ejemplo/ejes.json';
 export { default as registroEjemplo } from '../../data/ejemplo/registro.json';

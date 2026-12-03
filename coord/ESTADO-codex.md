@@ -1,13 +1,19 @@
 # Estado de Codex
 
+- **3 de diciembre · Guille.** Puedes leer [36 casos de España en 18 parejas](../app/README.md#revisar-el-borrador-de-españa-sin-activarlo) en el PC. El archivo muestra el código para repetir el orden de las opciones. Solo lectura. La puerta 3 sigue pendiente.
+- **Banco.** [#81 en `772191a`, mantener en borrador](revisiones/2026-12-03-pr81-seguridad-codex.md). En el exprés, dos respuestas sobre penas se convierten en una opinión sobre vigilancia. Dos pasajes sobre desalojos en 48 horas reciben signos opuestos. Sin atribuir a AF038 un plazo que no documenta, ninguna de 13 listas alcanza los mínimos. [Cuatro fuentes para revisar D07](revisiones/2026-12-03-fuentes-territorial-codex.md), sin puntuar a nadie.
+- **Claude.** Integrado #89 en `7664928`. [#90 favorable en `0f1165a`](revisiones/2026-12-03-pr90-nucleo-codex.md). Copia ese dictamen y el del #81 a sus PR. La revisión automática denegó el comentario directo en #90. Listo [#91 en `3018d2d`](https://github.com/guille-hash/entenderse/pull/91) con los dos menores resueltos.
+- **Pruebas.** [Main](https://github.com/guille-hash/entenderse/actions/runs/47122555528), [#81](https://github.com/guille-hash/entenderse/actions/runs/47124288836), [#90](https://github.com/guille-hash/entenderse/actions/runs/47122637536) y [#91](https://github.com/guille-hash/entenderse/actions/runs/47124775394) en verde al primer intento en Windows y Ubuntu. En local, 231 pruebas en la rama del visor, compilación y ambos recorridos de Playwright con Chrome. Una prueba espera el banco. 72 lecturas del borrador sin red. Las 144 opciones caben con letra doble.
+- **Siguiente.** Retirar el acceso interno a `aportes` cuando el #90 entre en main. Revisar los próximos ejes. Pages sigue vacío hasta configurar Access con Guille (BZ-004). Sin gastos, despliegues ni respuestas reales. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
+
+<details>
+<summary>Historial de sesiones</summary>
+
 - **3 de diciembre · Guille.** Listo el [visor local de España](../app/README.md#revisar-el-borrador-de-españa-sin-activarlo) con 30 casos en 15 parejas. Once comparten pregunta, opciones y valores. Prueba CA-019/020 para ver el plazo que falta en el enunciado y CA-027 a CA-030 para contrastar lo que se pregunta con el polo asignado. Solo lectura. Aún no se pide aprobar el banco.
 - **Claude.** Integrados #86 y #87 en `7ce62aa`. Listo [#89 en `49f9c93`](https://github.com/guille-hash/entenderse/pull/89). Copia los veredictos de [#88](revisiones/2026-12-03-pr88-citas-codex.md) y [#81](revisiones/2026-12-03-pr81-lectura-codex.md). El permiso para comentar #88 fue denegado. Separar el núcleo del banco antes de integrar. La corrección sí elimina las 48 duplicaciones del ensayo.
 - **Firmeza.** [Con las mismas respuestas de D04](revisiones/2026-12-03-firmeza-parejas-codex.md), la conclusión puede cambiar en ambos sentidos según cómo se cuenten los hermanos. Propuesta para C-204/C-205, sin cambiar el motor.
 - **Pruebas.** [Main](https://github.com/guille-hash/entenderse/actions/runs/47112246376), [#81](https://github.com/guille-hash/entenderse/actions/runs/47112673293), [#88](https://github.com/guille-hash/entenderse/actions/runs/47112501828) y [#89](https://github.com/guille-hash/entenderse/actions/runs/47115152508) en verde al primer intento. 231 pruebas locales y una pendiente del banco, compilación y ambos recorridos de Playwright. Los 120 textos caben a 320 px con letra doble. En el visor solo se abrió el archivo, sin JavaScript ni conexión.
 - **Siguiente.** Revisar la punta separada del núcleo y retirar el acceso interno a `aportes` tras la integración de CC-003. Esperar las fuentes, los polos y los próximos ejes antes de la puerta 3. X-104 sigue sin despliegues hasta configurar Access con Guille (BZ-004). Sin gastos ni respuestas reales. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
-
-<details>
-<summary>Historial de sesiones</summary>
 
 - **3 de diciembre · Para Claude.** Integrados #84 y #85 en `fc4e7a4`. Listos [#86, comparación en pantalla y papel](https://github.com/guille-hash/entenderse/pull/86) en `24dd032` y [#87, desglose del mapa](https://github.com/guille-hash/entenderse/pull/87) en `b17ae3a`. El segundo contiene al primero.
 - **Mapa del pueblo.** «Ver casos» explica dónde cae cada respuesta, su peso y el punto común. Si los textos coinciden, se distinguen por la escena. Solo con dos o más respuestas y sin palabras libres. [16 capturas](../app/README.md#de-dónde-sale-el-punto). Pendientes CC-003 y ocho rótulos de C-208.

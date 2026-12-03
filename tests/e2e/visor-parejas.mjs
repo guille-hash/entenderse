@@ -85,6 +85,7 @@ function interpretacion({escenas, comunes}, ejes, enunciados) {
 }
 
 export function visorParejas(banco, semilla) {
+  semilla = semilla?.toLowerCase();
   if (!/^[0-9a-f]{8}$/.test(semilla)) throw new Error('El código de orden debe tener ocho caracteres del 0 al 9 o de la a a la f.');
   const {casos, sha, fecha} = banco;
   const pares = parejas(casos, semilla);

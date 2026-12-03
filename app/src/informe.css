@@ -19,6 +19,10 @@
 .pasaje li::marker { font-family: var(--mono); font-size: .86em; }
 .imprimir { display: flex; flex-wrap: wrap; gap: var(--espacio-4); align-items: center; justify-content: space-between; }
 .imprimir p { max-width: 50ch; }
+.permiso-citas { display: flex; align-items: center; gap: .65rem; cursor: pointer;
+  min-height: 44px; margin-top: var(--espacio-2); font-size: 1rem; font-weight: var(--peso-accion); }
+.permiso-citas input { flex: none; margin: 0; width: 1.2rem; height: 1.2rem; accent-color: var(--tinta); }
+.sin-citas { display: none; }
 @container (min-width: 45rem) {
   .pasaje { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--espacio-7); }
 }
@@ -29,6 +33,9 @@
   @bottom-right { content: counter(page) " / " counter(pages); color: #333; font: 10pt sans-serif; }
 }
 @media print {
+  [data-lectura="informe"]:not([data-imprimir-palabras]) .cita-personal,
+  [data-lectura="informe"]:not([data-imprimir-palabras]) .con-citas { display: none; }
+  [data-lectura="informe"]:not([data-imprimir-palabras]) .sin-citas { display: inline; }
   body:has(.informe) { background: white; color-scheme: light; }
   body:has(.informe) .salto, #aplicacion:has(.informe) > :not(main),
   .informe :is(.acciones, .imprimir) { display: none; }
