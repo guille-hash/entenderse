@@ -23,6 +23,25 @@ async function captura(pagina, nombre, tamano, tema, elemento = pagina, destino 
   await elemento.screenshot({path: join(destino, `${nombre}-${tamano}-${tema}.jpg`), type: 'jpeg', quality: 86, animations: 'disabled'});
 }
 
+// Las capturas de Playwright no incluyen la pestaña. Transcribimos su título
+// encima de la página solo para la foto, sin sustituir el encabezado.
+async function capturarTitulo(pagina, tamano, tema, etapa) {
+  const rotulo = await pagina.evaluateHandle(() => {
+    const p = document.createElement('p');
+    p.textContent = 'Título de la pestaña · ' + document.title;
+    Object.assign(p.style, {padding: '1rem', textAlign: 'center', borderBottom: '1px dashed currentColor'});
+    document.body.prepend(p);
+    window.scrollTo(0, 0);
+    return p;
+  });
+  try {
+    await captura(pagina, etapa, tamano, tema, pagina, fileURLToPath(new URL('./capturas/X-230/', import.meta.url)));
+  } finally {
+    await rotulo.evaluate(p => p.remove());
+    await rotulo.dispose();
+  }
+}
+
 export async function capturarEntrada(navegador, origen, tamano, tema, etapa, procedencia = false) {
   const pagina = await navegador.newPage(opciones(tamano, tema));
   try {
@@ -169,10 +188,12 @@ export async function probarFichaYPostal(navegador, origen, tamano, tema, captur
       await enlace.focus();
       await pagina.keyboard.press('Enter');
       await expect(pagina.locator('#titulo')).toBeFocused();
+      await expect(pagina).toHaveTitle('Fuentes · Entenderse');
       await expect(pagina.locator('.dossier section').first().locator('.evidencia > small:last-child')).toHaveText(estados);
     };
     await abrir('D', 'BETA');
     await expect(pagina.locator('#titulo')).toHaveText('Ficha de Lista Beta');
+    if (process.argv.includes('--capturas-titulos')) await capturarTitulo(pagina, tamano, tema, 'despues');
     const declaradas = pagina.getByRole('heading', {name: 'Posiciones declaradas'}).locator('..');
     await expect(declaradas.locator('li')).toHaveCount(9);
     await expect(declaradas.locator('time')).toHaveCount(9);

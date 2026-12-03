@@ -9,9 +9,7 @@ import { leerSesion } from './tarjeta.mjs';
 
 const carpeta = new URL('./capturas/X-228/', import.meta.url);
 const identidades = /ALFA|BETA|GAMMA|DELTA|Turnos que roten|\{\w+\}/i;
-// Tanto el rótulo provisional como el editorial deben distinguir una duda
-// de un caso no respondido. «Faltan respuestas» a secas no pasa.
-const sinOpcion = /Faltan (?:opciones elegidas|respuestas con una opción elegida) en casos donde se conoce la posición/;
+const sinOpcion = 'Faltan opciones elegidas en casos donde se conoce la posición';
 
 export async function probarCobertura(navegador, origen, tamano, tema, etapa) {
   const pagina = await navegador.newPage({
@@ -21,6 +19,7 @@ export async function probarCobertura(navegador, origen, tamano, tema, etapa) {
   const captura = async (nombre, zona) => {
     await comprobarReflujo(pagina);
     if (!etapa || (etapa === 'opciones' && nombre !== 'sin-respuestas')) return;
+    if (etapa === 'catalogo' && !['sin-fuentes','sin-respuestas'].includes(nombre)) return;
     await mkdir(carpeta, {recursive: true});
     await pagina.evaluate(() => document.fonts.ready);
     const ruta = new URL([etapa, nombre, tamano, tema].join('-') + '.jpg', carpeta);
@@ -64,15 +63,18 @@ export async function probarCobertura(navegador, origen, tamano, tema, etapa) {
     await pagina.context().setOffline(true);
     await expect(aviso).toContainText('3 de 4 propuestas');
     await expect(propuesta('C')).toContainText('Faltan posiciones documentadas');
+    await expect(propuesta('C')).toContainText('Ejes con ese mínimo: 0 de 3.');
     for (const letra of ['A', 'B', 'D']) {
       await expect(propuesta(letra)).toContainText(sinOpcion);
       await expect(propuesta(letra)).toContainText('8 casos en común');
+      await expect(propuesta(letra)).toContainText('Ejes con ese mínimo: 2 de 3.');
     }
     assert.doesNotMatch(await pagina.locator('.propuestas').innerText(), /%|todavía/);
     assert.doesNotMatch(await pagina.locator('main').innerHTML(), identidades);
     await captura('sin-respuestas', propuesta('B'));
     const activar = elemento => tamano === 'movil' ? elemento.tap() : elemento.press('Enter');
     const detalle = pagina.locator('#cobertura-ejes');
+    await expect(detalle.locator('summary')).toHaveText('Tus respuestas por eje');
     const jardines = detalle.getByRole('link', {name:'Jardines 2 de 3'});
     await activar(detalle.locator('summary'));
     await expect(detalle.locator('a')).toHaveText(['Horarios 3 de 3', 'Sonido 3 de 3', 'Jardines 2 de 3']);
@@ -106,6 +108,7 @@ export async function probarCobertura(navegador, origen, tamano, tema, etapa) {
     await expect(anexo.locator('.aviso-comparacion')).toHaveText(mensaje);
     await expect(anexo).toContainText('Faltan posiciones documentadas');
     await expect(anexo).toContainText(sinOpcion);
+    await expect(anexo.locator('.propuesta').filter({hasText: 'Ejes con ese mínimo: 0 de 3.'})).toHaveCount(4);
     assert.doesNotMatch(await anexo.innerHTML(), identidades);
     await pagina.emulateMedia({media: 'screen'});
     await activar(pagina.locator('#comparar-informe'));

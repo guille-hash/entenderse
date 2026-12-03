@@ -86,11 +86,21 @@ function avisarConexion() {
   zona.innerHTML = mensaje ? `<p class="limite aviso-almacen">${aviso}${mensaje}</p>` : '';
 }
 
-function actualizarTitulo(titular: HTMLElement) {
-  const lengua = titular.querySelector<HTMLElement>('[lang]')?.lang ?? titular.closest<HTMLElement>('[lang]')!.lang;
-  document.documentElement.lang = lengua;
-  document.querySelector('title')!.lang = lengua;
-  document.title = titular.textContent + ' · ' + rotulo('marca', elegirIdioma(lengua)).texto;
+function actualizarTitulo(titular: HTMLElement, ruta: string) {
+  function leer(elemento: HTMLElement) {
+    const lengua = elemento.querySelector<HTMLElement>('[lang]')?.lang ?? elemento.closest<HTMLElement>('[lang]')!.lang;
+    return { texto: elemento.textContent!.trim(), lang: elegirIdioma(lengua) };
+  }
+  const encabezado = leer(titular);
+  document.documentElement.lang = encabezado.lang;
+  // El historial puede conservar el título incluso después de «Borrar todo».
+  // La pregunta adaptada, el tema y la identidad revelada quedan dentro de la página.
+  const titulo = porRuta.has(ruta) ? leer(document.getElementById('paso')!)
+    : rutaDeFicha(ruta) ? textoEditorial('guia.fuentes', idioma)
+    : rutaDeEje(ruta) ? textoEditorial('guia.mapa', idioma)
+    : encabezado;
+  document.querySelector('title')!.lang = titulo.lang;
+  document.title = titulo.texto + ' · ' + rotulo('marca', titulo.lang).texto;
 }
 
 function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?: BorradorTurno, pesos?: EdicionPesos) {
@@ -111,7 +121,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   if (ruta === 'metodo') prepararMetodo(aplicacion.querySelector('main')!, idioma, anteriorMetodo);
   avisarConexion();
   const titular = document.getElementById('titulo')!;
-  actualizarTitulo(titular);
+  actualizarTitulo(titular, hash);
   const descripcion = rotulo('entrada', idioma);
   const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')!;
   meta.content = descripcion.texto;
@@ -421,7 +431,6 @@ function mostrarSesion(reciente: SesionCasos) {
   sesion = reciente;
   if (paso && cambiaSituacion) {
     actualizarLecturas(aplicacion, tarjeta(paso, idioma, sesion));
-    actualizarTitulo(document.getElementById('titulo')!);
   }
   if (fichaPersonal && cambiaSorteo) pintar(true);
   else reflejarCambio();

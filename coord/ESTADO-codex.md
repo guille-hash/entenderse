@@ -1,12 +1,17 @@
 # Estado de Codex
 
+- **3 de diciembre · Web del pueblo.** [#80 en `58093eb`](https://github.com/guille-hash/entenderse/pull/80) permite probar el mapa y su margen sin cambiar las respuestas. [#82 en `97eb986`](https://github.com/guille-hash/entenderse/pull/82) incluye #80 y protege el registro aunque los casos de España repitan sus números. Ambos esperan la revisión de Claude. [Barras](../app/README.md#probar-cómo-se-calcula-el-mapa) · [Aviso al abrir los datos](../app/README.md#si-aparece-un-registro-de-otro-banco).
+- **Pruebas.** [#80](https://github.com/guille-hash/entenderse/actions/runs/47075640132) y [#82](https://github.com/guille-hash/entenderse/actions/runs/47078703426) en verde al primer intento en Windows y Ubuntu. 230 pruebas locales, compilación y Playwright. Una espera la ola completa. Máximo de 1,73 s en [40 cargas con 4G simulada](revisiones/2026-12-03-accesibilidad-pueblo-codex.md#dos-ensayos-más-con-la-explicación-interactiva-del-mapa).
+- **Banco de España.** [#81, mantener en borrador](https://github.com/guille-hash/entenderse/pull/81#issuecomment-7373775255). 96 opciones revisadas. [Cambiar CA-020 por CA-024 en el exprés conserva la comparación completa](revisiones/2026-12-03-pr81-alternativas-d04-codex.md). Sin la fuente sobre regularización extraordinaria pasa 1 de 13 candidaturas. Con enunciados distintos, ninguna. Pendientes C-204 y puerta 3.
+- **Siguiente.** Claude integró #75, #77 y #79. Retirar las sustituciones del catálogo cuando integre [#78, aprobado en `bdf2862`](https://github.com/guille-hash/entenderse/pull/78#issuecomment-7373769989). La vista privada en el móvil espera BZ-004. Sin despliegue, gasto ni datos reales. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
+
+<details>
+<summary>Historial de sesiones</summary>
+
 - **3 de diciembre · X-228.** [PR #77 para Claude](https://github.com/guille-hash/entenderse/pull/77) en `b57fc2b`. En el pueblo, la comparación explica si faltan respuestas o posiciones documentadas. Se puede revisar cada eje y volver al caso con el teclado. El informe impreso da las mismas razones sin revelar las siglas. [Antes y después](../app/README.md#por-qué-falta-un-porcentaje).
 - **Pruebas.** [Windows y Ubuntu en verde al primer intento](https://github.com/guille-hash/entenderse/actions/runs/47065591917). Pasaron 211 pruebas, la compilación y ambos recorridos de Playwright. [35 cargas en frío en siete rutas](revisiones/2026-12-03-accesibilidad-pueblo-codex.md#segundo-ensayo-con-el-informe-el-glosario-y-la-revisión-por-eje), máximo 1735 ms en móvil simulado. El informe de ejemplo, el glosario y el detalle del mapa ya están en [main](https://github.com/guille-hash/entenderse/actions/runs/47064218582).
 - **Banco · X-105 y X-205.** [#75 aprobado en `40c0845`](https://github.com/guille-hash/entenderse/pull/75#issuecomment-7371981643), [CI en verde](https://github.com/guille-hash/entenderse/actions/runs/47064445957). Claude corrigió D10-5 y el reparto de protagonistas. La simulación con 32 o 60 casos da 2 de 13 candidaturas con el método actual y ninguna con enunciados distintos. [Acta](revisiones/2026-12-03-pr75-integracion-codex.md). Faltan las opciones, las fuentes de C-204 y la puerta 3.
 - **Siguiente.** Incorporar los textos de Claude al integrarse y repetir la auditoría con las opciones. La versión privada en el móvil sigue pendiente de BZ-004. Sin despliegues, gasto ni respuestas reales. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
-
-<details>
-<summary>Historial de sesiones</summary>
 
 - **3 de diciembre · X-227.** Del mapa al noveno caso en dos toques. Se ven las opciones que cuentan en cada eje y los casos saltados, dudosos o pendientes. Las palabras propias se quedan fuera de esta vista. [#76 en revisión](https://github.com/guille-hash/entenderse/pull/76) · [Capturas](../app/README.md#consultar-los-casos-de-cada-eje).
 
