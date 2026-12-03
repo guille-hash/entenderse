@@ -50,7 +50,10 @@ export function numeroRomano(romano: string | undefined): number {
 /** Valor de cada candidatura en cada caso y los enunciados que lo respaldan. */
 export interface ValorRespaldado {
   valor: number;
-  /** Enunciados con posición admitida que forman el valor, ordenados. */
+  /**
+   * Una etiqueta por cada declaración que forma el valor, ordenadas: el enunciado de id menor cuya posición
+   * la cita (C-204), aunque no sea ancla de este caso. Sin citas repetidas, los enunciados que lo forman.
+   */
   respaldos: string[];
 }
 
@@ -117,26 +120,44 @@ function valoresRespaldados(
     const previa = elegida.get(clave);
     if (!previa || prioridad(p.canal) < prioridad(previa.canal)) elegida.set(clave, p);
   }
+  // Identidad de declaraciones (C-204): dos enunciados cuya posición elegida cita el mismo fragmento
+  // literal de la misma fuente son una sola declaración de la candidatura. Cuentan como un solo respaldo
+  // (el enunciado de id menor la representa en todos los casos) y, dentro de un caso, pesan una vez.
+  const declaracion = new Map<string, string>();
+  const representante = new Map<string, string>();
+  for (const p of elegida.values()) {
+    const texto = p.cita?.cita?.normalize('NFC').replace(/\s+/gu, ' ').trim();
+    const d = texto ? `${p.candidaturaId}\u0000${p.cita!.fuenteId}\u0000${texto}` : `${p.candidaturaId}\u0000enunciado\u0000${p.enunciadoId}`;
+    declaracion.set(`${p.candidaturaId}\u0000${p.enunciadoId}`, d);
+    const previo = representante.get(d);
+    if (previo === undefined || p.enunciadoId < previo) representante.set(d, p.enunciadoId);
+  }
   const candidaturas = new Set([...elegida.values()].map((p) => p.candidaturaId));
   const salida = new Map<string, Map<string, ValorRespaldado>>();
   for (const candidatura of candidaturas) {
     const valores = new Map<string, ValorRespaldado>();
     for (const caso of casos) {
-      let suma = 0;
-      let n = 0;
-      const respaldos: string[] = [];
-      for (const ancla of caso.anclas) {
+      // Por declaración: suma y número de anclas que la citan en este caso.
+      const porDeclaracion = new Map<string, { suma: number; n: number }>();
+      // Un ancla repetida cuenta una vez: la integridad la rechaza y el cálculo no depende de ello.
+      for (const ancla of new Set(caso.anclas)) {
         const e = porEnunciado.get(ancla);
         const p = elegida.get(`${candidatura}\u0000${ancla}`);
         // Un enunciado que el método descarta para proyectar posturas no sirve de ancla (CC-001).
         if (!e || e.aptoProyeccion === false || !p || p.valor === null) continue;
         const direccion = e.ejeId === caso.ejeId ? e.direccion : e.ejeSecundario?.ejeId === caso.ejeId ? e.ejeSecundario.direccion : 0;
         if (direccion === 0) continue;
-        suma += direccion * p.valor;
-        n += 1;
-        respaldos.push(ancla);
+        const d = declaracion.get(`${candidatura}\u0000${ancla}`) as string;
+        const acumulado = porDeclaracion.get(d) ?? { suma: 0, n: 0 };
+        acumulado.suma += direccion * p.valor;
+        acumulado.n += 1;
+        porDeclaracion.set(d, acumulado);
       }
-      if (n > 0) valores.set(caso.id, { valor: suma / n, respaldos: [...new Set(respaldos)].sort() });
+      if (porDeclaracion.size === 0) continue;
+      // Cada declaración aporta la media de sus anclas; el caso, la media de sus declaraciones.
+      const medias = [...porDeclaracion.values()].map((x) => x.suma / x.n);
+      const respaldos = [...new Set([...porDeclaracion.keys()].map((d) => representante.get(d) as string))].sort();
+      valores.set(caso.id, { valor: medias.reduce((s, x) => s + x, 0) / medias.length, respaldos });
     }
     salida.set(candidatura, valores);
   }

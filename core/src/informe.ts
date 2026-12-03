@@ -80,6 +80,59 @@ export interface InformeRedactado {
   abiertos: Apartado;
   preguntas: Apartado;
   comoLeer: { titulo: string; lineas: LineaTexto[] };
+  /**
+   * Con qué se juzgó la firmeza de cada eje (CC-005), en el orden del resultado. Solo cifras: ninguna
+   * respuesta ni texto de la persona. La web lo usa para explicar por qué un punto lejos del centro
+   * puede no salir como firme.
+   */
+  firmeza: FirmezaEje[];
+}
+
+/**
+ * Juicio de firmeza de un eje (CC-005). Las comprobaciones se hacen en este orden y el juicio nombra la
+ * primera que impide la firmeza:
+ * - `sin-posicion`: el eje no es informable (menos de `MINIMO_RESPUESTAS_EJE` respuestas);
+ * - `pocas-decisiones`: hay respuestas repetidas y, contando cada decisión una vez, no llegan al mínimo;
+ * - `centro-mapa`: el margen del mapa llega al centro (o, sin margen, el punto queda a menos de
+ *   `FIRMEZA_SIN_MARGEN` de él);
+ * - `cambia-de-lado`: contando cada decisión una vez, el punto cae al otro lado del centro;
+ * - `centro-decisiones`: contando cada decisión una vez, el margen (o la distancia) llega al centro;
+ * - `define`: firme y en «Lo que te define»;
+ * - `firme-fuera`: firme, pero fuera de los `MAXIMO_EJES_DEFINE` que se muestran.
+ */
+export type JuicioFirmeza =
+  | 'sin-posicion'
+  | 'pocas-decisiones'
+  | 'centro-mapa'
+  | 'cambia-de-lado'
+  | 'centro-decisiones'
+  | 'define'
+  | 'firme-fuera';
+
+export interface FirmezaEje {
+  ejeId: string;
+  /**
+   * Decisiones distintas con respuesta válida en el eje (las repetidas cuentan una vez), también sin
+   * posición: una sola respuesta da 1. Dudas, saltos y respuestas a versiones caducadas no cuentan.
+   */
+  decisiones: number;
+  /** Si alguna decisión se respondió más de una vez. */
+  agrupadas: boolean;
+  /**
+   * De dónde son `valor` e `intervalo`: `mapa` (los del resultado) o `decisiones` (contando cada
+   * decisión una vez). Con `centro-mapa` y `sin-posicion`, del mapa; con `pocas-decisiones`,
+   * `cambia-de-lado` y `centro-decisiones`, de las decisiones; si es firme, de las decisiones si se
+   * agruparon y, si no, del mapa.
+   */
+  segun: 'mapa' | 'decisiones';
+  /**
+   * Cómo se midió la cercanía al centro: `margen` (el intervalo) o `distancia` (sin remuestreo, el
+   * punto frente a `FIRMEZA_SIN_MARGEN`; entonces `intervalo` es null).
+   */
+  medida: 'margen' | 'distancia';
+  valor: number | null;
+  intervalo: [number, number] | null;
+  juicio: JuicioFirmeza;
 }
 
 interface EjeFirme {
@@ -113,15 +166,23 @@ function firmePorDecisiones(
   casos: ReadonlyMap<string, Caso>,
   decisionDe: ReadonlyMap<string, string>,
   semilla: number,
-): boolean {
+): Omit<FirmezaEje, 'juicio'> & { juicio: Exclude<JuicioFirmeza, 'define' | 'firme-fuera'> | 'firme' } {
+  const conMargen = p.informable && p.intervalo !== null;
   const g = posicionPorDecisiones(p.ejeId, respuestas, casos, decisionDe, {
     semilla,
-    remuestreos: p.intervalo === null ? 0 : REMUESTREOS,
+    remuestreos: conMargen ? REMUESTREOS : 0,
     nivel: NIVEL,
   });
-  if (!g.agrupadas) return true;
-  if (g.decisiones < MINIMO_RESPUESTAS_EJE || g.valor === null || Math.sign(g.valor) !== Math.sign(p.valor as number)) return false;
-  return esFirme({ ...p, valor: g.valor, intervalo: g.intervalo });
+  const comun = { ejeId: p.ejeId, decisiones: g.decisiones, agrupadas: g.agrupadas, medida: conMargen ? ('margen' as const) : ('distancia' as const) };
+  const mapa = { ...comun, segun: 'mapa' as const, valor: p.valor, intervalo: p.intervalo };
+  const agrupado = { ...comun, segun: 'decisiones' as const, valor: g.valor, intervalo: g.intervalo };
+  if (!p.informable) return { ...mapa, juicio: 'sin-posicion' };
+  if (g.agrupadas && (g.decisiones < MINIMO_RESPUESTAS_EJE || g.valor === null)) return { ...agrupado, juicio: 'pocas-decisiones' };
+  if (!esFirme(p)) return { ...mapa, juicio: 'centro-mapa' };
+  if (!g.agrupadas) return { ...mapa, juicio: 'firme' };
+  const valor = g.valor as number;
+  if (valor !== 0 && Math.sign(valor) !== Math.sign(p.valor as number)) return { ...agrupado, juicio: 'cambia-de-lado' };
+  return { ...agrupado, juicio: esFirme({ ...p, valor, intervalo: g.intervalo }) ? 'firme' : 'centro-decisiones' };
 }
 
 const importanciaDe = (importancias: Registro['importancias'], bloqueId: string) => importancias[bloqueId] ?? IMPORTANCIA_POR_DEFECTO;
@@ -168,8 +229,9 @@ export function redactarInforme(entrada: EntradaInforme): InformeRedactado {
     Math.max(0, ...entrada.ejes.temas.filter((x) => x.ejes.includes(ejeId)).map((x) => importanciaDe(importancias, x.bloqueId)));
 
   const decisionDe = decisionesDe(entrada.casos.casos);
+  const juicios = entrada.resultado.ejes.map((p) => firmePorDecisiones(p, vigentes, casos, decisionDe, entrada.resultado.semilla));
   const firmes: EjeFirme[] = entrada.resultado.ejes
-    .filter((p) => esFirme(p) && firmePorDecisiones(p, vigentes, casos, decisionDe, entrada.resultado.semilla))
+    .filter((_, i) => juicios[i]!.juicio === 'firme')
     .map((p) => {
       const eje = ejePorId.get(p.ejeId);
       if (!eje) throw new Error(`El eje ${p.ejeId} no está en el archivo de ejes`);
@@ -273,5 +335,9 @@ export function redactarInforme(entrada: EntradaInforme): InformeRedactado {
         { id: 'fechas', texto: t('informe.como-leer-fechas', { versionDatos: entrada.versionDatos, fechaDatos: entrada.fechaDatos }) },
       ],
     },
+    firmeza: juicios.map((j) => ({
+      ...j,
+      juicio: j.juicio !== 'firme' ? j.juicio : definen.some((f) => f.eje.id === j.ejeId) ? 'define' : 'firme-fuera',
+    })),
   };
 }
