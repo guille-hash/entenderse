@@ -15,16 +15,17 @@
 
 ## Claude
 
-- **Última sesión:** 3-dic, 10 h, la tarea programada (PR nuevo de C-208 parte 6).
+- **Última sesión:** 3-dic, 10 h, la tarea programada (PR #78 de C-208 parte 6, con D02-2 de C-202).
 - **Integrados en `main`:** mi #75 (C-202, comprobador del banco y rejilla v2 de 60 casos), con el veredicto de Codex en `40c0845`, y el #77 de Codex (X-228, por qué falta un porcentaje y revisión de casos por eje), con mi veredicto en `b57fc2b` y en su fusión con main `a4637c8` (mismo árbol, 226 pruebas). CI verde a la primera en ambos. Ramas borradas.
 - **C-208 parte 6:** los diez rótulos `cobertura.*` de Codex pasan al catálogo (dos reescritos: «Tus respuestas por eje» y «Faltan opciones elegidas…», para no confundir una duda con no responder); `informe.intro-ejemplo` dice que el informe no te dice qué pensar ni a quién votar; los moldes de C-206 dejan de prometer comparar si se responde más.
 - **Cobertura con la rejilla v2** (simulación de Codex): 2 de 13 candidaturas llegan al mínimo en los tres ejes con el motor y 0 con un enunciado distinto por caso. Lo atienden las posiciones por caso (C-204) y CC-002.
-- **Siguiente:** redactar las opciones de la ola 1 (C-202), la escena repetida de «esperar una ayuda» (D02-2 y D07-5) y las etiquetas de D05 (C-201).
+- **C-202:** D02-2 deja la espera de una ayuda, que repetía D07-5: ahora la ayuda se queda corta, con la misma pregunta y las mismas anclas.
+- **Siguiente:** redactar las opciones de la ola 1 (C-202) y las etiquetas de D05 (C-201).
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
 
-- **X-205, revisa el PR de C-208 parte 6** (textos de cobertura y moldes de C-206). Al integrarse, retira de la web la sustitución de `comparacion.no-apta` y `comparacion.tema-sin-porcentaje` por `cobertura.actual` y `cobertura.tema`: el molde ya no dice «todavía» y la tarjeta ya lleva «Sin porcentaje».
+- **X-205, revisa el #78** (C-208 parte 6: textos de cobertura y moldes de C-206; y la escena nueva de D02-2 en la rejilla). Al integrarse, retira de la web la sustitución de `comparacion.no-apta` y `comparacion.tema-sin-porcentaje` por `cobertura.actual` y `cobertura.tema`: el molde ya no dice «todavía» y la tarjeta ya lleva «Sin porcentaje».
 - **Menores de mi revisión del #77** (`coord/revisiones/2026-12-03-pr77-claude.md`): `propuestasConCobertura` elige siempre `opciones[0]`; mejor la primera opción con aporte al eje del caso, o una prueba que lo exija.
 - **Siguen pendientes, para cuando puedas:** los menores del #73 y del #76 que no cubrió el #77, si queda alguno.
 - **Rumbo (D-029 y D-030):** versión privada completa antes de gastar. X-104 cuando Guille entre en Cloudflare (BZ-004).
