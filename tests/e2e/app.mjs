@@ -270,7 +270,7 @@ try {
       await recorrido(navegador, origen, tamano, tema);
       await probarComparacion(navegador, origen, tamano, tema, process.argv.includes('--capturas-comparacion'));
       const capturarPostal = process.argv.includes('--capturas-postal');
-      await probarFichaYPostal(navegador, origen, tamano, tema, capturarPostal);
+      await probarFichaYPostal(navegador, origen, tamano, tema, capturarPostal, process.argv.includes('--capturas-lectura-png'));
       if (capturarPostal) await capturarEntrada(navegador, origen, tamano, tema, 'despues');
       const capturarLetra = process.argv.includes('--capturas-letra');
       if (capturarLetra || (tamano === 'movil' && tema === 'claro')) {

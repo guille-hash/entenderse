@@ -9,6 +9,7 @@ import { guardarSesionDePrueba } from './registro.mjs';
 import { leerSesion } from './tarjeta.mjs';
 
 const carpeta = fileURLToPath(new URL('./capturas/X-305/', import.meta.url));
+const carpetaLectura = fileURLToPath(new URL('./capturas/X-308/', import.meta.url));
 const prohibido = /\b(?:ALFA|BETA|GAMMA|DELTA)\b|Propuesta [A-Z]\b|coincidencia con tus respuestas|empate entre|mi texto privado/i;
 const opciones = (tamano, tema) => ({
   viewport: tamano === 'movil' ? {width: 360, height: 800} : {width: 1366, height: 900},
@@ -63,7 +64,60 @@ async function descargar(pagina) {
   return png;
 }
 
-export async function probarFichaYPostal(navegador, origen, tamano, tema, capturar) {
+// Mide lo que se dibuja en la descarga, incluyendo la transformación del lienzo y cualquier compresión de la letra.
+export async function comprobarLecturaPng(pagina) {
+  const esperado = await pagina.locator('.postal').innerText();
+  await pagina.evaluate(() => {
+    window.lineasPng = [];
+    const pintar = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function(texto, x, y, maximo) {
+      const m = this.measureText(texto), matriz = this.getTransform();
+      const ajuste = maximo !== undefined && m.width > maximo ? maximo / m.width : 1;
+      const px = Number(/([\d.]+)px/.exec(this.font)[1]);
+      const alto = this.canvas.height, ancho = this.canvas.width;
+      const izquierda = (x - m.actualBoundingBoxLeft * ajuste) * matriz.a + matriz.e;
+      const derecha = (x + m.actualBoundingBoxRight * ajuste) * matriz.a + matriz.e;
+      const arriba = (y - m.actualBoundingBoxAscent) * matriz.d + matriz.f;
+      const abajo = (y + m.actualBoundingBoxDescent) * matriz.d + matriz.f;
+      window.lineasPng.push({texto, letra: px * Math.min(matriz.a * ajuste, matriz.d) * 320 / ancho,
+        cabe: izquierda >= 0 && derecha <= ancho && arriba >= 0 && abajo <= alto});
+      return pintar.apply(this, arguments);
+    };
+  });
+  const png = await descargar(pagina);
+  const lineas = await pagina.evaluate(() => window.lineasPng);
+  for (const {texto, letra, cabe} of lineas) {
+    assert.ok(letra >= 16, `«${texto}» se leería a ${letra.toFixed(1)} px en un móvil de 320 px`);
+    assert.ok(cabe, `Hay tinta fuera del PNG en «${texto}»`);
+  }
+  // El navegador y el PNG pueden envolver la misma frase en puntos distintos.
+  const sinEspacios = texto => texto.normalize('NFC').replace(/\s/gu, '');
+  assert.equal(sinEspacios(lineas.map(l => l.texto).join('')), sinEspacios(esperado));
+  return png;
+}
+
+export async function capturarPngAbierto(navegador, png, tamano, tema, etapa) {
+  const pagina = await navegador.newPage({...opciones(tamano, tema),
+    viewport: tamano === 'movil' ? {width: 320, height: 740} : {width: 1366, height: 900}});
+  try {
+    await pagina.evaluate(async base64 => {
+      const img = document.createElement('img');
+      img.src = 'data:image/png;base64,' + base64;
+      img.style.cssText = 'display:block;max-width:100%;margin:auto';
+      document.body.style.margin = '0';
+      document.body.append(img);
+      await img.decode();
+    }, png.toString('base64'));
+    const img = pagina.locator('img');
+    assert.equal(Math.round((await img.boundingBox()).width), tamano === 'movil' ? 320 : 1080);
+    await mkdir(carpetaLectura, {recursive: true});
+    const ruta = join(carpetaLectura, [etapa, tamano, tema].join('-') + '.png');
+    if (tamano === 'escritorio') await writeFile(ruta, png);
+    else await img.screenshot({path: ruta});
+  } finally { await pagina.close(); }
+}
+
+export async function probarFichaYPostal(navegador, origen, tamano, tema, capturar, capturarPng) {
   const pagina = await navegador.newPage(opciones(tamano, tema));
   const fallos = [];
   pagina.on('pageerror', err => fallos.push(err.message));
@@ -130,7 +184,8 @@ export async function probarFichaYPostal(navegador, origen, tamano, tema, captur
       await captura(pagina, 'guardar', tamano, tema);
       await captura(pagina, 'tarjeta', tamano, tema, postal);
     }
-    const png = await descargar(pagina);
+    const png = await comprobarLecturaPng(pagina);
+    if (capturarPng) await capturarPngAbierto(navegador, png, tamano, tema, 'despues');
     if (capturar && tamano === 'movil') await writeFile(join(carpeta, 'imagen-' + tema + '.png'), png);
     assert.deepEqual(await meta(), previos);
     assert.deepEqual(await leerSesion(pagina), sesion);
@@ -164,7 +219,7 @@ export async function probarPrivacidadPostal(navegador, origen) {
     await expect(pagina.locator('#nombre-postal')).toHaveText('Mi mapa del pueblo');
     await comprobarReflujo(pagina);
     const original = await descargar(pagina);
-    const lectura = await pagina.evaluate(() => window.textosDelPng.join(' '));
+    const lectura = await pagina.evaluate(() => window.textosDelPng.join(' ').replace(/\s+/gu, ' '));
     assert.match(lectura, /Pueblo ficticio · Datos del 1 de diciembre de 2026/);
     assert.match(lectura, /Puentes.*Biblioteca, en 1 caso.*Parques, en 2 casos/);
     assert.match(lectura, /Plazas con música \(0 %\).*Plazas tranquilas \(100 %\).*41,7 %/);

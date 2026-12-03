@@ -7,6 +7,7 @@ import { build, preview } from 'vite';
 import rotulos from '../../app/src/rotulos.json' with {type: 'json'};
 import textosComparacion from '../../content/textos/comparacion.json' with {type: 'json'};
 import { comprobarAnchoSelector, comprobarReflujo } from './accesibilidad.mjs';
+import { comprobarLecturaPng } from './compartir.mjs';
 
 const capturas = fileURLToPath(new URL('./capturas/X-109/', import.meta.url));
 
@@ -234,6 +235,7 @@ async function probarCopia(navegador, origen, catalogo) {
     await expect(pagina.locator('#guardar-postal')).toHaveText(catalogo.guardarImagen.eu);
     await expect(pagina.locator('.puentes-postal li').first()).toContainText('Biblioteca, en 1 caso.');
     await comprobarReflujo(pagina);
+    await comprobarLecturaPng(pagina);
   } finally { await pagina.close(); }
 }
 
@@ -245,6 +247,8 @@ export async function probarCatalogoParcial(navegador) {
   for (const [clave, ficha] of Object.entries(catalogo)) {
     if (!['margenTabla', 'vertical', 'tusPalabras'].includes(clave)) ficha.eu = alargar(ficha.es);
   }
+  // Un compuesto de prueba más ancho que el PNG debe conservar todas sus letras a tamaño de lectura.
+  catalogo.origenPostal.eu = 'A' + 'bcde'.repeat(12) + ' · {fecha}';
   // La copia solo sustituye el catálogo. Vite compila el mismo HTML y las mismas vistas.
   const app = fileURLToPath(new URL('../../app', import.meta.url));
   const copia = await mkdtemp(join(dirname(app), '.prueba-idiomas-'));
