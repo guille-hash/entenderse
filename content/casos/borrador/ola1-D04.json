@@ -13,7 +13,7 @@
       "version": 1,
       "temaId": "T05",
       "ejeId": "D04",
-      "escena": "Un joven extranjero lleva diez meses trabajando en el campo sin permiso de residencia. Su jefe quiere hacerle contrato, pero el permiso por esa vía exige dos años aquí.",
+      "escena": "Un joven extranjero llegó hace diez meses y desde entonces trabaja en el campo sin permiso de residencia. Su jefe quiere hacerle contrato, pero el permiso por esa vía exige dos años aquí.",
       "pregunta": "¿Qué debería exigir la ley a quien trabaja aquí sin permiso para que pueda tener contrato?",
       "opciones": [
         {
@@ -68,7 +68,7 @@
         }
       },
       "hermanoId": "CA-020",
-      "porQueMide": "Enfrenta exigir la entrada ordinaria desde el país de origen con dar el permiso a quien ya vive y trabaja aquí, desde quien trabaja sin permiso. Sin A-D04-05: la regularización extraordinaria no responde a la pregunta sobre el plazo de la vía ordinaria (revisión de Codex del #81); falta un ancla sobre esa vía (C-204).",
+      "porQueMide": "Enfrenta exigir la entrada ordinaria desde el país de origen con dar el permiso a quien ya vive y trabaja aquí, desde quien trabaja sin permiso. Sin A-D04-05: la regularización extraordinaria no responde a la pregunta sobre el plazo de la vía ordinaria (revisión de Codex del #81); falta un ancla sobre esa vía (C-204). AF038 («llevan años») no distingue un plazo de un año de uno de dos: se conserva para el comprobador, pero su valor no se puede usar para comparar hasta que C-204 documente el requisito temporal (bloqueante de la revisión de Codex del #81 en 59de021).",
       "riesgoSesgo": "Premisa comprobada (arraigo sociolaboral, RD 1155/2024): la vía exige dos años de permanencia. Diez meses y no un año, para no caer en la regularización extraordinaria de la DA 21.ª del RD 1155/2024 (RD 316/2026) [no verificado: leer en el BOE sus requisitos exactos]. El hermano pone la mirada de quien lo intenta desde fuera. Sin «ilegal» ni lemas (TV-166, TV-177, TV-194)."
     },
     {
@@ -131,7 +131,7 @@
         }
       },
       "hermanoId": "CA-019",
-      "porQueMide": "Enfrenta exigir la entrada ordinaria desde el país de origen con dar el permiso a quien ya vive y trabaja aquí, desde quien espera por la vía ordinaria. Sin A-D04-05: la regularización extraordinaria no responde a la pregunta sobre el plazo de la vía ordinaria (revisión de Codex del #81); falta un ancla sobre esa vía (C-204).",
+      "porQueMide": "Enfrenta exigir la entrada ordinaria desde el país de origen con dar el permiso a quien ya vive y trabaja aquí, desde quien espera por la vía ordinaria. Sin A-D04-05: la regularización extraordinaria no responde a la pregunta sobre el plazo de la vía ordinaria (revisión de Codex del #81); falta un ancla sobre esa vía (C-204). AF038 («llevan años») no distingue un plazo de un año de uno de dos: se conserva para el comprobador, pero su valor no se puede usar para comparar hasta que C-204 documente el requisito temporal (bloqueante de la revisión de Codex del #81 en 59de021).",
       "riesgoSesgo": "Que quien entró sin permiso parezca un tramposo: su situación y su trabajo van como razón fuerte del otro lado. La escena no afirma una cola de visados. Misma pregunta, con el sujeto explícito, y mismas opciones que el hermano."
     },
     {
@@ -139,7 +139,7 @@
       "version": 1,
       "temaId": "T13",
       "ejeId": "D04",
-      "escena": "Una mujer llegó de otro país hace tres años con permiso de residencia. Ella y sus dos hijos esperan una vivienda pública. En la misma lista hay familias con ingresos parecidos que han vivido siempre en su ciudad.",
+      "escena": "Una mujer extranjera llegó de otro país hace tres años con permiso de residencia. Ella y sus dos hijos esperan una vivienda pública. En la misma lista hay familias españolas con ingresos parecidos que han vivido siempre en su ciudad.",
       "pregunta": "¿Qué debería contar para ordenar esa lista?",
       "opciones": [
         {
@@ -180,8 +180,7 @@
         }
       ],
       "anclas": [
-        "AF098",
-        "A-D04-01"
+        "AF098"
       ],
       "expres": false,
       "ola": 1,
@@ -195,7 +194,7 @@
         }
       },
       "hermanoId": "CA-022",
-      "porQueMide": "Enfrenta dar preferencia por nacionalidad o por años de residencia en España con ordenar solo por necesidad, desde la familia que llegó hace tres años. Las anclas (AF098, A-D04-01) solo separan la preferencia por nacionalidad (a) del resto; b a d no tienen ancla propia (falta para C-204).",
+      "porQueMide": "Enfrenta dar preferencia por nacionalidad o por años de residencia en España con ordenar solo por necesidad, desde la familia que llegó hace tres años. El ancla (AF098, españoles frente a extranjeros residentes) solo separa la preferencia por nacionalidad (a) del resto; b a d no tienen ancla propia (falta para C-204). Sin A-D04-01: la prioridad para los españoles de origen no equivale a tener la nacionalidad (revisión de Codex del #81).",
       "riesgoSesgo": "Que sus hijos inclinen hacia d (el hermano también los tiene): las opciones a y b llevan su mejor razón (responder antes ante los ciudadanos, el arraigo). Misma pregunta y opciones que el hermano. Rehecho sobre vivienda: la versión sanitaria (médico de cabecera, A-D04-08) no era la misma decisión que su hermano (revisión independiente de D04) y pasa a la ola 2."
     },
     {
@@ -203,7 +202,7 @@
       "version": 1,
       "temaId": "T13",
       "ejeId": "D04",
-      "escena": "Un hombre que ha vivido siempre en su ciudad espera con sus dos hijos una vivienda pública. En la misma lista hay familias con ingresos parecidos que llegaron de otro país hace tres años con permiso de residencia.",
+      "escena": "Un hombre español que ha vivido siempre en su ciudad espera con sus dos hijos una vivienda pública. En la misma lista hay familias extranjeras con ingresos parecidos que llegaron de otro país hace tres años con permiso de residencia.",
       "pregunta": "¿Qué debería contar para ordenar esa lista?",
       "opciones": [
         {
@@ -244,8 +243,7 @@
         }
       ],
       "anclas": [
-        "AF098",
-        "A-D04-01"
+        "AF098"
       ],
       "expres": false,
       "ola": 1,
@@ -259,7 +257,7 @@
         }
       },
       "hermanoId": "CA-021",
-      "porQueMide": "Enfrenta dar preferencia por nacionalidad o por años de residencia en España con ordenar solo por necesidad, desde quien ha vivido siempre en la ciudad. Las anclas (AF098, A-D04-01) solo separan la preferencia por nacionalidad (a) del resto; b a d no tienen ancla propia (falta para C-204).",
+      "porQueMide": "Enfrenta dar preferencia por nacionalidad o por años de residencia en España con ordenar solo por necesidad, desde quien ha vivido siempre en la ciudad. El ancla (AF098, españoles frente a extranjeros residentes) solo separa la preferencia por nacionalidad (a) del resto; b a d no tienen ancla propia (falta para C-204). Sin A-D04-01: la prioridad para los españoles de origen no equivale a tener la nacionalidad (revisión de Codex del #81).",
       "riesgoSesgo": "El más sensible del eje y cerca de lemas vetados (TV-170, TV-187): ninguna opción usa esas fórmulas. Revisar con el panel la correspondencia de b y c con las anclas. Misma pregunta y opciones que el hermano."
     },
     {
@@ -267,7 +265,7 @@
       "version": 1,
       "temaId": "T04",
       "ejeId": "D04",
-      "escena": "La dueña de un taller de reparación en un pueblo de interior no encuentra mecánicos en la zona. Ha encontrado candidatos en otro país, pero el permiso tarda mucho.",
+      "escena": "La dueña de un taller de reparación en un pueblo de interior no encuentra mecánicos en la zona. Tiene una oferta para candidatos de otro país, pero el permiso tarda mucho.",
       "pregunta": "¿Qué debería exigir la ley para que el taller contrate a mecánicos de otro país?",
       "opciones": [
         {
@@ -299,8 +297,8 @@
         },
         {
           "id": "CA-023-d",
-          "texto": "Con un visado para venir a buscar trabajo en cualquier oficio.",
-          "razon": "Quien quiere trabajar llega antes y encuentra su sitio.",
+          "texto": "Que pueda contratarlos con su oferta en cualquier oficio, sin cupos.",
+          "razon": "Quien tiene una oferta de trabajo viene ya con contrato.",
           "precio": "Aunque es más difícil prever cuánta gente vendrá cada año.",
           "valor": {
             "principal": 2
@@ -309,8 +307,7 @@
       ],
       "anclas": [
         "AF035",
-        "AF041",
-        "AF031"
+        "AF041"
       ],
       "expres": false,
       "ola": 1,
@@ -324,8 +321,8 @@
         }
       },
       "hermanoId": "CA-024",
-      "porQueMide": "Enfrenta limitar la contratación en otros países con abrir vías legales para venir a trabajar, desde quien no encuentra mecánicos.",
-      "riesgoSesgo": "El caso laboral es el más amable de la inmigración: los cupos y formar a gente de la zona van con la misma fuerza. Misma pregunta y opciones que el hermano."
+      "porQueMide": "Enfrenta limitar la contratación en otros países con abrir vías legales para venir a trabajar, desde quien no encuentra mecánicos. La oferta de trabajo es la misma en las cuatro opciones; cambia solo la regla para aceptarla. Sin AF031: el envejecimiento no documenta reglas de contratación (revisión de Codex del #81).",
+      "riesgoSesgo": "El caso laboral es el más amable de la inmigración: los cupos y buscar antes en la zona van con la misma fuerza. Misma pregunta y opciones que el hermano."
     },
     {
       "id": "CA-024",
@@ -364,8 +361,8 @@
         },
         {
           "id": "CA-024-d",
-          "texto": "Con un visado para venir a buscar trabajo en cualquier oficio.",
-          "razon": "Quien quiere trabajar llega antes y encuentra su sitio.",
+          "texto": "Que pueda contratarlos con su oferta en cualquier oficio, sin cupos.",
+          "razon": "Quien tiene una oferta de trabajo viene ya con contrato.",
           "precio": "Aunque es más difícil prever cuánta gente vendrá cada año.",
           "valor": {
             "principal": 2
@@ -374,8 +371,7 @@
       ],
       "anclas": [
         "AF035",
-        "AF041",
-        "AF031"
+        "AF041"
       ],
       "expres": true,
       "ola": 1,
@@ -389,8 +385,8 @@
         }
       },
       "hermanoId": "CA-023",
-      "porQueMide": "Enfrenta limitar la contratación en otros países con abrir vías legales para venir a trabajar, desde quien ya trabaja en el oficio.",
-      "riesgoSesgo": "Que quien viene de fuera parezca una amenaza: la escena habla de sueldos, no de personas, y la falta de mecánicos va como razón fuerte del otro lado. La escena dice que se contrata en otro país (revisión de Codex del #75). Entra en el exprés en lugar de CA-020, para que el exprés de D04 no sean los dos hermanos de la misma decisión; CA-020 y CA-024 cambian el género de su protagonista para conservar el reparto (revisión de Codex del #81). Los dos casos exprés de D04 tienen protagonista hombre a propósito: el total del exprés queda en 7 mujeres, 7 hombres y 3 sin persona."
+      "porQueMide": "Enfrenta limitar la contratación en otros países con abrir vías legales para venir a trabajar, desde quien ya trabaja en el oficio. La oferta de trabajo es la misma en las cuatro opciones; cambia solo la regla para aceptarla. Sin AF031: el envejecimiento no documenta reglas de contratación (revisión de Codex del #81).",
+      "riesgoSesgo": "Que quien viene de fuera parezca una amenaza: la escena habla de sueldos, no de personas, y la falta de mecánicos va como razón fuerte del otro lado. Se contrata en otro país (revisión de Codex del #75). En el exprés en lugar de CA-020, para no repetir la misma decisión; CA-020 y CA-024 cambian el género de su protagonista (revisión de Codex del #81). Exprés: 8 mujeres, 8 hombres y 4 sin persona (las dos vecinas, una escena de mujeres; el grupo de padres, sin género)."
     }
   ]
 }
