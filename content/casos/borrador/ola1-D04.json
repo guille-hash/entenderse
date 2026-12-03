@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "tipo": "casos",
+    "version": "0.1.0",
+    "contrato": "0.3.0",
+    "fecha": "2026-12-03",
+    "generadoPor": "C-202: opciones de D04 redactadas por Claude sobre la rejilla v2; borrador sin revisar, fuera del banco hasta completar los diez ejes",
+    "datosDeEjemplo": false
+  },
+  "casos": [
+    {
+      "id": "CA-019",
+      "version": 1,
+      "temaId": "T05",
+      "ejeId": "D04",
+      "escena": "Un joven extranjero lleva un año trabajando en el campo sin permiso de residencia. Su jefe quiere hacerle contrato, pero el permiso por esa vía exige dos años aquí.",
+      "pregunta": "¿Qué debería exigir la ley para que pueda trabajar con contrato?",
+      "opciones": [
+        { "id": "CA-019-a", "texto": "Que vuelva a su país y pida desde allí un visado de trabajo.", "razon": "Así todos entran por la misma vía y en el mismo orden.", "precio": "Aunque tendrá que dejar el trabajo y esperar quizá años.", "valor": { "principal": -2 } },
+        { "id": "CA-019-b", "texto": "Que tenga que llevar dos años aquí antes de pedir el permiso.", "razon": "Pide pruebas de que se ha asentado antes de darle el permiso.", "precio": "Aunque mientras tanto sigue trabajando sin contrato ni derechos.", "valor": { "principal": -1 } },
+        { "id": "CA-019-c", "texto": "Que pueda pedir el permiso en cuanto tenga una oferta de trabajo.", "razon": "Empieza a cotizar y a tener derechos sin esperar más.", "precio": "Aunque puede animar a otras personas a venir sin permiso.", "valor": { "principal": 1 } },
+        { "id": "CA-019-d", "texto": "Que se dé el permiso a quien ya vive y trabaja aquí.", "razon": "Saca de la sombra a gente que ya forma parte del país.", "precio": "Aunque quienes esperan un visado en su país quedan por detrás.", "valor": { "principal": 2 } }
+      ],
+      "anclas": ["AF038", "A-D04-05"],
+      "expres": true,
+      "ola": 1,
+      "procedencia": { "codificacion": "ia", "modelos": ["Claude"], "validacion": { "estado": "pendiente" } },
+      "hermanoId": "CA-020",
+      "porQueMide": "Enfrenta exigir la entrada ordinaria desde el país de origen con dar el permiso a quien ya vive y trabaja aquí, desde quien trabaja sin permiso.",
+      "riesgoSesgo": "Premisa comprobada (arraigo sociolaboral, RD 1155/2024): la vía exige dos años de permanencia. Presenta un caso favorable (trabaja, el jefe le quiere); el hermano pone la mirada de quien espera un visado. Sin «ilegal» ni lemas (TV-166, TV-177, TV-194)."
+    },
+    {
+      "id": "CA-020",
+      "version": 1,
+      "temaId": "T05",
+      "ejeId": "D04",
+      "escena": "Un hombre lleva tres años esperando en su país un visado para venir a trabajar. Un conocido suyo entró sin permiso y, tras dos años aquí, consiguió los papeles.",
+      "pregunta": "¿Qué debería exigir la ley para que alguien pueda trabajar con contrato?",
+      "opciones": [
+        { "id": "CA-020-a", "texto": "Que vuelva a su país y pida desde allí un visado de trabajo.", "razon": "Así todos entran por la misma vía y en el mismo orden.", "precio": "Aunque tendrá que dejar el trabajo y esperar quizá años.", "valor": { "principal": -2 } },
+        { "id": "CA-020-b", "texto": "Que tenga que llevar dos años aquí antes de pedir el permiso.", "razon": "Pide pruebas de que se ha asentado antes de darle el permiso.", "precio": "Aunque mientras tanto sigue trabajando sin contrato ni derechos.", "valor": { "principal": -1 } },
+        { "id": "CA-020-c", "texto": "Que pueda pedir el permiso en cuanto tenga una oferta de trabajo.", "razon": "Empieza a cotizar y a tener derechos sin esperar más.", "precio": "Aunque puede animar a otras personas a venir sin permiso.", "valor": { "principal": 1 } },
+        { "id": "CA-020-d", "texto": "Que se dé el permiso a quien ya vive y trabaja aquí.", "razon": "Saca de la sombra a gente que ya forma parte del país.", "precio": "Aunque quienes esperan un visado en su país quedan por detrás.", "valor": { "principal": 2 } }
+      ],
+      "anclas": ["AF038", "A-D04-05"],
+      "expres": true,
+      "ola": 1,
+      "procedencia": { "codificacion": "ia", "modelos": ["Claude"], "validacion": { "estado": "pendiente" } },
+      "hermanoId": "CA-019",
+      "porQueMide": "Enfrenta exigir la entrada ordinaria desde el país de origen con dar el permiso a quien ya vive y trabaja aquí, desde quien espera por la vía ordinaria.",
+      "riesgoSesgo": "Que quien entró sin permiso parezca un tramposo: su situación y su trabajo van como razón fuerte del otro lado. Mismas opciones que el hermano; las opciones hablan de quien está aquí, como el hermano. Sin «ilegal» ni lemas."
+    },
+    {
+      "id": "CA-021",
+      "version": 1,
+      "temaId": "T06",
+      "ejeId": "D04",
+      "escena": "Una mujer sin permiso de residencia tiene un dolor que no se le pasa. Para tener médico de cabecera debe pedirlo en el centro de salud y acreditar dónde vive, y teme hacerlo.",
+      "pregunta": "¿Qué debería pedir la sanidad pública para atenderla?",
+      "opciones": [
+        { "id": "CA-021-a", "texto": "Atenderla solo en urgencias, salvo que tenga permiso o pague un seguro.", "razon": "La sanidad la sostienen quienes cotizan y tienen papeles en regla.", "precio": "Aunque un dolor sin tratar puede acabar en urgencias y costar más.", "valor": { "principal": -2 } },
+        { "id": "CA-021-b", "texto": "Darle médico de cabecera tras un tiempo mínimo viviendo aquí.", "razon": "Pide un vínculo con el lugar antes de dar todo el servicio.", "precio": "Aunque durante ese tiempo su dolor seguirá sin médico.", "valor": { "principal": -1 } },
+        { "id": "CA-021-c", "texto": "Darle médico de cabecera con cualquier prueba de que vive aquí.", "razon": "Basta con mostrar que reside, con los mismos trámites que otros.", "precio": "Aunque hay quien no tiene ningún papel que lo pruebe.", "valor": { "principal": 1 } },
+        { "id": "CA-021-d", "texto": "Darle médico de cabecera sin pedirle papeles, como a cualquier vecina.", "razon": "La salud de cada persona protege también la de todos.", "precio": "Aunque es más difícil saber a quién se atiende y cuánto cuesta.", "valor": { "principal": 2 } }
+      ],
+      "anclas": ["A-D04-08"],
+      "expres": false,
+      "ola": 1,
+      "procedencia": { "codificacion": "ia", "modelos": ["Claude"], "validacion": { "estado": "pendiente" } },
+      "hermanoId": "CA-022",
+      "porQueMide": "Enfrenta condicionar la atención sanitaria ordinaria a la residencia legal o al tiempo con darla a toda persona que viva aquí, desde quien la necesita.",
+      "riesgoSesgo": "Premisa comprobada (Ley 16/2003, art. 3 ter, y RD 180/2026): tiene derecho a la atención ordinaria con requisitos, y el padrón no es obligatorio (RD 180/2026, art. 2.4.b). La opción c es cercana a la norma actual. El miedo inclina: las opciones restrictivas llevan su mejor razón (quién lo sostiene, un vínculo previo)."
+    },
+    {
+      "id": "CA-022",
+      "version": 1,
+      "temaId": "T13",
+      "ejeId": "D04",
+      "escena": "Dos familias con ingresos parecidos esperan una vivienda pública en la misma ciudad. Una llegó de otro país hace tres años con permiso de residencia; la otra ha vivido siempre allí.",
+      "pregunta": "¿Qué debería contar para ordenar esa lista?",
+      "opciones": [
+        { "id": "CA-022-a", "texto": "Tener la nacionalidad española, por delante de quien no la tiene.", "razon": "Quien es del país tiene con él un vínculo más largo.", "precio": "Aunque trata distinto a quien vive y paga impuestos igual.", "valor": { "principal": -2 } },
+        { "id": "CA-022-b", "texto": "Los años viviendo en la ciudad, además de la necesidad.", "razon": "Tiene en cuenta el arraigo, sea cual sea el origen de cada familia.", "precio": "Aunque quien llegó hace poco esperará más con la misma necesidad.", "valor": { "principal": -1 } },
+        { "id": "CA-022-c", "texto": "Sobre todo la necesidad, y un poco los años en la ciudad.", "razon": "Atiende antes a quien más lo necesita sin olvidar el arraigo.", "precio": "Aunque quien lleva media vida esperando apenas gana ventaja.", "valor": { "principal": 1 } },
+        { "id": "CA-022-d", "texto": "Solo la necesidad, sin mirar el origen ni los años en la ciudad.", "razon": "Una vivienda pública es para quien más la necesita ahora.", "precio": "Aunque quien ha vivido siempre allí no tiene ninguna ventaja.", "valor": { "principal": 2 } }
+      ],
+      "anclas": ["AF098", "A-D04-01"],
+      "expres": false,
+      "ola": 1,
+      "procedencia": { "codificacion": "ia", "modelos": ["Claude"], "validacion": { "estado": "pendiente" } },
+      "hermanoId": "CA-021",
+      "porQueMide": "Enfrenta dar preferencia por nacionalidad o por años de residencia con ordenar solo por necesidad, desde la familia que ha vivido siempre allí. Las anclas son binarias: a declara la nacionalidad, b y c los años de residencia en distinta medida y d solo la necesidad.",
+      "riesgoSesgo": "El más sensible del eje y cerca de lemas vetados (TV-170, TV-187): ninguna opción usa esas fórmulas. Revisar con el panel la correspondencia de b y c con las anclas."
+    },
+    {
+      "id": "CA-023",
+      "version": 1,
+      "temaId": "T04",
+      "ejeId": "D04",
+      "escena": "La dueña de un taller de reparación en un pueblo de interior no encuentra mecánicos en la zona. Ha encontrado candidatos en otro país, pero el permiso tarda mucho.",
+      "pregunta": "¿Cómo debería poder contratar el taller a esos mecánicos?",
+      "opciones": [
+        { "id": "CA-023-a", "texto": "No contratarlos fuera: formar a gente de la zona para el oficio.", "razon": "Da trabajo a quien ya vive aquí y empuja los sueldos hacia arriba.", "precio": "Aunque formar lleva años y el taller puede cerrar antes.", "valor": { "principal": -2 } },
+        { "id": "CA-023-b", "texto": "Solo dentro de un cupo anual, tras buscar antes en la zona.", "razon": "Cubre lo que falta sin abrir la puerta a cualquier puesto.", "precio": "Aunque el trámite es largo y el cupo puede no llegar.", "valor": { "principal": -1 } },
+        { "id": "CA-023-c", "texto": "Con un permiso rápido para los oficios en los que falta gente.", "razon": "El taller cubre el puesto antes de perder a sus clientes.", "precio": "Aunque los sueldos del oficio pueden subir más despacio.", "valor": { "principal": 1 } },
+        { "id": "CA-023-d", "texto": "Con un visado para venir a buscar trabajo en cualquier oficio.", "razon": "Quien quiere trabajar llega antes y encuentra su sitio.", "precio": "Aunque es más difícil prever cuánta gente vendrá cada año.", "valor": { "principal": 2 } }
+      ],
+      "anclas": ["AF031", "AF035"],
+      "expres": false,
+      "ola": 1,
+      "procedencia": { "codificacion": "ia", "modelos": ["Claude"], "validacion": { "estado": "pendiente" } },
+      "hermanoId": "CA-024",
+      "porQueMide": "Enfrenta limitar la contratación en otros países con abrir vías legales para venir a trabajar, desde quien no encuentra mecánicos.",
+      "riesgoSesgo": "El caso laboral es el más amable de la inmigración: los cupos y formar a gente de la zona van con la misma fuerza. Misma pregunta y opciones que el hermano."
+    },
+    {
+      "id": "CA-024",
+      "version": 1,
+      "temaId": "T04",
+      "ejeId": "D04",
+      "escena": "Una mecánica lleva años en ese taller del pueblo. Teme que, si es fácil contratar mecánicos de otro país, los sueldos del oficio no suban nunca.",
+      "pregunta": "¿Cómo debería poder contratar el taller a esos mecánicos?",
+      "opciones": [
+        { "id": "CA-024-a", "texto": "No contratarlos fuera: formar a gente de la zona para el oficio.", "razon": "Da trabajo a quien ya vive aquí y empuja los sueldos hacia arriba.", "precio": "Aunque formar lleva años y el taller puede cerrar antes.", "valor": { "principal": -2 } },
+        { "id": "CA-024-b", "texto": "Solo dentro de un cupo anual, tras buscar antes en la zona.", "razon": "Cubre lo que falta sin abrir la puerta a cualquier puesto.", "precio": "Aunque el trámite es largo y el cupo puede no llegar.", "valor": { "principal": -1 } },
+        { "id": "CA-024-c", "texto": "Con un permiso rápido para los oficios en los que falta gente.", "razon": "El taller cubre el puesto antes de perder a sus clientes.", "precio": "Aunque los sueldos del oficio pueden subir más despacio.", "valor": { "principal": 1 } },
+        { "id": "CA-024-d", "texto": "Con un visado para venir a buscar trabajo en cualquier oficio.", "razon": "Quien quiere trabajar llega antes y encuentra su sitio.", "precio": "Aunque es más difícil prever cuánta gente vendrá cada año.", "valor": { "principal": 2 } }
+      ],
+      "anclas": ["AF031", "AF035"],
+      "expres": false,
+      "ola": 1,
+      "procedencia": { "codificacion": "ia", "modelos": ["Claude"], "validacion": { "estado": "pendiente" } },
+      "hermanoId": "CA-023",
+      "porQueMide": "Enfrenta limitar la contratación en otros países con abrir vías legales para venir a trabajar, desde quien ya trabaja en el oficio.",
+      "riesgoSesgo": "Que quien viene de fuera parezca una amenaza: la escena habla de sueldos, no de personas, y la falta de mecánicos va como razón fuerte del otro lado. La escena dice que se contrata en otro país (revisión de Codex del #75)."
+    }
+  ]
+}

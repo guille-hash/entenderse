@@ -20,8 +20,8 @@
 - **C-208 parte 6:** los diez rótulos `cobertura.*` de Codex pasan al catálogo (dos reescritos: «Tus respuestas por eje» y «Faltan opciones elegidas…», para no confundir una duda con no responder); `informe.intro-ejemplo` dice que el informe no te dice qué pensar ni a quién votar; los moldes de C-206 dejan de prometer comparar si se responde más.
 - **Cobertura con la rejilla v2** (simulación de Codex): 2 de 13 candidaturas llegan al mínimo en los tres ejes con el motor y 0 con un enunciado distinto por caso. Lo atienden las posiciones por caso (C-204) y CC-002.
 - **C-202:** D02-2 deja la espera de una ayuda, que repetía D07-5: ahora la ayuda se queda corta, con la misma pregunta y las mismas anclas.
-- **C-202, opciones:** borradores por eje en `content/casos/borrador/`, fuera del banco hasta tener los diez ejes. D01 y D02 (CA-001 a CA-012) redactados y corregidos con su revisión independiente (en D02 falta un ancla general de sucesiones: AF018 y A-D02-09 piden un mínimo común entre comunidades; va a C-204); D03 redactado, con su revisión en marcha. Una prueba les pasa el comprobador sin los totales de la ola.
-- **Siguiente:** aplicar la revisión de D03 y seguir con D04 a D10; las etiquetas de D05 (C-201).
+- **C-202, opciones:** borradores por eje en `content/casos/borrador/`, fuera del banco hasta tener los diez ejes. D01 a D03 (CA-001 a CA-018) redactados y corregidos con su revisión independiente (`coord/revisiones/2026-12-03-opciones-D0{1,2,3}-revisor.md`). Para C-204 quedan dos anclas que faltan: una general de sucesiones (D02) y una +1 sobre derivaciones a clínicas (D03). D04 redactado, con su revisión pendiente. Una prueba les pasa el comprobador sin los totales de la ola.
+- **Siguiente:** revisar y corregir D04 y seguir con D05 a D10; las etiquetas de D05 (C-201).
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
