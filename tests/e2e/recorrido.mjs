@@ -11,7 +11,7 @@ const carpeta = new URL('./capturas/X-206/', import.meta.url);
 // Con red activa, autorizar únicamente los archivos de la compilación durante la carga.
 // Chrome puede pedir de nuevo el icono al cambiar de fragmento con la caché desactivada.
 // Si se dividen los módulos en el futuro, comprobar sus URL exactas antes de admitir la carga diferida.
-async function vigilar(contexto, origen, errores) {
+export async function vigilar(contexto, origen, errores) {
   const archivos = await readdir(new URL('../../app/dist/assets/', import.meta.url));
   const permitidos = new Set([origen + '/', ...archivos.map(nombre => origen + '/assets/' + nombre)]);
   const icono = origen + '/marca.svg';

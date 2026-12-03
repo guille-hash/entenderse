@@ -90,9 +90,13 @@ export function paginaNoEncontrada(idioma: Idioma) {
 export function actualizarLecturas(raiz: HTMLElement, html: string) {
   const plantilla = document.createElement('template');
   plantilla.innerHTML = html;
+  // Antes de comparar la lectura completa, recuperar también sus desplegables anidados.
+  for (const abierto of raiz.querySelectorAll<HTMLDetailsElement>('details[open][data-lectura]')) {
+    const detalle = plantilla.content.querySelector<HTMLDetailsElement>(`details[data-lectura="${abierto.dataset.lectura}"]`);
+    if (detalle) detalle.open = true;
+  }
   for (const nueva of plantilla.content.querySelectorAll<HTMLElement>('[data-lectura]')) {
     const anterior = raiz.querySelector<HTMLElement>(`[data-lectura="${nueva.dataset.lectura}"]`);
-    if (anterior instanceof HTMLDetailsElement && nueva instanceof HTMLDetailsElement) nueva.open = anterior.open;
     if (!anterior || anterior.isEqualNode(nueva)) continue;
     if (anterior instanceof HTMLAnchorElement && nueva instanceof HTMLAnchorElement) {
       for (const atributo of ['href', 'aria-labelledby', 'aria-describedby']) {

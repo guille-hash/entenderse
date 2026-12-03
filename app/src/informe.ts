@@ -1,25 +1,10 @@
+import { respaldoEje } from './casos-eje';
 import { comparacionImpresa } from './comparacion';
-import { redactarInforme, TEXTOS_INFORME, type Apartado, type Registro } from './contrato';
+import { redactarInforme, TEXTOS_INFORME, type Registro } from './contrato';
 import { casos, datosDelPueblo, ejes, hayRespuestasAntiguas, pendientesPueblo, perfil, pueblo } from './datos';
 import { editorial, escapar, fecha, rotulosHtml, textoEditorial, type Idioma } from './idiomas';
 import { lecturasDelMapa, tarjetaEje } from './mapa';
-
-function apartado(seccion: Apartado, preguntas = false, sinCitas = ''): string {
-  // El motor devuelve texto plano. También puede citar literalmente una respuesta libre.
-  const lineas = seccion.lineas.map(({ id, texto }) => {
-    const contenido = escapar(texto);
-    if (preguntas) return `<li>${contenido}</li>`;
-    if (id.startsWith('define-')) return `<p class="afirmacion">${contenido}</p>`;
-    if (id.startsWith('palabras-')) return `<p class="cita-personal" dir="auto">${contenido}</p>`;
-    return `<p>${contenido}</p>`;
-  }).join('');
-  const explicacion = escapar(seccion.explicacion);
-  return `<section class="pasaje">
-    <div><h2>${escapar(seccion.titulo)}</h2><p>${sinCitas
-      ? `<span class="con-citas">${explicacion}</span><span class="sin-citas">${sinCitas}</span>` : explicacion}</p></div>
-    ${preguntas ? `<ol>${lineas}</ol>` : `<div>${lineas}</div>`}
-    </section>`;
-}
+import { apartado, hayCitas, linea } from './pasajes';
 
 export function informe(registro: Registro, ejemplo: boolean, idioma: Idioma) {
   const t = rotulosHtml(idioma);
@@ -43,17 +28,22 @@ export function informe(registro: Registro, ejemplo: boolean, idioma: Idioma) {
   const textos = Object.fromEntries(TEXTOS_INFORME.map(id => [id, textoEditorial(id, lang).texto]));
   const lectura = redactarInforme({ resultado, registro, ejes, casos, textos,
     versionDatos: casos.meta.version, fechaDatos: fecha(casos.meta.fecha, lang) });
-  const tiras = lecturasDelMapa(resultado, registro, idioma).map(e => tarjetaEje(e, idioma)).join('');
+  const mapa = lecturasDelMapa(resultado, registro, idioma);
+  const tiras = mapa.map(e => tarjetaEje(e, idioma)).join('');
+  const respaldo = (id: string) => {
+    const eje = mapa.find(e => e.id === id);
+    return eje ? respaldoEje(eje, registro, ejemplo, idioma) : '';
+  };
   const intro = ejemplo ? ed('informe.intro-ejemplo') : escapar(lectura.intro);
-  const citas = !ejemplo && lectura.define.lineas.some(l => l.id.startsWith('palabras-'));
+  const citas = !ejemplo && hayCitas(lectura);
   const permiso = citas ? `<label class="permiso-citas">
     <input type="checkbox" id="imprimir-palabras" autocomplete="off" aria-describedby="aviso-impresion">
     ${ed('informe.incluir-citas')}</label>` : '';
   return pantalla(`<article lang="${lang}" data-autoria="plantilla" aria-labelledby="titulo">
     <p class="entradilla">${intro}</p>
     <section class="frase"><h2>${escapar(lectura.frase.titulo)}</h2><p>${escapar(lectura.frase.texto)}</p></section>
-    ${apartado(lectura.define, false, citas ? ed('informe.sin-citas') : '')}
-    ${apartado(lectura.abiertos)}${apartado(lectura.preguntas, true)}
+    ${apartado(lectura.define, { respaldo, sinCitas: citas ? ed('informe.sin-citas') : '' })}
+    ${apartado(lectura.abiertos)}${apartado(lectura.preguntas, { preguntas: true })}
     <div class="acciones">
       <a class="boton" id="comparar-informe" href="#${ejemplo ? 'comparacion-ejemplo' : 'comparacion'}">${t(ejemplo ? 'verComparacionEjemplo' : 'verComparacion')}</a>
       ${volver}</div>
@@ -61,7 +51,7 @@ export function informe(registro: Registro, ejemplo: boolean, idioma: Idioma) {
       <h2>${t(ejemplo ? 'perfilEjemplo' : 'perfil')}</h2><ul class="ejes">${tiras}</ul></section>
     <section class="metodo-informe pasaje"><div><h2>${escapar(lectura.comoLeer.titulo)}</h2>
       <p>${escapar(lectura.autoria)}</p></div>
-      <div>${lectura.comoLeer.lineas.map(l => `<p>${escapar(l.texto)}</p>`).join('')}</div></section>
+      <div>${lectura.comoLeer.lineas.map(l => linea(l)).join('')}</div></section>
     </article>
     <div class="solo-papel anexo">${firma}${comparacionImpresa(resultado, registro, ejemplo, idioma)}
       <p>${ed('informe.fuentes-ejemplo')}</p></div>
