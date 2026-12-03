@@ -139,13 +139,13 @@
       "version": 1,
       "temaId": "T03",
       "ejeId": "D08",
-      "escena": "Para cumplir las reglas fiscales europeas, España tendría que recortar gasto este año. Una de las obras que se aplazarían es la reforma de un hospital antiguo.",
+      "escena": "Imagina que, para cumplir las reglas fiscales europeas, España decide gastar menos de lo previsto. Una de las obras que se aplazan es la reforma de un hospital.",
       "pregunta": "¿Cuánto deberían pesar las reglas europeas en el gasto de España?",
       "opciones": [
         {
           "id": "CA-045-a",
           "texto": "Ninguno: el límite de gasto lo fija España cada año.",
-          "razon": "Las cuentas las vota España y deben atender lo que necesita aquí, como ese hospital.",
+          "razon": "España vota sus cuentas y puede dar prioridad a obras como ese hospital.",
           "precio": "Aunque una deuda alta encarece los préstamos y pesa sobre los demás socios del euro.",
           "valor": {
             "principal": -2
@@ -153,7 +153,7 @@
         },
         {
           "id": "CA-045-b",
-          "texto": "Cumplirlas, pero dejar de hacerlo si obligan a recortar servicios básicos.",
+          "texto": "Cumplirlas salvo si exigen recortar los servicios básicos.",
           "razon": "Se respeta lo común sin tocar lo que más se nota.",
           "precio": "Aunque los socios se fiarán menos si cada país pone sus excepciones.",
           "valor": {
@@ -162,7 +162,7 @@
         },
         {
           "id": "CA-045-c",
-          "texto": "Cumplirlas siempre, ajustando despacio sin tocar sanidad, educación ni pensiones.",
+          "texto": "Cumplirlas por etapas, sin recortar sanidad, educación ni pensiones.",
           "razon": "Se cumple lo acordado sin un recorte brusco en lo esencial.",
           "precio": "Aunque obras como la del hospital tardarán más en llegar.",
           "valor": {
@@ -173,7 +173,7 @@
           "id": "CA-045-d",
           "texto": "Cumplirlas a tiempo, aunque haya que aplazar la obra.",
           "razon": "Las reglas comunes dan confianza y evitan dejar deuda a quien venga después.",
-          "precio": "Aunque el hospital antiguo seguirá así unos años más.",
+          "precio": "Aunque el hospital seguirá así unos años más.",
           "valor": {
             "principal": 2
           }
@@ -194,8 +194,8 @@
         }
       },
       "hermanoId": "CA-046",
-      "porQueMide": "Enfrenta cumplir las reglas fiscales europeas aunque obliguen a recortar (AF024 muy a favor, +2) con que el límite lo fije España según sus necesidades (muy en contra, −2). Las intermedias siguen las opciones razonadas de AF024: cumplirlas sin recortar servicios básicos (−1) y cumplirlas poco a poco protegiéndolos (+1). Sin A-D08-07 (unanimidad para impuestos europeos), que no responde a la pregunta. Pregunta distinta de la rejilla («quién debería fijar el límite»), porque las opciones no son quiénes sino cuánto se cumple.",
-      "riesgoSesgo": "El hospital empuja hacia −2: el riesgo de una deuda alta para los socios del euro va como precio de la a y la confianza como razón de la d; la Unión no aparece como culpable del recorte. Premisa: que las reglas obliguen a recortar este año es hipótesis de la escena («tendría»); comprobar con fuente si funcionan con una senda de gasto a varios años [no verificado]."
+      "porQueMide": "Enfrenta cumplir las reglas fiscales europeas aunque obliguen a recortar (AF024 muy a favor, +2) con que el límite lo fije España según sus necesidades (muy en contra, −2); intermedias según AF024: sin recortar servicios básicos (−1) y por etapas protegiéndolos (+1). Sin A-D08-07, que no responde. Para C-204 y C-209: aceptar las reglas no acredita aceptar un recorte concreto, ni pedir su reforma acredita incumplirlas; cada posición se comprueba en los dos sentidos (Codex, `73b6766`).",
+      "riesgoSesgo": "El hospital empuja hacia −2: el riesgo de una deuda alta para los socios del euro va como precio de la a y la confianza como razón de la d; la Unión no aparece como culpable. El supuesto es explícito («Imagina»): las reglas fijan una senda de gasto a varios años y de ello no se deduce un recorte este año ni una obra concreta (Reglamento (UE) 2024/1263; premisas de la ola 1, §12)."
     },
     {
       "id": "CA-046",
@@ -218,7 +218,7 @@
           "id": "CA-046-b",
           "texto": "Con los fondos europeos que ya existen, sin deuda común nueva.",
           "razon": "Se aprovecha lo común sin responder de la deuda de otros.",
-          "precio": "Aunque esos fondos son limitados y compiten con muchas otras obras.",
+          "precio": "Aunque esos fondos tienen que alcanzar para otras obras.",
           "valor": {
             "principal": -1
           }
@@ -383,7 +383,7 @@
         }
       },
       "hermanoId": "CA-047",
-      "porQueMide": "Enfrenta una defensa común con compras conjuntas (AF084 muy a favor, +2) con que cada país decida y compre por su cuenta (muy en contra, −2). Las intermedias siguen las opciones razonadas de AF084: cooperar solo en proyectos concretos (−1); compras conjuntas sin ceder el envío de tropas (+1). Sin A-D08-09, que va al hermano. **No entra en el banco con AF084 proyectando sus dos lados** hasta que C-209 aplique la regla de enunciados compuestos (§3.1): las posturas en contra que solo rechazan el gasto militar quedan sin valor en este caso (revisión de D08, n.º 1, bloquea).",
+      "porQueMide": "Enfrenta una defensa común con compras conjuntas (AF084 muy a favor, +2) con comprar por su cuenta (muy en contra, −2); intermedias según AF084 (−1 y +1). **No entra en el banco con AF084 proyectando** hasta que C-209 aplique la regla de enunciados compuestos (§3.1) en los dos sentidos: rechazar el gasto militar no es preferir comprar solo, ni pedir autonomía europea documenta la c (revisiones de D08, n.º 1, y de Codex, `73b6766`). D08 es personal: hoy sin porcentajes.",
       "riesgoSesgo": "La compra conjunta empuja hacia +2: el empleo en la industria del país va como razón fuerte de la a para que no parezca solo ahorro. Para revisión de método: parte del desacuerdo con AF084 viene del rechazo al gasto militar, que este eje no mide; la a no atribuye preferencia industrial más allá de decidir por su cuenta."
     }
   ]

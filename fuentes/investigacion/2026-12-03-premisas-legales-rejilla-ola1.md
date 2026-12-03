@@ -324,6 +324,17 @@ Si la escena necesita que a España le impongan algo contra su voto, este mecani
 
 **Veredicto: cierta.** «Cumple los requisitos que pide la ley» describe una prestación vigente. En D05-2, la duda del médico sobre si lo pide por miedo a ser una carga cae dentro de la ley: es el control de la presión externa, no un supuesto nuevo. No hace falta afirmar la ley en la escena.
 
+## 12. D07-1, D07-3/4, D07-6 y D08-3 · Cartera de la sanidad, horario común, gestión del ingreso mínimo vital y reglas fiscales
+
+**Fuentes:** consultadas por Codex el 3-dic-2026 en su revisión del #81 en `73b6766` (`coord/revisiones/2026-12-03-pr81-territorio-europa-codex.md`, rama `codex`). Claude no ha releído los textos: se citan como los da esa revisión.
+
+- **Sanidad (D07-1):** la Ley 16/2003, arts. 8.3 y 8 quinquies (https://www.boe.es/buscar/act.php?id=BOE-A-2003-10715), distingue la cartera común, acordada en el Consejo Interterritorial, de los servicios que cada comunidad puede añadir. La prueba de la escena es adicional.
+- **Educación (D07-3/4):** la Ley Orgánica 2/2006, art. 6.3 a 6.5 (https://www.boe.es/buscar/act.php?id=BOE-A-2006-7899#a6), da a las enseñanzas mínimas el 50 % del horario con lengua cooficial y el 60 % sin ella. No fija qué parte de cada materia es idéntica.
+- **Ingreso mínimo vital (D07-5/6):** la Ley 19/2021, arts. 15, 18, 25 y 36.1.c y disposiciones adicionales 4.ª y 5.ª (https://www.boe.es/buscar/act.php?id=BOE-A-2021-21007), atribuye la gestión al INSS, prevé la gestión autonómica y obliga a comunicar el cambio de domicilio en 30 días; acuerdos con Navarra y Cataluña prevén remitir expedientes por movilidad. No consta que mudarse obligue a volver a pedirla; los trámites de cada traslado, sin comprobar [no verificado].
+- **Reglas fiscales (D08-3):** el Reglamento (UE) 2024/1263, art. 2.5 (https://www.boe.es/buscar/doc.php?id=DOUE-L-2024-80630), define una senda plurianual de gasto neto; el Consejo aprobó la de España el 21-ene-2025. De ello no se deduce que haya que recortar este año ni aplazar una obra.
+
+**Veredicto: matizable.** Las escenas pasan a decir «prueba adicional», explican el reparto del horario, cuentan la preocupación del personaje en vez de dar por hecho un segundo trámite y plantean el recorte como supuesto («Imagina»).
+
 ## Resumen de veredictos
 
 | Premisa | Veredicto | Clave |
@@ -339,3 +350,4 @@ Si la escena necesita que a España le impongan algo contra su voto, este mecani
 | D02-1 | Cierta (parte estatal) | Escala y mínimos en euros fijos, sin actualización con el IPC (arts. 57-63 Ley 35/2006; escala de la Ley 11/2020) |
 | D10-5 | Cierta | Lo propone el Gobierno (art. 29.1) y puede dar instrucciones sobre asuntos específicos (art. 25 Ley 50/1981) |
 | D05-1, D05-2 | Cierta | Prestación vigente con dos solicitudes, médico consultor y verificación previa de la Comisión; sin presión externa (arts. 4, 5, 8 y 10 LO 3/2021) |
+| D07-1, D07-3/4, D07-6, D08-3 | Matizable | Prueba adicional a la cartera común; mínimos del 50 % o 60 % del horario; protocolos de remisión del expediente; senda de gasto a varios años (fuentes de Codex, §12) |
