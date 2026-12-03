@@ -1,20 +1,20 @@
 # Rejilla de la ola 1 del banco de casos (C-202) · borrador del 3-dic-2026, v2
 
-Plan de 50 casos (cinco por eje, D01–D10) para revisión antes de redactar las opciones. Lo prepararon dos subagentes de Claude, uno por mitad. **Revisión independiente (3-dic): «lista con correcciones»** (`coord/revisiones/2026-12-03-rejilla-ola1-revisor.md`): bloquea la falta de hermano de los casos 5; hay que comprobar con fuente y fecha ocho premisas legales, rehacer seis casos de polo dudoso o fuera de eje, quitar dos duplicados (D04-2/D08-3 y D01-5/D07-5) y equilibrar cuatro pares. **v2 (3-dic, segunda sesión):** seis casos por eje (P-046), con hermano recíproco para todos. Ya corregidos D06 (rehecho sobre las anclas con postura declarada, por la comprobación de cobertura de Codex y P-047), D07 (prestaciones entre comunidades y gestión de una ayuda estatal; D07-6 nuevo), D08 (el par de asilo pasa a reglas fiscales y deuda común; D08-6 nuevo), D09 (D09-5 al queroseno; D09-6 nuevo) y D10 (D10-5 pasa a su contrapunto; la escena anterior queda como D10-6). También D01 (pregunta igual en el par 1↔2; D01-5 por concurso, con D01-6), D02 (el par 1↔2 equilibrado y cruzado; D02-6), D03 (preguntas de política; D03-5 a las plazas concertadas, con D03-6) y D05 (D05-2 sobre la propia ayuda para morir; D05-5 como reparto entre progenitores, con D05-6). D04 corregido (D04-2 con rostro y pregunta sobre la entrada; D04-4 mide la nacionalidad de forma explícita y sale del exprés; D04-6 nuevo). Las ocho premisas legales de la revisión están comprobadas con fuente en `fuentes/investigacion/2026-12-03-premisas-legales-rejilla-ola1.md` (3-dic): D01-4, D04-1 y D04-3 se reescriben sobre la norma vigente; D06-5 queda matizado; D07-2 y el par de asilo de D08 ya habían salido; D06-2 (abogado: la ley no permite declarar sin él) y la escena de las cámaras (prohibidas salvo excepciones que exigen una ley que no consta aprobada) pasan a la ola 2 y, si vuelven, con esa norma. Llevan aún una premisa por comprobar antes de redactar D02-1, D06-4 y D10-5. Los diez ejes quedan 3/3: 60 casos y 20 exprés. Segunda revisión independiente (3-dic, `coord/revisiones/2026-12-03-rejilla-ola1-v2-revisor.md`): «lista con correcciones». Ya corregidos el que bloqueaba (D06-3 y D06-4 sin años, porque la pena existe desde 2015), D04-2 (hermano cruzado de D04-1 sobre la misma vía), D04-4 (sin «más puntos» y con pregunta abierta), D05-2 (dentro de los requisitos de la ley), D06-6 (el dueño también es una persona) y D08-3 (en hipótesis). Revisión de Codex del #75 en `3579065` (3-dic), corregido: anclas que no respondían a la pregunta fuera de D04-2 (A-D04-10), D07-2 (A-D07-02, entra A-D07-09) y D07-3 (A-D07-14); D04-3 sin el padrón como requisito; D06-3 en el futuro y con la pregunta de D06-4; D08-3 sin «puede» en la pregunta (TV-232); nota de D04-4. Corregidos después (3-dic, tercera sesión): D10-3 con la razón fuerte de la mayoría en la escena, D10-4 y D10-5 más generales, D10-6 rehecho como hermano de D10-5 con la misma pregunta y un ancla apta, D02-3 sin afirmar cuánto paga hoy, y las premisas de D10-5 y D02-1 comprobadas con fuente (`fuentes/investigacion/2026-12-03-premisas-legales-rejilla-ola1.md`, §9 y §10). Pendientes de esa revisión: las escenas repetidas («esperar una ayuda», residencias, vivienda heredada); el reparto de género de los papeles; el choque de las etiquetas de D05 con D05-3, D05-5 y D05-6, que va al método (C-201); y regenerar los recuentos y las dudas de la v1 que siguen abajo.
+Plan de 50 casos (cinco por eje, D01–D10) para revisión antes de redactar las opciones. Lo prepararon dos subagentes de Claude, uno por mitad. **Revisión independiente (3-dic): «lista con correcciones»** (`coord/revisiones/2026-12-03-rejilla-ola1-revisor.md`): bloquea la falta de hermano de los casos 5; hay que comprobar con fuente y fecha ocho premisas legales, rehacer seis casos de polo dudoso o fuera de eje, quitar dos duplicados (D04-2/D08-3 y D01-5/D07-5) y equilibrar cuatro pares. **v2 (3-dic, segunda sesión):** seis casos por eje (P-046), con hermano recíproco para todos. Ya corregidos D06 (rehecho sobre las anclas con postura declarada, por la comprobación de cobertura de Codex y P-047), D07 (prestaciones entre comunidades y gestión de una ayuda estatal; D07-6 nuevo), D08 (el par de asilo pasa a reglas fiscales y deuda común; D08-6 nuevo), D09 (D09-5 al queroseno; D09-6 nuevo) y D10 (D10-5 pasa a su contrapunto; la escena anterior queda como D10-6). También D01 (pregunta igual en el par 1↔2; D01-5 por concurso, con D01-6), D02 (el par 1↔2 equilibrado y cruzado; D02-6), D03 (preguntas de política; D03-5 a las plazas concertadas, con D03-6) y D05 (D05-2 sobre la propia ayuda para morir; D05-5 como reparto entre progenitores, con D05-6). D04 corregido (D04-2 con rostro y pregunta sobre la entrada; D04-4 mide la nacionalidad de forma explícita y sale del exprés; D04-6 nuevo). Las ocho premisas legales de la revisión están comprobadas con fuente en `fuentes/investigacion/2026-12-03-premisas-legales-rejilla-ola1.md` (3-dic): D01-4, D04-1 y D04-3 se reescriben sobre la norma vigente; D06-5 queda matizado; D07-2 y el par de asilo de D08 ya habían salido; D06-2 (abogado: la ley no permite declarar sin él) y la escena de las cámaras (prohibidas salvo excepciones que exigen una ley que no consta aprobada) pasan a la ola 2 y, si vuelven, con esa norma. Llevan aún una premisa por comprobar antes de redactar D02-1, D06-4 y D10-5. Los diez ejes quedan 3/3: 60 casos y 20 exprés. Segunda revisión independiente (3-dic, `coord/revisiones/2026-12-03-rejilla-ola1-v2-revisor.md`): «lista con correcciones». Ya corregidos el que bloqueaba (D06-3 y D06-4 sin años, porque la pena existe desde 2015), D04-2 (hermano cruzado de D04-1 sobre la misma vía), D04-4 (sin «más puntos» y con pregunta abierta), D05-2 (dentro de los requisitos de la ley), D06-6 (el dueño también es una persona) y D08-3 (en hipótesis). Revisión de Codex del #75 en `3579065` (3-dic), corregido: anclas que no respondían a la pregunta fuera de D04-2 (A-D04-10), D07-2 (A-D07-02, entra A-D07-09) y D07-3 (A-D07-14); D04-3 sin el padrón como requisito; D06-3 en el futuro y con la pregunta de D06-4; D08-3 sin «puede» en la pregunta (TV-232); nota de D04-4. Corregidos después (3-dic, tercera sesión): D10-3 con la razón fuerte de la mayoría en la escena, D10-4 y D10-5 más generales, D10-6 rehecho como hermano de D10-5 con la misma pregunta y un ancla apta, D02-3 sin afirmar cuánto paga hoy, y las premisas de D10-5 y D02-1 comprobadas con fuente (`fuentes/investigacion/2026-12-03-premisas-legales-rejilla-ola1.md`, §9 y §10). Pendientes de esa revisión: las escenas repetidas («esperar una ayuda», residencias, vivienda heredada); el reparto de género de los papeles; el choque de las etiquetas de D05 con D05-3, D05-5 y D05-6, que va al método (C-201); y las cargas cruzadas de las dudas de la mitad 2. Los recuentos y las dudas de la v1 ya están regenerados o marcados (revisión n.º 28).
 
 Pendiente de decidir antes de redactar (P-046 en `coord/PREGUNTAS.md`):
-- **El caso 5 de cada eje queda sin hermano** para respetar el reparto 3/2 de polos. El comprobador (`factory/banco.ts`) exige hermano recíproco del mismo eje a todos. Opción por defecto: seis casos por eje en los ejes donde haga falta (hasta 60, el máximo de la ola) o un hermano cruzado de otro caso del eje que favorezca el polo contrario, sin romper el equilibrio global.
+- **[Resuelto en la v2: seis casos por eje]** **El caso 5 de cada eje queda sin hermano** para respetar el reparto 3/2 de polos. El comprobador (`factory/banco.ts`) exige hermano recíproco del mismo eje a todos. Opción por defecto: seis casos por eje en los ejes donde haga falta (hasta 60, el máximo de la ola) o un hermano cruzado de otro caso del eje que favorezca el polo contrario, sin romper el equilibrio global.
 - Dudas de cada mitad al final de su apartado (anclas escasas en D02 y D10, D07 sin su núcleo de financiación y lenguas, D09-5 lejos de la definición del eje).
 
 ## Mitad 1 · Rejilla de la ola 1 · ejes D01 a D05 (propuesta para revisión)
 
-Borrador del 3-dic-2026. Plan de 25 casos, cinco por eje. No hay opciones redactadas: solo escena, pregunta, anclas y diseño del reparto.
+Borrador del 3-dic-2026. Plan de 30 casos, seis por eje (v2). No hay opciones redactadas: solo escena, pregunta, anclas y diseño del reparto.
 
 **Convenciones:**
 - Polo según `data/ejes.json`. En las anclas, `direccion: 1` apunta a `mas2` y `direccion: -1` a `menos2`.
 - «Polo favorecido» es la postura que la escena despierta de forma intuitiva en una primera lectura, no la respuesta correcta. Las opciones de cada caso cubrirán de −2 a +2.
 - Lugares y personas genéricos. Las edades y plazos son detalles de la escena, no datos.
-- Pares de hermanos: 1↔2 y 3↔4 en cada eje; el 5 queda sin pareja. Dentro de cada par, los dos casos favorecen polos opuestos, para que la perspectiva cruzada compense.
+- Pares de hermanos: 1↔2, 3↔4 y 5↔6 en cada eje (v2; en la v1 el 5 quedaba sin pareja). Dentro de cada par, los dos casos favorecen polos opuestos, para que la perspectiva cruzada compense.
 - Exprés: dos por eje, uno de cada par y de polos opuestos.
 
 ### D01 · Economía y mercado
@@ -30,7 +30,7 @@ Borrador del 3-dic-2026. Plan de 25 casos, cinco por eje. No hay opciones redact
 | D01-5 | T15 | AF109, A-D01-14 | El tren de cercanías de una comarca sale con retraso a menudo y tiene pocas frecuencias. La administración estudia sacar la línea a concurso entre operadores. | ¿Quién debería llevar ese tren? | menos2 | D01-6 | no | El mal servicio de partida empuja al cambio: las opciones incluyen invertir en el operador público en su versión fuerte. |
 | D01-6 | T15 | AF109, A-D01-14 | Un maquinista lleva veinte años en la empresa pública que lleva la línea de su comarca. Si la línea sale a concurso, teme que el nuevo operador recorte frecuencias y plantilla. | ¿Quién debería llevar ese tren? | mas2 | D01-5 | no | El miedo a perder el empleo empuja: la mejora del servicio con competencia va como razón fuerte. Misma pregunta que D01-5, a propósito. |
 
-Reparto D01: menos2 3 (D01-1, D01-4, D01-5) · mas2 2 (D01-2, D01-3). Temas: T01 ×2, T02 ×2, T15 ×1.
+Reparto D01 (v2, regenerado de las filas): menos2 3 (D01-1, D01-4, D01-5) · mas2 3 (D01-2, D01-3, D01-6). Temas: T01 ×2, T02 ×2, T15 ×2.
 
 ### D02 · Impuestos y redistribución
 
@@ -45,9 +45,9 @@ Reparto D01: menos2 3 (D01-1, D01-4, D01-5) · mas2 2 (D01-2, D01-3). Temas: T01
 | D02-5 | T01 | A-D02-01 | En un barrio hay bastantes pisos vacíos todo el año, mientras los jóvenes del barrio no encuentran alquiler. El ayuntamiento estudia qué hacer. | ¿Qué debería hacer el ayuntamiento con los pisos vacíos? | mas2 | D02-6 | no | Riesgo de deslizar a D01 (expropiar, obligar a alquilar); limitar las opciones a impuestos y bonificaciones. |
 | D02-6 | T01 | A-D02-01 | Una mujer heredó un piso viejo en un barrio céntrico. No tiene dinero para reformarlo, y mientras tanto sigue vacío. | ¿Qué debería hacer el ayuntamiento con los pisos vacíos? | menos2 | D02-5 | no | La dueña sin dinero despierta simpatía: los jóvenes sin alquiler van como razón fuerte del otro lado. Misma pregunta que D02-5, a propósito. |
 
-Reparto D02: menos2 2 (D02-1, D02-3) · mas2 3 (D02-2, D02-4, D02-5). Temas: T03 ×2, T04 ×1, T13 ×1, T01 ×1.
+Reparto D02 (v2, regenerado de las filas): menos2 3 (D02-1, D02-3, D02-6) · mas2 3 (D02-2, D02-4, D02-5). Temas: T03 ×2, T13 ×2, T01 ×2.
 
-**Alternativa a D02-1 (descartada por la regla de temas):** en T03, con anclas A-D02-11, AF026 y A-D02-13. «Un carpintero autónomo cobra un poco más este año, pero todo ha subido igual. Al hacer la declaración, paga un porcentaje mayor que antes.» Pregunta: «¿Cómo debería tratar el impuesto una subida así?» Polo menos2. Se entiende mejor que el ahorro para la jubilación, pero sería el tercer caso de T03.
+**[Histórico, v1] Alternativa a D02-1:** es ya la escena de D02-1 en la v2. en T03, con anclas A-D02-11, AF026 y A-D02-13. «Un carpintero autónomo cobra un poco más este año, pero todo ha subido igual. Al hacer la declaración, paga un porcentaje mayor que antes.» Pregunta: «¿Cómo debería tratar el impuesto una subida así?» Polo menos2. Se entiende mejor que el ahorro para la jubilación, pero sería el tercer caso de T03.
 
 ### D03 · Estado del bienestar
 
@@ -62,7 +62,7 @@ Reparto D02: menos2 2 (D02-1, D02-3) · mas2 3 (D02-2, D02-4, D02-5). Temas: T03
 | D03-5 | T13 | A-D03-18 | En una comarca no hay residencia de mayores pública. Una privada ofrece plazas concertadas el año que viene, y una pública tardaría años en construirse. | ¿Cómo deberían crearse las plazas de residencia que se pagan con dinero público? | menos2 | D03-6 | no | La urgencia empuja a lo concertado: la calidad y el control de lo público van como razón fuerte. La paga por cuidar (v1) vuelve en la ola 2 cuando el método aclare su signo. |
 | D03-6 | T13 | A-D03-18 | Un hombre visita cada día a su padre en una residencia concertada. Ve que las cuidadoras cambian a menudo y que cada una atiende a muchas personas. | ¿Cómo deberían crearse las plazas de residencia que se pagan con dinero público? | mas2 | D03-5 | no | Que la concertada parezca mala por definición: la rapidez y la cercanía van como razón fuerte del otro lado. Misma pregunta que D03-5. |
 
-Reparto D03: menos2 3 (D03-1, D03-3, D03-5) · mas2 2 (D03-2, D03-4). Temas: T06 ×2, T07 ×2, T13 ×1.
+Reparto D03 (v2, regenerado de las filas): menos2 3 (D03-1, D03-3, D03-5) · mas2 3 (D03-2, D03-4, D03-6). Temas: T06 ×2, T07 ×2, T13 ×2.
 
 ### D04 · Inmigración
 
@@ -77,7 +77,7 @@ Reparto D03: menos2 3 (D03-1, D03-3, D03-5) · mas2 2 (D03-2, D03-4). Temas: T06
 | D04-5 | T04 | AF031, AF035 | La dueña de una residencia de mayores en un pueblo de interior no encuentra cuidadoras. Ha encontrado candidatas en otro país, pero el permiso tarda mucho. | ¿Cómo debería poder contratar la residencia a esas cuidadoras? | mas2 | D04-6 | no | El caso laboral es el más amable de la inmigración; las opciones deben incluir cupos y formar a gente de la zona con la misma fuerza. |
 | D04-6 | T04 | AF031, AF035 | Una cuidadora de un pueblo de interior lleva años en la residencia de mayores. Teme que, si es fácil contratar fuera, los sueldos del sector no suban nunca. | ¿Cómo debería poder contratar la residencia a esas cuidadoras? | menos2 | D04-5 | no | Que quien viene de fuera parezca una amenaza: la escena habla de sueldos, no de personas, y la falta de cuidadoras va como razón fuerte del otro lado. Misma pregunta que D04-5. |
 
-Reparto D04: menos2 2 (D04-2, D04-4) · mas2 3 (D04-1, D04-3, D04-5). Temas: T05 ×2, T06 ×1, T13 ×1, T04 ×1.
+Reparto D04 (v2, regenerado de las filas): menos2 3 (D04-2, D04-4, D04-6) · mas2 3 (D04-1, D04-3, D04-5). Temas: T05 ×2, T06 ×1, T13 ×1, T04 ×2.
 
 ### D05 · Valores sociales
 
@@ -92,41 +92,48 @@ Reparto D04: menos2 2 (D04-2, D04-4) · mas2 3 (D04-1, D04-3, D04-5). Temas: T05
 | D05-5 | T13 | A-D05-09, A-D05-06 | Una pareja acaba de tener un bebé. Ella querría quedarse en casa el primer año y él volvería a trabajar, pero sin el sueldo de ella no llegan. | ¿Cómo debería repartir la ley el permiso y la ayuda por cuidar? | menos2 | D05-6 | no | Que la elección de ella parezca impuesta: las opciones van de una prestación para quien se queda a permisos iguales e intransferibles. |
 | D05-6 | T13 | A-D05-06 | Un padre quiere cuidar a su bebé tanto tiempo como la madre. En su empresa dan por hecho que será ella quien se quede en casa. | ¿Cómo debería repartir la ley el permiso y la ayuda por cuidar? | mas2 | D05-5 | no | La presión de la empresa empuja: la libertad de cada pareja para repartirse el cuidado va como razón fuerte del otro lado. |
 
-Reparto D05: menos2 3 (D05-2, D05-3, D05-5) · mas2 2 (D05-1, D05-4). Temas: T06 ×2, T07 ×2, T13 ×1.
+Reparto D05 (v2, regenerado de las filas): menos2 3 (D05-2, D05-3, D05-5) · mas2 3 (D05-1, D05-4, D05-6). Temas: T06 ×2, T07 ×2, T13 ×2.
 
-## Resumen del reparto
+## Resumen del reparto (v2, regenerado de las filas el 3-dic)
+
+Vale para los diez ejes. Sustituye al resumen de la v1, que contaba cinco casos por eje.
 
 | Eje | menos2 | mas2 | Exprés (polo) |
 |---|---|---|---|
-| D01 | 3 | 2 | D01-2 (mas2), D01-4 (menos2) |
-| D02 | 2 | 3 | D02-2 (mas2), D02-3 (menos2) |
-| D03 | 3 | 2 | D03-1 (menos2), D03-4 (mas2) |
-| D04 | 2 | 3 | D04-1 (mas2), D04-4 (menos2) |
-| D05 | 3 | 2 | D05-1 (mas2), D05-3 (menos2) |
-| **Total** | **13** | **12** | 10 casos: 5 menos2 y 5 mas2 |
+| D01 | 3 | 3 | D01-2 (mas2), D01-4 (menos2) |
+| D02 | 3 | 3 | D02-2 (mas2), D02-3 (menos2) |
+| D03 | 3 | 3 | D03-1 (menos2), D03-4 (mas2) |
+| D04 | 3 | 3 | D04-1 (mas2), D04-2 (menos2) |
+| D05 | 3 | 3 | D05-1 (mas2), D05-3 (menos2) |
+| D06 | 3 | 3 | D06-1 (menos2), D06-4 (mas2) |
+| D07 | 3 | 3 | D07-1 (menos2), D07-5 (mas2) |
+| D08 | 3 | 3 | D08-1 (menos2), D08-4 (mas2) |
+| D09 | 3 | 3 | D09-2 (mas2), D09-3 (menos2) |
+| D10 | 3 | 3 | D10-1 (mas2), D10-3 (menos2) |
+| **Total** | **30** | **30** | 20 casos: 10 menos2 y 10 mas2 |
 
-El desequilibrio de 13/12 es inevitable con 25 casos. Para compensarlo, los ejes D06 a D10 deberían empezar con 3 en mas2 en el primer eje impar.
-
-Hermanos: 10 pares recíprocos (1↔2 y 3↔4 en cada eje), siempre con polos opuestos. Los cinco casos 5 no tienen pareja, y cada uno nombra el cruce pendiente para la ola 2, que favorece el polo contrario.
+Hermanos: 30 pares recíprocos, siempre con polos opuestos y del mismo eje (1↔2, 3↔4 y 5↔6).
 
 ### Dudas
 
-1. **D02 y la regla de temas.** Casi todas las anclas útiles de D02 son de T03. D02-1 va en T04 (ahorro para la jubilación) para cumplir la regla, pero A-D02-12 es una deducción técnica que se entiende peor que el carpintero de la alternativa. Además, la pareja D02-1↔D02-2 queda menos cruzada (ahorro frente a ayuda), aunque mantiene «quien paga» frente a «quien recibe». Decidir si la regla admite la excepción en D02.
+Las marcadas «[Resuelta en la v2]» se conservan como historial.
+
+1. **[Resuelta en la v2: D02-1 es el carpintero, en T03]** **D02 y la regla de temas.** Casi todas las anclas útiles de D02 son de T03. D02-1 va en T04 (ahorro para la jubilación) para cumplir la regla, pero A-D02-12 es una deducción técnica que se entiende peor que el carpintero de la alternativa. Además, la pareja D02-1↔D02-2 queda menos cruzada (ahorro frente a ayuda), aunque mantiene «quien paga» frente a «quien recibe». Decidir si la regla admite la excepción en D02.
 2. **D01-3/D01-4 tienen una sola ancla (A-D01-13).** Es el único enunciado de D01 sobre horarios comerciales. Si hacen falta dos anclas, se puede cambiar el par a T10 (A-D01-16 y A-D01-19, comercializadora privada frente a empresa pública de energía), con una escena más abstracta.
-3. **D03-5 y el signo de la «paga por cuidar».** El codebook pone la prestación monetaria como menos2 (elección frente a servicio). Muchas personas la leerán como «más ayuda pública». Hace falta que el método aclare si D03 mide quién presta el servicio o cuánto se gasta; si es lo primero, el caso vale.
+3. **[Resuelta en la v2: D03-5 pasa a las plazas concertadas]** **D03-5 y el signo de la «paga por cuidar».** El codebook pone la prestación monetaria como menos2 (elección frente a servicio). Muchas personas la leerán como «más ayuda pública». Hace falta que el método aclare si D03 mide quién presta el servicio o cuánto se gasta; si es lo primero, el caso vale.
 4. **D05 sin aborto.** El polo del eje se ancla en el aborto, pero ninguna escena de esta ola lo trata. Una escena individual sobre aborto es muy difícil de escribir sin que la empatía decida el juicio, y propongo hacerla con el panel en la ola 2. Lo mismo vale para el registro del sexo (A-D05-04, AF113) y la gestación subrogada (AF114, A-D05-11).
-5. **D05-2 sin ancla directa.** No hay enunciado sobre la objeción de conciencia a la eutanasia. Se puede sacar uno nuevo de votaciones (§6.1, «enunciados nuevos») o cambiar D05-2 por el otro lado del taller (D05-3/D05-4 ya lo cubren).
-6. **Eutanasia en el exprés.** Si se prefiere un exprés menos duro, cambiar D05-1 por D05-4 (mismo polo mas2), y D05-3 por D05-5 (mismo polo menos2), para no tener los dos del mismo par.
+5. **[Resuelta en la v2: D05-2 trata de la propia ayuda para morir]** **D05-2 sin ancla directa.** No hay enunciado sobre la objeción de conciencia a la eutanasia. Se puede sacar uno nuevo de votaciones (§6.1, «enunciados nuevos») o cambiar D05-2 por el otro lado del taller (D05-3/D05-4 ya lo cubren).
+6. **[Superada en la v2: el exprés sale del resumen regenerado]** **Eutanasia en el exprés.** Si se prefiere un exprés menos duro, cambiar D05-1 por D05-4 (mismo polo mas2), y D05-3 por D05-5 (mismo polo menos2), para no tener los dos del mismo par.
 7. **Solapes de eje.** D02-3 roza D07 (diferencias entre comunidades), D02-5 roza D01 y D03-5 roza D05. En la redacción de opciones conviene un valor secundario con peso bajo o reforzar el foco.
 8. **D04 y la prueba de intercambio.** D04-2 y D04-4 son los casos con más riesgo de leerse como retrato de un colectivo. Propongo que los revise primero el subagente independiente, con la prueba de intercambio aplicada a quién llega y quién vive allí.
 
 ## Mitad 2 · Rejilla de la ola 1 · ejes D06 a D10 (propuesta para revisión)
 
-Borrador de plan, no casos redactados. 25 casos: cinco por eje. Las escenas son hipotéticas y no afirman hechos actuales.
+Borrador de plan, no casos redactados. 30 casos: seis por eje (v2). Las escenas son hipotéticas y no afirman hechos actuales.
 
 Convenciones:
 - **Polo**: el que la escena hace parecer razonable a primera vista (`menos2` o `mas2` según `data/ejes.json`). Las opciones, al redactarse, cubrirán de −2 a +2 en su versión más fuerte y con su precio.
-- **Hermano**: pares recíprocos 1↔2 y 3↔4 en cada eje; el 5 queda sin pareja. En cada par, cada hermano favorece un polo distinto.
+- **Hermano**: pares recíprocos 1↔2, 3↔4 y 5↔6 en cada eje (v2; en la v1 el 5 quedaba sin pareja). En cada par, cada hermano favorece un polo distinto.
 - **Exprés**: dos por eje, uno de cada polo y de pares distintos.
 - **Anclas**: enunciados del mismo eje en `data/enunciados.json`; la dirección (+1/−1) del enunciado se respeta al codificar las opciones.
 
@@ -200,10 +207,10 @@ Polos: `menos2` «Más poder de la mayoría que gobierna» · `mas2` «Más pode
 |---|---|---|---|---|---|---|---|---|
 | D10-1 | T14 | A-D10-06 | Una mujer recibe una carta: un programa informático le ha denegado una ayuda pública. En la oficina nadie sabe explicarle por qué. | ¿Quién debería poder revisar cómo decide ese programa? | mas2 | D10-2 | sí | La indefensión empuja a un lado; el coste y el retraso de auditar deben ir como precio. |
 | D10-2 | T14 | A-D10-06 | La responsable de un servicio público quiere usar un programa que resuelve las ayudas en días y no en meses. Una auditoría externa lo retrasaría un año. | ¿Quién debería dar el visto bueno al programa? | menos2 | D10-1 | no | Encaja algo flojo en «mayoría que gobierna»; las opciones deben hablar de quién decide, no de técnica. |
-| D10-3 | T08 | AF057, A-D10-09, AF060 | Un órgano lleva años con el mandato vencido porque la ley exige un acuerdo amplio que no llega. Sus miembros siguen decidiendo, aunque el Parlamento que los eligió ya no existe. | ¿Qué debería pasar cuando no hay acuerdo para renovarlo? | menos2 | D10-4 | T08 | AF061, A-D10-03 | La mayoría parlamentaria nombra a quien dirigirá un organismo que vigila el gasto público. La persona elegida había trabajado para el Gobierno hasta hace poco. | ¿Cómo debería elegirse a quien dirige ese organismo? | mas2 | D10-3 | no | Pasa el intercambio de etiquetas solo si no se insinúa qué mayoría es; sin años ni cargos reales (revisión v2, n.º 8). |
-| D10-4 | T08 | AF061, A-D10-03 | La mayoría parlamentaria nombra al responsable de un organismo que vigila al Gobierno. La persona elegida era alto cargo de ese Gobierno hasta hace poco. | ¿Cómo debería elegirse a quien dirige ese organismo? | mas2 | D10-3 | no | Pasa el intercambio de etiquetas solo si no se insinúa qué mayoría es; no dar años ni cargos reales. |
-| D10-5 | T12 | A-D10-03 | Una fiscal investiga una subvención que concedió el Gobierno. A quien dirige la fiscalía lo propone el Gobierno, y puede darle instrucciones sobre ese asunto. | ¿Quién debería elegir a quien dirige la fiscalía? | mas2 | D10-6 | T12 | A-D10-03 | Un Gobierno gana las elecciones con la promesa de perseguir más el fraude fiscal. Quien dirige la fiscalía ordena qué se investiga primero, y su nombramiento depende del Gobierno. | ¿Quién debería elegir a quien dirige la fiscalía? | menos2 | D10-5 | no | Rehecha en la v2 (revisión n.º 9): la anterior medía la eficacia de los juzgados. Misma pregunta que D10-5, a propósito. La razón de la mayoría (responder ante quien vota) va en la escena; la independencia frente al Gobierno, como razón fuerte del otro lado. Ningún delito que evoque una campaña real. |
-| D10-6 | T12 | AF093 | Un juez de instrucción de un juzgado pequeño acumula muchas causas. Una investigación por fraude lleva años abierta. | ¿Quién debería dirigir la investigación de los delitos? | menos2 | D10-5 | no | Mezcla eficacia y contrapesos; las opciones deben explicar el vínculo entre fiscalía y Gobierno, o el caso no mide D10. Su única ancla (AF093) no sirve para proyectar: vale porque D10 es de uso personal. |
+| D10-3 | T08 | AF057, A-D10-09, AF060 | Un órgano lleva años con el mandato vencido porque la ley exige un acuerdo amplio que no llega. Sus miembros siguen decidiendo, aunque el Parlamento que los eligió ya no existe. | ¿Qué debería pasar cuando no hay acuerdo para renovarlo? | menos2 | D10-4 | sí | Que la escena culpe a uno: el bloqueo no se atribuye a nadie y no se nombra el órgano. Rehecha en la v2 (revisión n.º 7) para dar en la escena la razón fuerte de la mayoría; la de sacar el órgano de la política va como razón fuerte del otro lado. |
+| D10-4 | T08 | AF061, A-D10-03 | La mayoría parlamentaria nombra a quien dirigirá un organismo que vigila el gasto público. La persona elegida había trabajado para el Gobierno hasta hace poco. | ¿Cómo debería elegirse a quien dirige ese organismo? | mas2 | D10-3 | no | Pasa el intercambio de etiquetas solo si no se insinúa qué mayoría es; sin años ni cargos reales (revisión v2, n.º 8). |
+| D10-5 | T12 | A-D10-03 | Una fiscal investiga una subvención que concedió el Gobierno. A quien dirige la fiscalía lo propone el Gobierno, y puede darle instrucciones sobre ese asunto. | ¿Quién debería elegir a quien dirige la fiscalía? | mas2 | D10-6 | no | Premisa comprobada (Ley 50/1981, arts. 29.1 y 25; `fuentes/investigacion/2026-12-03-premisas-legales-rejilla-ola1.md`, §10). Que evoque un caso real o un Gobierno concreto: vale para cualquier mayoría, y la escena no dice que nadie haya frenado la investigación. Sin AF093, que trata de quién instruye y no sirve para proyectar. |
+| D10-6 | T12 | A-D10-03 | Un Gobierno gana las elecciones con la promesa de perseguir más el fraude fiscal. Quien dirige la fiscalía ordena qué se investiga primero, y su nombramiento depende del Gobierno. | ¿Quién debería elegir a quien dirige la fiscalía? | menos2 | D10-5 | no | Rehecha en la v2 (revisión n.º 9): la anterior medía la eficacia de los juzgados. Misma pregunta que D10-5, a propósito. La razón de la mayoría (responder ante quien vota) va en la escena; la independencia frente al Gobierno, como razón fuerte del otro lado. Ningún delito que evoque una campaña real. |
 
 ### Dudas
 
