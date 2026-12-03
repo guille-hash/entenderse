@@ -18,7 +18,7 @@
       "opciones": [
         {
           "id": "CA-049-a",
-          "texto": "Que no se aplique: zona voluntaria y ayudas para cambiar de vehículo.",
+          "texto": "Que no se aplique: que nadie quede fuera y haya ayudas para cambiar de vehículo.",
           "razon": "Quien no puede pagar otra furgoneta no debería perder su trabajo.",
           "precio": "Aunque sin restricciones la zona apenas reducirá la contaminación.",
           "valor": {
@@ -69,14 +69,14 @@
       },
       "hermanoId": "CA-050",
       "porQueMide": "Enfrenta que la zona sea voluntaria y no restrinja los coches antiguos (AF079 muy a favor, −2) con aplicarla ya a todos (muy en contra, +2). Las intermedias siguen las opciones razonadas de AF079: restringir solo en episodios de contaminación alta (algo a favor, −1) y aplicarla con plazos y excepciones para rentas bajas y profesionales (algo en contra, +1). Sin A-D09-07, que trata de extender las zonas a más municipios y no de cómo se aplica en una ciudad que ya la tiene.",
-      "riesgoSesgo": "El repartidor empuja hacia −2: la salud de quien vive en el centro va como razón fuerte de la d y el precio de la a dice que sin restricciones la zona apenas sirve. La d incluye ayudas para que el extremo no parezca un castigo, y su precio dice a quién deja fuera. Sin ciudad concreta. Un hombre aquí y una mujer en el hermano."
+      "riesgoSesgo": "El repartidor empuja hacia −2: la salud de quien vive en el centro va como razón fuerte de la d y el precio de la a dice que sin restricciones la zona apenas sirve. La d incluye ayudas para que el extremo no parezca un castigo, y su precio dice a quién deja fuera. Sin ciudad concreta. Comparte AF079 con CA-050: mientras el motor cuente escenas y no decisiones (C-205, CC-002), esa postura pesa doble."
     },
     {
       "id": "CA-050",
       "version": 1,
       "temaId": "T15",
       "ejeId": "D09",
-      "escena": "Una madre lleva cada día a su hijo con asma al colegio por una avenida con mucho tráfico. Su ciudad aún no tiene zona de bajas emisiones y el ayuntamiento estudia crearla.",
+      "escena": "Un padre lleva cada día a su hijo con asma al colegio por una avenida con mucho tráfico. Su ciudad aún no tiene zona de bajas emisiones y el ayuntamiento estudia crearla.",
       "pregunta": "¿Qué debería hacer el ayuntamiento?",
       "opciones": [
         {
@@ -92,7 +92,7 @@
           "id": "CA-050-b",
           "texto": "Limitarlos solo los días de más contaminación, avisando antes a los vecinos.",
           "razon": "Se protege a los más vulnerables en los peores días sin prohibir siempre.",
-          "precio": "Aunque la mayoría de los días el niño respirará el mismo aire.",
+          "precio": "Aunque la mayoría de los días el aire seguirá igual.",
           "valor": {
             "principal": -1
           }
@@ -108,9 +108,9 @@
         },
         {
           "id": "CA-050-d",
-          "texto": "Crear la zona ya y limitar desde el principio los coches más contaminantes.",
+          "texto": "Crear la zona ya, con ayudas, y limitar desde el principio los más contaminantes.",
           "razon": "Respirar aire limpio es salud, sobre todo para niños y mayores.",
-          "precio": "Aunque quien no pueda cambiar de coche tendrá que dejar de usarlo allí.",
+          "precio": "Aunque una familia que no pueda cambiar de coche tendrá que dejarlo fuera.",
           "valor": {
             "principal": 2
           }
@@ -141,12 +141,12 @@
       "temaId": "T10",
       "ejeId": "D09",
       "escena": "Una agricultora lleva décadas arrendando unas tierras de cereal. Al acabar su contrato, el dueño las alquilará a una planta solar y ella se queda sin esas tierras.",
-      "pregunta": "¿Qué debería pesar más al decidir dónde se ponen las plantas solares?",
+      "pregunta": "¿Dónde deberían poder ponerse las grandes plantas solares?",
       "opciones": [
         {
           "id": "CA-051-a",
-          "texto": "Proteger el suelo de cultivo: las grandes plantas no se ponen ahí.",
-          "razon": "La tierra que da de comer no se recupera fácil y el campo no es un solar.",
+          "texto": "Proteger el suelo de cultivo: las grandes plantas no van en él.",
+          "razon": "La tierra que da de comer es limitada, y quien la trabaja vive de ella.",
           "precio": "Aunque buscar otros terrenos retrasará la energía limpia.",
           "valor": {
             "principal": -2
@@ -154,18 +154,18 @@
         },
         {
           "id": "CA-051-b",
-          "texto": "Evitar el suelo de cultivo, salvo si no hay otro sitio junto a la red.",
-          "razon": "Se cuida el campo sin parar los proyectos que no tienen alternativa.",
-          "precio": "Aunque algunas tierras de cultivo acabarán igualmente bajo paneles.",
+          "texto": "Solo en suelo de cultivo si se puede seguir cultivando debajo.",
+          "razon": "Se produce energía sin dejar de producir alimento en el mismo sitio.",
+          "precio": "Aunque no todos los cultivos se pueden combinar con paneles.",
           "valor": {
             "principal": -1
           }
         },
         {
           "id": "CA-051-c",
-          "texto": "Preferir otros suelos y permitir el de cultivo si se sigue cultivando.",
-          "razon": "Se produce energía sin dejar de producir alimento en el mismo sitio.",
-          "precio": "Aunque no todos los cultivos se pueden combinar con paneles.",
+          "texto": "Preferir otros suelos y usar el de cultivo si no hay otro cerca.",
+          "razon": "Se cuida el campo sin parar los proyectos que no tienen alternativa.",
+          "precio": "Aunque algunas tierras de cultivo acabarán igualmente bajo paneles.",
           "valor": {
             "principal": 1
           }
@@ -195,7 +195,7 @@
         }
       },
       "hermanoId": "CA-052",
-      "porQueMide": "Enfrenta no instalar grandes plantas en suelo agrícola productivo aunque retrase la transición (AF101 muy a favor, −2) con ponerlas donde mejor funcionen (muy en contra, +2). La b evita el suelo de cultivo con excepciones; la c lo permite si se sigue cultivando, la propuesta de compatibilizar de su argumento en contra. Sin A-D09-05 (adelantar renovables), que no dice dónde. Para C-209: AF101 habla de grandes plantas; las posiciones que solo hablan de zonificar no dan intensidad.",
+      "porQueMide": "Enfrenta no instalar grandes plantas en suelo agrícola productivo aunque retrase la transición (AF101 muy a favor, −2) con ponerlas donde mejor funcionen (muy en contra, +2). Ordenadas por el suelo de cultivo que se pierde: la b solo lo usa si se sigue cultivando debajo (la propuesta de compatibilizar); la c lo usa si no hay otro sitio cerca (revisión de D09, n.º 9). Sin A-D09-05 (adelantar renovables), que no dice dónde. Para C-209: AF101 habla de grandes plantas; las posiciones que solo hablan de zonificar no dan intensidad.",
       "riesgoSesgo": "La agricultora empuja hacia −2: la rapidez de la transición va como razón fuerte de la d y el precio de la a dice lo que se retrasa. No se presenta como «campo contra ciudad»: nadie de la ciudad aparece, y el dueño no es villano. Ningún dato de hectáreas en las opciones."
     },
     {
@@ -208,8 +208,8 @@
       "opciones": [
         {
           "id": "CA-052-a",
-          "texto": "Al ritmo de ahora, revisando cada proyecto con calma, tarde lo que tarde.",
-          "razon": "Cada planta cambia un territorio y conviene no equivocarse.",
+          "texto": "Más despacio: ningún proyecto grande hasta planificar dónde van.",
+          "razon": "Sin planificar, la red no da abasto y el impacto lo pagan los pueblos.",
           "precio": "Aunque el pueblo seguirá pagando la luz cara mientras espera.",
           "valor": {
             "principal": -2
@@ -217,7 +217,7 @@
         },
         {
           "id": "CA-052-b",
-          "texto": "Más rápido solo los pequeños y comunitarios; los grandes, como ahora.",
+          "texto": "Como ahora, pero más rápido los pequeños y comunitarios.",
           "razon": "Se acelera lo que deja el beneficio en el pueblo, sin abrir la mano a todo.",
           "precio": "Aunque la mayor parte de la energía nueva seguirá llegando despacio.",
           "valor": {
@@ -258,8 +258,8 @@
         }
       },
       "hermanoId": "CA-051",
-      "porQueMide": "Enfrenta adelantar la ampliación de las renovables (A-D09-05 de acuerdo, +2) con mantener el ritmo actual de autorización (muy en contra, −2). La b acelera solo lo pequeño y comunitario; la c acelera todo con plazos máximos sin rebajar el control. Pregunta por el ritmo de todos los proyectos, no solo el del pueblo, para que A-D09-05 responda. Sin AF101, que trata de dónde y no de cuándo. Otra decisión que la del hermano.",
-      "riesgoSesgo": "El pueblo empuja hacia +2: la planta comunitaria es simpática. La cautela de revisar cada proyecto va como razón fuerte de la a y los riesgos de correr (red saturada, mala ubicación) como precios de c y d. «Al ritmo de ahora» no dice cuánto tarda hoy un permiso: la escena solo dice que «pueden tardar años» [no verificado]."
+      "porQueMide": "Enfrenta adelantar la ampliación de las renovables (A-D09-05 de acuerdo, +2) con frenar los grandes proyectos hasta planificar dónde van (muy en contra, −2, su argumento en contra). La b mantiene el ritmo y acelera solo lo pequeño y comunitario; la c acelera todo con plazos máximos sin rebajar el control. Pregunta por el ritmo de todos los proyectos, no solo el del pueblo, para que A-D09-05 responda. Sin AF101, que trata de dónde y no de cuándo. Otra decisión que la del hermano.",
+      "riesgoSesgo": "El pueblo empuja hacia +2: la planta comunitaria es simpática. La planificación y la red van como razón fuerte de la a y los riesgos de correr (red saturada, mala ubicación) como precios de c y d. «Como ahora» no dice cuánto tarda hoy un permiso: la escena solo dice que «pueden tardar años» [no verificado]."
     },
     {
       "id": "CA-053",
@@ -271,7 +271,7 @@
       "opciones": [
         {
           "id": "CA-053-a",
-          "texto": "Sin impuesto por el queroseno que consumen.",
+          "texto": "Sin ningún impuesto por el queroseno que consumen esos vuelos.",
           "razon": "Volar sigue al alcance de quien no tiene otra forma de viajar.",
           "precio": "Aunque en muchas rutas el avión seguirá saliendo más barato que el tren.",
           "valor": {
@@ -289,7 +289,7 @@
         },
         {
           "id": "CA-053-c",
-          "texto": "Con impuesto solo en las rutas que tienen un tren razonable.",
+          "texto": "Con impuesto solo donde el tren tarda un tiempo parecido.",
           "razon": "Paga lo que contamina donde hay otra forma de ir.",
           "precio": "Aunque quien vuela esas rutas por trabajo pagará más igualmente.",
           "valor": {
@@ -298,8 +298,8 @@
         },
         {
           "id": "CA-053-d",
-          "texto": "Con impuesto en todos los vuelos nacionales.",
-          "razon": "Quien contamina paga, y el tren gana terreno frente al avión.",
+          "texto": "Con impuesto por el queroseno en todos los vuelos nacionales.",
+          "razon": "Cada vuelo paga lo que emite, y el tren gana terreno frente al avión.",
           "precio": "Aunque volar costará más también a quien no tiene otra forma de ir.",
           "valor": {
             "principal": 2
@@ -321,8 +321,8 @@
         }
       },
       "hermanoId": "CA-054",
-      "porQueMide": "Enfrenta gravar el queroseno de todos los vuelos nacionales (AF107 muy a favor, +2) con no gravarlo (muy en contra, −2). La c lo grava solo donde hay tren razonable (algo a favor); la b no lo grava y abarata el tren (algo en contra). Mismas opciones que CA-054: cuentan como una sola decisión. Para C-209: AF107 no habla de rutas con tren; algo a favor no documenta por sí solo la c.",
-      "riesgoSesgo": "El billete barato empuja hacia +2: el precio para quien no tiene otra forma de viajar va como razón fuerte de la a y como precio de la d. Sin islas ni destinos concretos. Premisa: que hoy el queroseno de los vuelos nacionales no pague el impuesto de hidrocarburos no se afirma en ninguna opción [no verificado]."
+      "porQueMide": "Enfrenta gravar el queroseno de todos los vuelos nacionales (AF107 muy a favor, +2) con no gravarlo (muy en contra, −2). La c lo grava solo donde hay tren razonable (algo a favor); la b no lo grava y abarata el tren (algo en contra). Mismas opciones que CA-054: cuentan como una sola decisión. Para C-209: AF107 no habla de rutas con tren equivalente; algo a favor no documenta por sí solo la c.",
+      "riesgoSesgo": "El billete barato empuja hacia +2: el precio para quien no tiene otra forma de viajar va como razón fuerte de la a y como precio de la d. Sin islas ni destinos concretos. Premisa: que hoy el queroseno de los vuelos nacionales no pague el impuesto de hidrocarburos no se afirma en ninguna opción, ni si España puede gravarlo sola o por rutas [no verificado]."
     },
     {
       "id": "CA-054",
@@ -334,7 +334,7 @@
       "opciones": [
         {
           "id": "CA-054-a",
-          "texto": "Sin impuesto por el queroseno que consumen.",
+          "texto": "Sin ningún impuesto por el queroseno que consumen esos vuelos.",
           "razon": "Volar sigue al alcance de quien no tiene otra forma de viajar.",
           "precio": "Aunque en muchas rutas el avión seguirá saliendo más barato que el tren.",
           "valor": {
@@ -352,7 +352,7 @@
         },
         {
           "id": "CA-054-c",
-          "texto": "Con impuesto solo en las rutas que tienen un tren razonable.",
+          "texto": "Con impuesto solo donde el tren tarda un tiempo parecido.",
           "razon": "Paga lo que contamina donde hay otra forma de ir.",
           "precio": "Aunque quien vuela esas rutas por trabajo pagará más igualmente.",
           "valor": {
@@ -361,8 +361,8 @@
         },
         {
           "id": "CA-054-d",
-          "texto": "Con impuesto en todos los vuelos nacionales.",
-          "razon": "Quien contamina paga, y el tren gana terreno frente al avión.",
+          "texto": "Con impuesto por el queroseno en todos los vuelos nacionales.",
+          "razon": "Cada vuelo paga lo que emite, y el tren gana terreno frente al avión.",
           "precio": "Aunque volar costará más también a quien no tiene otra forma de ir.",
           "valor": {
             "principal": 2
