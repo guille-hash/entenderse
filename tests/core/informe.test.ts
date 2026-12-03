@@ -304,7 +304,7 @@ describe('con qué se juzgó la firmeza (CC-005)', () => {
       expect([f.valor, f.intervalo, f.agrupadas]).toEqual([p.valor, p.intervalo, false]);
     }
     const definidos = i.firmeza.filter((f) => f.juicio === 'define').map((f) => `define-${f.ejeId}`);
-    expect(definidos).toEqual(i.define.lineas.filter((l) => l.id.startsWith('define-')).map((l) => l.id));
+    expect(definidos.sort()).toEqual(i.define.lineas.filter((l) => l.id.startsWith('define-')).map((l) => l.id).sort());
     expect(juicios(resp).D01!.decisiones).toBe(casosDe('D01').length);
   });
 
@@ -328,7 +328,39 @@ describe('con qué se juzgó la firmeza (CC-005)', () => {
       const g = juicios([r(c1!.id, extremo(c1!, signo), 0), r(c2!.id, extremo(c2!, signo), 1), r(c3.id, extremo(c3, signo), 2)], repetida).D01!;
       expect([g.agrupadas, g.decisiones]).toEqual([true, 2]);
       expect(Math.sign(g.valor!)).toBe(signo);
+      expect(g.juicio).toBe('define');
       expect(g.intervalo).not.toBeNull();
+    }
+  });
+
+  it('respuestas a los dos lados sin decisiones repetidas: el margen llega al centro (cruza-centro), en los dos polos', () => {
+    const [c1, c2, c3] = casosDe('D01') as [ArchivoCasos['casos'][number], ArchivoCasos['casos'][number], ArchivoCasos['casos'][number]];
+    for (const signo of [1, -1] as const) {
+      const centro = (c: typeof c1) => [...c.opciones].sort((a, b) => signo * (b.valor.principal - a.valor.principal))[2]!.id;
+      const f = juicios([r(c1.id, extremo(c1, signo), 0), r(c2.id, extremo(c2, (-signo) as 1 | -1), 1), r(c3.id, centro(c3), 2)]).D01!;
+      expect([f.agrupadas, f.decisiones, f.juicio]).toEqual([false, 3, 'cruza-centro']);
+    }
+  });
+
+  it('agrupado firme pero mapa no firme: cruza-centro, porque la regla exige las dos cosas (revisión independiente del #99)', () => {
+    // Sin remuestreo: dos respuestas «entre dos opciones» (valor 0) de una misma decisión y un extremo.
+    // El mapa da 2/3 (< FIRMEZA_SIN_MARGEN) y el agrupado, (0 + 2) / 2 = 1. Que el agrupado cambie de lado
+    // respecto a un mapa firme no se puede construir con valores entre −2 y 2 y pesos iguales: esa
+    // comprobación de signo es de defensa.
+    const marcada: ArchivoCasos = structuredClone(casos);
+    for (const c of marcada.casos) if (c.id === 'CA-001' || c.id === 'CA-002') c.decisionId = 'D01-UNA';
+    const [c1, c2, c3] = casosDe('D01') as [ArchivoCasos['casos'][number], ArchivoCasos['casos'][number], ArchivoCasos['casos'][number]];
+    const entre = (c: typeof c1, minuto: number): Respuestas[number] => {
+      const v = (o: (typeof c.opciones)[number]) => Math.abs(o.valor.principal) === 1;
+      return { tipo: 'libre', casoId: c.id, casoVersion: 1, momento: `2026-12-01T12:${String(minuto).padStart(2, '0')}:00Z`, texto: 'Depende.', parecidaA: c.opciones.filter(v).map((o) => o.id), propuestaIA: false };
+    };
+    for (const signo of [1, -1] as const) {
+      const resp = [entre(c1, 0), entre(c2, 1), r(c3.id, extremo(c3, signo), 2)];
+      const reg = { ...registro, respuestas: resp };
+      const e = { ...entrada(resp, {}, ejes, marcada), resultado: calcular({ ejes, casos: marcada, registro: reg }, { remuestreos: 0 }) };
+      const f = redactarInforme(e).firmeza.find((x) => x.ejeId === 'D01')!;
+      expect(e.resultado.ejes.find((p) => p.ejeId === 'D01')!.valor).toBeCloseTo((2 * signo) / 3, 10);
+      expect([f.agrupadas, f.decisiones, f.valor, f.juicio]).toEqual([true, 2, signo, 'cruza-centro']);
     }
   });
 

@@ -100,7 +100,7 @@ export type JuicioFirmeza = 'sin-posicion' | 'pocas-decisiones' | 'cruza-centro'
 
 export interface FirmezaEje {
   ejeId: string;
-  /** Decisiones distintas con respuesta en el eje (las repetidas cuentan una vez). */
+  /** Decisiones distintas con respuesta en el eje (las repetidas cuentan una vez); 0 si el juicio es `sin-posicion`. */
   decisiones: number;
   /** Si alguna decisión se respondió más de una vez; entonces valor e intervalo son los agrupados. */
   agrupadas: boolean;
