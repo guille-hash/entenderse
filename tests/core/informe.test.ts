@@ -51,7 +51,7 @@ describe('informe sin IA (C-206 parte 2)', () => {
     const resp = [...firmeEn('D01', -1), ...firmeEn('D02', 1, 10)];
     const i = redactarInforme(entrada(resp, { importancias: { B01: 3, B02: 1, B03: 1 } }));
     const [d01, d02] = [ejes.ejes[0]!, ejes.ejes[1]!];
-    expect(i.frase.texto).toBe(`Defiendes «${d01.polos.menos2.etiqueta}», te importa sobre todo «Servicios» y no quieres «${d02.polos.menos2.etiqueta}».`);
+    expect(i.frase.texto).toBe(`Te inclinas hacia «${d01.polos.menos2.etiqueta}», te importa sobre todo «Servicios» y te alejas de «${d02.polos.menos2.etiqueta}».`);
     expect(i.define.lineas.filter((l) => l.id.startsWith('define-')).map((l) => l.id)).toEqual(['define-D01', 'define-D02']);
     expect(i.preguntas.lineas).toHaveLength(3);
   });
@@ -106,5 +106,47 @@ describe('informe sin IA (C-206 parte 2)', () => {
       expect(texto).not.toMatch(/\{[a-zA-Z]+\}/);
       expect(texto).not.toMatch(/moderad|radical|extrem|votar a|partido/i);
     }
+  });
+it('lo que la persona no movió pesa como en la web y el motor (1), y solo se nombra un bloque si supera a los demás', () => {
+    const resp = [...firmeEn('D01', 1), ...firmeEn('D04', 1, 10)];
+    const parcial = redactarInforme(entrada(resp, { importancias: { B03: 0.5 } }));
+    const completo = redactarInforme(entrada(resp, { importancias: { B01: 1, B02: 1, B03: 0.5 } }));
+    expect(todo(parcial)).toBe(todo(completo));
+    expect(parcial.define.lineas[0]!.id).toBe('define-D01');
+    expect(redactarInforme(entrada(resp, { importancias: { B01: 2 } })).frase.texto).toContain('«Servicios»');
+    const unBloque: ArchivoEjes = { ...ejes, bloques: [ejes.bloques[0]!], temas: ejes.temas.map((x) => ({ ...x, bloqueId: ejes.bloques[0]!.id })) };
+    expect(redactarInforme(entrada(resp, { importancias: {} }, unBloque)).frase.texto).not.toContain('te importa');
+  });
+
+  it('con posición pero ningún eje firme no dice que falten respuestas', () => {
+    const i = redactarInforme(entrada(registro.respuestas, { importancias: {} }));
+    expect(i.frase.texto).toBe(textos['informe.frase-mixta']);
+    expect(i.define.lineas.map((l) => l.id)).toEqual(['sin-firmes']);
+  });
+
+  it('un aporte secundario no entra en «Lo que te define» de otro eje, y los ids no se repiten', () => {
+    const conSecundario = casos.casos.find((c) => c.opciones.some((o) => o.valor.secundario))!;
+    const o = conSecundario.opciones.find((x) => x.valor.secundario)!;
+    const otro = o.valor.secundario!.ejeId;
+    const signo = o.valor.secundario!.valor > 0 ? 1 : -1;
+    const i = redactarInforme(entrada([r(conSecundario.id, o.id, 50), ...firmeEn(otro, signo as 1 | -1)]));
+    const ids = i.define.lineas.map((l) => l.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).not.toContain(`opcion-${conSecundario.id}`);
+  });
+
+  it('con un solo eje firme la tercera pregunta es general', () => {
+    const i = redactarInforme(entrada(firmeEn('D01', 1)));
+    expect(i.preguntas.lineas.map((l) => l.id)).toEqual(['pregunta-acercarte', 'pregunta-general-1', 'pregunta-general-2']);
+  });
+
+  it('espejo con dos ejes: la frase y las preguntas solo cambian los polos', () => {
+    const a = redactarInforme(entrada([...firmeEn('D01', -1), ...firmeEn('D02', 1, 10)]));
+    const b = redactarInforme(entrada([...firmeEn('D01', 1), ...firmeEn('D02', -1, 10)]));
+    const pares = [ejes.ejes[0]!, ejes.ejes[1]!].map((e) => [e.polos.menos2.etiqueta, e.polos.mas2.etiqueta] as const);
+    const cambiar = (s: string) => pares.reduce((x, [m, n]) => x.replaceAll(`«${m}»`, '§').replaceAll(`«${n}»`, `«${m}»`).replaceAll('§', `«${n}»`), s);
+    expect(cambiar(a.frase.texto)).toBe(b.frase.texto);
+    expect(a.preguntas.lineas.map((l) => cambiar(l.texto))).toEqual(b.preguntas.lineas.map((l) => l.texto));
+    expect(a.define.lineas.map((l) => cambiar(l.texto).replace(/Elegiste.*/, ''))).toEqual(b.define.lineas.map((l) => l.texto.replace(/Elegiste.*/, '')));
   });
 });

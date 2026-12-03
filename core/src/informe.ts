@@ -12,6 +12,7 @@ import { respuestasVigentes } from './motor.ts';
 import type { Apartado, LineaTexto } from './plantillas.ts';
 import { rellenar } from './plantillas.ts';
 import { aportes } from './posicion.ts';
+import { IMPORTANCIA_POR_DEFECTO } from './comparacion.ts';
 
 /** Textos que usan estas plantillas; `content/textos/informe.json` tiene que traerlos todos. */
 export const TEXTOS_INFORME = [
@@ -24,12 +25,14 @@ export const TEXTOS_INFORME = [
   'informe.frase-no-quieres',
   'informe.frase-y',
   'informe.sin-frase',
+  'informe.frase-mixta',
   'informe.seccion-define',
   'informe.seccion-define-explica',
   'informe.define-eje',
   'informe.define-opcion',
   'informe.define-palabras',
   'informe.sin-define',
+  'informe.sin-firmes',
   'informe.seccion-abiertos',
   'informe.seccion-abiertos-explica',
   'informe.abierto',
@@ -97,11 +100,13 @@ function esFirme(p: Resultado['ejes'][number]): boolean {
   return desde > 0 || hasta < 0;
 }
 
-/** El bloque con más importancia, solo si la persona le dio más que a todos los demás. */
+const importanciaDe = (importancias: Registro['importancias'], bloqueId: string) => importancias[bloqueId] ?? IMPORTANCIA_POR_DEFECTO;
+
+/** El bloque con más importancia, solo si hay dos o más y la persona le dio más que a todos los demás. */
 function bloqueMasImportante(ejes: ArchivoEjes, importancias: Registro['importancias']): string | null {
-  const valores = ejes.bloques.map((b) => ({ id: b.id, nombre: b.nombre, valor: importancias[b.id] }));
-  if (valores.some((v) => v.valor === undefined)) return null;
-  const maximo = Math.max(...valores.map((v) => v.valor as number));
+  if (ejes.bloques.length < 2) return null;
+  const valores = ejes.bloques.map((b) => ({ id: b.id, nombre: b.nombre, valor: importanciaDe(importancias, b.id) }));
+  const maximo = Math.max(...valores.map((v) => v.valor));
   const arriba = valores.filter((v) => v.valor === maximo);
   return arriba.length === 1 ? (arriba[0] as (typeof valores)[number]).nombre : null;
 }
@@ -116,13 +121,20 @@ export function redactarInforme(entrada: EntradaInforme): InformeRedactado {
     return rellenar(plantilla, valores);
   };
   const casos = new Map(entrada.casos.casos.map((c) => [c.id, c]));
+  const nombres = new Map(entrada.ejes.temas.map((x) => [x.id, x.nombre]));
+  const nombreTema = (id: string) => {
+    const n = nombres.get(id);
+    if (n === undefined) throw new Error(`El tema ${id} no está en el archivo de ejes`);
+    return n;
+  };
+  const hayPosicion = entrada.resultado.ejes.some((p) => p.informable);
   const vigentes = respuestasVigentes(entrada.registro.respuestas, casos);
   const ejePorId = new Map(entrada.ejes.ejes.map((e) => [e.id, e]));
   const importancias = entrada.registro.importancias;
 
-  // Peso de cada eje: la mayor importancia de los bloques de sus temas (sin declarar, todos pesan igual).
+  // Peso de cada eje: la mayor importancia de los bloques de sus temas (sin mover, la de partida).
   const pesoEje = (ejeId: string) =>
-    Math.max(0, ...entrada.ejes.temas.filter((x) => x.ejes.includes(ejeId)).map((x) => importancias[x.bloqueId] ?? 0));
+    Math.max(0, ...entrada.ejes.temas.filter((x) => x.ejes.includes(ejeId)).map((x) => importanciaDe(importancias, x.bloqueId)));
 
   const firmes: EjeFirme[] = entrada.resultado.ejes
     .filter(esFirme)
@@ -143,7 +155,7 @@ export function redactarInforme(entrada: EntradaInforme): InformeRedactado {
   const definen = firmes.slice(0, MAXIMO_EJES_DEFINE);
   const [primero, segundo] = definen;
 
-  // 1. Tu pensamiento en una frase: «Defiendes…, te importa… y no quieres…», con lo que haya.
+  // 1. Tu pensamiento en una frase: «Te inclinas hacia…, te importa… y te alejas de…», con lo que haya (P-045).
   const bloque = bloqueMasImportante(entrada.ejes, importancias);
   const partes: string[] = [];
   if (primero) partes.push(t('informe.frase-defiendes', { polo: primero.polo }));
@@ -152,7 +164,7 @@ export function redactarInforme(entrada: EntradaInforme): InformeRedactado {
   const y = t('informe.frase-y');
   const frase =
     partes.length === 0
-      ? t('informe.sin-frase')
+      ? t(hayPosicion ? 'informe.frase-mixta' : 'informe.sin-frase')
       : capitalizar(partes.length === 1 ? (partes[0] as string) : `${partes.slice(0, -1).join(', ')} ${y} ${partes.at(-1) as string}`) + '.';
 
   // 2. Lo que te define: los ejes firmes, con las opciones que eligió hacia ese lado y sus palabras.
@@ -161,6 +173,8 @@ export function redactarInforme(entrada: EntradaInforme): InformeRedactado {
     lineasDefine.push({ id: `define-${f.eje.id}`, texto: t('informe.define-eje', { eje: f.eje.nombre, polo: f.polo }) });
     const haciaSuLado = vigentes
       .filter((r) => r.tipo === 'opcion' || r.tipo === 'libre')
+      // Solo el eje principal del caso: un aporte secundario no define otro eje.
+      .filter((r) => casos.get(r.casoId)?.ejeId === f.eje.id)
       .filter((r) => aportes(r, casos.get(r.casoId) as Caso).some((a) => a.ejeId === f.eje.id && Math.sign(a.valor) === f.signo))
       .sort((a, b) => a.casoId.localeCompare(b.casoId))
       .slice(0, MAXIMO_OPCIONES_EJE);
@@ -168,13 +182,14 @@ export function redactarInforme(entrada: EntradaInforme): InformeRedactado {
       const caso = casos.get(r.casoId) as Caso;
       if (r.tipo === 'opcion') {
         const o = caso.opciones.find((x) => x.id === r.opcionId) as Caso['opciones'][number];
-        lineasDefine.push({ id: `opcion-${caso.id}`, texto: t('informe.define-opcion', { opcion: o.texto.replace(/[.]$/, ''), razon: o.razon }) });
+        lineasDefine.push({ id: `opcion-${caso.id}`, texto: t('informe.define-opcion', { opcion: o.texto.replace(/[.]$/, ''), razon: o.razon.replace(/[.]$/, '') }) });
       } else if (r.tipo === 'libre') {
         lineasDefine.push({ id: `palabras-${caso.id}`, texto: t('informe.define-palabras', { texto: r.texto }) });
       }
     }
   }
-  if (lineasDefine.length === 0) lineasDefine.push({ id: 'sin-define', texto: t('informe.sin-define') });
+  if (lineasDefine.length === 0)
+    lineasDefine.push(hayPosicion ? { id: 'sin-firmes', texto: t('informe.sin-firmes') } : { id: 'sin-define', texto: t('informe.sin-define') });
 
   // 3. Tus temas abiertos: los temas con «No lo tengo claro», de más a menos casos.
   const dudas = new Map<string, number>();
@@ -183,23 +198,22 @@ export function redactarInforme(entrada: EntradaInforme): InformeRedactado {
     const temaId = (casos.get(r.casoId) as Caso).temaId;
     dudas.set(temaId, (dudas.get(temaId) ?? 0) + 1);
   }
-  const nombreTema = new Map(entrada.ejes.temas.map((x) => [x.id, x.nombre]));
   const abiertos = [...dudas.entries()].sort(([a, n], [b, m]) => m - n || a.localeCompare(b));
   const lineasAbiertos: LineaTexto[] =
     abiertos.length === 0
       ? [{ id: 'sin-abiertos', texto: t('informe.sin-abiertos') }]
       : abiertos.map(([temaId, n]) => ({
           id: `abierto-${temaId}`,
-          texto: t('informe.abierto', { tema: nombreTema.get(temaId) ?? temaId, n, unidad: t(n === 1 ? 'informe.unidad-caso' : 'informe.unidad-casos') }),
+          texto: t('informe.abierto', { tema: nombreTema(temaId), n, unidad: t(n === 1 ? 'informe.unidad-caso' : 'informe.unidad-casos') }),
         }));
 
   // 4. Para seguir pensando: tres preguntas, primero las que salen de sus respuestas y luego las generales.
   const preguntas: LineaTexto[] = [];
   if (primero) preguntas.push({ id: 'pregunta-acercarte', texto: t('informe.pregunta-acercarte', { eje: primero.eje.nombre, polo: primero.contrario }) });
   const primerAbierto = abiertos[0];
-  if (primerAbierto) preguntas.push({ id: 'pregunta-decidirte', texto: t('informe.pregunta-decidirte', { tema: nombreTema.get(primerAbierto[0]) ?? primerAbierto[0] }) });
-  const escuchar = segundo ?? primero;
-  if (escuchar) preguntas.push({ id: 'pregunta-escuchar', texto: t('informe.pregunta-escuchar', { polo: escuchar.contrario }) });
+  if (primerAbierto) preguntas.push({ id: 'pregunta-decidirte', texto: t('informe.pregunta-decidirte', { tema: nombreTema(primerAbierto[0]) }) });
+  // Con un solo eje firme, la tercera es general: dos preguntas sobre el mismo polo no aportan.
+  if (segundo) preguntas.push({ id: 'pregunta-escuchar', texto: t('informe.pregunta-escuchar', { polo: segundo.contrario }) });
   const generales = ['informe.pregunta-general-1', 'informe.pregunta-general-2', 'informe.pregunta-general-3'] as const;
   for (const id of generales) {
     if (preguntas.length >= 3) break;

@@ -28,8 +28,8 @@
     {
       "id": "informe.frase-defiendes",
       "tipo": "texto",
-      "es": "defiendes «{polo}»",
-      "contexto": "Partes de la frase (core/src/informe.ts): se unen con comas y «y», en este orden y con las que haya; mayúscula y punto los pone el código. {polo} es la etiqueta del polo hacia el que te inclinas en tu eje más firme."
+      "es": "te inclinas hacia «{polo}»",
+      "contexto": "Partes de la frase (core/src/informe.ts), unidas con comas y «y», con las que haya. {polo}: el polo hacia el que te inclinas en tu eje más firme. Verbos de inclinación, no «defiendes» ni «no quieres» (P-045)."
     },
     {
       "id": "informe.frase-importa",
@@ -40,7 +40,7 @@
     {
       "id": "informe.frase-no-quieres",
       "tipo": "texto",
-      "es": "no quieres «{polo}»",
+      "es": "te alejas de «{polo}»",
       "contexto": "{polo}: el polo contrario de tu segundo eje más firme."
     },
     {
@@ -52,6 +52,12 @@
       "id": "informe.sin-frase",
       "tipo": "texto",
       "es": "Aún no hay respuestas suficientes para resumir tu pensamiento en una frase."
+    },
+    {
+      "id": "informe.frase-mixta",
+      "tipo": "texto",
+      "es": "En cada eje, tus respuestas combinan razones de los dos lados: ninguno se inclina con claridad.",
+      "contexto": "Con posición en algún eje pero ninguno firme: no es que falten respuestas."
     },
     {
       "id": "informe.seccion-define",
@@ -72,8 +78,8 @@
     {
       "id": "informe.define-opcion",
       "tipo": "texto",
-      "es": "Elegiste «{opcion}». {razon}",
-      "contexto": "{razon} es la mejor razón de esa opción, la misma para todas."
+      "es": "Elegiste «{opcion}». Su mejor razón: «{razon}».",
+      "contexto": "{razon} es la mejor razón de la opción, la misma para todas; se presenta como razón de la opción, no como la tuya."
     },
     {
       "id": "informe.define-palabras",
@@ -84,6 +90,12 @@
       "id": "informe.sin-define",
       "tipo": "texto",
       "es": "Aún no hay respuestas suficientes para destacar posiciones firmes."
+    },
+    {
+      "id": "informe.sin-firmes",
+      "tipo": "texto",
+      "es": "Tus respuestas combinan razones de los dos lados en cada eje, así que ninguna posición destaca como firme. Es una forma de pensar tan válida como cualquier otra.",
+      "contexto": "Con posición en algún eje pero ninguno firme."
     },
     {
       "id": "informe.seccion-abiertos",
@@ -99,7 +111,7 @@
     {
       "id": "informe.abierto",
       "tipo": "texto",
-      "es": "{tema}: {n} {unidad} con «No lo tengo claro»."
+      "es": "«{tema}»: {n} {unidad} con «No lo tengo claro»."
     },
     {
       "id": "informe.unidad-caso",
@@ -135,13 +147,14 @@
     {
       "id": "informe.pregunta-decidirte",
       "tipo": "texto",
-      "es": "¿Qué te ayudaría a decidirte en {tema}?",
+      "es": "¿Qué te ayudaría a decidirte en el tema «{tema}»?",
       "contexto": "El tema abierto con más dudas."
     },
     {
       "id": "informe.pregunta-escuchar",
       "tipo": "texto",
-      "es": "Piensa en alguien que prefiere «{polo}». ¿Qué le preocupa que tú quizá no ves?"
+      "es": "Piensa en alguien que prefiere «{polo}». ¿Qué le preocupa? ¿Hay algo que tú quizá no ves?",
+      "contexto": "{polo}: el contrario de tu segundo eje firme. Con uno solo, entra una pregunta general."
     },
     {
       "id": "informe.pregunta-general-1",

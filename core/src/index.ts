@@ -28,6 +28,7 @@ export {
 } from './motor.ts';
 export {
   ESCALA,
+  IMPORTANCIA_POR_DEFECTO,
   MINIMO_CASOS_POR_EJE,
   MINIMO_EJES_COMPARABLES,
   UMBRAL_ACUERDO,
