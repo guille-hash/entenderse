@@ -24,7 +24,7 @@ export class ErrorCopia extends Error {
 }
 
 // Para descargar basta el contrato. Para restaurar también ha de coincidir el banco.
-export function compatibleConElPueblo(sesion: SesionCasos): boolean {
+function compatibleConElPueblo(sesion: SesionCasos): boolean {
   const { registro, orden } = sesion;
   const { meta } = registro;
   if (meta.tipo !== 'registro' || !meta.datosDeEjemplo || meta.contrato !== VERSION_CONTRATO_MOTOR
@@ -42,6 +42,12 @@ export function compatibleConElPueblo(sesion: SesionCasos): boolean {
   }
   // Un sorteo incompleto o ajeno se rechaza, en vez de cambiar lo que la persona veía.
   return Object.keys(orden).length === pueblo.length && prepararSesion(sesion) === sesion;
+}
+
+export function avisoDeCopia(sesion: SesionCasos) {
+  const { registro, orden } = sesion;
+  if (!esquema.safeParse({ formato, registro, orden }).success) return 'formato-ejemplo';
+  return compatibleConElPueblo(sesion) ? null : 'anterior-ejemplo';
 }
 
 function validar(sinComprobar: unknown): SesionCasos {

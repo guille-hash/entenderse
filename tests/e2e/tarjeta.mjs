@@ -12,7 +12,7 @@ const casilla = (pagina, id) => pagina.locator(`input[name="parecida"][value="${
 const radio = (pagina, id) => pagina.locator(`input[name="eleccion"][value="${id}"]`);
 const orden = pagina => pagina.locator('.opcion input').evaluateAll(campos => campos.map(campo => campo.value));
 
-export async function leerSesion(pagina) {
+export async function leerSesion(pagina, validar = true) {
   const sesion = await pagina.evaluate(() => new Promise((resolve, reject) => {
     const abrir = indexedDB.open('entenderse-ejemplo');
     abrir.onerror = () => reject(abrir.error);
@@ -24,7 +24,7 @@ export async function leerSesion(pagina) {
       lectura.transaction.oncomplete = () => base.close();
     };
   }));
-  Registro.parse(sesion.registro);
+  if (validar) Registro.parse(sesion.registro);
   return sesion;
 }
 
