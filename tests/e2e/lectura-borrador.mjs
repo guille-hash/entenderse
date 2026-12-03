@@ -1,17 +1,11 @@
 // Ensayo manual sobre los textos públicos, sin conectar el borrador al motor.
 // Tras compilar: node tests/e2e/lectura-borrador.mjs <commit del banco>
-import { execFileSync } from 'node:child_process';
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
 import { duracion } from '../../app/src/duracion.ts';
+import { leerBorrador } from './leer-borrador.mjs';
 
-const sha = process.argv[2] ?? '';
-if (!/^[a-f0-9]{7,40}$/.test(sha)) throw new Error('Falta el commit del borrador.');
-const git = (...args) => execFileSync('git', args, {encoding: 'utf8'}).trim();
-const archivos = git('ls-tree', '-r', '--name-only', sha, 'content/casos/borrador').split(/\r?\n/)
-  .filter(f => /\/ola1-D\d\d\.json$/.test(f));
-const casos = archivos.flatMap(f => JSON.parse(git('show', sha + ':' + f)).casos);
-if (!casos.length) throw new Error('No hay casos en borrador.');
+const {casos} = leerBorrador(process.argv[2]);
 for (const grupo of [casos.filter(c => c.expres), casos]) {
   console.log({casos: grupo.length, ...duracion(grupo)});
 }
