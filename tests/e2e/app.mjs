@@ -291,7 +291,8 @@ try {
       await probarInforme(navegador, origen, tamano, tema, process.argv.includes('--capturas-informe') ? 'despues' : undefined);
       await probarGlosario(navegador, origen, tamano, tema, process.argv.includes('--capturas-glosario') ? 'despues' : undefined);
       await probarMetodo(navegador, origen, tamano, tema, process.argv.includes('--capturas-metodo') ? 'despues' : undefined);
-      await probarCasosEje(navegador, origen, tamano, tema, process.argv.includes('--capturas-eje') ? 'despues' : undefined);
+      await probarCasosEje(navegador, origen, tamano, tema, process.argv.includes('--capturas-eje') ? 'despues' : undefined,
+        process.argv.includes('--capturas-desglose') ? 'despues' : undefined);
       await probarCobertura(navegador, origen, tamano, tema, process.argv.includes('--capturas-cobertura') ? 'despues'
         : process.argv.includes('--capturas-catalogo') ? 'catalogo'
         : process.argv.includes('--capturas-opciones') ? 'opciones' : undefined);

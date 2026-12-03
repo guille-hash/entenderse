@@ -250,6 +250,15 @@ async function probarCopia(navegador, origen, catalogo) {
     await expect(pagina.locator('figcaption > [lang="eu"]').last()).toContainText(punto);
     await expect(pagina.locator('figcaption > [lang="eu"]').last().getByText('Sonido', {exact: true})).toHaveAttribute('lang', 'es');
     await comprobarReflujo(pagina);
+    await pagina.locator('a[href="#ejemplo-D01"]').click();
+    await pagina.locator('#abrir-desglose').press('Space');
+    await expect(pagina.locator('#abrir-desglose span')).toHaveAttribute('lang', 'es');
+    await expect(pagina.locator('.desglose-eje td span').first()).toHaveAttribute('lang', 'eu');
+    const filas = pagina.getByRole('rowheader');
+    await expect(filas.nth(0)).toContainText('biblioteca del barrio');
+    await expect(filas.nth(2)).toContainText('ayuntamiento');
+    await expect(filas.nth(1).locator('small')).toHaveCount(0);
+    await comprobarReflujo(pagina);
     await pagina.goto(origen + '/?lang=eu#comparacion-ejemplo');
     const primera = pagina.locator('.propuesta').first();
     await expect(primera.locator('h2 [lang="eu"]')).toHaveText('D < & >');
@@ -317,6 +326,8 @@ export async function probarCatalogoParcial(navegador) {
     const variante = casoTurno.variantes.find(v => v.situacionId === 'turnos-noche');
     variante.pregunta = '¿Qué turno pedirías desde este horario?';
     variante.opciones = [{id: 'CA-002-d', texto: 'Abrir de noche y descansar entre semana.'}];
+    // Las dos respuestas del ejemplo llevan el mismo rótulo en escenas diferentes.
+    casos.casos[2].opciones[2].texto = casos.casos[0].opciones[1].texto;
     await writeFile(rutaCasos, JSON.stringify(casos));
     const rutaPosiciones = join(copia, 'data', 'ejemplo', 'posiciones.json');
     const posiciones = JSON.parse(await readFile(rutaPosiciones, 'utf8'));

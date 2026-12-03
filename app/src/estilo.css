@@ -170,6 +170,22 @@ button { cursor: pointer; }
 .valores-eje dd { margin: 0; font: 1.15rem/1.5 var(--mono); }
 .detalle-eje .sin-datos, .metodo-eje { margin-top: var(--espacio-4); }
 .detalle-eje .origen { margin-top: var(--espacio-3); }
+.desglose-eje { border-block: 1px solid var(--trazo); }
+.desglose-eje summary { font-weight: var(--peso-accion); }
+.desglose-eje p { color: var(--tinta-secundaria); font-size: 1rem; margin-block: var(--espacio-3); }
+.desglose-eje :is(table, tbody, tr, td, th, th > span) { display: block; }
+.desglose-eje tbody tr { border-block-start: 1px solid var(--divisor); padding-block: var(--espacio-3); }
+.desglose-eje :is(td, th) { border: 0; padding: 0; font-size: 1rem; }
+.desglose-eje th { font-weight: var(--peso-accion); }
+.desglose-eje td > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 var(--espacio-3); margin-block-start: .25rem; }
+.desglose-eje td > div > span:first-child { font-family: var(--mono); }
+.desglose-eje .tramo-media { stroke: var(--trazo); stroke-width: 3; }
+.desglose-eje .raya-respuesta { stroke: var(--tinta); stroke-width: 2; }
+.desglose-eje .media-eje { fill: var(--tinta); stroke: var(--papel); stroke-width: 1.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .desglose-eje[open] .tramo-media { stroke-dasharray: 1; animation: hasta-media var(--duracion-eje) var(--curva-lectura); }
+  @keyframes hasta-media { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+}
 .casos-eje { list-style: none; padding: 0; border-top: 2px solid var(--trazo); }
 .casos-eje li { border-bottom: 1px solid var(--divisor); padding-block: var(--espacio-5); }
 .casos-eje h2 { font-size: 1.35rem; line-height: 1.2; margin-block: .35rem var(--espacio-3); letter-spacing: -.02em; }

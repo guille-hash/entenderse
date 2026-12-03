@@ -40,6 +40,14 @@ const nombres: Record<Palabra, string> = {
   'pendiente-de-validacion': 'Pendiente de validación',
 };
 const propuestas = [
+  { id: 'eje.desglose', tipo: 'boton', es: '¿De dónde sale el {porcentaje}?' },
+  { id: 'eje.marcas', tipo: 'texto', es: 'La raya sitúa cada respuesta entre los dos polos. El punto marca la media.' },
+  { id: 'eje.iguales', tipo: 'texto', es: 'Todas estas respuestas pesan lo mismo.' },
+  { id: 'eje.pesos', tipo: 'texto', es: 'Cada respuesta de este eje pesa 1. Las que vienen de otros ejes pueden pesar menos en la media.' },
+  { id: 'eje.peso', tipo: 'texto', es: 'Peso' },
+  { id: 'eje.marcadas', tipo: 'texto', es: 'Opciones que cuentan en este eje' },
+  { id: 'eje.origen', tipo: 'texto', es: 'Del eje {origen}' },
+  { id: 'eje.una-de-dos', tipo: 'texto', es: 'Aquí cuenta una de las dos opciones. Pesa la mitad que si se marcara sola.' },
   { id: 'eje.casos', tipo: 'boton', es: 'Ver casos' },
   { id: 'eje.calculo', tipo: 'texto', es: 'El punto es una media. En los casos de este eje, dos opciones parecidas cuentan como una respuesta a medio camino entre ambas. Las dudas y los saltos quedan fuera de la media.' },
   { id: 'eje.otras', tipo: 'texto', es: 'Del eje {origen}. Aquí aparecen solo las opciones que también cuentan en {destino}.' },

@@ -3,13 +3,13 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
-import { comprobarReflujo } from './accesibilidad.mjs';
+import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
 import { guardarSesionDePrueba } from './registro.mjs';
 import { leerSesion } from './tarjeta.mjs';
 
 const carpeta = fileURLToPath(new URL('./capturas/X-227/', import.meta.url));
 
-export async function probarCasosEje(navegador, origen, tamano, tema, etapa) {
+export async function probarCasosEje(navegador, origen, tamano, tema, etapa, desglose) {
   const movil = tamano === 'movil';
   const contexto = await navegador.newContext({
     viewport: movil ? {width: 360, height: 800} : {width: 1366, height: 900},
@@ -17,6 +17,14 @@ export async function probarCasosEje(navegador, origen, tamano, tema, etapa) {
     hasTouch: movil, isMobile: movil, reducedMotion: 'reduce',
   });
   const p = await contexto.newPage();
+  const guardarImagen = async nombre => {
+    if (!desglose) return;
+    const carpetaPunto = fileURLToPath(new URL('./capturas/X-233/', import.meta.url));
+    await mkdir(carpetaPunto, {recursive: true});
+    await p.evaluate(() => document.fonts.ready);
+    await p.locator('main').screenshot({path: join(carpetaPunto, [desglose, nombre, tamano, tema].join('-') + '.jpg'),
+      type:'jpeg', quality:87, animations:'disabled'});
+  };
   const captura = async nombre => {
     await comprobarReflujo(p);
     if (!etapa) return;
@@ -48,11 +56,34 @@ export async function probarCasosEje(navegador, origen, tamano, tema, etapa) {
     await expect(p.locator('#caso-CA-002 .opcion-confirmada')).toHaveCount(2);
     await expect(numero).toHaveText(/50\s*%/);
     await captura('ejemplo');
+    const abrir = p.locator('#abrir-desglose');
+    const tabla = p.getByRole('table');
+    if (desglose !== 'antes') {
+      await expect(tabla).toHaveCount(0);
+      await activar(abrir);
+      await expect(tabla).toHaveAccessibleName(/Horarios ¿De dónde sale el 50\s*%\?/);
+      await expect(tabla.getByRole('columnheader')).toHaveCount(2);
+      await expect(tabla.getByRole('rowheader')).toHaveCount(3);
+      await expect(tabla.getByRole('cell')).toHaveText([/25\s*%/, /50\s*%/, /75\s*%/]);
+      await expect(tabla.locator('tbody th').nth(1).locator('span')).toHaveCount(2);
+      assert.deepEqual(await tabla.locator('.raya-respuesta').evaluateAll(ns => ns.map(n => n.getAttribute('x1'))),
+        ['25%', '50%', '75%']);
+      await expect(tabla.locator('.tramo-media').first()).toHaveCSS('animation-name', 'none');
+      const libre = await abrir.evaluate(s => {
+        const estilo = getComputedStyle(s);
+        const foco = parseFloat(estilo.outlineOffset) + parseFloat(estilo.outlineWidth);
+        return s.nextElementSibling.getBoundingClientRect().top - s.getBoundingClientRect().bottom - foco;
+      });
+      assert.ok(libre >= 0, 'El foco tapa la explicación de la media');
+      await comprobarReflujo(p);
+    }
+    await guardarImagen('iguales');
     await activar(p.locator('[href="#ejemplo"]'));
     await expect(horarios).toBeFocused();
     await activar(p.getByRole('link', {name: 'Ver casos Fiestas'}));
     await expect(detalle.locator('.nota-caso')).toHaveText(['No lo tengo claro', 'Caso saltado']);
     await expect(numero).toHaveCount(0);
+    await expect(abrir).toHaveCount(0);
     assert.deepEqual(await leerSesion(p), inicial);
 
     const otra = await p.context().newPage();
@@ -110,6 +141,31 @@ export async function probarCasosEje(navegador, origen, tamano, tema, etapa) {
     await expect(numero).toHaveText(invertido ? /^15\s*%/ : /^85\s*%/);
     await expect(otra.locator('#caso-CA-006')).toBeVisible();
     await captura('personal');
+    if (desglose === 'antes') {
+      await guardarImagen('pesos');
+      return;
+    }
+    const antes = await leerSesion(p);
+    await activar(abrir);
+    await expect(tabla.getByRole('rowheader').last()).toContainText('Del eje Sonido');
+    await expect(tabla.getByRole('rowheader').last()).toContainText('una de las dos');
+    await expect(tabla.getByRole('cell').last()).toContainText('Peso 0,25');
+    await expect(tabla.locator('.raya-respuesta').first()).toHaveAttribute('x1', invertido ? '0%' : '100%');
+    await expect(tabla.locator('.raya-respuesta').last()).toHaveAttribute('x1', invertido ? '75%' : '25%');
+    const cx = await p.locator('.marca-punto').getAttribute('cx');
+    for (const marca of await tabla.locator('.media-eje').all()) await expect(marca).toHaveAttribute('cx', cx);
+    assert.deepEqual(await leerSesion(p), antes);
+    await guardarImagen('pesos');
+    await p.emulateMedia({reducedMotion:'no-preference', forcedColors:'active'});
+    await expect(tabla.locator('.tramo-media').first()).toHaveCSS('animation-name', 'hasta-media');
+    const colores = await tabla.locator('svg').first().evaluate(svg => [
+      getComputedStyle(svg.querySelector('circle')).stroke, getComputedStyle(svg.querySelector('.raya-respuesta')).stroke,
+    ]);
+    assert.ok(relacionContraste(...colores) >= 3);
+    await p.emulateMedia({reducedMotion:'reduce', forcedColors:'none'});
+    await otra.locator('#abrir-desglose').press('Enter');
+    await expect(otra.getByRole('table')).toBeVisible();
+    await p.bringToFront();
     if (movil) {
       await p.setViewportSize({width: 320, height: 740});
       await p.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
@@ -118,11 +174,20 @@ export async function probarCasosEje(navegador, origen, tamano, tema, etapa) {
     await activar(p.locator('#origen-CA-006'));
     await activar(p.locator('#abrir-CA-006'));
     await expect(p.locator('textarea')).toHaveValue(privada);
+    await p.locator('[value="CA-006-d"][name=parecida]').uncheck();
+    await activar(guardar);
+    await expect(otra.getByRole('cell').last()).toContainText('Peso 0,5');
+    await expect(otra.locator('#abrir-desglose')).toHaveText(invertido ? /25\s*%/ : /75\s*%/);
+    assert.equal(await otra.evaluate(() => document.activeElement.id), 'abrir-desglose');
+    assert.ok(!(await otra.content()).includes(privada));
+    await activar(p.locator('#abrir-CA-006'));
     await activar(p.locator('#saltar'));
     await expect(titulo).toHaveText('Sonido');
     await expect(p.locator('#abrir-CA-006')).toBeFocused();
     await expect(otra.locator('#caso-CA-006')).toHaveCount(0);
     await expect(otra.locator('.marca-punto')).toHaveCount(0);
+    await expect(otra.locator('#abrir-desglose, .media-eje')).toHaveCount(0);
+    assert.equal(await otra.evaluate(() => document.activeElement.id), 'titulo');
     const anterior = await leerSesion(p);
     anterior.registro.situaciones = ['turnos-noche'];
     anterior.registro.importancias = {B02: 1.5};
