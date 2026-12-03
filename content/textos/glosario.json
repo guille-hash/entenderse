@@ -4,7 +4,7 @@
     "version": "0.1.0",
     "contrato": "0.3.0",
     "fecha": "2026-12-03",
-    "generadoPor": "a mano (C-208, parte 2): glosario de lectura fácil de la interfaz; nunca lo escribe la IA",
+    "generadoPor": "glosario de lectura fácil de C-208, redactado por Claude; pendiente de revisión humana",
     "datosDeEjemplo": false
   },
   "textos": [

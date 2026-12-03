@@ -12,7 +12,8 @@ const porId = new Map(catalogo.textos.map((t) => [t.id, t]));
 const ROTULOS = 'app/src/rotulos.json';
 const hayRotulos = fs.existsSync(path.join(RAIZ, ROTULOS));
 const kebab = (clave: string) => 'interfaz.' + clave.replace(/([A-Z])/g, '-$1').toLowerCase();
-const campos = (texto: string) => [...texto.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+// Conjunto de nombres: una traducción puede repetir un campo que ya existe.
+const campos = (texto: string) => [...new Set([...texto.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort();
 const TRADUCCIONES = ['ca', 'eu', 'gl'] as const;
 // Los plurales se escriben «singular | plural»; las dos claves de la web se funden en la plural.
 const PLURALES: Record<string, string> = { respuesta: 'respuestas', duda: 'dudas' };
