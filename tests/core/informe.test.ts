@@ -191,6 +191,19 @@ it('lo que la persona no movió pesa como en la web y el motor (1), y solo se no
       }
     });
 
+    it('con el mismo decisionId, dos escenas con otra pregunta cuentan como una decisión; con IDs distintos, como dos (CC-004)', () => {
+      for (const signo of [1, -1] as const) {
+        const resp = [r('CA-001', extremo(c1, signo), 0), r('CA-002', extremo(casos.casos.find((c) => c.id === 'CA-002')!, signo), 1)];
+        const marcada: ArchivoCasos = structuredClone(casos);
+        for (const c of marcada.casos) if (c.ejeId === 'D01') c.decisionId = 'D01-HORARIO';
+        expect(define(resp, marcada)).not.toContain('define-D01');
+        const distintas: ArchivoCasos = structuredClone(repetida);
+        distintas.casos.find((c) => c.id === 'CA-001')!.decisionId = 'D01-A';
+        distintas.casos.find((c) => c.id === 'CA-002')!.decisionId = 'D01-B';
+        expect(define(resp, distintas)).toContain('define-D01');
+      }
+    });
+
     it('sin remuestreo, la regla agrupada también se aplica', () => {
       const resp = [r('CA-001', extremo(c1, 1), 0), r('CA-002', extremo(c2, 1), 1)];
       const reg = { ...registro, respuestas: resp };

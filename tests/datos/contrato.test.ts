@@ -290,11 +290,14 @@ describe('contrato de datos: reglas del producto', () => {
     const roto = structuredClone(base);
     roto.casos!.casos[0]!.ejeId = 'D09';
     roto.casos!.casos[1]!.hermanoId = 'CA-003';
+    roto.casos!.casos[2]!.decisionId = 'MISMA';
+    roto.casos!.casos.find((k) => k.ejeId !== roto.casos!.casos[2]!.ejeId && k.id !== 'CA-001')!.decisionId = 'MISMA';
     for (const k of roto.casos!.casos) if (k.ejeId === 'D04') k.expres = false;
     (roto.legislatura as ArchivoLegislatura).escanosTotales = 1;
     const problemas = comprobarIntegridad(roto).join('\n');
     expect(problemas).toMatch(/Caso CA-001: no existe el eje D09/);
     expect(problemas).toMatch(/no lo tiene como hermano/);
+    expect(problemas).toMatch(/la decisión MISMA es del eje/);
     expect(problemas).toMatch(/Versión exprés: el eje D04/);
     expect(problemas).toMatch(/escaños repartidos de 1/);
     const sinEjes = structuredClone(base);
