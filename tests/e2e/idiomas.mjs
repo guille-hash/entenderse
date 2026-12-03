@@ -283,7 +283,7 @@ export async function probarCatalogoParcial(navegador) {
   let servidor;
   try {
     for (const ruta of ['app/index.html', 'app/vite.config.mjs', 'app/rotulos.ts', 'app/textos-recorrido.ts', 'app/public', 'app/src',
-      'core/src', 'data/ejemplo', 'design/sistema', 'design/direcciones/fuentes']) {
+      'core/src', 'data/ejemplo', 'data/schemas/contrato.ts', 'design/sistema', 'design/direcciones/fuentes']) {
       await cp(join(raiz, ruta), join(copia, ruta), {recursive: true});
     }
     // Horarios empieza con un nombre largo y Jardines acaba con otro.

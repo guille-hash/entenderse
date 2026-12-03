@@ -21,6 +21,7 @@ import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCana
 import { capturarAvisoRegistro, probarFechasRegistro, probarRegistroAnterior } from './registro.mjs';
 import { probarSituacionGuardada } from './situacion.mjs';
 import { probarSelectorTurno, probarTurnosEntrePestanas, probarTurnoDuranteNavegacion } from './elegir-turno.mjs';
+import { probarArchivosInvalidos, probarBorradoEntrePestanas, probarCopias, probarCopiaTemporal } from './tus-datos.mjs';
 import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarSaltoSinSubmitter, probarVersionYOrden } from './tarjeta.mjs';
 
 const capturar = process.argv.includes('--capturas');
@@ -273,6 +274,7 @@ try {
       await recorrido(navegador, origen, tamano, tema);
       await probarComparacion(navegador, origen, tamano, tema, process.argv.includes('--capturas-comparacion'));
       await probarImportancia(navegador, origen, tamano, tema, process.argv.includes('--capturas-importancia'));
+      await probarCopias(navegador, origen, tamano, tema, process.argv.includes('--capturas-datos'));
       const capturarPostal = process.argv.includes('--capturas-postal');
       await probarFichaYPostal(navegador, origen, tamano, tema, capturarPostal, process.argv.includes('--capturas-lectura-png'));
       if (capturarPostal) await capturarEntrada(navegador, origen, tamano, tema, 'despues');
@@ -314,6 +316,9 @@ try {
   await probarDosPestanas(navegador, origen);
   await probarTurnosEntrePestanas(navegador, origen);
   await probarPesosEntrePestanas(navegador, origen);
+  await probarArchivosInvalidos(navegador, origen);
+  await probarBorradoEntrePestanas(navegador, origen);
+  await probarCopiaTemporal(navegador, origen);
   await probarTurnoDuranteNavegacion(navegador, origen);
   await probarMapaEntrePestanas(navegador, origen);
   await probarVueltaSinCanal(navegador, origen);

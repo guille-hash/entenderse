@@ -27,7 +27,7 @@ export async function probarFechasRegistro(navegador, origen) {
     try {
       await pagina.clock.setFixedTime(new Date(apertura));
       await pagina.goto(origen);
-      await expect(pagina.getByRole('contentinfo')).toHaveText(aviso);
+      await expect(pagina.getByRole('contentinfo').locator('p')).toHaveText(aviso);
       const inicial = await leerSesion(pagina);
       comprobarMeta(inicial.registro.meta, fechaInicial);
       assert.deepEqual(inicial.registro.respuestas, []);
@@ -105,7 +105,7 @@ export async function capturarAvisoRegistro(navegador, origen, etapa = 'despues'
       try {
         await pagina.goto(origen);
         const pie = pagina.getByRole('contentinfo');
-        await expect(pie).toHaveText(etapa === 'antes' ? 'Al continuar, tu respuesta se guarda en este navegador.' : aviso);
+        await expect(pie).toContainText(etapa === 'antes' ? 'Al continuar, tu respuesta se guarda en este navegador.' : aviso);
         await pagina.evaluate(() => document.fonts.ready);
         await pagina.screenshot({ path: join(carpeta, [etapa, tamano, tema].join('-') + '.jpg'),
           type: 'jpeg', quality: 87, fullPage: true, animations: 'disabled' });

@@ -12,6 +12,24 @@ La portada ofrece dos casos del banco ficticio. El mapa personal usa las respues
 
 El mapa también da acceso a la [comparación a ciegas](#comparar-las-respuestas-del-pueblo).
 
+## Guardar, recuperar y borrar los datos del pueblo
+
+«Tus datos», al pie de cada pantalla, permite guardar en un archivo las respuestas confirmadas, el texto libre, el turno, los pesos, las letras, el idioma y el orden de las opciones. Al introducir una contraseña, el botón pasa de «Descargar sin contraseña» a «Descargar con contraseña». Hay que repetirla. En una pestaña temporal se puede descargar lo que hay en ella. Para abrir o borrar hace falta acceso al almacén del navegador.
+
+El formato `entenderse-pueblo-v1` admite el banco ficticio actual y archivos de hasta 1 MiB. La copia sin cifrar es JSON legible. En el archivo cifrado, la cabecera de formato termina en LF. Le siguen 16 bytes de sal, 12 de vector de inicialización y el JSON cifrado con su etiqueta de autenticación de 16 bytes. WebCrypto genera la sal y el vector de nuevo en cada descarga, deriva una clave no extraíble de 256 bits con PBKDF2-HMAC-SHA-256 (600 000 iteraciones) y usa AES-GCM con la cabecera como datos autenticados. Un fallo al cifrar detiene la descarga. La contraseña y la marca interna de sustitución del registro quedan fuera del archivo. Referencias consultadas el 3 de diciembre de 2026 para [el coste de la derivación](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#pbkdf2) y [los parámetros de AES-GCM](https://developer.mozilla.org/en-US/docs/Web/API/AesGcmParams).
+
+Antes de abrir una copia se valida el registro con el esquema del contrato, las versiones de los casos, sus opciones y el sorteo. El diálogo avisa de la sustitución. La transacción comprueba que el registro sigue siendo el que había al abrir el diálogo. Al borrar se vacía todo el almacén, incluidos los sorteos. El nuevo orden vive en memoria hasta la siguiente confirmación. Las pestañas con comunicación local descartan sus borradores. Una escritura pendiente sobre el registro anterior se descarta incluso sin ese canal. Las copias y las imágenes que hayas guardado fuera del navegador permanecen en tu dispositivo.
+
+La [prueba de Chrome](../tests/e2e/tus-datos.mjs) abre ambas copias sin red. Comprueba un byte alterado, otra contraseña, un fallo del cifrado, nueve archivos inválidos, escrituras interrumpidas y cero registros tras borrar, consultar el mapa y recargar. Las pruebas incluyen una escritura concurrente, cancelación con el teclado y letra doble a 320 px. En cinco cargas en frío a 360 px con 150 ms de latencia, 1,6 Mbit/s y CPU ×4, abrir el diálogo de borrado llevó de 1054 a 1090 ms (mediana 1072 ms). Para repetir las capturas de la pantalla y los diálogos tras compilar, ejecuta `npm run test:e2e:app -- --capturas-datos`.
+
+| Pantalla | Móvil claro | Móvil oscuro | Escritorio claro | Escritorio oscuro |
+| --- | --- | --- | --- | --- |
+| Pie anterior | [Ver](../tests/e2e/capturas/X-207/antes-abrir-datos-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/antes-abrir-datos-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/antes-abrir-datos-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/antes-abrir-datos-escritorio-oscuro.jpg) |
+| Nuevo acceso | [Ver](../tests/e2e/capturas/X-207/despues-abrir-datos-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/despues-abrir-datos-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/despues-abrir-datos-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/despues-abrir-datos-escritorio-oscuro.jpg) |
+| Tus datos | [Ver](../tests/e2e/capturas/X-207/datos-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/datos-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/datos-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/datos-escritorio-oscuro.jpg) |
+| Abrir una copia cifrada | [Ver](../tests/e2e/capturas/X-207/confirmar-copia-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-copia-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-copia-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-copia-escritorio-oscuro.jpg) |
+| Borrar todo | [Ver](../tests/e2e/capturas/X-207/confirmar-borrado-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-borrado-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-borrado-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-borrado-escritorio-oscuro.jpg) |
+
 ## Dar importancia a los bloques
 
 Tras los nueve casos del pueblo se abre «Lo que más te importa». También se puede entrar desde el mapa y la comparación personales. Los recorridos de dos casos llevan directamente al mapa. El ejemplo resuelto mantiene sus pesos originales.

@@ -1,16 +1,17 @@
 import './estilo.css';
-import { actualizarSesion, observarSesion } from './almacen';
+import { actualizarSesion, consultarSesion, observarSesion } from './almacen';
 import { comparacion, revelar } from './comparacion';
 import type { Respuesta } from './contrato';
 import { anotarRespuesta, muestra, porRuta, prepararSesion, respuestaDelCaso, type Guardar, type SesionCasos } from './datos';
 import { fichaCandidatura, rutaDeFicha } from './ficha-candidatura';
-import { elegirIdioma, rotulo, rotulosHtml } from './idiomas';
+import { editorial, elegirIdioma, rotulo, rotulosHtml } from './idiomas';
 import { importancia, prepararPesos, type EdicionPesos } from './importancia';
 import { mapa } from './mapa';
 import { guardarPostal, postal } from './postal';
 import { prepararTurno, situacion, type BorradorTurno } from './situacion';
 import { confirmar, leerBorrador, mismaSeleccion, prepararCampos, tarjeta, type Borrador } from './tarjeta';
 import { actualizarLecturas, cabecera, portada } from './vistas';
+import { avisarDatos, prepararDatos, tusDatos } from './tus-datos';
 
 const aplicacion = document.querySelector<HTMLElement>('#aplicacion')!;
 const salto = document.querySelector<HTMLAnchorElement>('.salto')!;
@@ -32,6 +33,7 @@ let editorTurno: ReturnType<typeof prepararTurno> | undefined;
 let editorPesos: ReturnType<typeof prepararPesos> | undefined;
 
 function vistaDeLectura(ruta: string) {
+  if (ruta === 'datos') return tusDatos(idioma, temporal);
   if (ruta === 'situacion') return situacion(idioma);
   if (ruta === 'importancia') return importancia(idioma);
   if (ruta === 'mapa') return mapa(sesion.registro, false, idioma);
@@ -69,7 +71,9 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   const pagina = paso ? tarjeta(paso, idioma, sesion, edicion?.campos) : vistaDeLectura(ruta);
   const hash = location.hash.slice(1);
   const aviso = temporal ? `<p class="limite aviso-almacen" role="status">${t('temporal')}</p>` : '';
-  const pie = temporal ? '' : `<footer class="pie"><div class="limite">${t('privacidad')}</div></footer>`;
+  const pie = ruta === 'datos' ? '' : `<footer class="pie"><div class="limite">
+    ${temporal ? '' : `<p>${t('privacidad')}</p>`}<a class="enlace" href="#datos">${editorial('datos.titulo', idioma)}</a>
+    </div></footer>`;
   salto.innerHTML = t('saltarContenido');
   aplicacion.innerHTML = `${cabecera(idioma, tema)}${aviso}${pagina}${pie}`;
   const titular = document.getElementById('titulo')!;
@@ -84,12 +88,25 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   }
   editorTurno = undefined;
   editorPesos = undefined;
+  if (ruta === 'datos') {
+    leerEdicion = undefined;
+    reflejarCambio = () => { document.getElementById('estado-datos')!.hidden = true; };
+    prepararDatos(aplicacion.querySelector('main')!, idioma, () => sesion, (actual, accion) => {
+      lecturaPendiente++;
+      if (accion !== 'cambios-ejemplo') avisarGuardado(accion === 'borrado');
+      sesion = actual;
+      siglasVisibles.clear();
+      pintar(true);
+      avisarDatos(accion, idioma);
+    });
+    return;
+  }
   if (ruta === 'situacion' || ruta === 'importancia') {
     leerEdicion = undefined;
     const formulario = document.querySelector<HTMLFormElement>('main form')!;
     const guardar: Guardar = async (aplicar, soloPestana) => {
       if (soloPestana) temporal = true;
-      const actual = temporal ? aplicar(sesion) : await actualizarSesion(previa => aplicar(prepararSesion(previa)));
+      const actual = temporal ? aplicar(sesion) : await guardarVigente(aplicar);
       lecturaPendiente++;
       if (!temporal) avisarGuardado();
       if (formulario.isConnected && location.hash === '#' + ruta) sesion = actual;
@@ -172,9 +189,8 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
     formulario.setAttribute('aria-busy', 'true');
     formulario.inert = true;
     try {
-      const actualizada = temporal ? anotarRespuesta(sesion, respuesta, idiomaRespuesta) : await actualizarSesion(previa => {
+      const actualizada = temporal ? anotarRespuesta(sesion, respuesta, idiomaRespuesta) : await guardarVigente(base => {
         // Si el navegador ha borrado el registro, la pestaña puede conservar una copia antigua.
-        const base = prepararSesion(previa);
         const vigente = respuestaDelCaso(paso.caso, base.registro);
         const saltoSinRespuesta = respuesta.tipo === 'saltar' && (!vigente || vigente.tipo === 'saltar');
         if (!saltoSinRespuesta && !mismaSeleccion(origen, vigente)) {
@@ -247,7 +263,7 @@ async function iniciar() {
     url.hash = '';
     history.replaceState(history.state, '', url);
   }
-  try { sesion = await actualizarSesion(prepararSesion); }
+  try { sesion = await consultarSesion(); }
   catch {
     sesion = prepararSesion();
     temporal = true;
@@ -270,20 +286,47 @@ async function iniciar() {
   pintar(aplicacion.contains(document.activeElement) || (saltoInicial && document.activeElement === document.body));
 }
 const inicio = iniciar();
-const avisarGuardado = observarSesion(leerCambios);
+const avisarGuardado = observarSesion(leerCambios, () => {
+  if (temporal) {
+    sesion = prepararSesion();
+    siglasVisibles.clear();
+    pintar(true);
+  }
+});
+
+async function guardarVigente(aplicar: (base: SesionCasos) => SesionCasos) {
+  let vigente = false;
+  const actual = await actualizarSesion(sesion, previa => {
+    vigente = true;
+    return aplicar(previa);
+  });
+  if (!vigente) {
+    mostrarSesion(actual);
+    throw new Error('Se ha sustituido el registro');
+  }
+  return actual;
+}
 
 async function leerCambios() {
   await inicio;
   if (temporal) return;
   const turno = ++lecturaPendiente;
   let reciente: SesionCasos;
-  try { reciente = await actualizarSesion(prepararSesion); }
+  try { reciente = await consultarSesion(); }
   catch { return; } // La siguiente activación puede volver a leer la última respuesta confirmada.
   if (turno === lecturaPendiente && !temporal) mostrarSesion(reciente);
 }
 
 function mostrarSesion(reciente: SesionCasos) {
   if (JSON.stringify(reciente) === JSON.stringify(sesion)) return;
+  if (reciente.reinicio !== sesion.reinicio) {
+    // También descarta borradores, contraseñas y letras reveladas en las demás pestañas.
+    sesion = reciente;
+    siglasVisibles.clear();
+    pintar(true);
+    avisarDatos('cambios-ejemplo', idioma);
+    return;
+  }
   const ruta = location.hash.slice(1);
   const fichaPersonal = rutaDeFicha(ruta)?.comparacion === 'comparacion';
   const paso = porRuta.get(ruta);
