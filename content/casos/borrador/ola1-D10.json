@@ -139,8 +139,8 @@
       "version": 1,
       "temaId": "T08",
       "ejeId": "D10",
-      "escena": "Imagina que el órgano que gobierna a los jueces tiene el mandato vencido: la ley exige una mayoría amplia del Parlamento para renovarlo y ese acuerdo no llega. Sus miembros siguen en el cargo mientras tanto.",
-      "pregunta": "¿Qué debería pasar si no hay acuerdo para renovarlo?",
+      "escena": "Imagina que el órgano que gobierna a los jueces tiene el mandato vencido. La ley exige que cada cámara del Parlamento elija por una mayoría amplia a sus miembros, también a los doce que son jueces, y ese acuerdo no llega. Mientras tanto, siguen los anteriores.",
+      "pregunta": "Si no hay acuerdo, ¿cómo deberían elegirse los doce que son jueces?",
       "opciones": [
         {
           "id": "CA-057-a",
