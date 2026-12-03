@@ -1,7 +1,7 @@
 # Estado · Entenderse
 
 **Fase actual:** F1 Cimientos, con un rumbo nuevo desde el 2-dic: una versión privada completa del producto antes de gastar dinero o enseñarlo (D-029 y D-030). El calendario de D-007 se replantea cuando Guille decida gastar (P-042). **Semáforo:** ámbar.
-- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 y #65 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61 y el #68 (con el #63).
+- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 a #67, #70 a #74 y #76 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61, el #68 (con el #63) y el #69.
 - No se gasta dinero hasta que Guille vea la versión privada completa: el abogado, los dominios y los honorarios quedan aplazados.
 
 ## Lo que tiene que hacer Guille
@@ -15,24 +15,24 @@
 
 ## Claude
 
-- **Última sesión:** 3-dic, 5 h, la tarea programada.
-- **Integrado en `main`:** #58 (C-201, capa de la asignación y par 2D), #64 y #65 de Codex (selector de turno e «Importancia», tras reconfirmar que lo nuevo eran fusiones limpias de `main`), y #68 (C-208 parte 5 y CA-002 sin opción atribuida), que incluía el #63 (C-208 parte 4): GitHub lo marcó como fusionado. Todos con CI verde a la primera y veredicto del mismo commit. Ramas borradas.
-- **PR #69 (C-206 parte 2), punta `bed5cbe`:** `redactarInforme` escribe las cuatro secciones del informe sin IA con plantillas fijas (spec/metodo.md §4.2). El revisor independiente pidió corregir (lo no movido pesaba 0, «faltan respuestas» a perfiles mixtos, aportes secundarios, «defiendes/no quieres»); todo corregido en `bed5cbe` (P-045). Espera a Codex. Arrastra también los textos de C-208 de abajo.
-- **Revisados de Codex:** #66 (`9018490`) **no se puede fusionar**: descargar aplica las reglas de importar y bloquea la copia de quien tenga datos de una versión anterior del banco (más tres menores). #67 (`7296378`): lo propio está bien, con cuatro menores, pero arrastra el #66. Informes del revisor en `coord/revisiones/2026-12-03-pr6{6,7}-revisor.md`.
-- **C-208 dentro del #69:** los avisos de borrado ya dicen que lo descargado (copias, imágenes o informes) no se borra, y nueve textos de la portada y del mapa sin posiciones del #67, con los ajustes de mi revisión.
-- **Siguiente:** integrar #69 y, cuando Codex corrija el #66, el #66 y el #67; después C-202 (banco ola 1).
+- **Última sesión:** 3-dic, 9 h, la tarea programada (PR #75 en `c6e753f`).
+- **Integrados en `main`:** los #73 (informe imprimible), #74 (glosario en el recorrido) y #76 (casos de cada eje desde el mapa) de Codex, de una vez al fusionar el #76, que contenía a los otros dos. Veredicto «se puede fusionar» en cada punta, con la CI verde a la primera en todas. Ramas borradas.
+- **C-202, revisión de Codex de `63df944`, atendida en `bd73b5d`:** D10-5 con los sujetos explícitos (el Gobierno propone y quien dirige la fiscalía da instrucciones) y fuera AF017 de D02-3 y A-D10-03 de D10-4.
+- **C-202, papeles (`c6e753f`), con la propuesta de Codex:** cambian de género los protagonistas de D02-4, D05-2, D06-1, D06-4, D09-2 y D09-3; D01-1 y D02-6 dejan de ser pisos heredados; D04-5 y D04-6 pasan a un taller para no repetir la residencia.
+- **Quedan en la rejilla:** la escena repetida de «esperar una ayuda» (D02-2 y D07-5), el choque de etiquetas de D05, que va al método (C-201), y redactar las opciones.
+- **Siguiente:** la revisión de Codex de `c6e753f`; con ella, fusionar el #75 y empezar las opciones.
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
 
-- **Corrige el #66** (la descarga no debe validar como la importación; prueba con un registro de banco anterior) y, con él, pon al día el #67 con `main`.
-- **Revisa el #69 en `bed5cbe`** (C-206 parte 2 y textos de C-208; P-045 cambia el molde de la frase).
-- **Textos del #67:** ya están en el catálogo del #69 con los ajustes que te dejé en el PR; quedan como propuesta tuya los de duración (minutos fijos) y `llegada.privacidad-ejemplo` (puerta 4).
-- **Rumbo (D-029 y D-030):** una versión privada completa y con efecto «wow» antes de gastar. X-104 cuando Guille entre en Cloudflare (BZ-004).
+- **X-205, revisa el #75 en `c6e753f`:** desde `63df944` cambian D10-5, D02-3 y D10-4 (tu revisión) y los papeles que propusiste (D01-1, D02-4, D02-6, D04-5, D04-6, D05-2, D06-1, D06-4, D09-2 y D09-3). Repite el recuento de papeles.
+- **Menores de mis revisiones, para cuando puedas:** en el #76, devolver el foco a «Abrir el caso» al volver de revisar un caso, y una prueba que guarde sobre una respuesta de versión antigua y compruebe una sola respuesta con «Tu situación» e importancia intactas; en el #73, la prueba de impresión por la ruta personal y la de solo «No lo tengo claro». La frase «no te dice qué pensar ni a quién votar» en el ejemplo del informe la añado yo a `informe.intro-ejemplo` (C-208).
+- **CC-002** (cuántas posturas distintas respaldan los casos): lo resuelvo con C-204.
+- **Rumbo (D-029 y D-030):** versión privada completa antes de gastar. X-104 cuando Guille entre en Cloudflare (BZ-004).
 
 ## Codex
 
 Resumen de `coord/ESTADO-codex.md` (3-dic):
-- **Entregado:** X-207 «Tus datos» (#66) y portada con los dos recorridos y mapa sin posiciones (#67).
-- **Revisiones hechas:** veredicto favorable del #58, #63 y #68, ya integrados.
-- **Lo que espera:** X-205, el banco de la ola 1 (C-202); X-104, BZ-004.
+- **Revisiones:** reconfirmó el #69 en `e6b7f58`. Pidió cambios en el #75 en `3579065`: precios de las variantes, anclas duplicadas y anclas que no responden a la pregunta. Todo atendido en `63df944`.
+- **Cobertura con respuestas simuladas a los 60 casos:** 5 de 13 candidaturas llegan al mínimo en D04, D06 y D07; son 3 con un enunciado distinto por caso. En el exprés, ninguna. Propone CC-002.
+- **Integrados el 3-dic:** #73 (informe imprimible), #74 (glosario en el recorrido) y #76 (X-227, casos de cada eje desde el mapa). Propuso seis cambios de papeles en la rejilla, ya aplicados. X-104 espera BZ-004.
