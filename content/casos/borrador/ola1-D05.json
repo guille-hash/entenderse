@@ -4,7 +4,7 @@
     "version": "0.1.0",
     "contrato": "0.3.0",
     "fecha": "2026-12-03",
-    "generadoPor": "C-202: opciones de D05 de Claude sobre la rejilla v2, con las correcciones n.º 5, 6, 16 y 17 de su segunda revisión; borrador fuera del banco hasta completar los diez ejes",
+    "generadoPor": "C-202: opciones de D05 de Claude sobre la rejilla v2, corregidas con su segunda revisión y la revisión independiente de D05; borrador fuera del banco hasta completar los diez ejes",
     "datosDeEjemplo": false
   },
   "casos": [
@@ -13,14 +13,14 @@
       "version": 1,
       "temaId": "T06",
       "ejeId": "D05",
-      "escena": "Un hombre de sesenta años con una enfermedad grave que avanza sin cura pide a su médica ayuda para morir. Cumple los requisitos que pide la ley y lo ha pedido varias veces.",
+      "escena": "Una mujer de sesenta años con una enfermedad grave que avanza sin cura pide a su médico ayuda para morir. Cumple los requisitos que pide la ley y lo ha pedido varias veces.",
       "pregunta": "¿Qué debería permitir la ley en un caso así?",
       "opciones": [
         {
           "id": "CA-025-a",
           "texto": "Que no se pueda ayudar a morir: que reciba cuidados paliativos hasta el final.",
           "razon": "La ley protege la vida también cuando alguien pide dejarla.",
-          "precio": "Aunque él tendrá que vivir un final que no quiere.",
+          "precio": "Aunque tendrá que vivir un final que no quiere.",
           "valor": {
             "principal": -2
           }
@@ -29,15 +29,15 @@
           "id": "CA-025-b",
           "texto": "Que solo se pueda cuando la muerte ya esté cerca, en sus últimas semanas.",
           "razon": "La ayuda queda para quien ya no tiene tiempo por delante.",
-          "precio": "Aunque él tendrá que pasar meses con un sufrimiento que no quiere.",
+          "precio": "Aunque tendrá que pasar meses con un sufrimiento que no quiere.",
           "valor": {
             "principal": -1
           }
         },
         {
           "id": "CA-025-c",
-          "texto": "Que se pueda, pero solo después de probar antes los cuidados paliativos.",
-          "razon": "Se asegura de que no lo pide por falta de alivio.",
+          "texto": "Que se pueda, pero solo después de probar cuidados paliativos y apoyo para no estar solo.",
+          "razon": "Se asegura de que no lo pide por falta de alivio o de compañía.",
           "precio": "Aunque alarga la espera de quien ya lo ha decidido.",
           "valor": {
             "principal": 1
@@ -46,8 +46,8 @@
         {
           "id": "CA-025-d",
           "texto": "Que pueda recibir la ayuda para morir con los requisitos y controles de hoy.",
-          "razon": "Es él quien decide sobre su final, con garantías médicas.",
-          "precio": "Aunque en algún caso la presión del entorno puede pesar en la decisión.",
+          "razon": "Es esa persona quien decide sobre su final, con garantías médicas.",
+          "precio": "Aunque alguien que se siente una carga puede pedirlo sin quererlo del todo.",
           "valor": {
             "principal": 2
           }
@@ -69,21 +69,21 @@
       },
       "hermanoId": "CA-026",
       "porQueMide": "Enfrenta mantener la ayuda para morir con limitarla o prohibirla, desde quien la pide con todos los requisitos. La opción +2 dice lo mismo que el ancla (mantenerla con los requisitos actuales); las intermedias endurecen las condiciones. Premisa comprobada: fuentes/investigacion/2026-12-03-premisas-legales-rejilla-ola1.md §11.",
-      "riesgoSesgo": "La autonomía de quien sufre empuja hacia +2: la protección de la vida va como razón fuerte de la opción a y el riesgo de presión, como precio de la d. Misma pregunta y opciones que el hermano."
+      "riesgoSesgo": "La autonomía de quien sufre empuja hacia +2: la protección de la vida va como razón fuerte de la opción a y el riesgo de pedirlo por sentirse una carga, con la misma fuerza, como precio de la d. Una mujer con médico aquí y un hombre con médica en el hermano. Misma pregunta y opciones que el hermano."
     },
     {
       "id": "CA-026",
       "version": 1,
       "temaId": "T06",
       "ejeId": "D05",
-      "escena": "Un hombre mayor con una enfermedad grave e incurable cumple los requisitos de la ley y pide ayuda para morir. Vive muy solo, y su médico duda de si lo pide por su enfermedad o por miedo a ser una carga.",
+      "escena": "Un hombre mayor con una enfermedad grave e incurable cumple los requisitos de la ley y pide ayuda para morir. Vive muy solo, y su médica duda de si lo pide por su enfermedad o por miedo a ser una carga.",
       "pregunta": "¿Qué debería permitir la ley en un caso así?",
       "opciones": [
         {
           "id": "CA-026-a",
           "texto": "Que no se pueda ayudar a morir: que reciba cuidados paliativos hasta el final.",
           "razon": "La ley protege la vida también cuando alguien pide dejarla.",
-          "precio": "Aunque él tendrá que vivir un final que no quiere.",
+          "precio": "Aunque tendrá que vivir un final que no quiere.",
           "valor": {
             "principal": -2
           }
@@ -92,15 +92,15 @@
           "id": "CA-026-b",
           "texto": "Que solo se pueda cuando la muerte ya esté cerca, en sus últimas semanas.",
           "razon": "La ayuda queda para quien ya no tiene tiempo por delante.",
-          "precio": "Aunque él tendrá que pasar meses con un sufrimiento que no quiere.",
+          "precio": "Aunque tendrá que pasar meses con un sufrimiento que no quiere.",
           "valor": {
             "principal": -1
           }
         },
         {
           "id": "CA-026-c",
-          "texto": "Que se pueda, pero solo después de probar antes los cuidados paliativos.",
-          "razon": "Se asegura de que no lo pide por falta de alivio.",
+          "texto": "Que se pueda, pero solo después de probar cuidados paliativos y apoyo para no estar solo.",
+          "razon": "Se asegura de que no lo pide por falta de alivio o de compañía.",
           "precio": "Aunque alarga la espera de quien ya lo ha decidido.",
           "valor": {
             "principal": 1
@@ -109,8 +109,8 @@
         {
           "id": "CA-026-d",
           "texto": "Que pueda recibir la ayuda para morir con los requisitos y controles de hoy.",
-          "razon": "Es él quien decide sobre su final, con garantías médicas.",
-          "precio": "Aunque en algún caso la presión del entorno puede pesar en la decisión.",
+          "razon": "Es esa persona quien decide sobre su final, con garantías médicas.",
+          "precio": "Aunque alguien que se siente una carga puede pedirlo sin quererlo del todo.",
           "valor": {
             "principal": 2
           }
@@ -132,7 +132,7 @@
       },
       "hermanoId": "CA-025",
       "porQueMide": "La misma decisión que CA-025, desde la duda sobre la libertad de quien lo pide. La duda cae dentro de la ley (sin presión externa, art. 5.1.c LO 3/2021), así que quien apoya la ley actual puede seguir eligiendo la d.",
-      "riesgoSesgo": "La soledad empuja hacia la cautela: la autonomía va como razón de la d con la misma fuerza. Sin detalles del sufrimiento. Médico en este caso y médica en el hermano."
+      "riesgoSesgo": "La soledad empuja hacia la cautela: la autonomía va como razón de la d con la misma fuerza. Sin detalles del sufrimiento. El apoyo y la compañía están en la c (rejilla)."
     },
     {
       "id": "CA-027",
@@ -140,30 +140,30 @@
       "temaId": "T07",
       "ejeId": "D05",
       "escena": "El colegio de su hijo de doce años da un taller de educación afectivo-sexual. Unos padres no están de acuerdo con parte del contenido. Creen que esos temas les toca hablarlos a ellos, en casa.",
-      "pregunta": "¿Quién debería decidir qué se enseña en esos talleres?",
+      "pregunta": "¿Cómo debería tratar el colegio estos temas?",
       "opciones": [
         {
           "id": "CA-027-a",
-          "texto": "Las familias: el colegio no debería dar estos temas, que se hablan en casa.",
+          "texto": "Que no forme parte de las clases obligatorias: es asunto de cada familia.",
           "razon": "Son los padres quienes educan a sus hijos en lo más íntimo.",
-          "precio": "Aunque algunos niños no recibirán esa información en ninguna parte.",
+          "precio": "Aunque algunos alumnos no recibirán esa información en ninguna parte.",
           "valor": {
             "principal": -2
           }
         },
         {
           "id": "CA-027-b",
-          "texto": "El colegio, como actividad voluntaria fuera de las clases obligatorias.",
-          "razon": "La información está al alcance de cualquier alumno que la quiera.",
-          "precio": "Aunque quizá no llegue a los alumnos que más la necesitan.",
+          "texto": "Que en clase solo se trate la salud y cómo prevenir los abusos.",
+          "razon": "Protege a los alumnos sin entrar en lo que toca a cada familia.",
+          "precio": "Aunque las relaciones de pareja y el respeto quedan fuera.",
           "valor": {
             "principal": -1
           }
         },
         {
           "id": "CA-027-c",
-          "texto": "Cada colegio, para todos sus alumnos, con el enfoque que acuerde con las familias.",
-          "razon": "Llega a todos y respeta el carácter de cada centro.",
+          "texto": "Que sea obligatorio, con el enfoque que cada colegio acuerde con sus familias.",
+          "razon": "Llega a todos y cada centro lo adapta a su comunidad.",
           "precio": "Aunque lo que aprenda un alumno dependerá de su colegio.",
           "valor": {
             "principal": 1
@@ -171,7 +171,7 @@
         },
         {
           "id": "CA-027-d",
-          "texto": "Las autoridades educativas, con un contenido común y obligatorio para cada edad.",
+          "texto": "Que sea obligatorio, con un contenido común para todos, adaptado a cada edad.",
           "razon": "Todos los alumnos reciben la misma información, sea cual sea su casa.",
           "precio": "Aunque algunas familias sentirán que se enseña algo contrario a sus valores.",
           "valor": {
@@ -194,8 +194,8 @@
         }
       },
       "hermanoId": "CA-028",
-      "porQueMide": "Enfrenta la educación afectivo-sexual obligatoria y común en el currículo (el ancla, opción +2) con dejarla a las familias. Pregunta sobre quién decide el contenido, no sobre sacar al alumno (revisión de la rejilla v2, n.º 17).",
-      "riesgoSesgo": "Cerca de lemas vetados: no se nombra ningún mecanismo de exclusión ni se usan sus fórmulas. La b es voluntaria para todo el alumnado, no una dispensa a petición. Misma pregunta y opciones que el hermano."
+      "porQueMide": "Enfrenta la educación afectivo-sexual obligatoria, común y adaptada a la edad (el ancla, opción +2) con dejarla fuera de las clases obligatorias (−2); la b la reduce a salud y prevención de abusos y la c la hace obligatoria con enfoque de cada centro. Pregunta sobre cómo se trata, no sobre sacar al alumno (revisión de la rejilla v2, n.º 17; revisión de D05, n.º 4 a 6).",
+      "riesgoSesgo": "Cerca de lemas vetados: no se nombra ningún mecanismo de exclusión ni se usan sus fórmulas. Misma pregunta y opciones que el hermano."
     },
     {
       "id": "CA-028",
@@ -203,30 +203,30 @@
       "temaId": "T07",
       "ejeId": "D05",
       "escena": "Una alumna de trece años ve en internet contenidos que le dan una idea falsa de las relaciones de pareja. Su tutor cree que el colegio debería hablar de ello en clase, pero algunas familias no quieren.",
-      "pregunta": "¿Quién debería decidir qué se enseña en esos talleres?",
+      "pregunta": "¿Cómo debería tratar el colegio estos temas?",
       "opciones": [
         {
           "id": "CA-028-a",
-          "texto": "Las familias: el colegio no debería dar estos temas, que se hablan en casa.",
+          "texto": "Que no forme parte de las clases obligatorias: es asunto de cada familia.",
           "razon": "Son los padres quienes educan a sus hijos en lo más íntimo.",
-          "precio": "Aunque algunos niños no recibirán esa información en ninguna parte.",
+          "precio": "Aunque algunos alumnos no recibirán esa información en ninguna parte.",
           "valor": {
             "principal": -2
           }
         },
         {
           "id": "CA-028-b",
-          "texto": "El colegio, como actividad voluntaria fuera de las clases obligatorias.",
-          "razon": "La información está al alcance de cualquier alumno que la quiera.",
-          "precio": "Aunque quizá no llegue a los alumnos que más la necesitan.",
+          "texto": "Que en clase solo se trate la salud y cómo prevenir los abusos.",
+          "razon": "Protege a los alumnos sin entrar en lo que toca a cada familia.",
+          "precio": "Aunque las relaciones de pareja y el respeto quedan fuera.",
           "valor": {
             "principal": -1
           }
         },
         {
           "id": "CA-028-c",
-          "texto": "Cada colegio, para todos sus alumnos, con el enfoque que acuerde con las familias.",
-          "razon": "Llega a todos y respeta el carácter de cada centro.",
+          "texto": "Que sea obligatorio, con el enfoque que cada colegio acuerde con sus familias.",
+          "razon": "Llega a todos y cada centro lo adapta a su comunidad.",
           "precio": "Aunque lo que aprenda un alumno dependerá de su colegio.",
           "valor": {
             "principal": 1
@@ -234,7 +234,7 @@
         },
         {
           "id": "CA-028-d",
-          "texto": "Las autoridades educativas, con un contenido común y obligatorio para cada edad.",
+          "texto": "Que sea obligatorio, con un contenido común para todos, adaptado a cada edad.",
           "razon": "Todos los alumnos reciben la misma información, sea cual sea su casa.",
           "precio": "Aunque algunas familias sentirán que se enseña algo contrario a sus valores.",
           "valor": {
@@ -281,25 +281,25 @@
           "id": "CA-029-b",
           "texto": "Con una ayuda para quien de los dos deje un tiempo su trabajo para criar.",
           "razon": "Cada pareja decide quién se queda, sin perder todo el sueldo.",
-          "precio": "Aunque en la práctica casi siempre la pedirán las madres.",
+          "precio": "Aunque puede dejar las cosas como estaban, con la madre en casa.",
           "valor": {
             "principal": -1
           }
         },
         {
           "id": "CA-029-c",
-          "texto": "Con permisos iguales para los dos, que puedan pasarse en parte de uno a otro.",
-          "razon": "Los dos tienen el mismo tiempo y la pareja lo puede ajustar.",
-          "precio": "Aunque quien gana menos suele ceder su parte y el reparto se desequilibra.",
+          "texto": "Con un permiso común: unas semanas para cada uno y el resto a repartir.",
+          "razon": "Los dos tienen su parte y la pareja ajusta el resto.",
+          "precio": "Aunque el resto puede acabar casi siempre en el mismo de los dos.",
           "valor": {
             "principal": 1
           }
         },
         {
           "id": "CA-029-d",
-          "texto": "Con permisos iguales e intransferibles para cada uno de los dos.",
+          "texto": "Con permisos pagados de la misma duración para cada uno de los dos.",
           "razon": "Los dos cuidan lo mismo y en el trabajo no se da por hecho que sea ella.",
-          "precio": "Aunque la pareja no puede repartirlo como prefiera y lo que no use uno se pierde.",
+          "precio": "Aunque la pareja no puede alargar el tiempo de uno a costa del otro.",
           "valor": {
             "principal": 2
           }
@@ -321,7 +321,7 @@
         }
       },
       "hermanoId": "CA-030",
-      "porQueMide": "Enfrenta una prestación para la madre que deja el empleo para criar (A-D05-09, opción −2) con permisos iguales e intransferibles (A-D05-06, opción +2). En este eje mide qué modelo de familia promueve la ley, no cuánta elección deja (ver P-048).",
+      "porQueMide": "Enfrenta una prestación para la madre que deja el empleo para criar (A-D05-09, opción −2) con permisos pagados de la misma duración para los dos (A-D05-06, opción +2, sin afirmar la intransferibilidad, que el ancla no documenta). En este eje mide qué modelo de familia promueve la ley, no cuánta elección deja. Con las dos anclas, estar en contra de una no cae limpio en el polo contrario de la otra: va al politólogo con P-048.",
       "riesgoSesgo": "La elección de ella empuja hacia −2: el valor que protegería la ley va en la escena. La igualdad en el trabajo va como razón de la d. Misma pregunta y opciones que el hermano."
     },
     {
@@ -345,31 +345,32 @@
           "id": "CA-030-b",
           "texto": "Con una ayuda para quien de los dos deje un tiempo su trabajo para criar.",
           "razon": "Cada pareja decide quién se queda, sin perder todo el sueldo.",
-          "precio": "Aunque en la práctica casi siempre la pedirán las madres.",
+          "precio": "Aunque puede dejar las cosas como estaban, con la madre en casa.",
           "valor": {
             "principal": -1
           }
         },
         {
           "id": "CA-030-c",
-          "texto": "Con permisos iguales para los dos, que puedan pasarse en parte de uno a otro.",
-          "razon": "Los dos tienen el mismo tiempo y la pareja lo puede ajustar.",
-          "precio": "Aunque quien gana menos suele ceder su parte y el reparto se desequilibra.",
+          "texto": "Con un permiso común: unas semanas para cada uno y el resto a repartir.",
+          "razon": "Los dos tienen su parte y la pareja ajusta el resto.",
+          "precio": "Aunque el resto puede acabar casi siempre en el mismo de los dos.",
           "valor": {
             "principal": 1
           }
         },
         {
           "id": "CA-030-d",
-          "texto": "Con permisos iguales e intransferibles para cada uno de los dos.",
+          "texto": "Con permisos pagados de la misma duración para cada uno de los dos.",
           "razon": "Los dos cuidan lo mismo y en el trabajo no se da por hecho que sea ella.",
-          "precio": "Aunque la pareja no puede repartirlo como prefiera y lo que no use uno se pierde.",
+          "precio": "Aunque la pareja no puede alargar el tiempo de uno a costa del otro.",
           "valor": {
             "principal": 2
           }
         }
       ],
       "anclas": [
+        "A-D05-09",
         "A-D05-06"
       ],
       "expres": false,
@@ -384,8 +385,8 @@
         }
       },
       "hermanoId": "CA-029",
-      "porQueMide": "La misma decisión que CA-029, desde el padre. Permisos iguales e intransferibles (A-D05-06) en +2.",
-      "riesgoSesgo": "La presión de la empresa empuja hacia +2: la libertad de la pareja para repartirse el cuidado va como precio de la d y razón de la b."
+      "porQueMide": "La misma decisión que CA-029, desde el padre, con las mismas anclas.",
+      "riesgoSesgo": "La presión de la empresa empuja hacia +2: la libertad de la pareja para repartirse el cuidado va como razón de la b y precio de la d."
     }
   ]
 }
