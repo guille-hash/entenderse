@@ -146,6 +146,28 @@ button { cursor: pointer; }
 .eje .sin-datos { margin-top: var(--espacio-2); }
 .etiqueta-celda { display: none; }
 .uso-eje { margin-top: var(--espacio-2); color: var(--tinta-secundaria); font: var(--tipo-dato)/1.5 var(--mono); }
+.pie-eje:has(a) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; }
+.pie-eje:has(a) .uso-eje { margin-top: 0; }
+.pie-eje a, .detalle-eje a { font-size: 1rem; gap: .5em; max-width: 100%; }
+.detalle-eje > .limite { display: grid; align-items: start; gap: var(--espacio-6); grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 50rem) {
+  .detalle-eje > .limite { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: var(--espacio-seccion); }
+}
+.detalle-eje h1 { margin-block: var(--espacio-2) var(--espacio-4); }
+.definicion-eje { font-size: var(--tipo-entrada); }
+.detalle-eje .uso-eje { margin-top: var(--espacio-5); }
+.valores-eje { display: flex; flex-wrap: wrap; gap: .8rem 2rem; margin-block: var(--espacio-5); }
+.valores-eje dt, .nota-caso, .metodo-eje { color: var(--tinta-secundaria); font-size: 1rem; }
+.valores-eje dd { margin: 0; font: 1.15rem/1.5 var(--mono); }
+.detalle-eje .sin-datos, .metodo-eje { margin-top: var(--espacio-4); }
+.detalle-eje .origen { margin-top: var(--espacio-3); }
+.casos-eje { list-style: none; padding: 0; border-top: 2px solid var(--trazo); }
+.casos-eje li { border-bottom: 1px solid var(--divisor); padding-block: var(--espacio-5); }
+.casos-eje h2 { font-size: 1.35rem; line-height: 1.2; margin-block: .35rem var(--espacio-3); letter-spacing: -.02em; }
+.opcion-confirmada { margin-top: .5rem; padding-inline-start: .8rem; border-inline-start: .2rem solid var(--trazo); }
+.otro-eje, .opcion-confirmada small { display: block; color: var(--tinta-secundaria); font-size: 1rem; }
+.otro-eje { margin-bottom: var(--espacio-3); }
+.casos-eje a { margin-top: var(--espacio-2); }
 .resumen { margin-block-end: var(--espacio-5); }
 .resumen .enlace { margin-top: var(--espacio-2); }
 .comparacion { overflow-wrap: anywhere; }

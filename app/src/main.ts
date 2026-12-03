@@ -2,9 +2,10 @@ import './estilo.css';
 import './informe.css';
 import './glosario.css';
 import { actualizarSesion, consultarSesion, observarSesion } from './almacen';
+import { casosEje, rutaDeEje } from './casos-eje';
 import { comparacion, revelar } from './comparacion';
 import type { Respuesta } from './contrato';
-import { anotarRespuesta, muestra, pendientesPueblo, porRuta, prepararSesion, respuestaDelCaso, type Guardar, type SesionCasos } from './datos';
+import { anotarRespuesta, muestra, pendientesPueblo, porRuta, prepararSesion, respuestaAntigua, respuestaDelCaso, type Guardar, type SesionCasos } from './datos';
 import { fichaCandidatura, rutaDeFicha } from './ficha-candidatura';
 import { consultarGlosario, enlaceGlosario, glosario } from './glosario';
 import { editorial, elegirIdioma, rotulo, rotulosHtml, textoEditorial } from './idiomas';
@@ -43,6 +44,11 @@ function vistaDeLectura(ruta: string) {
   if (ruta === 'importancia') return importancia(idioma);
   if (ruta === 'mapa') return mapa(sesion.registro, false, idioma);
   if (ruta === 'ejemplo') return mapa(muestra(sesion.registro), true, idioma);
+  const detalle = rutaDeEje(ruta);
+  if (detalle) {
+    const ejemplo = detalle.mapa === 'ejemplo';
+    return casosEje(detalle.eje, ejemplo ? muestra(sesion.registro) : sesion.registro, ejemplo, idioma);
+  }
   if (ruta === 'informe') return informe(sesion.registro, false, idioma);
   if (ruta === 'informe-ejemplo') return informe(muestra(sesion.registro), true, idioma);
   if (ruta === 'comparacion') return comparacion(sesion.registro, false, idioma, siglasVisibles);
@@ -151,7 +157,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
     leerEdicion = undefined;
     reflejarCambio = () => {
       if (hash.startsWith('glosario') || hash === 'comparacion-ejemplo' || hash === 'tarjeta-ejemplo' || rutaDeFicha(hash)) return;
-      if (hash === 'tarjeta' || hash === 'informe' || hash === 'informe-ejemplo') {
+      if (hash === 'tarjeta' || hash === 'informe' || hash === 'informe-ejemplo' || rutaDeEje(hash)) {
         const foco = document.activeElement;
         actualizarLecturas(aplicacion, vistaDeLectura(hash));
         if (foco?.id && !foco.isConnected) (document.getElementById(foco.id) ?? titular).focus({ preventScroll: true });
@@ -183,6 +189,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   const edicionActual = () => editado ? { campos: leerBorrador(formulario), origen } : undefined;
   leerEdicion = edicionActual;
   reflejarCambio = () => {
+    formulario.querySelector<HTMLElement>('#aviso-version')!.hidden = !respuestaAntigua(paso.caso, sesion.registro);
     if (!editado && !guardando && !pendiente) {
       origen = respuestaDelCaso(paso.caso, sesion.registro);
       mostrarGuardada(origen);
@@ -329,6 +336,7 @@ async function iniciar() {
     const desde = desdeFicha?.comparacion ?? anterior;
     if (desde !== (rutaDeFicha(siguiente)?.comparacion ?? siguiente)) siglasVisibles.clear();
     pintar(true);
+    if (rutaDeEje(anterior)?.mapa === siguiente) document.getElementById('ver-' + anterior)?.focus();
     if (desdeFicha?.comparacion === siguiente) {
       document.getElementById('ficha-' + desdeFicha.letra)?.setAttribute('open', '');
       document.getElementById('abrir-ficha-' + desdeFicha.letra)?.focus();

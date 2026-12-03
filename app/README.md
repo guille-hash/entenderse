@@ -12,6 +12,18 @@ La portada ofrece dos casos de la biblioteca o los nueve comparables del pueblo 
 
 El mapa también da acceso a la [comparación a ciegas](#comparar-las-respuestas-del-pueblo).
 
+### Consultar los casos de cada eje
+
+En **Tu mapa**, pulsa **Ver casos** bajo Jardines y **Abrir el caso** en la pregunta sobre qué árboles plantar. Así llegas al noveno caso sin pasar por los ocho anteriores. **Guardar y volver** actualiza la respuesta y abre el eje. **Volver sin guardar** descarta lo que acabas de editar. **Saltar** guarda el salto. Si hay una respuesta de una versión antigua, la tarjeta avisa antes de sustituirla.
+
+El detalle usa el punto, el margen y los recuentos del mapa. Recupera de cada respuesta libre solo las opciones que la persona marcó. La escena se lee con el turno actual. En el ejemplo del festival, la opción del polideportivo también cuenta en Jardines con menos peso. Se muestra al final con un enlace a Sonido, su eje de origen. Los casos de Fiestas quedan fuera de los nueve del recorrido. El mapa de la persona ficticia es de solo lectura.
+
+Los enlaces identifican el eje o el número del caso. El orden del recorrido y el sorteo de opciones se conservan. Abrir un eje no guarda respuestas. El detalle se actualiza al confirmar o borrar en otra pestaña. El informe impreso y la tarjeta para compartir mantienen su contenido.
+
+[Mapa antes](../tests/e2e/capturas/X-227/antes-mapa-movil-claro.jpg) · [Mapa ahora](../tests/e2e/capturas/X-227/despues-mapa-movil-claro.jpg) · [Horarios en el móvil](../tests/e2e/capturas/X-227/despues-ejemplo-movil-oscuro.jpg) · [Jardines en escritorio](../tests/e2e/capturas/X-227/despues-personal-escritorio-claro.jpg) · [Revisar el noveno caso](../tests/e2e/capturas/X-227/despues-editar-movil-claro.jpg).
+
+Para repetir la prueba tras compilar, ejecuta `npm run test:e2e:app -- --capturas-eje`. Sin la opción de capturas se prueban las dos orientaciones de Jardines. [Datos ficticios](../data/ejemplo/casos.json) y [prueba de X-227](../tests/e2e/casos-eje.mjs). Los rótulos `eje.*` son propuestas para el catálogo de Claude.
+
 ### Consultar el glosario sin interrumpir el recorrido
 
 En el mapa, toca **Posición** o **Margen de incertidumbre**. En la comparación, abre **¿Cuándo se muestra un porcentaje?** y en la ficha, **¿Qué significa «pendiente de validación»?**. La explicación aparece en primer lugar. Puedes abrir otras a la vez. Con **Cerrar** o Escape vuelves al enlace desde el que preguntaste. El pie del recorrido da acceso a las 16 palabras, también mientras escribes una respuesta.
