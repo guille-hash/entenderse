@@ -4,7 +4,7 @@
     "version": "0.1.0",
     "contrato": "0.3.0",
     "fecha": "2026-12-03",
-    "generadoPor": "a mano (C-208, parte 1, con los rótulos de X-305): rótulos de la web de app/src/rotulos.json con su tipo; nunca los escribe la IA",
+    "generadoPor": "catálogo editorial estático de C-208 a partir de los rótulos de la web (app/src/rotulos.json, redactados por Claude y Codex), con su tipo; pendiente de revisión humana",
     "datosDeEjemplo": false
   },
   "textos": [

@@ -3,16 +3,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { ArchivoTextos } from '../../data/schemas/contrato.ts';
+import { prepararRotulos } from '../../app/rotulos.ts';
 
 // Catálogo de los textos de la interfaz (C-208): cada rótulo de la web tiene su texto con tipo.
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 const leer = (ruta: string): unknown => JSON.parse(fs.readFileSync(path.join(RAIZ, ruta), 'utf8'));
 const catalogo = ArchivoTextos.parse(leer('content/textos/interfaz.json'));
 const porId = new Map(catalogo.textos.map((t) => [t.id, t]));
-const ROTULOS = 'app/src/rotulos.json';
-const hayRotulos = fs.existsSync(path.join(RAIZ, ROTULOS));
 const kebab = (clave: string) => 'interfaz.' + clave.replace(/([A-Z])/g, '-$1').toLowerCase();
-const campos = (texto: string) => [...texto.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+// Conjunto de nombres: una traducción puede repetir un campo que ya existe.
+const campos = (texto: string) => [...new Set([...texto.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort();
 const TRADUCCIONES = ['ca', 'eu', 'gl'] as const;
 // Los plurales se escriben «singular | plural»; las dos claves de la web se funden en la plural.
 const PLURALES: Record<string, string> = { respuesta: 'respuestas', duda: 'dudas' };
@@ -66,23 +66,34 @@ describe('catálogo de la interfaz', () => {
     expect(errores).toContain('interfaz.marca (es): separador de plural en un texto que no es plural');
   });
 
-  // El archivo de la web se lee dentro de cada prueba: al retirarlo, el resto del catálogo se sigue comprobando.
-  describe.runIf(hayRotulos)('frente a los rótulos de la web', () => {
-    const rotulos = () => leer(ROTULOS) as Record<string, { es: string }>;
+  // Desde X-224 (#59) la web compila con este catálogo: cada entrada tiene que llegar a la web (menor de la revisión del #59).
+  it('cada texto del catálogo lo usa la web', () => {
+    const usados = new Set(Object.keys(prepararRotulos(catalogo.textos)).map((c) => kebab(PLURALES[c] ?? c)));
+    for (const t of catalogo.textos) expect(usados.has(t.id), t.id).toBe(true);
+  });
+});
 
-    it('cada rótulo de la web tiene su texto con los mismos campos', () => {
-      for (const [clave, { es }] of Object.entries(rotulos())) {
-        const id = kebab(PLURALES[clave] ?? clave);
-        const texto = porId.get(id);
-        expect(texto, `${clave} → ${id}`).toBeDefined();
-        const forma = PLURALES[clave] ? texto!.es.split(' | ')[0]! : texto!.es.split(' | ').at(-1)!;
-        expect(campos(forma), clave).toEqual(campos(es));
-      }
-    });
+// Revisión de Codex del #61 (menor): el recorrido también lleva campos que no pueden perderse al traducir,
+// como el {contacto} para salir de la beta.
+describe('catálogo del recorrido', () => {
+  const recorrido = ArchivoTextos.parse(leer('content/textos/recorrido.json'));
 
-    it('el catálogo no tiene textos de la web que no existan', () => {
-      const ids = new Set(Object.keys(rotulos()).map((c) => kebab(PLURALES[c] ?? c)));
-      for (const t of catalogo.textos) expect(ids.has(t.id), t.id).toBe(true);
+  it('no repite identificadores', () => {
+    expect(new Set(recorrido.textos.map((t) => t.id)).size).toBe(recorrido.textos.length);
+  });
+
+  it('las llaves y los campos de cada lengua son correctos', () => {
+    expect(erroresDelCatalogo(recorrido.textos)).toEqual([]);
+  });
+
+  it('detecta un campo cambiado al traducir y una llave suelta', () => {
+    const roto = recorrido.textos.map((t) => {
+      if (t.id === 'testers.salir') return { ...t, gl: 'Escribe a {correo}.' };
+      if (t.id === 'importancia.valor') return { ...t, es: t.es + ' {' };
+      return t;
     });
+    const errores = erroresDelCatalogo(roto);
+    expect(errores).toContain('testers.salir (gl): campos distintos del castellano');
+    expect(errores).toContain('importancia.valor (es): llave suelta');
   });
 });

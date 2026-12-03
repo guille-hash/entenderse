@@ -8,6 +8,8 @@ import {
   ARCHIVO_FIABILIDAD,
   ARCHIVOS_PERMITIDOS,
   aptitudEjes,
+  ASIGNACION,
+  comprobarAsignacion,
   comprobarCodebook,
   comprobarPolos,
   comprobarResultado,
@@ -426,6 +428,66 @@ describe('migración del 29-N', () => {
     expect(() => comprobarCodebook({ ...completo, anclas: {} }, ['D01'])).toThrow(/anclas.D09.menos2/);
     expect(() => comprobarCodebook({ version: 'x', ejes: completo.ejes }, ['D01'])).toThrow(/anclas.D09.menos2/);
     expect(() => comprobarCodebook({ ...completo, ejes: { ...completo.ejes, D01: { menos2: ' ', mas2: 'Más B' } } }, ['D01'])).toThrow(/D01.menos2/);
+  });
+
+  it('la capa de asignación marca como no aptos sus enunciados, sin el motivo, y se para si no cuadra (C-201)', () => {
+    const asignacion = { version: '2.0.0-prueba', noAptos: { AF001: { motivo: 'Motivo inventado que no ordena.', origen: 'prueba' } } };
+    const conCapa = migrar({ ...entrada, asignacion });
+    const e = (conCapa.archivos['enunciados.json'] as { enunciados: any[] }).enunciados;
+    const af001 = e.find((x) => x.id === 'AF001');
+    expect(af001.aptoProyeccion).toBe(false);
+    expect(af001.procedencia.modelos).toContain('no apto en la asignación 2.0.0-prueba: Claude');
+    expect(JSON.stringify(conCapa.archivos)).not.toMatch(/Motivo inventado/);
+    expect(conCapa.informe).toContain("descartados para proyectar posturas en su eje: 2 (1 de ellos por la capa");
+    // Sin la capa, la asignación es la del manual.
+    expect((a['enunciados.json'].enunciados as any[]).find((x) => x.id === 'AF001').aptoProyeccion).toBeUndefined();
+    // Un enunciado que no existe, uno que el manual ya descarta o una corrección sin motivo: se para.
+    const otra = (noAptos: Record<string, { motivo: string; origen: string }>) => () => migrar({ ...entrada, asignacion: { version: 'x', noAptos } });
+    expect(otra({ AF999: { motivo: 'm', origen: 'o' } })).toThrow(/AF999: no está en el paquete/);
+    expect(otra({ 'A-D04-01': { motivo: 'm', origen: 'o' } })).toThrow(/A-D04-01: el manual ya lo descarta/);
+    expect(otra({ AF001: { motivo: ' ', origen: 'o' } })).toThrow(/AF001: falta el motivo o el origen/);
+  });
+
+  it('la capa no toca ejes comparables y rechaza una forma rara: sin versión, vacía o con campos de más (revisión independiente)', () => {
+    const aptos = new Map([['AF001', true], ['AF002', true]]);
+    const capa = (noAptos: unknown, extra = {}) => ({ version: 'x', noAptos, ...extra }) as never;
+    const ok = { motivo: 'm', origen: 'o' };
+    expect(() => comprobarAsignacion(capa({ AF002: ok }), aptos, (id) => id === 'AF002')).toThrow(/AF002: está en un eje comparable/);
+    expect(() => comprobarAsignacion(capa({}), aptos)).toThrow(/noAptos falta o está vacío/);
+    expect(() => comprobarAsignacion({ noAptos: { AF001: ok } } as never, aptos)).toThrow(/falta la versión/);
+    expect(() => comprobarAsignacion(capa({ AF001: ok }, { noAptoz: {} }), aptos)).toThrow(/campos desconocidos: noAptoz/);
+    expect(() => comprobarAsignacion(capa({ AF001: { ...ok, eje: 'D02' } }), aptos)).toThrow(/AF001: campos desconocidos: eje/);
+    expect(() => comprobarAsignacion(capa({ AF001: ok }), aptos)).not.toThrow();
+  });
+
+  it('data/ lleva aplicada la capa real de la asignación, que tiene que existir (revisión independiente)', () => {
+    const raiz = path.resolve(__dirname, '../..');
+    expect(fs.existsSync(path.join(raiz, ASIGNACION))).toBe(true);
+    const capa = JSON.parse(fs.readFileSync(path.join(raiz, ASIGNACION), 'utf8'));
+    const datos = JSON.parse(fs.readFileSync(path.join(raiz, 'data/enunciados.json'), 'utf8')).enunciados as any[];
+    const ejes = JSON.parse(fs.readFileSync(path.join(raiz, 'data/ejes.json'), 'utf8')).ejes as any[];
+    const comparables = new Set(ejes.filter((e) => e.uso === 'comparable').map((e) => e.id));
+    for (const id of Object.keys(capa.noAptos)) {
+      const e = datos.find((x) => x.id === id);
+      expect(e?.aptoProyeccion, id).toBe(false);
+      expect(e.procedencia.modelos, id).toContain(`no apto en la asignación ${capa.version}: Claude`);
+      expect(comparables.has(e.ejeId), id).toBe(false);
+    }
+    // En los dos sentidos (revisión de Codex del #58): una exclusión retirada de la capa con los datos anteriores
+    // deja una marca huérfana, y la CI pública no tiene el paquete para regenerar. Las 36 del manual van fijadas
+    // aquí porque el manual del 29-N está congelado; si cambia, se actualiza esta lista con la migración.
+    const delManual = [
+      'A-D01-01', 'A-D01-18', 'A-D02-02', 'A-D02-03', 'A-D02-05', 'A-D02-06', 'A-D03-01', 'A-D03-05', 'A-D03-06',
+      'A-D03-07', 'A-D03-08', 'A-D03-09', 'A-D03-16', 'A-D04-09', 'A-D06-01', 'A-D06-02', 'A-D08-01', 'A-D08-05',
+      'A-D08-08', 'A-D08-10', 'A-D09-03', 'A-D09-08', 'A-D09-10', 'A-D10-01', 'AF011', 'AF015', 'AF026', 'AF058',
+      'AF059', 'AF062', 'AF083', 'AF093', 'AF103', 'AF104', 'AF116', 'AF119',
+    ];
+    const deLaCapa = Object.keys(capa.noAptos).sort();
+    const marcados = datos.filter((e) => (e.procedencia?.modelos ?? []).some((m: string) => m.startsWith('no apto en la asignación')));
+    expect(marcados.map((e) => e.id).sort()).toEqual(deLaCapa);
+    for (const e of marcados) expect(e.procedencia.modelos).toContain(`no apto en la asignación ${capa.version}: Claude`);
+    const noAptos = datos.filter((e) => e.aptoProyeccion === false).map((e) => e.id).sort();
+    expect(noAptos).toEqual([...delManual, ...deLaCapa].sort());
   });
 
   it('antes de escribir, ningún polo ni ancla lleva un término vetado', () => {
