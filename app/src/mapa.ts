@@ -9,23 +9,28 @@ export function distanciaDelPolo(valor: number, invertir: boolean) {
   return (2 + (invertir ? -valor : valor)) / 4;
 }
 
-function leerEje(eje: Eje, posicion: PosicionPersona, registro: Registro, idioma: Idioma) {
-  const invertir = invertido(eje, registro);
+export function escalaEje(valor: number | null, intervalo: [number, number] | null, invertir: boolean) {
   const distancia = (valor: number) => distanciaDelPolo(valor, invertir);
-  const primero = eje.polos[invertir ? 'mas2' : 'menos2'].etiqueta;
-  const segundo = eje.polos[invertir ? 'menos2' : 'mas2'].etiqueta;
-  const punto = posicion.informable && posicion.valor !== null ? distancia(posicion.valor) : null;
+  const punto = valor !== null ? distancia(valor) : null;
   let banda: [number, number] | null = null;
-  if (punto !== null && posicion.intervalo) {
-    const a = distancia(posicion.intervalo[0]);
-    const b = distancia(posicion.intervalo[1]);
+  if (punto !== null && intervalo) {
+    const a = distancia(intervalo[0]);
+    const b = distancia(intervalo[1]);
     banda = [Math.min(a, b), Math.max(a, b)];
   }
+  return { punto, banda };
+}
+
+function leerEje(eje: Eje, posicion: PosicionPersona, registro: Registro, idioma: Idioma) {
+  const invertir = invertido(eje, registro);
+  const primero = eje.polos[invertir ? 'mas2' : 'menos2'].etiqueta;
+  const segundo = eje.polos[invertir ? 'menos2' : 'mas2'].etiqueta;
+  const escala = escalaEje(posicion.informable ? posicion.valor : null, posicion.intervalo, invertir);
   const t = rotulosHtml(idioma);
   const recuentos = [recuento('respuestas', posicion.respuestas, idioma)];
   if (posicion.noClaro > 0) recuentos.push(recuento('dudas', posicion.noClaro, idioma));
   return {
-    id: eje.id, nombre: eje.nombre, primero, segundo, punto, banda,
+    id: eje.id, nombre: eje.nombre, primero, segundo, invertir, ...escala,
     uso: t(eje.uso), recuento: recuentos.join(' · '),
   };
 }
@@ -61,13 +66,13 @@ export function graficoEje(eje: Lectura, idioma: Idioma, visible = false): strin
     ${lectura}${aviso && !(visible && lectura) ? `<p class="sin-datos">${aviso}</p>` : ''}`;
 }
 
-export function tarjetaEje(eje: Lectura, idioma: Idioma, destino?: string): string {
+export function tarjetaEje(eje: Lectura, idioma: Idioma, destino?: string, nota = ''): string {
   const accion = destino ? `<a class="enlace" id="ver-${destino}" href="#${destino}"
     aria-labelledby="ver-${destino} nombre-${eje.id}">${editorial('eje.casos', idioma)}</a>` : '';
   return `<li class="eje" data-eje="${eje.id}"><div data-lectura="tira-${eje.id}"><div class="eje-cab">
     <h3 id="nombre-${eje.id}">${escapar(eje.nombre)}</h3><span>${eje.recuento}</span></div>
     <div>${graficoEje(eje, idioma)}</div></div>
-    <div class="pie-eje"><p class="uso-eje">${eje.uso}</p>${accion}</div></li>`;
+    <div class="pie-eje"><p class="uso-eje">${eje.uso}</p>${accion}</div>${nota}</li>`;
 }
 
 function filaTabla(eje: Lectura, idioma: Idioma): string {

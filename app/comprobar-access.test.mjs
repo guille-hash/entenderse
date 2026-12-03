@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -120,13 +120,17 @@ it('comprueba cada archivo servido y se detiene antes de consultar si cambia la 
     const salida = ejecutar(alias);
     expect(salida.status).toBe(2);
     expect(salida.stdout).toBe('');
+    expect(salida.stderr).not.toContain(carpeta);
+    return salida.stderr;
   };
   try {
     copyFileSync(orden, copia);
-    detener();
+    expect(detener()).toContain('carpeta app/dist.');
+    mkdirSync(dist);
+    expect(detener()).toContain('carpeta app/dist/assets.');
     for (const d of ['assets', 'licencias']) mkdirSync(join(dist,d), {recursive:true});
     for (const recurso of recursos) writeFileSync(join(dist, recurso), '');
-    detener(); // Falta la configuración de cabeceras, que no tiene URL propia.
+    expect(detener()).toContain('Falta _headers.');
     writeFileSync(join(dist, '_headers'), '');
     detener('A123B456'); // Dos grafías del mismo subdominio.
     const correcta = ejecutar();
@@ -139,7 +143,14 @@ it('comprueba cada archivo servido y se detiene antes de consultar si cambia la 
     expect(parcial.stdout.split(/\r?\n/).filter(linea => linea.includes('sin verificar'))).toEqual([
       'https://parcial.' + principal + '/assets/index-Zy-aB_c0.js · HTTP 200 · entrada de Access sin verificar',
     ]);
+    const js = join(dist, 'assets/index-Zy-aB_c0.js');
+    const largo = join(dist, 'assets/index-0123456789.js');
+    renameSync(js, largo);
+    expect(detener()).toContain('inesperado "assets/index-0123456789.js"');
+    rmSync(largo);
+    expect(detener()).toContain('Falta assets/index-XXXXXXXX.js');
+    writeFileSync(js, '');
     writeFileSync(join(dist, 'assets', 'inesperado.txt'), '');
-    detener();
+    expect(detener()).toContain('inesperado "assets/inesperado.txt"');
   } finally { rmSync(carpeta, {recursive:true, force:true}); }
 });

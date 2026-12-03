@@ -39,7 +39,26 @@ const nombres: Record<Palabra, string> = {
   'posicion-declarada': 'Posición declarada', votacion: 'Votación', legislatura: 'Legislatura',
   'pendiente-de-validacion': 'Pendiente de validación',
 };
+const firmeza = [
+  { id: 'firmeza.pregunta', tipo: 'boton', es: '¿Cuándo destaca una posición?' },
+  { id: 'firmeza.regla', tipo: 'texto', es: 'El mapa cuenta cada respuesta. Para destacar una posición hacen falta al menos {minimo} decisiones distintas. El margen debe quedar a un lado del centro ({centro}) y seguir de ese lado al contar cada decisión una sola vez.' },
+  { id: 'firmeza.sin-margen', tipo: 'texto', es: 'Si no hay margen, el punto debe quedar en {bajo} o menos, o en {alto} o más. Al contar cada decisión una sola vez debe seguir en ese mismo extremo.' },
+  { id: 'firmeza.clave', tipo: 'texto', es: 'La línea de puntos marca el centro. El círculo muestra la posición y la franja, el margen.' },
+  { id: 'firmeza.mapa', tipo: 'texto', es: 'En el mapa' },
+  { id: 'firmeza.agrupada', tipo: 'texto', es: 'Cada decisión una vez' },
+  { id: 'firmeza.una', tipo: 'texto', es: '1 decisión' },
+  { id: 'firmeza.varias', tipo: 'texto', es: '{n} decisiones distintas' },
+  { id: 'firmeza.pocas-decisiones', tipo: 'texto', es: 'Varias respuestas tratan de la misma decisión. Falta otra distinta.' },
+  { id: 'firmeza.centro-mapa', tipo: 'texto', es: 'El margen del mapa incluye el centro.' },
+  { id: 'firmeza.centro-decisiones', tipo: 'texto', es: 'Al contar cada decisión una vez, el margen incluye el centro.' },
+  { id: 'firmeza.distancia-mapa', tipo: 'texto', es: 'El punto del mapa queda cerca del centro.' },
+  { id: 'firmeza.distancia-decisiones', tipo: 'texto', es: 'Al contar cada decisión una vez, el punto queda cerca del centro.' },
+  { id: 'firmeza.cambia-de-lado', tipo: 'texto', es: 'Al contar cada decisión una vez, el punto pasa al otro lado del centro.' },
+  { id: 'firmeza.define', tipo: 'texto', es: 'Es una de las posiciones firmes que destaca el informe.' },
+  { id: 'firmeza.firme-fuera', tipo: 'texto', es: 'La posición es firme. El informe destaca otras {maximo}. Primero cuenta la importancia de los temas, después la distancia al centro.' },
+] satisfies Texto[];
 const propuestas = [
+  ...firmeza,
   { id: 'eje.desglose', tipo: 'boton', es: '¿De dónde sale el {porcentaje}?' },
   { id: 'eje.marcas', tipo: 'texto', es: 'La raya sitúa cada respuesta entre los dos polos. El punto marca la media.' },
   { id: 'eje.iguales', tipo: 'texto', es: 'Todas estas respuestas pesan lo mismo.' },
