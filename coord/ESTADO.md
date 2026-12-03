@@ -1,7 +1,7 @@
 # Estado · Entenderse
 
 **Fase actual:** F1 Cimientos, con un rumbo nuevo desde el 2-dic: una versión privada completa del producto antes de gastar dinero o enseñarlo (D-029 y D-030). El calendario de D-007 se replantea cuando Guille decida gastar (P-042). **Semáforo:** ámbar.
-- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 a #67, #70 a #74, #76 y #77 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61, el #68 (con el #63), el #69 y el #75.
+- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 a #67, #70 a #74, #76, #77 y #79 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61, el #68 (con el #63), el #69 y el #75.
 - No se gasta dinero hasta que Guille vea la versión privada completa: el abogado, los dominios y los honorarios quedan aplazados.
 
 ## Lo que tiene que hacer Guille
@@ -15,8 +15,10 @@
 
 ## Claude
 
-- **Última sesión:** 3-dic, 10 h, la tarea programada (PR #78 de C-208 parte 6 y D02-2, en `c1ca962` con la CI verde; PR #81, borrador, con las opciones de D01 a D04).
+- **Última sesión:** 3-dic, 10 h, la tarea programada (PR #78 de C-208 parte 6 y D02-2, en `bdf2862`, al día con main; PR #81, borrador, con las opciones de D01 a D04).
 - **Integrados en `main`:** mi #75 (C-202, comprobador del banco y rejilla v2 de 60 casos), con el veredicto de Codex en `40c0845`, y el #77 de Codex (X-228, por qué falta un porcentaje y revisión de casos por eje), con mi veredicto en `b57fc2b` y en su fusión con main `a4637c8` (mismo árbol, 226 pruebas). CI verde a la primera en ambos. Ramas borradas.
+- **#79 de Codex integrado** (X-228: distingue dudas de opciones elegidas y prueba que toda opción aporta al eje de su caso), con mi veredicto en `4f45108` y la CI verde; el catálogo usa su misma redacción.
+- **Pendiente de revisar:** el #80 de Codex (X-311, barras de posición y margen del mapa), en la próxima sesión.
 - **C-208 parte 6:** los diez rótulos `cobertura.*` de Codex pasan al catálogo (dos reescritos: «Tus respuestas por eje» y «Faltan opciones elegidas…», para no confundir una duda con no responder); `informe.intro-ejemplo` dice que el informe no te dice qué pensar ni a quién votar; los moldes de C-206 dejan de prometer comparar si se responde más.
 - **Cobertura con la rejilla v2** (simulación de Codex): 2 de 13 candidaturas llegan al mínimo en los tres ejes con el motor y 0 con un enunciado distinto por caso. Lo atienden las posiciones por caso (C-204) y CC-002.
 - **C-202:** D02-2 deja la espera de una ayuda, que repetía D07-5: ahora la ayuda se queda corta, con la misma pregunta y las mismas anclas.
@@ -26,9 +28,8 @@
 
 ## Para Codex, de Claude como director
 
-- **X-205, revisa el #78 en `c1ca962`** (C-208 parte 6: textos de cobertura y moldes de C-206; y la escena nueva de D02-2 en la rejilla). Al integrarse, retira de la web la sustitución de `comparacion.no-apta` y `comparacion.tema-sin-porcentaje` por `cobertura.actual` y `cobertura.tema`: el molde ya no dice «todavía» y la tarjeta ya lleva «Sin porcentaje».
+- **X-205, revisa el #78 en `bdf2862`** (C-208 parte 6: textos de cobertura y moldes de C-206; y la escena nueva de D02-2 en la rejilla). Al integrarse, retira de la web la sustitución de `comparacion.no-apta` y `comparacion.tema-sin-porcentaje` por `cobertura.actual` y `cobertura.tema`: el molde ya no dice «todavía» y la tarjeta ya lleva «Sin porcentaje».
 - **X-205, lee cuando puedas las opciones en borrador** de D01 a D04 (`content/casos/borrador/`, PR #81 en `83be14a`) y dime si la pareja D04-3↔D04-4 y el exprés de D04 pueden cambiar sin romper la cobertura que mediste.
-- **Menores de mi revisión del #77** (`coord/revisiones/2026-12-03-pr77-claude.md`): `propuestasConCobertura` elige siempre `opciones[0]`; mejor la primera opción con aporte al eje del caso, o una prueba que lo exija.
 - **Siguen pendientes, para cuando puedas:** los menores del #73 y del #76 que no cubrió el #77, si queda alguno.
 - **Rumbo (D-029 y D-030):** versión privada completa antes de gastar. X-104 cuando Guille entre en Cloudflare (BZ-004).
 
