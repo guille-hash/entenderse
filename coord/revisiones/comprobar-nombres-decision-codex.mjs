@@ -6,7 +6,7 @@ import { decisionesDe, posicionPorDecisiones } from '../../core/src/posicion.ts'
 import { ArchivoCasos } from '../../data/schemas/contrato.ts';
 
 const sha = 'a1b1e9369dcb002ab31b11d9150e6cffe6d6df0b';
-const leer = ruta => JSON.parse(execFileSync('git', ['show', sha + ':' + ruta], {encoding: 'utf8'}));
+const leer = (ruta, commit = sha) => JSON.parse(execFileSync('git', ['show', commit + ':' + ruta], {encoding: 'utf8'}));
 const ejes = leer('data/ejes.json');
 const textos = textosPorId(leer('content/textos/informe.json'), 'es');
 const base = ArchivoCasos.parse(leer('content/casos/borrador/ola1-D02.json'));
@@ -42,4 +42,31 @@ const pruebas = [1, -1].map(signo => [null, 'D02-A', 'D02-Z'].map(nombre => ensa
 for (const [sin, a, z] of pruebas) {
   assert.deepEqual(a, z, 'Cambiar el nombre de la misma decisión cambia el informe.');
   assert.deepEqual(sin, z, 'Marcar a dos hermanos que ya contaban una vez cambia el informe.');
+}
+
+// En estos dos borradores solo cambia la marca de herencias. Si se omite CA-010,
+// las decisiones observadas son las mismas. Comparamos todos los perfiles cerrados.
+if (process.argv.includes('--todos')) {
+  const anterior = ArchivoCasos.parse(leer('content/casos/borrador/ola1-D02.json', 'e8cf1a4'));
+  const lista = base.casos.filter(c => c.id !== 'CA-010');
+  assert.equal(lista.length, 5);
+  assert.ok(lista.every(c => c.opciones.length === 4));
+  let firmes = 0;
+  for (let i = 0; i < 4 ** lista.length; i++) {
+    const respuestas = lista.map((c, j) => ({
+      tipo: 'opcion', casoId: c.id, casoVersion: c.version,
+      opcionId: c.opciones[Math.floor(i / 4 ** j) % 4].id,
+    }));
+    const [antes, ahora] = [anterior, base].map(casos => {
+      const registro = {meta: {...casos.meta, tipo: 'registro'}, idioma: 'es', bancoVersion: casos.meta.version,
+        situaciones: [], importancias: {}, respuestas};
+      const entrada = {ejes, casos, registro};
+      const resultado = calcular(entrada);
+      const informe = redactarInforme({...entrada, resultado, textos, versionDatos: casos.meta.version, fechaDatos: casos.meta.fecha});
+      return {resultado, informe};
+    });
+    assert.deepEqual(ahora, antes, respuestas.map(r => r.opcionId).join(', '));
+    if (ahora.informe.define.lineas.some(l => l.id === 'define-D02')) firmes++;
+  }
+  console.log({perfiles: 4 ** lista.length, firmes});
 }

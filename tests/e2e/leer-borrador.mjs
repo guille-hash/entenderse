@@ -8,6 +8,23 @@ export const archivoDelVisor = 'decisionId' in Caso.shape ? ArchivoCasos : Archi
   casos: Caso.safeExtend({decisionId: z.string().regex(/^[A-Z0-9][A-Z0-9-]{0,39}$/).optional()}).array(),
 });
 
+// Antes del #97, superponer las propuestas a los grupos literales del motor.
+// Una marca parcial nunca deshace un grupo. Con el contrato nuevo no hay propuestas.
+export function propuestasDelVisor(casos, decisiones) {
+  const marcas = new Map();
+  if (archivoDelVisor === ArchivoCasos) return marcas;
+  const ejes = new Map();
+  for (const {id, decisionId, ejeId} of casos) {
+    if (!decisionId) continue;
+    if (ejes.has(decisionId) && ejes.get(decisionId) !== ejeId) throw new Error('Decisión en dos ejes: ' + decisionId);
+    ejes.set(decisionId, ejeId);
+    const clave = decisiones.get(id);
+    if (marcas.has(clave) && marcas.get(clave) !== decisionId) throw new Error(id + ' marca otra decisión que su hermano.');
+    marcas.set(clave, decisionId);
+  }
+  return marcas;
+}
+
 // Solo datos públicos del mismo commit. Nunca se lee el registro ni la matriz de candidaturas.
 export function leerBorrador(revision) {
   if (!/^[a-f0-9]{7,40}$/.test(revision ?? '')) throw new Error('Falta el commit del borrador.');
