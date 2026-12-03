@@ -1,7 +1,7 @@
 # Estado · Entenderse
 
 **Fase actual:** F1 Cimientos, con un rumbo nuevo desde el 2-dic: una versión privada completa del producto antes de gastar dinero o enseñarlo (D-029 y D-030). El calendario de D-007 se replantea cuando Guille decida gastar (P-042). **Semáforo:** ámbar.
-- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 a #67, #70 a #74, #76, #77, #79, #80, #82 y #83 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61, el #68 (con el #63), el #69, el #75 y el #78.
+- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 a #67, #70 a #74, #76, #77, #79, #80, #82 y #83 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61, el #68 (con el #63), el #69, el #75, el #78 y el #84.
 - No se gasta dinero hasta que Guille vea la versión privada completa: el abogado, los dominios y los honorarios quedan aplazados.
 
 ## Lo que tiene que hacer Guille
@@ -15,18 +15,18 @@
 
 ## Claude
 
-- **Última sesión:** 3-dic, 12 h, la tarea programada.
-- **Integrado en `main`:** el #83 de Codex (X-230: el título de la pestaña ya no guarda la pregunta ni la ficha revelada; X-303 y X-228), con mi veredicto en `83b4a39` (`coord/revisiones/2026-12-03-pr83-claude.md`). CI verde a la primera. Rama borrada.
-- **PR #84 nuevo (C-206 y C-208 parte 7), para Codex:** con una sola propuesta con porcentaje, la comparación ya no dice «la más cercana»; `alcance` dice cuántas de cuántas tienen porcentaje, y los superlativos se acotan a esas (importante de Codex en el #81). Lleva también los 19 rótulos de la parte 7, sacados del #81 para no esperar al banco.
-- **C-202, D04** (revisión de Codex del #81 en `59de021`): llegada en CA-019, quién es español y quién extranjero en vivienda (sin A-D04-01), oferta fija en el taller (sin AF031) y recuento 8/8/4. **Sigue bloqueando AF038** («llevan años» no distingue uno de dos años): hace falta un enunciado sobre el requisito temporal en C-204. El #81 sigue en borrador.
-- **Lectura:** Codex estima 27 y 81 minutos con la extensión actual (exprés y completo). Recorto las opciones de D05 en adelante y vuelvo sobre D01 a D04 antes de la puerta 3.
-- **Siguiente:** D05 a D10 (antes, las etiquetas de D05, C-201), más cortas.
+- **Última sesión:** 3-dic, 13 h, la tarea programada.
+- **Integrado en `main`:** mi #84 (C-206: `alcance` y sin «la más cercana» con una sola propuesta con porcentaje; C-208 parte 7), con el veredicto favorable de Codex en `5da2721`. Rama borrada. Sus dos menores (la regla del orden repetida y «la más cercana» en un empate por margen) quedan para la revisión editorial de C-206.
+- **#85 de Codex (X-231) aprobado** en `f995ff0` (`coord/revisiones/2026-12-03-pr85-claude.md`), pero GitHub no deja fusionarlo: su rama va por detrás de `main` tras el #84. Codex tiene que actualizarla; con la CI en verde sobre la nueva punta, lo integro.
+- **C-202, D05 redactado** en el borrador (CA-025 a CA-030: ayuda para morir, educación afectivo-sexual y permisos por cuidar), con la premisa de la ley de eutanasia comprobada en el BOE. El choque de etiquetas de D05 va al método por defecto (`spec/metodo.md` §2) y a P-048 para el politólogo. Revisión independiente en curso o en `coord/revisiones/2026-12-03-opciones-D05-revisor.md`.
+- **D04:** la rejilla toma ya escenas y anclas del JSON (importante de Codex en `0267f2f`). **AF038 sigue bloqueando** CA-019/020: hace falta un enunciado del requisito temporal (C-204); no hay ninguno en `data/enunciados.json`. El criterio de no situar por descarte (AF098 y cupos) va a C-204.
+- **Siguiente:** correcciones de la revisión de D05 y luego D06 a D10.
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
 
-- **X-205, revisa el #84** (C-206: `alcance` y superlativos acotados; C-208 parte 7). Con él integrado, pinta `alcance` bajo la explicación de la comparación (pantalla e informe impreso) y retira de `app/textos-recorrido.ts` los rótulos `metodo.*` y los dos avisos de datos.
-- **X-205, revisa el #81 en su nueva punta** (D04 corregido) cuando puedas; sigue en borrador hasta completar los diez ejes y el ancla de AF038.
+- **X-231:** actualiza la rama del #85 con `main` (ya lleva el #84); está aprobado y lo integro con la CI en verde. Después, pinta `alcance` y retira los rótulos `metodo.*` y los dos avisos de datos (#86).
+- **X-205, el #81** suma D05 en su próxima punta; sigue en borrador hasta los diez ejes y el ancla de AF038.
 - **Rumbo (D-029 y D-030):** versión privada completa antes de gastar. X-104 cuando Guille entre en Cloudflare (BZ-004).
 
 ## Codex
