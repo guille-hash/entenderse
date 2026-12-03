@@ -3,13 +3,23 @@ import catalogo from '../../content/textos/comparacion.json';
 import {
   causaDelEmpate, redactarComparacion, textosPorId, type ComparacionRedactada, type LineaTexto, type Registro, type Resultado,
 } from './contrato';
-import { casos, datosDelPueblo, ejes, pendientesPueblo, perfil, pueblo } from './datos';
+import { casos, datosDelPueblo, ejes, pendientesPueblo, perfil, propuestasConCobertura, pueblo, respuestaDelCaso } from './datos';
 import { fichaDeFuentes } from './ficha-candidatura';
 import { enlaceGlosario } from './glosario';
-import { editorial, escapar, fecha, marcado, rotulosHtml, type Idioma } from './idiomas';
+import { editorial, escapar, fecha, fichaEditorial, marcado, rotulosHtml, type Idioma } from './idiomas';
 
-const plantillas = catalogo as Parameters<typeof textosPorId>[0];
+// Mientras C-206 diga «todavía», los dos moldes de recuento evitan prometer un porcentaje.
+// El motor sigue poniendo cifras, unidades y temas en el idioma de la frase.
+const moldes = new Map([
+  ['comparacion.no-apta', 'cobertura.actual'],
+  ['comparacion.tema-sin-porcentaje', 'cobertura.tema'],
+]);
+const plantillas = { ...catalogo, textos: catalogo.textos.map(f => {
+  const propuesta = moldes.get(f.id);
+  return propuesta ? { ...fichaEditorial(propuesta), id: f.id } : f;
+}) } as Parameters<typeof textosPorId>[0];
 const fichas = new Map(plantillas.textos.map(f => [f.id, f]));
+let posiblesDelPueblo: ReadonlySet<string> | undefined;
 
 export function lecturasPorIdioma(resultado: Resultado, registro: Registro, idioma: Idioma) {
   const redactar = (lang: Idioma) => {
@@ -56,9 +66,25 @@ export function comparacionImpresa(resultado: Resultado, registro: Registro, eje
   return presentarComparacion(resultado, registro, ejemplo, idioma);
 }
 
+// Solo el eje principal entra en la comparación. El mapa puede contar aportaciones secundarias.
+function revisarEjes(registro: Registro, idioma: Idioma) {
+  const filas = ejes.ejes.filter(e => e.uso === 'comparable').map(eje => {
+    const pasos = pueblo.filter(p => p.caso.ejeId === eje.id);
+    const elegidos = pasos.filter(({ caso }) => {
+      const tipo = respuestaDelCaso(caso, registro)?.tipo;
+      return tipo === 'opcion' || tipo === 'libre';
+    }).length;
+    return `<li><a class="enlace" id="revisar-${eje.id}" href="#mapa-${eje.id}">
+      <span>${escapar(eje.nombre)}</span> ${editorial('cobertura.casos', idioma, { elegidos, total: pasos.length })}</a></li>`;
+  });
+  return `<details id="cobertura-ejes"><summary id="abrir-cobertura">${editorial('cobertura.revisar', idioma)}</summary>
+    <p>${editorial('cobertura.explicacion', idioma)}</p><ul role="list">${filas.join('')}</ul></details>`;
+}
+
 function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo: boolean, idioma: Idioma, visibles?: ReadonlySet<string>) {
   const t = rotulosHtml(idioma);
   const { base, en, lineas } = lecturasPorIdioma(resultado, registro, idioma);
+  const posibles = posiblesDelPueblo ??= propuestasConCobertura(datosDelPueblo);
   const h = visibles ? 'h2' : 'h3';
   const lista = (textos: string[]) => `<ul>${textos.map(texto => `<li>${texto}</li>`).join('')}</ul>`;
   const apartado = (campo: 'criterioPropio' | 'lejanas' | 'puentes', prefijo: string) => base[campo] ? `<section class="apartado-comparacion">
@@ -70,21 +96,27 @@ function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo:
     const titulo = en('comparacion.propuesta').tarjetas[i]!.titulo;
     const temas = lineas(c => c.tarjetas[i]!.temas);
     const { coincidencia, intervalo, apta } = porId.get(candidaturaId)!;
-    const tira = tiraContinua('propuesta-' + letra, apta && coincidencia !== null ? coincidencia / 100 : null,
-      apta && intervalo ? intervalo.map(valor => valor / 100) : null);
+    const lectura = apta && coincidencia !== null
+      ? tiraContinua('propuesta-' + letra, coincidencia / 100, intervalo ? intervalo.map(valor => valor / 100) : null)
+      : `<p><strong>${editorial('cobertura.sin', idioma)}</strong> · ${editorial(
+        posibles.has(candidaturaId) ? 'cobertura.respuestas' : 'cobertura.posiciones', idioma)}</p>`;
     const accion = !visibles ? '' : visibles.has(candidaturaId) ? fichaDeFuentes(candidaturaId, letra, idioma, ejemplo)
       : `<button id="ver-${letra}" class="enlace discreto" type="button" data-revelar="${letra}" aria-labelledby="ver-${letra} propuesta-${letra}">${en('comparacion.ver-sigla').botones.verSigla}</button>`;
     return `<article class="propuesta" aria-labelledby="propuesta-${letra}">
-      <${h} id="propuesta-${letra}">${titulo}</${h}>${tira}
+      <${h} id="propuesta-${letra}">${titulo}</${h}>${lectura}
       ${lineas(c => c.tarjetas[i]!.lineas).map(texto => `<p>${texto}</p>`).join('')}${temas.length ? lista(temas) : ''}
       ${accion ? `<div class="identidad">${accion}</div>` : ''}</article>`;
   });
   const titulo = ejemplo ? t('comparacionEjemplo') : en('comparacion.titulo').titulo;
-  const explicacion = en('comparacion.explicacion').explicacion;
-  const aviso = resultado.sinComparacion ? en('sin-comparacion.' + resultado.sinComparacion).sinComparacion
+  const explicacion = en('comparacion.explicacion').explicacion + ' ' + editorial('cobertura.orden', idioma);
+  const insuficiente = resultado.sinComparacion === 'cobertura-insuficiente';
+  const limite = posibles.size ? '' : editorial('cobertura.imposible', idioma);
+  const aviso = insuficiente ? limite || editorial('cobertura.posible', idioma, { posibles: posibles.size, total: tarjetas.length })
+    : resultado.sinComparacion ? [en('sin-comparacion.' + resultado.sinComparacion).sinComparacion, limite].join(' ')
     : base.empate && en(causaDelEmpate(resultado)).empate;
   const apartados = apartado('criterioPropio', 'criterio-propio') + apartado('lejanas', 'lejanas') + apartado('puentes', 'puentes');
-  const metodo = lineas(c => c.comoLeer.lineas).map(texto => `<p>${texto}</p>`).join('');
+  const metodo = [editorial('cobertura.declarado', idioma), ...lineas(c => c.comoLeer.lineas)]
+    .map(texto => `<p>${texto}</p>`).join('');
   const propuestas = tarjetas.length ? `<div class="propuestas">${tarjetas.join('')}</div>` : '';
   if (!visibles) return `<section class="comparacion-impresa">
     <h2>${titulo}</h2><p>${explicacion}</p>${aviso ? `<p class="aviso-comparacion">${aviso}</p>` : ''}
@@ -98,12 +130,15 @@ function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo:
   const pendiente = pendientesPueblo(registro)[0];
   const responder = ejemplo ? '' : `<a class="enlace" id="responder-pueblo" href="#${(pendiente ?? pueblo[0]!).ruta}">
     ${t(pendiente ? 'continuarPueblo' : 'revisarPueblo')}</a>`;
+  const seguir = !base.sinComparacion || ejemplo ? '' : !posibles.size
+    ? `<a class="enlace" href="#mapa">${t('volverMapa')}</a>`
+    : responder + (insuficiente ? revisarEjes(registro, idioma) : '');
   return `<main id="contenido" class="atlas comparacion" lang="es"><div class="limite">
     <div class="apertura-mapa"><h1 id="titulo" tabindex="-1">${titulo}</h1>
       <div><p class="entradilla">${explicacion}</p>
         ${enlaceGlosario(editorial('guia.cobertura', idioma), 'cobertura')}</div></div>
     <div data-lectura="comparacion">
-      ${aviso ? `<div class="aviso-comparacion"><p>${aviso}</p>${base.sinComparacion ? responder : ''}</div>` : ''}
+      ${aviso ? `<div class="aviso-comparacion"><p>${aviso}</p>${seguir}</div>` : ''}
       ${propuestas}${acciones}${apartados}
       <details class="lectura" id="metodo-comparacion"><summary id="leer-comparacion">${en('como-leer.titulo').comoLeer.titulo}</summary>
         ${metodo}</details>
