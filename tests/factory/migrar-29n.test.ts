@@ -5,7 +5,9 @@ import { describe, expect, it } from 'vitest';
 import {
   aplicarRevision,
   aprobacionDe,
+  ARCHIVO_FIABILIDAD,
   ARCHIVOS_PERMITIDOS,
+  aptitudEjes,
   comprobarCodebook,
   comprobarPolos,
   comprobarResultado,
@@ -59,8 +61,15 @@ const paquete: Entrada['paquete'] = {
     `EH BILDU,Programa inventado B,v1,2026-11-19,https://example.org/programa-b,10,${'a'.repeat(64)},,,,DOC-abc123`,
   ].join('\n'),
 };
+/** Tabla de fiabilidad inventada: D04 pasa la regla de aptitud y D01 no. */
+const fiabilidad = [
+  'eje,apto_fase2,razon,alfa_proyectable_antes,n_proyectable,preguntas_proyectables_con_par,candidaturas_con_par',
+  'D01,no,Menos de cinco pares.,0.9,4,2,4',
+  'D04,sí,Supera el umbral.,0.7,14,3,10',
+].join('\n');
 const entrada: Entrada = {
   paquete,
+  fiabilidad,
   opciones: { '1': { contexto: 'Contexto inventado.', opciones: [-2, -1, 0, 1, 2].map((v) => ({ v, texto: `Opción ${v}.` })) } },
   congreso: [
     'candidatura_id,nombre_oficial,siglas_oficiales,votos,porcentaje_votos_validos,escanos,fuente_url,fecha_consulta,estado',
@@ -227,6 +236,8 @@ describe('migración del 29-N', () => {
       const datos = path.join(carpetaPaquete, 'sintesis', 'paquete_datos');
       fs.mkdirSync(datos, { recursive: true });
       for (const a of ARCHIVOS_PERMITIDOS) fs.writeFileSync(path.join(datos, a), entrada.paquete[a]);
+      fs.mkdirSync(path.join(carpetaPaquete, path.dirname(ARCHIVO_FIABILIDAD)), { recursive: true });
+      fs.writeFileSync(path.join(carpetaPaquete, ARCHIVO_FIABILIDAD), entrada.fiabilidad);
       fs.mkdirSync(path.join(raiz, 'base/prototipo-29n/datos'), { recursive: true });
       fs.writeFileSync(path.join(raiz, 'base/prototipo-29n/datos/opciones_01_20.json'), JSON.stringify(entrada.opciones));
       fs.writeFileSync(path.join(raiz, 'base/prototipo-29n/datos/opciones_21_40.json'), '{}');
@@ -356,6 +367,41 @@ describe('migración del 29-N', () => {
     expect(huellaPaquete(entrada.paquete)).toBe(huellaPaquete({ ...entrada.paquete }));
     expect(() => comprobarRevision(null, 'h')).toThrow(/mal formada/);
     expect(comprobarRevision({ paquete: 'h', omitir: [] }, 'h')).toEqual({ paquete: 'h', omitir: [] });
+  });
+
+  it('un eje es comparable solo si pasa la regla de aptitud del manual, y la tabla tiene que cuadrar con ella (C-201)', () => {
+    const ejes = Object.fromEntries((a['ejes.json'].ejes as { id: string; uso: string }[]).map((e) => [e.id, e.uso]));
+    expect(ejes).toEqual({ D01: 'personal', D04: 'comparable' });
+    // En el umbral exacto es apto; justo por debajo de cada mínimo, no.
+    const fila = (alfa: string, pares: string, enunciados: string, candidaturas: string, apto: string) =>
+      ['eje,apto_fase2,alfa_proyectable_antes,n_proyectable,preguntas_proyectables_con_par,candidaturas_con_par', `D04,${apto},${alfa},${pares},${enunciados},${candidaturas}`].join('\n');
+    expect(aptitudEjes(fila('0.67', '5', '2', '3', 'sí'), ['D04']).get('D04')).toBe(true);
+    for (const f of [fila('0.669', '5', '2', '3', 'no'), fila('0.67', '4', '2', '3', 'no'), fila('0.67', '5', '1', '3', 'no'), fila('0.67', '5', '2', '2', 'no'), fila('', '5', '2', '3', 'no')])
+      expect(aptitudEjes(f, ['D04']).get('D04')).toBe(false);
+    // Si el manual dice otra cosa, o falta un eje, se para y dice cuál.
+    expect(() => aptitudEjes(fila('0.5', '14', '3', '10', 'sí'), ['D04'])).toThrow(/D04: la regla da no apto y el manual, apto/);
+    expect(() => aptitudEjes(fila('0.9', '14', '3', '10', 'sí'), ['D04', 'D05'])).toThrow(/D05: sin fila/);
+    expect(() => migrar({ ...entrada, fiabilidad: fiabilidad.split('\n').slice(0, 2).join('\n') })).toThrow(/D04: sin fila/);
+    // Una fila repetida se para en cualquier orden y dice el eje: el orden no decide qué entra (revisión de Codex del #49).
+    const cabecera = 'eje,apto_fase2,alfa_proyectable_antes,n_proyectable,preguntas_proyectables_con_par,candidaturas_con_par';
+    const apta = 'D04,sí,0.727828,14,3,10';
+    const contraria = 'D04,no,0.66,14,3,10';
+    for (const orden of [[apta, contraria], [contraria, apta]])
+      expect(() => aptitudEjes([cabecera, ...orden].join('\n'), ['D04'])).toThrow(/D04: fila repetida/);
+    // Cifras imposibles: se paran aunque el manual diga «sí».
+    const imposibles: [string, RegExp][] = [
+      [fila('Infinity', '5', '2', '3', 'sí'), /alfa_proyectable_antes no es un alfa posible/],
+      [fila('1.1', '5', '2', '3', 'sí'), /alfa_proyectable_antes no es un alfa posible/],
+      [fila('"0,9"', '5', '2', '3', 'sí'), /alfa_proyectable_antes no es un alfa posible/],
+      [fila('0.67', '5.5', '2', '3', 'sí'), /n_proyectable no es un entero/],
+      [fila('0.67', '5', '2.1', '3', 'sí'), /preguntas_proyectables_con_par no es un entero/],
+      [fila('0.67', '5', '2', '3.5', 'sí'), /candidaturas_con_par no es un entero/],
+      [fila('0.67', '-5', '2', '3', 'no'), /n_proyectable no es un entero/],
+      [fila('0.67', '', '2', '3', 'no'), /n_proyectable no es un entero/],
+    ];
+    for (const [f, motivo] of imposibles) expect(() => aptitudEjes(f, ['D04'])).toThrow(motivo);
+    // El alfa no estimable (vacío) del manual y un alfa negativo son posibles: no aptos, sin error.
+    expect(aptitudEjes(fila('-0.2', '6', '2', '6', 'no'), ['D04']).get('D04')).toBe(false);
   });
 
   it('es reproducible: mismas fuentes, mismos archivos', () => {
