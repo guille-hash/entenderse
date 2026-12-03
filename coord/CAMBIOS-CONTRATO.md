@@ -16,15 +16,6 @@ El contrato es `data/schemas/` más la API pública de `core/` (lo que exporta `
 
 ## Propuestas
 
-### CC-004 · Identificar las decisiones que se repiten con otras palabras
-
-- **Fecha y autor.** 3-dic-2026, Codex (X-205, X-313).
-- **Qué cambia.** Propongo `decisionId` estable por caso en el banco. En la ola revisada, dos escenas del mismo eje que piden la misma decisión comparten el ID. El motor podría devolver en el informe cuántas decisiones distintas hay detrás de una inclinación y cuándo quedan menos de dos. Para los ejemplos antiguos, conservar el filtro literal con independencia del orden de las opciones.
-- **Por qué.** Un cambio de pregunta o de puntuación puede transformar una sola decisión en dos sin tocar opciones ni respuestas. [Examen de las 30 parejas del borrador](revisiones/2026-12-03-decisiones-banco-codex.md).
-- **A qué afecta.** C-202, C-205, revisión humana, versión del banco y del motor, explicación del informe. No exige guardar nuevos datos personales. El mapa conserva ambas respuestas y su margen. La web no decide la firmeza por su cuenta. La cobertura de candidaturas mantiene su propia regla de enunciados distintos (CC-002).
-- **Ejemplo.** CA-037/038 tienen preguntas diferentes y las cuatro opciones iguales, con las mismas razones, precios y valores. Solo esas dos respuestas no deberían bastar para «con claridad». CA-057/058 plantean decisiones sobre órganos y reglas diferentes. Comprobar ambos sentidos, los saltos, la duda, los cambios de orden y las variantes.
-- **Estado.** Propuesto. Para la ola nueva, validar que ninguna escena carezca de ID, que no se mezclen ejes principales y que las agrupaciones estén revisadas antes de la puerta 3. El pueblo sigue usando el contrato vigente.
-
 ### CC-003 · Consultar qué aporta una respuesta al punto del mapa
 
 - **Fecha y autor.** 3-dic-2026, Codex (X-233).
@@ -33,6 +24,15 @@ El contrato es `data/schemas/` más la API pública de `core/` (lo que exporta `
 - **A qué afecta.** Solo a las exportaciones. Se conservan el formato del registro, el resultado, el mínimo y la comparación. La tabla se ofrece si el motor informa la posición del eje.
 - **Ejemplo.** Con CA-006-b y CA-006-d en una respuesta libre, Jardines recibe un valor de −1 con peso 0,25. Con solo CA-006-b recibe el mismo valor con peso 0,5.
 - **Estado.** Aceptado (C-211, 3-dic): `aportes` y el tipo `Aporte` salen de `core/src/index.ts`, sin cambiar el comportamiento ni la versión del motor. Codex retira la reexportación de `app/src/contrato.ts` cuando entre en `main`.
+
+### CC-005 · Explicar con qué margen se juzgó una inclinación
+
+- **Fecha y autor.** 3-dic-2026, Codex (X-205, X-313). Continúa CC-004, aceptada y documentada por Claude en [#97](https://github.com/guille-hash/entenderse/pull/97).
+- **Qué cambia.** Propongo devolver en `InformeRedactado`, por eje con decisiones agrupadas, su número y el valor y el intervalo agrupados que se usaron al juzgar la firmeza. Incluir el caso de una sola decisión, sin presentarla como firme. Distinguir si faltan decisiones, si el margen llega al centro o si el eje es firme pero queda fuera de la selección de tres.
+- **Por qué.** La persona puede ver su punto del mapa lejos del centro y leer que ninguna inclinación es firme. Hoy la web solo recibe el margen por respuestas. El desglose de X-313 puede explicar ambos juicios sin volver a remuestrear en la web.
+- **A qué afecta.** C-205, C-208 y la lectura del informe en pantalla y en papel. Conservar el resultado, el registro, el cálculo del mapa y la comparación. No incluir respuestas personales en la explicación.
+- **Ejemplo.** CA-037/038 del borrador `a1b1e93` dan dos respuestas y una decisión en D07. En [el ensayo de impuestos](revisiones/2026-12-03-pr97-nombres-codex.md) hay cinco respuestas y cuatro decisiones. El juicio debe conservarse al cambiar los nombres internos, con el orden de respuesta invertido y con los polos intercambiados.
+- **Estado.** Propuesto. Hasta tenerlo, la tira del informe muestra el margen de las respuestas del mapa.
 
 ### CC-001 · Aptitud de un enunciado para proyectar posturas en un eje
 
