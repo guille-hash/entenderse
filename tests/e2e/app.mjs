@@ -18,6 +18,7 @@ import { capturarLecturaAmpliada, probarLecturaAmpliada } from './lectura-amplia
 import { probarReflujoIntermedio } from './reflujo.mjs';
 import { probarImportancia, probarPesosEntrePestanas } from './importancia.mjs';
 import { probarInforme } from './informe.mjs';
+import { probarGlosario } from './glosario.mjs';
 import { probarConexionTemporal, probarLlegada } from './llegada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
@@ -281,6 +282,7 @@ try {
       await probarComparacion(navegador, origen, tamano, tema, process.argv.includes('--capturas-comparacion'));
       await probarImportancia(navegador, origen, tamano, tema, process.argv.includes('--capturas-importancia'));
       await probarInforme(navegador, origen, tamano, tema, process.argv.includes('--capturas-informe') ? 'despues' : undefined);
+      await probarGlosario(navegador, origen, tamano, tema, process.argv.includes('--capturas-glosario') ? 'despues' : undefined);
       await probarCopias(navegador, origen, tamano, tema, process.argv.includes('--capturas-datos'));
       const capturarPostal = process.argv.includes('--capturas-postal');
       await probarFichaYPostal(navegador, origen, tamano, tema, capturarPostal, process.argv.includes('--capturas-lectura-png'));

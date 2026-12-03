@@ -1,10 +1,12 @@
 import './estilo.css';
 import './informe.css';
+import './glosario.css';
 import { actualizarSesion, consultarSesion, observarSesion } from './almacen';
 import { comparacion, revelar } from './comparacion';
 import type { Respuesta } from './contrato';
 import { anotarRespuesta, muestra, pendientesPueblo, porRuta, prepararSesion, respuestaDelCaso, type Guardar, type SesionCasos } from './datos';
 import { fichaCandidatura, rutaDeFicha } from './ficha-candidatura';
+import { consultarGlosario, enlaceGlosario, glosario } from './glosario';
 import { editorial, elegirIdioma, rotulo, rotulosHtml, textoEditorial } from './idiomas';
 import { importancia, prepararPesos, type EdicionPesos } from './importancia';
 import { informe } from './informe';
@@ -35,6 +37,7 @@ let editorTurno: ReturnType<typeof prepararTurno> | undefined;
 let editorPesos: ReturnType<typeof prepararPesos> | undefined;
 
 function vistaDeLectura(ruta: string) {
+  if (ruta.startsWith('glosario')) return glosario(ruta, idioma) ?? paginaNoEncontrada(idioma);
   if (ruta === 'datos') return tusDatos(idioma, temporal, sesion);
   if (ruta === 'situacion') return situacion(idioma);
   if (ruta === 'importancia') return importancia(idioma);
@@ -85,7 +88,9 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   const pagina = paso ? tarjeta(paso, idioma, sesion, edicion?.campos) : vistaDeLectura(ruta);
   const hash = location.hash.slice(1);
   const pie = ruta === 'datos' ? '' : `<footer class="pie"><div class="limite">
-    ${temporal ? '' : `<p>${t('privacidad')}</p>`}<a class="enlace" href="#datos">${editorial('datos.titulo', idioma)}</a>
+    ${temporal ? '' : `<p>${t('privacidad')}</p>`}<div class="enlaces-pie">
+    <a class="enlace" href="#datos">${editorial('datos.titulo', idioma)}</a>
+    ${ruta.startsWith('glosario') ? '' : enlaceGlosario(editorial('guia.titulo', idioma))}</div>
     </div></footer>`;
   salto.innerHTML = t('saltarContenido');
   aplicacion.innerHTML = `${cabecera(idioma, tema)}<div id="estado-conexion" role="status"></div>${pagina}${pie}`;
@@ -145,7 +150,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   if (!paso) {
     leerEdicion = undefined;
     reflejarCambio = () => {
-      if (hash === 'comparacion-ejemplo' || hash === 'tarjeta-ejemplo' || rutaDeFicha(hash)) return;
+      if (hash.startsWith('glosario') || hash === 'comparacion-ejemplo' || hash === 'tarjeta-ejemplo' || rutaDeFicha(hash)) return;
       if (hash === 'tarjeta' || hash === 'informe' || hash === 'informe-ejemplo') {
         const foco = document.activeElement;
         actualizarLecturas(aplicacion, vistaDeLectura(hash));
@@ -276,6 +281,7 @@ aplicacion.addEventListener('focusin', evento => {
 });
 
 aplicacion.addEventListener('click', evento => {
+  consultarGlosario(evento, aplicacion, idioma);
   const boton = evento.target instanceof Element ? evento.target.closest('button') : null;
   if (!boton) return;
   if (boton.id === 'guardar-postal') void guardarPostal(boton);

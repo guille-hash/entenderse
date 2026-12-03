@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import type { Texto } from './src/contrato';
 import { TEXTOS_INFORME } from '../core/src/index.ts';
+import { palabras, type Palabra } from './src/indice-glosario.ts';
 
 const obligatorias = [
+  ...palabras.map(id => 'glosario.' + id),
   ...TEXTOS_INFORME, 'vacio.informe-pocas', 'datos.imprimir',
   'datos.anterior-ejemplo', 'llegada.intro-ejemplo', 'llegada.biblioteca-ejemplo', 'llegada.pueblo-ejemplo',
   'llegada.avance-biblioteca', 'llegada.avance-pueblo', 'llegada.recorrer-ejemplo', 'llegada.seguir-ejemplo',
@@ -22,8 +24,23 @@ const obligatorias = [
   'datos.borrar-confirma', 'datos.borrar-si', 'datos.borrar-no', 'datos.borrado',
 ];
 
-// Rótulos específicos del pueblo propuestos para C-208. El catálogo editorial tiene prioridad.
-const ejemplo = [
+// Rótulos propuestos para C-208. El catálogo editorial tiene prioridad.
+const nombres: Record<Palabra, string> = {
+  caso: 'Caso', eje: 'Eje', polo: 'Polo', posicion: 'Posición', margen: 'Margen de incertidumbre',
+  'comparacion-a-ciegas': 'Comparación a ciegas', coincidencia: 'Coincidencia', cobertura: 'Cobertura',
+  empate: 'Empate', 'criterio-propio': 'Criterio propio', puente: 'Puente', enunciado: 'Enunciado',
+  'posicion-declarada': 'Posición declarada', votacion: 'Votación', legislatura: 'Legislatura',
+  'pendiente-de-validacion': 'Pendiente de validación',
+};
+const propuestas = [
+  ...palabras.map(id => ({ id: 'termino.' + id, tipo: 'titulo' as const, es: nombres[id] })),
+  { id: 'guia.titulo', tipo: 'titulo', es: 'Glosario' },
+  { id: 'guia.mapa', tipo: 'titulo', es: 'Casos y mapa' },
+  { id: 'guia.comparacion', tipo: 'titulo', es: 'Comparación' },
+  { id: 'guia.fuentes', tipo: 'titulo', es: 'Fuentes' },
+  { id: 'guia.cerrar', tipo: 'boton', es: 'Cerrar' },
+  { id: 'guia.cobertura', tipo: 'boton', es: '¿Cuándo se muestra un porcentaje?' },
+  { id: 'guia.validacion', tipo: 'boton', es: '¿Qué significa «pendiente de validación»?' },
   { id: 'datos.formato-ejemplo', tipo: 'aviso', es: 'Esta versión del pueblo no puede crear una copia con el formato de estos datos. Para conservarlos, no los borres ni abras otra copia en este navegador.' },
   { id: 'informe.leer', tipo: 'boton', es: 'Leer el informe' },
   { id: 'informe.ejemplo', tipo: 'titulo', es: 'El informe de una persona ficticia' },
@@ -36,7 +53,7 @@ const ejemplo = [
 
 export function leerTextosRecorrido(): Texto[] {
   const porId = new Map<string, Texto>();
-  for (const nombre of ['recorrido', 'informe']) {
+  for (const nombre of ['recorrido', 'informe', 'glosario']) {
     const ruta = new URL(`../content/textos/${nombre}.json`, import.meta.url);
     const archivo: { textos: Texto[] } = JSON.parse(readFileSync(ruta, 'utf8'));
     for (const ficha of archivo.textos) {
@@ -46,8 +63,8 @@ export function leerTextosRecorrido(): Texto[] {
   }
   const textos = obligatorias.map(id => {
     const texto = porId.get(id);
-    if (!texto?.es) throw new Error('Falta el texto del recorrido ' + id);
+    if (!texto?.es.trim()) throw new Error('Falta el texto del recorrido ' + id);
     return texto;
   });
-  return [...textos, ...ejemplo.map(ficha => porId.get(ficha.id) ?? ficha)];
+  return [...textos, ...propuestas.map(ficha => porId.get(ficha.id) ?? ficha)];
 }

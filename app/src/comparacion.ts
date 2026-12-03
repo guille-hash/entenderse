@@ -5,6 +5,7 @@ import {
 } from './contrato';
 import { casos, datosDelPueblo, ejes, pendientesPueblo, perfil, pueblo } from './datos';
 import { fichaDeFuentes } from './ficha-candidatura';
+import { enlaceGlosario } from './glosario';
 import { editorial, escapar, fecha, marcado, rotulosHtml, type Idioma } from './idiomas';
 
 const plantillas = catalogo as Parameters<typeof textosPorId>[0];
@@ -99,7 +100,8 @@ function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo:
     ${t(pendiente ? 'continuarPueblo' : 'revisarPueblo')}</a>`;
   return `<main id="contenido" class="atlas comparacion" lang="es"><div class="limite">
     <div class="apertura-mapa"><h1 id="titulo" tabindex="-1">${titulo}</h1>
-      <p class="entradilla">${explicacion}</p></div>
+      <div><p class="entradilla">${explicacion}</p>
+        ${enlaceGlosario(editorial('guia.cobertura', idioma), 'cobertura')}</div></div>
     <div data-lectura="comparacion">
       ${aviso ? `<div class="aviso-comparacion"><p>${aviso}</p>${base.sinComparacion ? responder : ''}</div>` : ''}
       ${propuestas}${acciones}${apartados}

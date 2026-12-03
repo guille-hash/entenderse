@@ -1,6 +1,7 @@
 import { CANALES_DECLARADO, fuentesEjemplo, type Posicion } from './contrato';
 import { datosDelPueblo } from './datos';
-import { escapar, fecha, marcado, rotulo, rotulosHtml, type Idioma } from './idiomas';
+import { enlaceGlosario } from './glosario';
+import { editorial, escapar, fecha, marcado, rotulo, rotulosHtml, type Idioma } from './idiomas';
 
 const fuentes = new Map(fuentesEjemplo.fuentes.map(f => [f.id, f]));
 const enunciados = new Map(datosDelPueblo.enunciados.enunciados.map(e => [e.id, e.texto]));
@@ -69,7 +70,9 @@ export function fichaCandidatura(id: string, vuelta: string, idioma: Idioma) {
   const volver = `<a class="enlace" href="#${vuelta}">${t('volverComparacion')}</a>`;
   return `<main id="contenido" lang="es" class="atlas dossier"><div class="columna-caso">${volver}
     <h1 id="titulo" tabindex="-1">${t('tituloFicha', { nombre: { texto: candidatura.nombre, lang: 'es' } })}</h1>
-    <section><h2>${t('loDeclarado')}</h2><p>${t('fuentesDelPueblo')}</p><ul>${filas.join('')}</ul></section>
+    <section><h2>${t('loDeclarado')}</h2><p>${t('fuentesDelPueblo')}</p>
+      ${enlaceGlosario(editorial('guia.validacion', idioma), 'pendiente-de-validacion')}
+      <ul>${filas.join('')}</ul></section>
     <section><h2>${t('historialVotos')}</h2>${votos.length ? `<ul>${votos.map(p =>
       `<li><h3>${escapar(enunciados.get(p.enunciadoId)!)}</h3>${detalle(p)}</li>`).join('')}</ul>` : `<p>${t('sinVotosDocumentados')}</p>`}</section>
     ${volver}</div></main>`;

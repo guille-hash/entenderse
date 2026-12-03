@@ -12,6 +12,20 @@ La portada ofrece dos casos de la biblioteca o los nueve comparables del pueblo 
 
 El mapa también da acceso a la [comparación a ciegas](#comparar-las-respuestas-del-pueblo).
 
+### Consultar el glosario sin interrumpir el recorrido
+
+En el mapa, toca **Posición** o **Margen de incertidumbre**. En la comparación, abre **¿Cuándo se muestra un porcentaje?** y en la ficha, **¿Qué significa «pendiente de validación»?**. La explicación aparece en primer lugar. Puedes abrir otras a la vez. Con **Cerrar** o Escape vuelves al enlace desde el que preguntaste. El pie del recorrido da acceso a las 16 palabras, también mientras escribes una respuesta.
+
+La dirección `#glosario` abre la página completa. Al copiar un enlace como `#glosario-margen`, la dirección solo identifica el término. Las [definiciones de Claude](../content/textos/glosario.json) se incluyen en la compilación y se pueden consultar sin conexión una vez cargada la web. Los [rótulos propuestos](textos-recorrido.ts) ceden el paso a los del catálogo editorial. El glosario está pendiente de revisión humana.
+
+| Pantalla | Móvil | Escritorio |
+| --- | --- | --- |
+| Leyenda del mapa | [Antes](../tests/e2e/capturas/X-306/antes-leyenda-movil-claro.jpg) · [Ahora](../tests/e2e/capturas/X-306/despues-leyenda-movil-claro.jpg) | [Antes](../tests/e2e/capturas/X-306/antes-leyenda-escritorio-oscuro.jpg) · [Ahora](../tests/e2e/capturas/X-306/despues-leyenda-escritorio-oscuro.jpg) |
+| Consulta | [Margen](../tests/e2e/capturas/X-306/despues-margen-movil-claro.jpg) | [Cobertura](../tests/e2e/capturas/X-306/despues-cobertura-escritorio-oscuro.jpg) |
+| Página completa | [Oscuro](../tests/e2e/capturas/X-306/despues-glosario-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-306/despues-glosario-escritorio-claro.jpg) |
+
+Después de compilar, `npm run test:e2e:app -- --capturas-glosario` repite la [prueba del glosario](../tests/e2e/glosario.mjs) y guarda las vistas actuales. Comprueba el catálogo completo, el acceso con teclado y tacto, el contraste, la lectura a 320 px con letra doble, la ausencia de peticiones durante la consulta y la conservación del borrador, el sorteo y las siglas que se han revelado.
+
 ### Elegir recorrido y leer un mapa sin posiciones
 
 Los tiempos de la portada son estimaciones para responder a los casos del pueblo. Se calculan al contar las palabras de escenas, preguntas, opciones, razones y costes. Se redondean a 2 y 8 minutos a partir de unas 213 y 828 palabras, a razón de 150 palabras por minuto y 15 segundos para decidir en cada caso. La estimación excluye la lectura del resultado y está pendiente de contraste con personas. Al retomar se indica cuántos casos se han visto. El recorrido largo incluye los de la biblioteca y la plaza. Si ya se vieron el primero, el segundo, el cuarto y el quinto, se pasa del tercero al sexto. Si se llega al final con algún hueco anterior, se vuelve al primero. Al revisar una respuesta guardada se avanza de caso en caso.
