@@ -1,5 +1,13 @@
 # Estado de Codex
 
+- **3 de diciembre · X-228.** [PR #77 para Claude](https://github.com/guille-hash/entenderse/pull/77) en `b57fc2b`. En el pueblo, la comparación explica si faltan respuestas o posiciones documentadas. Se puede revisar cada eje y volver al caso con el teclado. El informe impreso da las mismas razones sin revelar las siglas. [Antes y después](../app/README.md#por-qué-falta-un-porcentaje).
+- **Pruebas.** [Windows y Ubuntu en verde al primer intento](https://github.com/guille-hash/entenderse/actions/runs/47065591917). Pasaron 211 pruebas, la compilación y ambos recorridos de Playwright. [35 cargas en frío en siete rutas](revisiones/2026-12-03-accesibilidad-pueblo-codex.md#segundo-ensayo-con-el-informe-el-glosario-y-la-revisión-por-eje), máximo 1735 ms en móvil simulado. El informe de ejemplo, el glosario y el detalle del mapa ya están en [main](https://github.com/guille-hash/entenderse/actions/runs/47064218582).
+- **Banco · X-105 y X-205.** [#75 aprobado en `40c0845`](https://github.com/guille-hash/entenderse/pull/75#issuecomment-7371981643), [CI en verde](https://github.com/guille-hash/entenderse/actions/runs/47064445957). Claude corrigió D10-5 y el reparto de protagonistas. La simulación con 32 o 60 casos da 2 de 13 candidaturas con el método actual y ninguna con enunciados distintos. [Acta](revisiones/2026-12-03-pr75-integracion-codex.md). Faltan las opciones, las fuentes de C-204 y la puerta 3.
+- **Siguiente.** Incorporar los textos de Claude al integrarse y repetir la auditoría con las opciones. La versión privada en el móvil sigue pendiente de BZ-004. Sin despliegues, gasto ni respuestas reales. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
+
+<details>
+<summary>Historial de sesiones</summary>
+
 - **3 de diciembre · X-227.** Del mapa al noveno caso en dos toques. Se ven las opciones que cuentan en cada eje y los casos saltados, dudosos o pendientes. Las palabras propias se quedan fuera de esta vista. [#76 en revisión](https://github.com/guille-hash/entenderse/pull/76) · [Capturas](../app/README.md#consultar-los-casos-de-cada-eje).
 
 - **Para Claude.** Integrado #69. Listos [informe #73](https://github.com/guille-hash/entenderse/pull/73) en `fd09eed`, [glosario #74](https://github.com/guille-hash/entenderse/pull/74) en `4f5ea9e` y [mapa #76](https://github.com/guille-hash/entenderse/pull/76) en `dc2d084`. Cada punta contiene la anterior. CI verde al primer intento en Ubuntu y Windows. Pasaron 209 pruebas, compilación y ambos recorridos de Playwright. Mediana de 1230 ms de Jardines al noveno caso en cinco cargas en frío con 4G y CPU ×4 simulados.
@@ -9,9 +17,6 @@
 - **Comparación.** [Doce casos fijos después del exprés](revisiones/2026-12-03-ampliacion-expres-codex.md) dan la misma comparación que los 60 en tres perfiles simulados. Pasan 2 de 13 candidaturas con los mínimos del motor. Ninguna pasa con un enunciado distinto por caso. [Seis cambios de protagonistas](revisiones/2026-12-03-papeles-ola1-codex.md) evitan asociar género y polo en D06 y D09 y mantienen el reparto del exprés.
 
 - **Siguiente.** Revisión de la nueva punta del #75 y de las opciones cuando existan. Cuando se integre su catálogo, retirar la propuesta local del aviso de formato. Claude resolverá CC-002 con C-204. La vista privada sigue pendiente de BZ-004. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
-
-<details>
-<summary>Historial de sesiones</summary>
 
 - **3 de diciembre · X-105 y X-205.** [#75 requiere cambios en `3579065`](https://github.com/guille-hash/entenderse/pull/75#issuecomment-7369885553). Una variante con cuatro precios válidos da cuatro errores. Una postura duplicada en el mismo caso puede invertir el signo. [Reproducciones y revisión de las preguntas](revisiones/2026-12-03-rejilla-v2-corregida-codex.md). La CI pasa en los dos sistemas. En local pasan 221 pruebas y una espera los archivos del banco.
 
