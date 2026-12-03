@@ -19,6 +19,10 @@ const tareas = {
     await p.locator('summary').first().tap();
     await expect(p.locator('#def-caso')).toBeVisible();
   },
+  metodo: async p => {
+    await p.locator('#barra-apertura').tap();
+    await expect(p.locator('#resultado-metodo circle')).toHaveAttribute('cx', '62.5%');
+  },
   inicio: async p => {
     await p.locator('#ir-corto').tap();
     const opcion = p.getByRole('radio').first();

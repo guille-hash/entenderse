@@ -1,6 +1,6 @@
 import { planoContinuo, tiraContinua } from '../../design/sistema/componentes.mjs';
 import type { Eje, PosicionPersona, Registro, Resultado } from './contrato';
-import { enlaceGlosario } from './glosario';
+import { enlaceGlosario, enlaceMetodo } from './glosario';
 import { casos, ejes, ejesResumenEjemplo, hayRespuestasAntiguas, invertido, pendientesPueblo, perfil, plaza, pueblo, respuestaDelCaso } from './datos';
 import { editorial, escapar, marcado, recuento, rotulo, rotulosHtml, type Idioma, type TextoLocalizado } from './idiomas';
 
@@ -146,7 +146,8 @@ export function mapa(registro: Registro, ejemplo: boolean, idioma: Idioma): stri
         <p class="entradilla">${introduccion}</p></div></div>
         ${ejemplo ? '' : `<a class="enlace" data-lectura="seguir-mapa" href="#${(pendiente ?? pueblo[0]!).ruta}">
           ${t(pendiente ? 'continuarPueblo' : 'revisarPueblo')}</a>`}</div></div>
-    <div class="perfil"><h2>${t('ejes')}</h2><div class="leyenda" data-lectura="leyenda"${conPosicion ? '' : ' hidden'}>
+    <div class="perfil"><h2>${t('ejes')}</h2>${enlaceMetodo(idioma)}
+      <div class="leyenda" data-lectura="leyenda"${conPosicion ? '' : ' hidden'}>
       ${enlaceGlosario('<i class="clave-punto" aria-hidden="true"></i>' + t('posicion'), 'posicion')}
       ${enlaceGlosario('<i class="clave-banda" aria-hidden="true"></i>' + t('margen'), 'margen')}</div></div>
     <ul class="ejes">${lecturas.map(eje => tarjetaEje(eje, idioma, (ejemplo ? 'ejemplo-' : 'mapa-') + eje.id)).join('')}</ul>

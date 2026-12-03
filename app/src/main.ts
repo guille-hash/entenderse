@@ -4,14 +4,16 @@ import './glosario.css';
 import { actualizarSesion, consultarSesion, observarSesion } from './almacen';
 import { casosEje, rutaDeEje } from './casos-eje';
 import { comparacion, revelar } from './comparacion';
+import { consultar } from './consultas';
 import type { Respuesta } from './contrato';
 import { anotarRespuesta, muestra, pendientesPueblo, porRuta, prepararSesion, respuestaAntigua, respuestaDelCaso, type Guardar, type SesionCasos } from './datos';
 import { fichaCandidatura, rutaDeFicha } from './ficha-candidatura';
-import { consultarGlosario, enlaceGlosario, glosario } from './glosario';
+import { enlaceGlosario, enlaceMetodo, glosario } from './glosario';
 import { editorial, elegirIdioma, rotulo, rotulosHtml, textoEditorial } from './idiomas';
 import { importancia, prepararPesos, type EdicionPesos } from './importancia';
 import { informe } from './informe';
 import { mapa } from './mapa';
+import { metodo, prepararMetodo } from './metodo';
 import { guardarPostal, postal } from './postal';
 import { prepararTurno, situacion, type BorradorTurno } from './situacion';
 import { confirmar, leerBorrador, mismaSeleccion, prepararCampos, tarjeta, type Borrador } from './tarjeta';
@@ -38,6 +40,7 @@ let editorTurno: ReturnType<typeof prepararTurno> | undefined;
 let editorPesos: ReturnType<typeof prepararPesos> | undefined;
 
 function vistaDeLectura(ruta: string) {
+  if (ruta === 'metodo') return metodo(idioma);
   if (ruta.startsWith('glosario')) return glosario(ruta, idioma) ?? paginaNoEncontrada(idioma);
   if (ruta === 'datos') return tusDatos(idioma, temporal, sesion);
   if (ruta === 'situacion') return situacion(idioma);
@@ -96,10 +99,13 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   const pie = ruta === 'datos' ? '' : `<footer class="pie"><div class="limite">
     ${temporal ? '' : `<p>${t('privacidad')}</p>`}<div class="enlaces-pie">
     <a class="enlace" href="#datos">${editorial('datos.titulo', idioma)}</a>
+    ${['metodo', 'mapa', 'ejemplo'].includes(hash) ? '' : enlaceMetodo(idioma)}
     ${ruta.startsWith('glosario') ? '' : enlaceGlosario(editorial('guia.titulo', idioma))}</div>
     </div></footer>`;
   salto.innerHTML = t('saltarContenido');
+  const anteriorMetodo = ruta === 'metodo' ? aplicacion.querySelector<HTMLElement>('main.guia-metodo') : null;
   aplicacion.innerHTML = `${cabecera(idioma, tema)}<div id="estado-conexion" role="status"></div>${pagina}${pie}`;
+  if (ruta === 'metodo') prepararMetodo(aplicacion.querySelector('main')!, idioma, anteriorMetodo);
   avisarConexion();
   const titular = document.getElementById('titulo')!;
   actualizarTitulo(titular);
@@ -156,7 +162,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   if (!paso) {
     leerEdicion = undefined;
     reflejarCambio = () => {
-      if (hash.startsWith('glosario') || hash === 'comparacion-ejemplo' || hash === 'tarjeta-ejemplo' || rutaDeFicha(hash)) return;
+      if (hash === 'metodo' || hash.startsWith('glosario') || hash === 'comparacion-ejemplo' || hash === 'tarjeta-ejemplo' || rutaDeFicha(hash)) return;
       if (hash === 'tarjeta' || hash === 'informe' || hash === 'informe-ejemplo' || rutaDeEje(hash)) {
         const foco = document.activeElement;
         actualizarLecturas(aplicacion, vistaDeLectura(hash));
@@ -288,7 +294,7 @@ aplicacion.addEventListener('focusin', evento => {
 });
 
 aplicacion.addEventListener('click', evento => {
-  consultarGlosario(evento, aplicacion, idioma);
+  consultar(evento, aplicacion, idioma);
   const boton = evento.target instanceof Element ? evento.target.closest('button') : null;
   if (!boton) return;
   if (boton.id === 'guardar-postal') void guardarPostal(boton);

@@ -12,6 +12,22 @@ La portada ofrece dos casos de la biblioteca o los nueve comparables del pueblo 
 
 El mapa también da acceso a la [comparación a ciegas](#comparar-las-respuestas-del-pueblo).
 
+### Probar cómo se calcula el mapa
+
+Abre **Cómo se calcula** junto a **Perfil por ejes** o al pie de un caso. Mueve las dos barras con un toque o con las flechas. El dibujo y la tabla responden al mismo cálculo. En este ejemplo los dos casos pesan igual.
+
+| Horario de la biblioteca | Turno del equipo | Posición | Margen |
+| --- | --- | --- | --- |
+| 50 % | 50 % | 50 % | 50 % a 50 % |
+| 25 % | 75 % | 50 % | 25 % a 75 % |
+| 0 % | 100 % | 50 % | 0 % a 100 % |
+
+Las barras representan respuestas ficticias a [los casos CA-001 y CA-002](../data/ejemplo/casos.json). El centro combina las dos opciones intermedias de cada caso. **¿De dónde sale la banda?** muestra las medias posibles al repetir una respuesta o tomar ambas. El margen depende de las respuestas disponibles. Con dos iguales puede quedar en un punto sin que eso garantice lo que responderías a otras preguntas.
+
+La ayuda usa un registro aparte en memoria, sin candidaturas ni acceso a las respuestas personales. El enlace `#metodo` también se puede abrir en una pestaña propia. [Método del motor](../spec/metodo.md) · [Comprobación independiente de los 25 pares](../tests/e2e/metodo.mjs). Para repetir las capturas tras compilar, usa `npm run test:e2e:app -- --capturas-metodo`. Los textos `metodo.*` son propuestas para C-208.
+
+[Mapa antes](../tests/e2e/capturas/X-311/antes-mapa-movil-claro.jpg) · [Mapa ahora](../tests/e2e/capturas/X-311/despues-mapa-movil-claro.jpg) · [Dos respuestas distintas](../tests/e2e/capturas/X-311/despues-consulta-movil-claro.jpg) · [Dos iguales](../tests/e2e/capturas/X-311/despues-iguales-movil-oscuro.jpg) · [Los dos extremos](../tests/e2e/capturas/X-311/despues-extremos-escritorio-claro.jpg)
+
 ### Consultar los casos de cada eje
 
 En **Tu mapa**, pulsa **Ver casos** bajo Jardines y **Abrir el caso** en la pregunta sobre qué árboles plantar. Así llegas al noveno caso sin pasar por los ocho anteriores. **Guardar y volver** actualiza la respuesta y abre el eje. **Volver sin guardar** descarta lo que acabas de editar. **Saltar** guarda el salto. Si hay una respuesta de una versión antigua, la tarjeta avisa antes de sustituirla.
