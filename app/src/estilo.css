@@ -1,16 +1,21 @@
 @import "../../design/sistema/tokens.css";
 @import "../../design/sistema/componentes.css";
 
-#aplicacion { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+#aplicacion { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; container-type: inline-size; overflow-wrap: anywhere; }
 #aplicacion > main { flex: 1 0 auto; }
-.preferencias { display: flex; align-items: center; gap: var(--espacio-5); }
-.preferencias .tema { margin: 0; }
+.barra { flex-wrap: wrap; row-gap: 0; }
+.preferencias { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--espacio-5); max-width: 100%; }
+.preferencias .tema { margin: 0; max-width: 100%; flex-wrap: wrap; }
+.salto:focus { max-width: calc(100% - 2 * var(--espacio-4)); white-space: normal; overflow-wrap: anywhere; }
 .aviso-muestra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem 1rem; padding-block: .85rem; color: var(--tinta-secundaria); }
 .aviso-muestra p { display: inline-flex; gap: .57rem; align-items: baseline; font-size: var(--tipo-nota); }
 .aviso-muestra i { width: .56rem; height: .56rem; border: 1px solid currentColor; border-radius: 50%; }
 .aviso-muestra small { font-size: var(--tipo-nota); }
 .aviso-almacen { padding-block: var(--espacio-2); border-block: 1px solid var(--trazo); }
 #titulo:focus:not(:focus-visible) { outline: none; }
+#titulo, .pregunta-caso { scroll-margin-block-start: 12px; }
+.pregunta-caso:has(#titulo:focus-visible) { outline: var(--borde-foco) solid var(--foco); outline-offset: 5px; }
+.pregunta-caso:has(#titulo:focus-visible) #titulo { outline: none; }
 .apertura { padding-block: clamp(2.5rem, 8vh, 7rem); }
 .apertura h1 { max-width: 10ch; }
 .dato-local { margin-top: var(--espacio-3); font-size: 1rem; }
@@ -222,9 +227,21 @@ button { cursor: pointer; }
   .aviso-muestra { padding-block: .63rem; }
   .anterior { margin-inline-start: 0; }
 }
+.lectura thead th, .lectura td { overflow-wrap: anywhere; }
 @media (max-width: 20em) {
   :root { --margen-pagina: 5vw; }
-  .preferencias .tema { max-width: 100%; flex-wrap: wrap; }
+}
+/* El ancho útil cambia también al ampliar la letra sin ampliar la ventana. */
+@container (max-width: 46rem) {
+  .apertura, .apertura-mapa, .resumen, .ejes, .propuestas, .vista-postal,
+  .apartado-comparacion, .importancia, .tus-datos { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 24rem) {
+  .preferencias .tema { flex-direction: column; align-items: start; gap: 0; padding-block-start: .35rem; }
+  .preferencias select { padding-inline-start: 0; }
+}
+@container (max-width: 20rem) {
+  .limite, .columna-caso { --margen-pagina: 5vw; }
   .lamina { padding: .5rem; }
   .ficha { padding: .65rem; }
   .ficha-borde { flex-wrap: wrap; }
@@ -232,7 +249,13 @@ button { cursor: pointer; }
   .horario > div { grid-template-columns: auto minmax(0, 1fr); gap: .5rem; }
   .opcion { gap: .45rem; padding-inline: .5rem; }
   .resumen { padding: .7rem; }
-
+}
+@container (max-width: 12rem) {
+  .barra { --margen-pagina: 10px; }
+  .marca { font-size: 1.25rem; }
+  .preferencias select { padding-inline: 0; }
+}
+@container (max-width: 24rem) {
   /* Cada eje conserva sus encabezados de tabla al leerse en una sola columna. */
   .lectura table, .lectura tbody, .lectura tr, .lectura tbody th, .lectura td { display: block; }
   .lectura thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

@@ -3,7 +3,7 @@ import { escapar } from '../../design/sistema/componentes.mjs';
 import type { ClaveRotulo, Rotulos } from '../rotulos';
 
 export { escapar };
-export const lenguas = { es: 'Castellano', ca: 'Català / Valencià', eu: 'Euskara', gl: 'Galego' } as const;
+export const lenguas = { es: 'Castellano', ca: 'Català/Valencià', eu: 'Euskara', gl: 'Galego' } as const;
 export type Idioma = Registro['idioma'];
 type Ficha = Pick<Texto, Idioma>;
 export type { ClaveRotulo } from '../rotulos';

@@ -93,8 +93,8 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   meta.content = descripcion.texto;
   meta.lang = descripcion.lang;
   if (enfocar) {
-    titular.focus({ preventScroll: true });
     window.scrollTo(0, 0);
+    titular.focus({ preventScroll: true });
   }
   editorTurno = undefined;
   editorPesos = undefined;
@@ -247,6 +247,15 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
     terminarGuardado(anotarRespuesta(sesion, pendiente, idioma));
   });
 }
+
+// Al navegar o saltar la cabecera, conserva el contexto que precede a la pregunta.
+aplicacion.addEventListener('focusin', evento => {
+  const titulo = evento.target;
+  if (!(titulo instanceof HTMLElement) || titulo.id !== 'titulo') return;
+  const inicio = titulo.closest('.pregunta-caso') ?? titulo;
+  const {top, bottom} = inicio.getBoundingClientRect();
+  if (top < 8 || bottom > innerHeight - 8) inicio.scrollIntoView({ block: 'start' });
+});
 
 aplicacion.addEventListener('click', evento => {
   const boton = evento.target instanceof Element ? evento.target.closest('button') : null;
