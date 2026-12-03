@@ -219,7 +219,7 @@ button { cursor: pointer; }
 #cobertura-ejes a span:last-child { font: 1rem/1.5 var(--mono); }
 .revelado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: var(--espacio-3) var(--espacio-5); margin-block: var(--espacio-4) var(--espacio-7); }
-.revelado p, .propuesta p + p, .apartado-comparacion p, .fuentes-propuesta small { color: var(--tinta-secundaria); }
+.revelado p, .propuesta :is(p, .limites-ejes) + p, .apartado-comparacion p, .fuentes-propuesta small { color: var(--tinta-secundaria); }
 .propuestas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--espacio-4); margin-block-start: var(--espacio-5); }
 .propuestas:not(:has(details[open])) { grid-auto-rows: 1fr; }
@@ -228,6 +228,10 @@ button { cursor: pointer; }
 .propuesta h2 { font-size: var(--tipo-subtitulo); font-weight: var(--peso-titulo); letter-spacing: -.035em; }
 .propuesta > ul, .fuentes-propuesta ul { list-style: none; padding: 0; }
 .propuesta li { padding-block: .35rem; border-block-start: 1px solid var(--divisor); }
+.limites-ejes { margin: 0; border-inline-start: 2px solid var(--trazo); padding-inline-start: .75em; }
+.limites-ejes dt { font-weight: var(--peso-accion); }
+.limites-ejes dd { margin: 0; font-variant-numeric: tabular-nums; }
+.limites-ejes div + div { margin-top: .35em; }
 .identidad { padding-block-start: .55rem; margin-block-start: auto; }
 .identidad .discreto { padding-inline: 0; }
 .fuentes-propuesta summary { font-weight: var(--peso-accion); }
