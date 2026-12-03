@@ -23,6 +23,7 @@ import { probarAlcance } from './alcance.mjs';
 import { probarImportancia, probarPesosEntrePestanas } from './importancia.mjs';
 import { probarInforme } from './informe.mjs';
 import { probarRespaldo } from './respaldo.mjs';
+import { probarFirmeza } from './firmeza.mjs';
 import { probarGlosario } from './glosario.mjs';
 import { probarMetodo } from './metodo.mjs';
 import { probarCasosEje } from './casos-eje.mjs';
@@ -338,6 +339,7 @@ try {
   await probarAyudas(navegador, origen, process.argv.includes('--capturas-ayudas') ? 'despues' : undefined);
   await comprobarPorcentajes(navegador, origen, process.argv.includes('--capturas-idiomas') ? 'despues' : undefined);
   await probarCatalogoParcial(navegador);
+  await probarFirmeza(navegador, process.argv.includes('--capturas-firmeza') ? 'despues' : undefined);
   await probarAlcance(navegador, origen, process.argv.includes('--capturas-alcance') ? 'despues' : undefined);
   if (process.argv.includes('--capturas-apariencia')) await capturarApariencia(navegador, origen, 'despues');
   if (process.argv.includes('--capturas-validacion')) await capturarAvisos(navegador, origen, 'despues');

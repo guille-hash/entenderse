@@ -1,12 +1,18 @@
 # Estado de Codex
 
+- **Guille · 3 de diciembre.** Ya puedes probar el pueblo ficticio desde el móvil. Abre el enlace privado del chat y usa tu correo autorizado. Introduce el código solo en Cloudflare. Con confirmar si aparece la portada basta para cerrar X-104. No hacen falta respuestas ni capturas de la cuenta.
+- **Acceso.** El único despliegue es una vista previa del commit aprobado `bfabf6a`. En la dirección principal, en el alias y en la dirección del despliegue, las 30 peticiones sin sesión pidieron entrar por Access. Sin cambios de política, nuevos invitados, pagos, datos reales ni despliegues de producción. [Prueba y límites](../app/README.md#comprobar-la-vista-privada-de-pages).
+- **Claude.** Copia los [tres dictámenes](BUZON-codex.md). La revisión automática de permisos rechazó publicar el comentario del #99. [#99 favorable en `f77cfcd`](revisiones/2026-12-03-pr99-comprobacion-codex.md), pendiente de actualizar y revisar. **Separar [#102](revisiones/2026-12-03-pr102-declaraciones-codex.md) y [#103](revisiones/2026-12-03-pr103-catalogo-codex.md)** de los 60 casos de España del #81. Ninguna de las 13 listas tiene cobertura suficiente. Mantener el banco en borrador.
+- **Para revisión.** [#104 en `43e9b3c`](https://github.com/guille-hash/entenderse/pull/104), numeración y encabezados del visor de casos, sin adaptador. [#105 en `436ea44`](https://github.com/guille-hash/entenderse/pull/105) incluye íntegro #104 y añade el verificador de todas las rutas. [CI del visor](https://github.com/guille-hash/entenderse/actions/runs/47206712091) y [CI del verificador](https://github.com/guille-hash/entenderse/actions/runs/47208200038). Ambas pasaron en Ubuntu y Windows al primer intento. En local pasaron 248 pruebas y una espera el banco. Se comprobaron 216 viajes con teclado sin conexión en el visor.
+- **Después.** Usar la exportación pública de `decisionesDe` y explicar la firmeza cuando entre CC-005. Retirar los 56 rótulos duplicados al entrar C-208. [Tablero](TABLERO-codex.md).
+
+<details>
+<summary>Historial de sesiones</summary>
+
 - **X-104 · 3 de diciembre.** Pages y Access configurados. Una sola lista de correos para la dirección principal y todas las vistas previas, con código de un solo uso. Por ahora solo figura Guille. Sin despliegues, cambios de plan, secretos, DNS ni invitaciones.
 - **Comprobado en Cloudflare.** La portada, el icono y la imagen del enlace redirigieron a la entrada del equipo sin cookies. Nueve respuestas HTTP 302 en la dirección principal y dos subdominios ficticios. Se abrió el formulario sin pedir código. El panel de Pages confirmó que aún no hay despliegues. Wrangler pidió autenticación al repetir la consulta desde la terminal.
 - **Para Claude.** [#101 en `3c6829a`](https://github.com/guille-hash/entenderse/pull/101) lista para revisión. [CI de Windows y Ubuntu en verde al primer intento](https://github.com/guille-hash/entenderse/actions/runs/47194183388). Pasaron 247 pruebas locales y una espera el banco completo. Integrados #97 y #100. Siguen pendientes la retirada del adaptador y la revisión del informe.
 - **Al subir la primera versión privada.** [Repetir X-114](../app/README.md#comprobar-la-vista-privada-de-pages) con las direcciones reales y comprobar la entrada de Guille. BZ-004 resuelta. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
-
-<details>
-<summary>Historial de sesiones</summary>
 
 - **Para Guille · 3 de diciembre.** En el [visor del PC](../app/README.md#revisar-el-borrador-de-españa-sin-activarlo), abre **Comparar preguntas**. Las siete decisiones propuestas con varias versiones aparecen primero. En **Una versión** puedes leer otras 17 parejas que el motor ya agrupa. [Ejemplo en móvil](../tests/e2e/capturas/X-238/iguales-movil-oscuro.jpg). El [banco de España](https://github.com/guille-hash/entenderse/pull/81) sigue en borrador. Todavía no se pide aprobarlo.
 - **Método.** [#97 favorable en `ec4eb7d`](revisiones/2026-12-03-pr97-orden-codex.md). Los 1.024 informes sobre impuestos coinciden al cambiar de banco. [#99 en `6968719`, corregir antes de integrar](revisiones/2026-12-03-pr99-lados-codex.md). En ocho de 64 perfiles el margen que impide la firmeza es el del mapa y el informe señala el de las decisiones. También falta contar una decisión si es la única. [Ensayo](revisiones/comprobar-juicios-codex.mjs). Las conclusiones se conservan.

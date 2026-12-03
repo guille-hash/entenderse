@@ -23,6 +23,21 @@
   font: var(--tipo-dato)/1.5 var(--mono); max-width: calc(100% - .5rem); }
 .respaldo[open] { border-bottom: 1px solid var(--divisor); padding-bottom: var(--espacio-3); }
 .respaldo .valores-eje { margin-block: var(--espacio-4); }
+.firmeza { border-top: 1px solid var(--divisor); margin-block-start: var(--espacio-4); font-size: 1rem; }
+.firmeza summary, .firmeza li p { font-weight: var(--peso-accion); }
+.firmeza[open] summary { margin-bottom: var(--espacio-2); }
+.firmeza ul { list-style: none; padding: 0; margin: var(--espacio-4) 0 0; }
+.firmeza li { border-top: 1px solid var(--divisor); padding-block: var(--espacio-3); }
+.firmeza h3 { font-size: 1.25rem; }
+.recuento-juicio { color: var(--tinta-secundaria); }
+.barra-firmeza { margin-top: var(--espacio-3); }
+.cifras-firmeza { display: flex; flex-wrap: wrap; gap: 0 var(--espacio-3);
+  font-size: var(--tipo-nota); font-variant-numeric: tabular-nums; }
+.cifras-firmeza b { flex-basis: 100%; }
+.cifras-firmeza > span { max-width: 100%; }
+.centro-firmeza { position: relative; }
+.centro-firmeza::before { content: ""; position: absolute; left: 50%; height: 100%; border-left: 2px dotted var(--trazo); }
+.centro-firmeza svg { position: relative; }
 .cita-personal { border-inline-start: 2px solid var(--trazo); padding-inline-start: var(--espacio-3); }
 .pasaje ol { margin: 0; padding-inline-start: 1.6em; }
 .pasaje li::marker { font-family: var(--mono); font-size: .86em; }
@@ -47,7 +62,7 @@
   [data-lectura="informe"]:not([data-imprimir-palabras]) .sin-citas { display: inline; }
   body:has(.informe) { background: white; color-scheme: light; }
   body:has(.informe) .salto, #aplicacion:has(.informe) > :not(main),
-  .informe :is(.acciones, .imprimir, .respaldo) { display: none; }
+  .informe :is(.acciones, .imprimir, .respaldo, .firmeza) { display: none; }
   #aplicacion:has(.informe) { display: block; container-type: normal; min-height: 0; page: informe; }
   #aplicacion .informe {
     --papel: white; --tinta: #181818; --tinta-secundaria: #353535; --trazo: #555; --divisor: #999;
@@ -75,6 +90,8 @@
   .informe .mapa-impreso, .informe .anexo { break-before: page; }
   .informe .ejes, .informe .propuestas { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4mm 7mm; }
   .informe .eje { break-inside: avoid; padding-block: 4mm; }
+  .mapa-impreso > p, .juicio-impreso { margin-top: 2mm; font-size: 11pt; }
+  .juicio-impreso .cifras-firmeza { margin-top: 1mm; justify-content: start; gap: 0 2mm; }
   .informe .eje .solo-lector { position: static; clip-path: none; display: block; overflow: visible;
     white-space: normal; width: auto; height: auto; margin-top: 2mm; }
   .informe .intervalo-eje { display: block; }

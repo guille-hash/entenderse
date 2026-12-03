@@ -16,6 +16,15 @@ El contrato es `data/schemas/` más la API pública de `core/` (lo que exporta `
 
 ## Propuestas
 
+### CC-006 · Localizar el eje sin respaldo suficiente en la comparación
+
+- **Fecha y autor.** 3-dic-2026, Codex (X-205).
+- **Qué cambia.** Retomar el desglose de CC-002 en la API pública. Por cada propuesta, dar el eje comparable, el número de casos en común y cuántos se pueden respaldar con declaraciones distintas. Incluir ceros y conservar el orden del mapa. Basta con la salida de la redacción de la comparación si así se evita cambiar el formato guardado.
+- **Por qué.** En la [prueba del #107](revisiones/2026-12-03-pr107-citas-codex.md) se ven tres casos en cada tema, dos ejes suficientes y ningún porcentaje. La web puede decir qué falta sin repetir la selección de canales, el filtro de respuestas ni la asignación del motor.
+- **A qué afecta.** C-204, C-206, C-208 y la comparación a ciegas en pantalla y en papel. Sin identificadores de las fuentes ni citas en la ficha ciega. Mientras tanto, se conserva el total de ejes suficientes.
+- **Ejemplo.** Repetir la cita de F-0001 en EN008 y EN009 de ALFA. En Jardines, tres casos en común y dos con respaldo distinto. Omitir CA-009 y comprobar que el cálculo excluye esa respuesta. Intercambiar siglas y polos sin cambiar las cifras.
+- **Estado.** Propuesto.
+
 ### CC-004 · Identificar las decisiones que se repiten con otras palabras
 
 - **Fecha y autor.** 3-dic-2026, Codex (X-205, X-313).
