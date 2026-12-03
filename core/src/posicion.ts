@@ -95,9 +95,11 @@ export function posiciones(
 }
 
 /**
- * Casos que repiten una misma decisión (C-205): dos hermanos del mismo eje con la misma pregunta
- * y las mismas opciones (texto, razón, precio y valor, en cualquier orden). Solo cambia la escena. Devuelve, para
- * cada caso, el id de su decisión: el menor de la pareja si la repiten y el suyo si no.
+ * Casos que repiten una misma decisión (C-205). Si el banco marca `decisionId` (CC-004), los casos del
+ * mismo eje con el mismo ID son una decisión aunque cambien la pregunta o las opciones. Sin ID, solo dos
+ * hermanos del mismo eje con la misma pregunta y las mismas opciones (texto, razón, precio y valor, en
+ * cualquier orden); solo cambia la escena. Devuelve, para cada caso, la clave de su decisión: `decision:`
+ * con el eje y el ID marcado, el id menor de la pareja si la repiten sin marca, o el suyo si no.
  */
 export function decisionesDe(casos: readonly Caso[]): Map<string, string> {
   const porId = new Map(casos.map((c) => [c.id, c]));
@@ -113,8 +115,13 @@ export function decisionesDe(casos: readonly Caso[]): Map<string, string> {
     ]);
   const salida = new Map<string, string>();
   for (const c of casos) {
+    if (c.decisionId !== undefined) {
+      salida.set(c.id, `decision:${c.ejeId}:${c.decisionId}`);
+      continue;
+    }
     const h = c.hermanoId ? porId.get(c.hermanoId) : undefined;
-    const repite = h !== undefined && h.hermanoId === c.id && firma(h) === firma(c);
+    // La regla literal solo empareja hermanos sin marca: uno marcado ya tiene su decisión.
+    const repite = h !== undefined && h.decisionId === undefined && h.hermanoId === c.id && firma(h) === firma(c);
     salida.set(c.id, repite && h.id < c.id ? h.id : c.id);
   }
   return salida;

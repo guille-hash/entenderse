@@ -199,6 +199,11 @@
             "type": "string",
             "pattern": "^CA-\\d{3}$"
           },
+          "decisionId": {
+            "description": "Decisión que pide el caso (CC-004). Dos casos del mismo eje con el mismo ID piden la misma decisión con otras palabras y, para la firmeza del informe, cuentan una vez. Sin ID, solo se agrupan dos hermanos con la misma pregunta y las mismas opciones.",
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,39}$"
+          },
           "anclas": {
             "type": "array",
             "items": {
