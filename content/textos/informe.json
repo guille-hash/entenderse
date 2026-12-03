@@ -80,7 +80,7 @@
     {
       "id": "informe.como-leer-limites",
       "tipo": "texto",
-      "es": "El margen depende de cuánto se parecen tus respuestas en ese eje: si van en la misma dirección, es estrecho; si se contradicen, es amplio. Con menos de dos respuestas en un eje, todavía no se muestra posición.",
+      "es": "El margen suele ser más estrecho cuando tus respuestas en ese eje se parecen y más amplio cuando se contradicen; también influyen cuántas son y cuánto pesa cada una. Con menos de dos respuestas en un eje, todavía no se muestra posición.",
       "contexto": "Lo de las posiciones de las candidaturas ya lo dice comparacion.json (como-leer.limites)."
     },
     {
@@ -160,8 +160,8 @@
     {
       "id": "empatia.creemos-pregunta",
       "tipo": "texto",
-      "es": "Antes de ver el dato, calcula: de cada 100 personas de {grupo}, ¿cuántas crees que están de acuerdo con esto?",
-      "contexto": "{grupo} sigue el mismo molde para todos los grupos; cómo se nombran los grupos de voto está en P-044. Con la fuente mixta, empatia.datos-mezclados va junto a la pregunta."
+      "es": "Antes de ver el dato, calcula: de cada 100 personas que forman {grupo}, ¿cuántas crees que están de acuerdo con esto?",
+      "contexto": "{grupo} sigue el mismo molde para todos los grupos y siempre lleva su artículo («el grupo de la propuesta A»), para que no se lea «de el grupo»; cómo se nombran los grupos de voto está en P-044. Con la fuente mixta, empatia.datos-mezclados va junto a la pregunta."
     },
     {
       "id": "empatia.creemos-tuyo",
