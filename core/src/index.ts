@@ -50,6 +50,15 @@ export {
   type Lengua,
   type TarjetaCiega,
 } from './plantillas.ts';
+export {
+  FIRMEZA_SIN_MARGEN,
+  MAXIMO_EJES_DEFINE,
+  MAXIMO_OPCIONES_EJE,
+  redactarInforme,
+  TEXTOS_INFORME,
+  type EntradaInforme,
+  type InformeRedactado,
+} from './informe.ts';
 
 export type {
   ArchivoCandidaturas,

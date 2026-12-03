@@ -130,7 +130,19 @@ La comparación, el criterio propio, las coincidencias lejanas, los puentes y «
   - del motor al texto, con perfiles del pueblo ficticio: empate por métodos con márgenes separados, cobertura insuficiente, y mezcla de dudas y saltos;
   - no quedan huecos, no hay ganadores ni etiquetas («moderado», «radical», «extremo»), ni recomendación de voto;
   - pasan las reglas de términos vetados de C-108.
-- **Pendiente:** las cuatro secciones personales del informe sin IA, que esperan a los polos del codebook v2 (C-201).
+- **Pendiente:** nada de la comparación; las cuatro secciones personales están en §4.2.
+
+### 4.2 Plantillas del informe sin IA (C-206 parte 2)
+
+`redactarInforme(entrada)` (`core/src/informe.ts`) escribe las cuatro secciones personales del informe (spec/producto-v2.md §6.3) con los textos de `content/textos/informe.json`. Es el informe de quien no usa la IA y el respaldo del redactor de C-301. Solo usa la posición de la persona en cada eje, los polos del eje, sus respuestas vigentes y la importancia que declaró; nunca las candidaturas.
+
+- **Eje firme:** con posición informable (§2) y un margen que no cruza el centro: el intervalo queda entero a un lado de 0. Sin intervalo calculado (sin remuestreo), cuenta como firme desde una distancia de 1 al centro (`FIRMEZA_SIN_MARGEN`). Los ejes firmes se ordenan por la importancia de su bloque (la mayor de los bloques de sus temas), después por la distancia al centro y, a igualdad, por id. Entran los tres primeros (`MAXIMO_EJES_DEFINE`).
+- **Tu pensamiento en una frase:** el molde «Defiendes «polo», te importa sobre todo «bloque» y no quieres «polo»», con las partes que haya y en ese orden. «Defiendes» es el polo hacia el que se inclina en su primer eje firme; «no quieres», el polo contrario de su segundo eje firme; «te importa», el bloque al que dio más importancia que a todos los demás, y solo si hay uno (con dos empatados arriba o todos iguales, no se nombra ninguno: no se atribuye una importancia que no declaró). Sin ninguna parte, se dice que aún no hay respuestas suficientes.
+- **Lo que te define:** por cada eje firme, «En {eje}, te inclinas con claridad hacia «{polo}»» y hasta dos respuestas suyas que aportan hacia ese lado en ese eje (`MAXIMO_OPCIONES_EJE`, por orden de caso): la opción con su mejor razón, la misma para todas las opciones, o sus palabras si respondió con las suyas.
+- **Tus temas abiertos:** los temas con algún «No lo tengo claro», de más a menos casos y, a igualdad, por id.
+- **Para seguir pensando:** tres preguntas. Primero las que salen de sus respuestas: acercarse al polo contrario de su primer eje firme, qué le ayudaría a decidirse en su primer tema abierto y qué le preocupa a quien prefiere el polo contrario de su segundo eje firme (o del primero, si solo hay uno). Las generales completan hasta tres, en orden fijo.
+- **Simetría:** ningún texto depende del nombre de un polo ni de su lado. Invertir un eje (sus polos y los valores de sus opciones) deja el informe igual, y el perfil espejo da el mismo molde con los polos cambiados. Tampoco cambia con el orden de las respuestas, y no usa etiquetas de grado («moderado», «radical», «extremo») ni habla de partidos.
+- **Pruebas:** `tests/core/informe.test.ts`, con el pueblo ficticio: catálogo completo, sin respuestas, molde completo, importancia solo con un máximo único, temas abiertos, intercambio de etiquetas, perfiles espejo, orden de las respuestas y textos sin huecos.
 
 ## 5. Constantes
 

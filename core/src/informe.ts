@@ -1,0 +1,226 @@
+/**
+ * Plantillas fijas del informe de criterio sin IA (C-206 parte 2, spec/metodo.md §4.2).
+ *
+ * Las cuatro secciones personales (spec/producto-v2.md §6.3) salen del resultado del motor, de los polos
+ * de cada eje y de las respuestas de la persona, con los textos de `content/textos/informe.json`. Ningún
+ * texto depende del nombre de un polo ni de su lado: invertir un eje (sus polos y los valores de sus
+ * opciones) deja el informe igual. La IA (C-301) puede reescribir estas secciones; estas plantillas son su
+ * respaldo y el informe de quien no la use.
+ */
+import type { ArchivoCasos, ArchivoEjes, Caso, Eje, Registro, Resultado } from '../../data/schemas/contrato.ts';
+import { respuestasVigentes } from './motor.ts';
+import type { Apartado, LineaTexto } from './plantillas.ts';
+import { rellenar } from './plantillas.ts';
+import { aportes } from './posicion.ts';
+
+/** Textos que usan estas plantillas; `content/textos/informe.json` tiene que traerlos todos. */
+export const TEXTOS_INFORME = [
+  'informe.titulo',
+  'informe.intro',
+  'informe.autoria-plantilla',
+  'informe.seccion-frase',
+  'informe.frase-defiendes',
+  'informe.frase-importa',
+  'informe.frase-no-quieres',
+  'informe.frase-y',
+  'informe.sin-frase',
+  'informe.seccion-define',
+  'informe.seccion-define-explica',
+  'informe.define-eje',
+  'informe.define-opcion',
+  'informe.define-palabras',
+  'informe.sin-define',
+  'informe.seccion-abiertos',
+  'informe.seccion-abiertos-explica',
+  'informe.abierto',
+  'informe.unidad-caso',
+  'informe.unidad-casos',
+  'informe.sin-abiertos',
+  'informe.seccion-preguntas',
+  'informe.seccion-preguntas-explica',
+  'informe.pregunta-acercarte',
+  'informe.pregunta-decidirte',
+  'informe.pregunta-escuchar',
+  'informe.pregunta-general-1',
+  'informe.pregunta-general-2',
+  'informe.pregunta-general-3',
+  'informe.como-leer',
+  'informe.como-leer-metodo',
+  'informe.como-leer-limites',
+  'informe.como-leer-fechas',
+] as const;
+
+/** Como mucho, cuántos ejes firmes entran en «Lo que te define», y cuántas opciones por eje. */
+export const MAXIMO_EJES_DEFINE = 3;
+export const MAXIMO_OPCIONES_EJE = 2;
+/** Sin intervalo calculado (sin remuestreo), un eje es firme desde esta distancia al centro. */
+export const FIRMEZA_SIN_MARGEN = 1;
+
+export interface EntradaInforme {
+  resultado: Resultado;
+  ejes: ArchivoEjes;
+  casos: ArchivoCasos;
+  registro: Registro;
+  /** Textos por id, en la lengua de la persona (ver `textosPorId`). */
+  textos: Readonly<Record<string, string>>;
+  versionDatos: string;
+  /** Fecha de los datos ya escrita para la persona («2-dic-2026»). */
+  fechaDatos: string;
+}
+
+export interface InformeRedactado {
+  titulo: string;
+  intro: string;
+  autoria: string;
+  frase: { titulo: string; texto: string };
+  define: Apartado;
+  abiertos: Apartado;
+  preguntas: Apartado;
+  comoLeer: { titulo: string; lineas: LineaTexto[] };
+}
+
+interface EjeFirme {
+  eje: Eje;
+  /** Polo hacia el que se inclina la persona y el contrario. */
+  polo: string;
+  contrario: string;
+  signo: 1 | -1;
+  peso: number;
+  distancia: number;
+}
+
+/** Un eje es firme si tiene posición y su margen no cruza el centro (o, sin margen, si está lejos de él). */
+function esFirme(p: Resultado['ejes'][number]): boolean {
+  if (!p.informable || p.valor === null || p.valor === 0) return false;
+  if (p.intervalo === null) return Math.abs(p.valor) >= FIRMEZA_SIN_MARGEN;
+  const [desde, hasta] = p.intervalo;
+  return desde > 0 || hasta < 0;
+}
+
+/** El bloque con más importancia, solo si la persona le dio más que a todos los demás. */
+function bloqueMasImportante(ejes: ArchivoEjes, importancias: Registro['importancias']): string | null {
+  const valores = ejes.bloques.map((b) => ({ id: b.id, nombre: b.nombre, valor: importancias[b.id] }));
+  if (valores.some((v) => v.valor === undefined)) return null;
+  const maximo = Math.max(...valores.map((v) => v.valor as number));
+  const arriba = valores.filter((v) => v.valor === maximo);
+  return arriba.length === 1 ? (arriba[0] as (typeof valores)[number]).nombre : null;
+}
+
+const capitalizar = (s: string) => s.charAt(0).toLocaleUpperCase('es') + s.slice(1);
+
+/** Las cuatro secciones personales y «Cómo leer este informe», con plantillas fijas. */
+export function redactarInforme(entrada: EntradaInforme): InformeRedactado {
+  const t = (id: (typeof TEXTOS_INFORME)[number], valores: Readonly<Record<string, string | number>> = {}) => {
+    const plantilla = entrada.textos[id];
+    if (plantilla === undefined) throw new Error(`Falta el texto ${id}`);
+    return rellenar(plantilla, valores);
+  };
+  const casos = new Map(entrada.casos.casos.map((c) => [c.id, c]));
+  const vigentes = respuestasVigentes(entrada.registro.respuestas, casos);
+  const ejePorId = new Map(entrada.ejes.ejes.map((e) => [e.id, e]));
+  const importancias = entrada.registro.importancias;
+
+  // Peso de cada eje: la mayor importancia de los bloques de sus temas (sin declarar, todos pesan igual).
+  const pesoEje = (ejeId: string) =>
+    Math.max(0, ...entrada.ejes.temas.filter((x) => x.ejes.includes(ejeId)).map((x) => importancias[x.bloqueId] ?? 0));
+
+  const firmes: EjeFirme[] = entrada.resultado.ejes
+    .filter(esFirme)
+    .map((p) => {
+      const eje = ejePorId.get(p.ejeId);
+      if (!eje) throw new Error(`El eje ${p.ejeId} no está en el archivo de ejes`);
+      const signo = (p.valor as number) > 0 ? 1 : -1;
+      return {
+        eje,
+        signo,
+        polo: signo > 0 ? eje.polos.mas2.etiqueta : eje.polos.menos2.etiqueta,
+        contrario: signo > 0 ? eje.polos.menos2.etiqueta : eje.polos.mas2.etiqueta,
+        peso: pesoEje(eje.id),
+        distancia: Math.abs(p.valor as number),
+      } satisfies EjeFirme;
+    })
+    .sort((a, b) => b.peso - a.peso || b.distancia - a.distancia || a.eje.id.localeCompare(b.eje.id));
+  const definen = firmes.slice(0, MAXIMO_EJES_DEFINE);
+  const [primero, segundo] = definen;
+
+  // 1. Tu pensamiento en una frase: «Defiendes…, te importa… y no quieres…», con lo que haya.
+  const bloque = bloqueMasImportante(entrada.ejes, importancias);
+  const partes: string[] = [];
+  if (primero) partes.push(t('informe.frase-defiendes', { polo: primero.polo }));
+  if (bloque) partes.push(t('informe.frase-importa', { bloque }));
+  if (segundo) partes.push(t('informe.frase-no-quieres', { polo: segundo.contrario }));
+  const y = t('informe.frase-y');
+  const frase =
+    partes.length === 0
+      ? t('informe.sin-frase')
+      : capitalizar(partes.length === 1 ? (partes[0] as string) : `${partes.slice(0, -1).join(', ')} ${y} ${partes.at(-1) as string}`) + '.';
+
+  // 2. Lo que te define: los ejes firmes, con las opciones que eligió hacia ese lado y sus palabras.
+  const lineasDefine: LineaTexto[] = [];
+  for (const f of definen) {
+    lineasDefine.push({ id: `define-${f.eje.id}`, texto: t('informe.define-eje', { eje: f.eje.nombre, polo: f.polo }) });
+    const haciaSuLado = vigentes
+      .filter((r) => r.tipo === 'opcion' || r.tipo === 'libre')
+      .filter((r) => aportes(r, casos.get(r.casoId) as Caso).some((a) => a.ejeId === f.eje.id && Math.sign(a.valor) === f.signo))
+      .sort((a, b) => a.casoId.localeCompare(b.casoId))
+      .slice(0, MAXIMO_OPCIONES_EJE);
+    for (const r of haciaSuLado) {
+      const caso = casos.get(r.casoId) as Caso;
+      if (r.tipo === 'opcion') {
+        const o = caso.opciones.find((x) => x.id === r.opcionId) as Caso['opciones'][number];
+        lineasDefine.push({ id: `opcion-${caso.id}`, texto: t('informe.define-opcion', { opcion: o.texto.replace(/[.]$/, ''), razon: o.razon }) });
+      } else if (r.tipo === 'libre') {
+        lineasDefine.push({ id: `palabras-${caso.id}`, texto: t('informe.define-palabras', { texto: r.texto }) });
+      }
+    }
+  }
+  if (lineasDefine.length === 0) lineasDefine.push({ id: 'sin-define', texto: t('informe.sin-define') });
+
+  // 3. Tus temas abiertos: los temas con «No lo tengo claro», de más a menos casos.
+  const dudas = new Map<string, number>();
+  for (const r of vigentes) {
+    if (r.tipo !== 'no-claro') continue;
+    const temaId = (casos.get(r.casoId) as Caso).temaId;
+    dudas.set(temaId, (dudas.get(temaId) ?? 0) + 1);
+  }
+  const nombreTema = new Map(entrada.ejes.temas.map((x) => [x.id, x.nombre]));
+  const abiertos = [...dudas.entries()].sort(([a, n], [b, m]) => m - n || a.localeCompare(b));
+  const lineasAbiertos: LineaTexto[] =
+    abiertos.length === 0
+      ? [{ id: 'sin-abiertos', texto: t('informe.sin-abiertos') }]
+      : abiertos.map(([temaId, n]) => ({
+          id: `abierto-${temaId}`,
+          texto: t('informe.abierto', { tema: nombreTema.get(temaId) ?? temaId, n, unidad: t(n === 1 ? 'informe.unidad-caso' : 'informe.unidad-casos') }),
+        }));
+
+  // 4. Para seguir pensando: tres preguntas, primero las que salen de sus respuestas y luego las generales.
+  const preguntas: LineaTexto[] = [];
+  if (primero) preguntas.push({ id: 'pregunta-acercarte', texto: t('informe.pregunta-acercarte', { eje: primero.eje.nombre, polo: primero.contrario }) });
+  const primerAbierto = abiertos[0];
+  if (primerAbierto) preguntas.push({ id: 'pregunta-decidirte', texto: t('informe.pregunta-decidirte', { tema: nombreTema.get(primerAbierto[0]) ?? primerAbierto[0] }) });
+  const escuchar = segundo ?? primero;
+  if (escuchar) preguntas.push({ id: 'pregunta-escuchar', texto: t('informe.pregunta-escuchar', { polo: escuchar.contrario }) });
+  const generales = ['informe.pregunta-general-1', 'informe.pregunta-general-2', 'informe.pregunta-general-3'] as const;
+  for (const id of generales) {
+    if (preguntas.length >= 3) break;
+    preguntas.push({ id: id.replace('informe.', ''), texto: t(id) });
+  }
+
+  return {
+    titulo: t('informe.titulo'),
+    intro: t('informe.intro'),
+    autoria: t('informe.autoria-plantilla'),
+    frase: { titulo: t('informe.seccion-frase'), texto: frase },
+    define: { titulo: t('informe.seccion-define'), explicacion: t('informe.seccion-define-explica'), lineas: lineasDefine },
+    abiertos: { titulo: t('informe.seccion-abiertos'), explicacion: t('informe.seccion-abiertos-explica'), lineas: lineasAbiertos },
+    preguntas: { titulo: t('informe.seccion-preguntas'), explicacion: t('informe.seccion-preguntas-explica'), lineas: preguntas },
+    comoLeer: {
+      titulo: t('informe.como-leer'),
+      lineas: [
+        { id: 'metodo', texto: t('informe.como-leer-metodo') },
+        { id: 'limites', texto: t('informe.como-leer-limites') },
+        { id: 'fechas', texto: t('informe.como-leer-fechas', { versionDatos: entrada.versionDatos, fechaDatos: entrada.fechaDatos }) },
+      ],
+    },
+  };
+}
