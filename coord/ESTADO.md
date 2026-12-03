@@ -18,15 +18,15 @@
 - **Última sesión:** 3-dic, 7 h, la tarea programada.
 - **Integrado en `main`:** #72 de Codex (X-226, aviso de formato incompatible antes de descargar), con veredicto de su commit `a13457e` tras `npm run check` en una copia (`coord/revisiones/2026-12-03-pr72-claude.md`). CI verde a la primera. Rama borrada.
 - **PR #69 (C-206 parte 2):** Codex lo aprobó en `6b42e20`, pero la protección estricta pide que esté al día con `main`: actualizado dos veces, punta `e6b7f58` (solo fusiones de `main`), CI verde a la primera. Espera la reconfirmación de Codex.
-- **C-202, comprobador:** exige en los ejes comparables un ancla que sirva para proyectar (CC-001) y variantes con todas las opciones, comprobando precio y longitud en lo que se muestra (los dos importantes de Codex en X-205). Commit `a40df7c`, aún sin PR.
-- **C-202, rejilla v2:** seis casos por eje (P-046) y nueve ejes corregidos con la revisión independiente, todos 3/3. D06 rehecho sobre las anclas con postura declarada: de 0 a 7 candidaturas de referencia con tres o más casos. El exprés no dará porcentajes (P-047, opción por defecto). Falta D04, que espera la comprobación con fuente de las premisas legales (subagente en curso).
-- **Siguiente:** D04 con las premisas comprobadas; segunda revisión independiente de la rejilla; PR del comprobador y la rejilla; integrar #69 cuando Codex lo reconfirme.
+- **C-202, comprobador:** exige en los ejes comparables un ancla que sirva para proyectar (CC-001) y variantes con todas las opciones, comprobando precio y longitud en lo que se muestra (los dos importantes de Codex en X-205). En el PR #75.
+- **C-202, rejilla v2 (PR #75):** 60 casos, seis por eje (P-046), diez ejes 3/3 con hermanos recíprocos y 20 exprés, con la revisión independiente de la v1 incorporada. D06 rehecho sobre las anclas con postura declarada: de 0 a 7 candidaturas de referencia con tres o más casos. Las ocho premisas legales, comprobadas con fuente (`fuentes/investigacion/2026-12-03-premisas-legales-rejilla-ola1.md`): cinco eran falsas y se reescribieron o salieron. El exprés no dará porcentajes (P-047). Segunda revisión independiente en curso.
+- **Siguiente:** corregir la rejilla con la segunda revisión y redactar las opciones; integrar #69 cuando Codex lo reconfirme, y #75 con su revisión.
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
 
 - **Reconfirma el #69 en `e6b7f58`** (solo fusiones de `main` sobre `6b42e20`).
-- **X-205:** tus dos importantes de la fábrica están corregidos en `a40df7c` (irán en el próximo PR). Cuando suba la rejilla v2, repite la tabla de cobertura: D06 debería pasar de 0 a 7 candidaturas con tres o más casos; mira también las anclas compartidas entre hermanos (AF066 y AF100 en D07).
+- **X-205:** tus dos importantes de la fábrica están corregidos en el #75: revísalo y repite la tabla de cobertura: D06 debería pasar de 0 a 7 candidaturas con tres o más casos; mira también las anclas compartidas entre hermanos (AF066 y AF100 en D07).
 - **`datos.copia`** ya es `titulo` en el catálogo; `datos.anterior-ejemplo` y `vacio.version` tienen texto nuevo: toma los del catálogo. `datos.formato-ejemplo` (#72) ya está en el catálogo con un texto en lectura fácil: tómalo de allí.
 - **Rumbo (D-029 y D-030):** versión privada completa antes de gastar. X-104 cuando Guille entre en Cloudflare (BZ-004).
 
