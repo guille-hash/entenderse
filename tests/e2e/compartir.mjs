@@ -9,7 +9,7 @@ import { guardarSesionDePrueba } from './registro.mjs';
 import { leerSesion } from './tarjeta.mjs';
 
 const carpeta = fileURLToPath(new URL('./capturas/X-305/', import.meta.url));
-const carpetaLectura = fileURLToPath(new URL('./capturas/X-308/', import.meta.url));
+const carpetaLectura = fileURLToPath(new URL('./capturas/X-310/', import.meta.url));
 const prohibido = /\b(?:ALFA|BETA|GAMMA|DELTA)\b|Propuesta [A-Z]\b|coincidencia con tus respuestas|empate entre|mi texto privado/i;
 const opciones = (tamano, tema) => ({
   viewport: tamano === 'movil' ? {width: 360, height: 800} : {width: 1366, height: 900},
@@ -66,7 +66,15 @@ async function descargar(pagina) {
 
 // Mide lo que se dibuja en la descarga, incluyendo la transformación del lienzo y cualquier compresión de la letra.
 export async function comprobarLecturaPng(pagina) {
-  const esperado = await pagina.locator('.postal').innerText();
+  const {esperado, escalas} = await pagina.locator('.postal').evaluate(postal => {
+    const copia = postal.cloneNode(true);
+    // El lienzo pinta por filas. En el HTML cada término precede a su valor para los lectores de pantalla.
+    for (const par of copia.querySelectorAll('.polos')) par.replaceChildren(...par.querySelectorAll('dt'), ...par.querySelectorAll('dd'));
+    const escalas = [...postal.querySelectorAll('.polos')].map(par => [...par.querySelectorAll('dd')].map(valor => ({
+      texto: valor.textContent, y: valor.getBoundingClientRect().top,
+    })));
+    return {esperado: copia.textContent, escalas};
+  });
   await pagina.evaluate(() => {
     window.lineasPng = [];
     const pintar = CanvasRenderingContext2D.prototype.fillText;
@@ -79,17 +87,29 @@ export async function comprobarLecturaPng(pagina) {
       const derecha = (x + m.actualBoundingBoxRight * ajuste) * matriz.a + matriz.e;
       const arriba = (y - m.actualBoundingBoxAscent) * matriz.d + matriz.f;
       const abajo = (y + m.actualBoundingBoxDescent) * matriz.d + matriz.f;
-      window.lineasPng.push({texto, letra: px * Math.min(matriz.a * ajuste, matriz.d) * 320 / ancho,
+      window.lineasPng.push({texto, x, y, lado: this.textAlign, letra: px * Math.min(matriz.a * ajuste, matriz.d) * 320 / ancho,
         cabe: izquierda >= 0 && derecha <= ancho && arriba >= 0 && abajo <= alto});
       return pintar.apply(this, arguments);
     };
   });
   const png = await descargar(pagina);
   const lineas = await pagina.evaluate(() => window.lineasPng);
-  for (const {texto, letra, cabe} of lineas) {
+  const ultimaAltura = new Map();
+  for (const {texto, letra, cabe, y, lado} of lineas) {
     assert.ok(letra >= 16, `«${texto}» se leería a ${letra.toFixed(1)} px en un móvil de 320 px`);
     assert.ok(cabe, `Hay tinta fuera del PNG en «${texto}»`);
+    assert.ok(y >= (ultimaAltura.get(lado) ?? -Infinity) + 16, `La línea «${texto}» pisa la anterior en el PNG`);
+    ultimaAltura.set(lado, y);
   }
+  const porcentajes = escalas.flat().map(valor => valor.texto);
+  const cifras = lineas.filter(linea => porcentajes.includes(linea.texto));
+  assert.deepEqual(cifras.map(linea => linea.texto), porcentajes);
+  escalas.forEach(([primero, segundo], i) => {
+    assert.equal(primero.y, segundo.y, 'Ambos porcentajes comparten fila en la página');
+    const [izq, der] = cifras.slice(2 * i, 2 * i + 2);
+    assert.equal(izq.y, der.y, 'Ambos porcentajes comparten fila en la descarga');
+    assert.ok(izq.x < der.x && izq.lado === 'left' && der.lado === 'right');
+  });
   // El navegador y el PNG pueden envolver la misma frase en puntos distintos.
   const sinEspacios = texto => texto.normalize('NFC').replace(/\s/gu, '');
   assert.equal(sinEspacios(lineas.map(l => l.texto).join('')), sinEspacios(esperado));
@@ -222,7 +242,7 @@ export async function probarPrivacidadPostal(navegador, origen) {
     const lectura = await pagina.evaluate(() => window.textosDelPng.join(' ').replace(/\s+/gu, ' '));
     assert.match(lectura, /Pueblo ficticio · Datos del 1 de diciembre de 2026/);
     assert.match(lectura, /Puentes.*Biblioteca, en 1 caso.*Parques, en 2 casos/);
-    assert.match(lectura, /Plazas con música \(0 %\).*Plazas tranquilas \(100 %\).*41,7 %/);
+    assert.match(lectura, /Plazas con música Plazas tranquilas 0 % 100 %.*41,7 %/);
     assert.doesNotMatch(lectura, prohibido);
     const letras = sesion.registro.ciegas.letras;
     [letras.ALFA, letras.BETA] = [letras.BETA, letras.ALFA];
