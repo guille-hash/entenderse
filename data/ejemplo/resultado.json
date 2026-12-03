@@ -1,14 +1,14 @@
 {
   "meta": {
     "tipo": "resultado",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "contrato": "0.3.0",
     "fecha": "2026-12-01",
     "generadoPor": "core: calcular()",
     "datosDeEjemplo": true
   },
   "versiones": {
-    "motor": "0.2.0",
+    "motor": "0.3.0",
     "contrato": "0.3.0",
     "banco": "0.1.0",
     "datos": "0.1.0"

@@ -93,3 +93,82 @@ export function posiciones(
     return { ...base, informable: true, valor: mediaPonderada(lista), intervalo };
   });
 }
+
+/**
+ * Firma literal de la decisión de un caso (C-205): eje, pregunta y opciones (texto, razón, precio y valor),
+ * campo a campo y sin depender del orden de las opciones (se ordenan sus tuplas serializadas, con sus repetidas).
+ * Dos hermanos con la misma firma piden la misma decisión; solo cambia la escena.
+ */
+export function firmaDecision(c: Caso): string {
+  return JSON.stringify([
+    c.ejeId,
+    c.pregunta,
+    c.opciones
+      .map((o) => JSON.stringify([o.texto, o.razon, o.precio, o.valor.principal, o.valor.secundario?.ejeId ?? null, o.valor.secundario?.valor ?? null, o.valor.secundario?.peso ?? null]))
+      .sort(),
+  ]);
+}
+
+
+/**
+ * Casos que repiten una misma decisión (C-205). Si el banco marca `decisionId` (CC-004), los casos del
+ * mismo eje con el mismo ID son una decisión aunque cambien la pregunta o las opciones. Sin ID, solo dos
+ * hermanos del mismo eje con la misma pregunta y las mismas opciones (texto, razón, precio y valor, en
+ * cualquier orden); solo cambia la escena. Devuelve, para cada caso, la clave de su decisión: `decision:`
+ * con el eje y el ID marcado, el id menor de la pareja si la repiten sin marca, o el suyo si no.
+ */
+export function decisionesDe(casos: readonly Caso[]): Map<string, string> {
+  const porId = new Map(casos.map((c) => [c.id, c]));
+  const salida = new Map<string, string>();
+  const marcada = (c: Caso) => `decision:${c.ejeId}:${c.decisionId}`;
+  for (const c of casos) {
+    if (c.decisionId !== undefined) {
+      salida.set(c.id, marcada(c));
+      continue;
+    }
+    const h = c.hermanoId ? porId.get(c.hermanoId) : undefined;
+    const repite = h !== undefined && h.hermanoId === c.id && firmaDecision(h) === firmaDecision(c);
+    // Un hermano idéntico sin marca va con la decisión marcada del otro: marcar solo uno no los separa.
+    if (repite && h.decisionId !== undefined) salida.set(c.id, marcada(h));
+    else salida.set(c.id, repite && h.id < c.id ? h.id : c.id);
+  }
+  return salida;
+}
+
+/**
+ * Posición de un eje contando cada decisión una vez (C-205): los aportes de los casos que repiten
+ * una decisión se promedian en uno, con el peso medio. Devuelve cuántas decisiones hay, si alguna
+ * se repetía, el valor y su intervalo (si se piden remuestreos y alguna se repetía; si ninguna se repite,
+ * coincide con el de `posiciones` y no se vuelve a remuestrear).
+ */
+export function posicionPorDecisiones(
+  ejeId: string,
+  respuestas: readonly Respuesta[],
+  casos: ReadonlyMap<string, Caso>,
+  decisionDe: ReadonlyMap<string, string>,
+  opciones: OpcionesPosicion,
+): { decisiones: number; agrupadas: boolean; valor: number | null; intervalo: [number, number] | null } {
+  const grupos = new Map<string, Aporte[]>();
+  for (const r of respuestas) {
+    const caso = casos.get(r.casoId);
+    if (!caso) continue;
+    for (const a of aportes(r, caso)) {
+      if (a.ejeId !== ejeId) continue;
+      const d = decisionDe.get(caso.id) ?? caso.id;
+      grupos.set(d, [...(grupos.get(d) ?? []), a]);
+    }
+  }
+  // Orden fijo por caso dentro de cada decisión: la media no depende del orden en que se respondió.
+  for (const xs of grupos.values()) xs.sort((a, b) => a.casoId.localeCompare(b.casoId));
+  const lista: Aporte[] = [...grupos.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([d, xs]) => ({ casoId: d, ejeId, valor: mediaPonderada(xs), peso: xs.reduce((s, x) => s + x.peso, 0) / xs.length }));
+  const agrupadas = [...grupos.values()].some((xs) => xs.length > 1);
+  if (lista.length === 0) return { decisiones: 0, agrupadas, valor: null, intervalo: null };
+  const intervalo =
+    agrupadas && opciones.remuestreos > 0
+      ? remuestrear(lista.length, (indices) => mediaPonderada(lista, indices), { ...opciones, semilla: semillaDe(opciones.semilla, ejeId), veces: opciones.remuestreos })
+      : null;
+  return { decisiones: lista.length, agrupadas, valor: mediaPonderada(lista), intervalo };
+}
+

@@ -157,6 +157,87 @@ it('lo que la persona no movió pesa como en la web y el motor (1), y solo se no
     expect(new Set(citas.map((l) => l.texto)).size).toBe(citas.length);
   });
 
+  describe('firmeza con decisiones repetidas (C-205, revisión de firmeza de Codex)', () => {
+    // CA-002 repite la decisión de CA-001: misma pregunta y mismas opciones; solo cambia la escena.
+    const repetida: ArchivoCasos = structuredClone(casos);
+    const [c1, c2] = repetida.casos.filter((c) => c.ejeId === 'D01') as [ArchivoCasos['casos'][number], ArchivoCasos['casos'][number]];
+    c2.pregunta = c1.pregunta;
+    c2.opciones.forEach((o, k) => Object.assign(o, { texto: c1.opciones[k]!.texto, razon: c1.opciones[k]!.razon, precio: c1.opciones[k]!.precio, valor: structuredClone(c1.opciones[k]!.valor) }));
+    const define = (resp: Respuestas, c: ArchivoCasos) => redactarInforme(entrada(resp, {}, ejes, c)).define.lineas.map((l) => l.id);
+
+    it('repetir una sola decisión en dos escenas no da una inclinación clara; dos escenas distintas, sí', () => {
+      for (const signo of [1, -1] as const) {
+        const resp = [r('CA-001', extremo(c1, signo), 0), r('CA-002', extremo(c2, signo), 1)];
+        expect(define(resp, repetida)).not.toContain('define-D01');
+        expect(define(resp, casos)).toContain('define-D01');
+      }
+    });
+
+    it('con dos decisiones distintas del mismo lado sigue siendo firme, en los dos sentidos', () => {
+      for (const signo of [1, -1] as const) {
+        const resp = casosDe('D01').map((c, i) => r(c.id, extremo(repetida.casos.find((x) => x.id === c.id)!, signo), i));
+        expect(define(resp, repetida)).toContain('define-D01');
+      }
+    });
+
+    it('reordenar las opciones de un hermano en el archivo no convierte la decisión repetida en dos (revisión de Codex del #95)', () => {
+      for (const signo of [1, -1] as const) {
+        // Primero se eligen las respuestas por ID; después se invierte el orden de las opciones del segundo hermano.
+        const resp = [r('CA-001', extremo(c1, signo), 0), r('CA-002', extremo(c2, signo), 1)];
+        const invertida: ArchivoCasos = structuredClone(repetida);
+        const segundo = invertida.casos.find((c) => c.id === c2.id)!;
+        segundo.opciones = [...segundo.opciones].reverse();
+        expect(define(resp, invertida)).not.toContain('define-D01');
+      }
+    });
+
+    it('con el mismo decisionId, dos escenas con otra pregunta cuentan como una decisión; con IDs distintos, como dos (CC-004)', () => {
+      const ca002 = casos.casos.find((c) => c.id === 'CA-002')!;
+      const marcar = (base: ArchivoCasos, ids: Record<string, string>) => {
+        const copia: ArchivoCasos = structuredClone(base);
+        for (const c of copia.casos) if (ids[c.id]) c.decisionId = ids[c.id];
+        return copia;
+      };
+      for (const signo of [1, -1] as const) {
+        const resp = [r('CA-001', extremo(c1, signo), 0), r('CA-002', extremo(ca002, signo), 1)];
+        expect(define(resp, casos)).toContain('define-D01'); // control: sin marcas, dos decisiones
+        expect(define(resp, marcar(casos, { 'CA-001': 'D01-HORARIO', 'CA-002': 'D01-HORARIO' }))).not.toContain('define-D01');
+        expect(define(resp, marcar(casos, { 'CA-001': 'D01-A', 'CA-002': 'D01-B' }))).toContain('define-D01');
+      }
+    });
+
+    it('marcar solo uno de dos hermanos idénticos no los separa (revisión independiente del #97)', () => {
+      for (const signo of [1, -1] as const) {
+        const resp = [r('CA-001', extremo(c1, signo), 0), r('CA-002', extremo(c2, signo), 1)];
+        for (const id of ['CA-001', 'CA-002']) {
+          const parcial: ArchivoCasos = structuredClone(repetida);
+          parcial.casos.find((c) => c.id === id)!.decisionId = 'D01-X';
+          expect(define(resp, parcial)).not.toContain('define-D01');
+        }
+      }
+    });
+
+    it('tres o más casos con el mismo decisionId son una sola decisión, en cualquier orden de respuesta (CC-004)', () => {
+      const delEje = casosDe('D01');
+      expect(delEje.length).toBeGreaterThanOrEqual(3);
+      for (const signo of [1, -1] as const) {
+        const resp = delEje.map((c, i) => r(c.id, extremo(c, signo), i));
+        expect(define(resp, casos)).toContain('define-D01');
+        const todas: ArchivoCasos = structuredClone(casos);
+        for (const c of todas.casos) if (c.ejeId === 'D01') c.decisionId = 'D01-UNA';
+        expect(define(resp, todas)).not.toContain('define-D01');
+        expect(define([...resp].reverse(), todas)).not.toContain('define-D01');
+      }
+    });
+
+    it('sin remuestreo, la regla agrupada también se aplica', () => {
+      const resp = [r('CA-001', extremo(c1, 1), 0), r('CA-002', extremo(c2, 1), 1)];
+      const reg = { ...registro, respuestas: resp };
+      const sinMargen = { ...entrada(resp, {}, ejes, repetida), resultado: calcular({ ejes, casos: repetida, registro: reg }, { remuestreos: 0 }) };
+      expect(redactarInforme(sinMargen).define.lineas.map((l) => l.id)).not.toContain('define-D01');
+    });
+  });
+
   it('con un solo eje firme la tercera pregunta es general', () => {
     const i = redactarInforme(entrada(firmeEn('D01', 1)));
     expect(i.preguntas.lineas.map((l) => l.id)).toEqual(['pregunta-acercarte', 'pregunta-general-1', 'pregunta-general-2']);

@@ -1,0 +1,391 @@
+{
+  "meta": {
+    "tipo": "casos",
+    "version": "0.1.0",
+    "contrato": "0.3.0",
+    "fecha": "2026-12-03",
+    "generadoPor": "C-202: opciones de D10 de Claude sobre la rejilla v2; borrador fuera del banco hasta completar los diez ejes",
+    "datosDeEjemplo": false
+  },
+  "casos": [
+    {
+      "id": "CA-055",
+      "version": 1,
+      "temaId": "T14",
+      "ejeId": "D10",
+      "escena": "Una mujer recibe una carta: un programa informático le ha denegado una ayuda pública. En la oficina nadie sabe explicarle por qué.",
+      "pregunta": "¿Debería revisar alguien independiente cómo decide ese programa?",
+      "opciones": [
+        {
+          "id": "CA-055-a",
+          "texto": "No: basta con poder recurrir la decisión, como cualquier otra.",
+          "razon": "La administración ya responde de sus decisiones y más controles la frenan.",
+          "precio": "Aunque un error que afecte a miles puede pasar inadvertido caso a caso.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-055-b",
+          "texto": "Controles internos de la administración y publicar cómo se usa.",
+          "razon": "Se gana transparencia sin el coste ni el retraso de un auditor externo.",
+          "precio": "Aunque quien lo revisa depende de quien lo puso en marcha.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-055-c",
+          "texto": "Una revisión independiente solo si el programa decide por sí solo.",
+          "razon": "Se revisa la decisión que nadie contrasta antes de conceder la ayuda.",
+          "precio": "Aunque los programas que solo ayudan también pueden equivocarse.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-055-d",
+          "texto": "Una revisión independiente también si el programa solo aconseja.",
+          "razon": "Así se pueden detectar errores o tratos desiguales en ambos casos.",
+          "precio": "Aunque revisar cada programa cuesta tiempo y dinero.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D10-06"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-056",
+      "porQueMide": "Enfrenta exigir una auditoría independiente de los programas que deciden ayudas (A-D10-06 muy a favor, +2) con que baste recurrir cada decisión (muy en contra, −2). Las intermedias siguen sus opciones razonadas: controles internos y transparencia (algo en contra, −1) y revisión independiente solo de los programas que deciden por sí solos (algo a favor, +1); el +2 la extiende a los que solo aconsejan (revisión de Codex de `6c0520b`). Mismas pregunta y opciones que CA-056: una sola decisión. A-D10-06 no tiene posturas declaradas a 3-dic: sirve para la persona y no compara (C-204/X-205).",
+      "riesgoSesgo": "La indefensión empuja hacia +2: el coste y el retraso de auditar van como precio de la d y la revisión de los tribunales como razón de la a. No se dice que el programa se equivocara. Ningún programa ni administración reales. Una mujer aquí y un hombre en el hermano."
+    },
+    {
+      "id": "CA-056",
+      "version": 1,
+      "temaId": "T14",
+      "ejeId": "D10",
+      "escena": "El responsable de un servicio público quiere usar un programa que resuelve las ayudas en días y no en meses. Le dicen que una auditoría externa previa lo retrasaría un año.",
+      "pregunta": "¿Debería revisar alguien independiente cómo decide ese programa?",
+      "opciones": [
+        {
+          "id": "CA-056-a",
+          "texto": "No: basta con poder recurrir la decisión, como cualquier otra.",
+          "razon": "La administración ya responde de sus decisiones y más controles la frenan.",
+          "precio": "Aunque un error que afecte a miles puede pasar inadvertido caso a caso.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-056-b",
+          "texto": "Controles internos de la administración y publicar cómo se usa.",
+          "razon": "Se gana transparencia sin el coste ni el retraso de un auditor externo.",
+          "precio": "Aunque quien lo revisa depende de quien lo puso en marcha.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-056-c",
+          "texto": "Una revisión independiente solo si el programa decide por sí solo.",
+          "razon": "Se revisa la decisión que nadie contrasta antes de conceder la ayuda.",
+          "precio": "Aunque los programas que solo ayudan también pueden equivocarse.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-056-d",
+          "texto": "Una revisión independiente también si el programa solo aconseja.",
+          "razon": "Así se pueden detectar errores o tratos desiguales en ambos casos.",
+          "precio": "Aunque revisar cada programa cuesta tiempo y dinero.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D10-06"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-055",
+      "porQueMide": "Mismas pregunta, opciones y ancla que CA-055, a propósito: una sola decisión, vista desde quien recibe la decisión y desde quien la gestiona. A-D10-06 muy a favor, +2; muy en contra, −2.",
+      "riesgoSesgo": "La rapidez empuja hacia −2: que alguien compruebe que el programa no discrimina va como razón fuerte de la d. «Un año» es lo que le dicen al personaje, no un dato. Mientras el motor cuente escenas y no decisiones (C-205, CC-002), responder igual en los dos hermanos pesa doble."
+    },
+    {
+      "id": "CA-057",
+      "version": 1,
+      "temaId": "T08",
+      "ejeId": "D10",
+      "escena": "Imagina que el órgano que gobierna a los jueces tiene el mandato vencido. Cada cámara del Parlamento elige a sus miembros por una mayoría amplia, también a los doce que son jueces. Ese acuerdo no llega. Mientras tanto, siguen los anteriores.",
+      "pregunta": "Si no hay acuerdo, ¿cómo deberían elegirse los doce que son jueces?",
+      "opciones": [
+        {
+          "id": "CA-057-a",
+          "texto": "Tras un plazo, que baste la mayoría absoluta en cada cámara.",
+          "razon": "El órgano puede renovarse con el apoyo de más de la mitad.",
+          "precio": "Aunque la mayoría que apoya al Gobierno podría elegir sin pactar.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-057-b",
+          "texto": "Mayoría absoluta y apoyo de al menos la mitad de los grupos.",
+          "razon": "Así también cuentan los grupos con menos escaños tras vencer el plazo.",
+          "precio": "Aunque puede seguir sin haber acuerdo y retrasarse el relevo.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-057-c",
+          "texto": "Mantener la mayoría amplia y desbloquear con plazos o más voz de los jueces.",
+          "razon": "Se sigue obligando a pactar y se busca cómo desbloquear sin rebajarla.",
+          "precio": "Aunque plazos y límites no garantizan que se llegue a un acuerdo.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-057-d",
+          "texto": "Mantener la mayoría amplia, sin atajos: el acuerdo es lo que lo protege.",
+          "razon": "Obligar a pactar evita que una sola mayoría elija a quien gobierna a los jueces.",
+          "precio": "Aunque el órgano puede seguir años con el mandato vencido.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "AF057",
+        "A-D10-09"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-058",
+      "porQueMide": "Enfrenta rebajar a mayoría absoluta la renovación bloqueada (AF057 y A-D10-09 muy a favor, −2) con mantener la mayoría amplia sin atajos (muy en contra, +2). Las intermedias siguen sus opciones razonadas: mayoría absoluta tras un plazo con el apoyo de la mitad de los grupos (AF057 algo a favor, −1; proponer nombres no la acredita) y otra salida sin rebajar la mayoría, con plazos (AF057) o más voz de los jueces (A-D10-09), algo en contra, +1. Sin AF060, que trata de otro órgano. Para C-209: A-D10-09 habla solo de los vocales jueces y del Congreso; AF057, de todo el órgano y de las dos cámaras.",
+      "riesgoSesgo": "El bloqueo empuja hacia −2: el riesgo de que una sola mayoría elija va como precio de la a y razón de la d. Planteada como supuesto («Imagina»): nombrar la función evoca un bloqueo real, sin atribuirlo a nadie ni dar años ni la mayoría exacta. Se nombra la función del órgano para que las anclas respondan a lo que pregunta (lección de D07 y D08)."
+    },
+    {
+      "id": "CA-058",
+      "version": 1,
+      "temaId": "T08",
+      "ejeId": "D10",
+      "escena": "El Gobierno nombra a quien presidirá un organismo independiente que supervisa a las empresas de la energía. La persona elegida fue alto cargo de ese Gobierno hasta hace unos meses.",
+      "pregunta": "¿Debería poder dirigirlo alguien que acaba de dejar un alto cargo en el Gobierno?",
+      "opciones": [
+        {
+          "id": "CA-058-a",
+          "texto": "Sí: quien nombra elige a quien crea más capaz, venga de donde venga.",
+          "razon": "Quien ya conoce el sector puede actuar rápido en una crisis.",
+          "precio": "Aunque puede parecer que el organismo depende del Gobierno.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-058-b",
+          "texto": "Sí, si lo avala en el Parlamento una mayoría más amplia que la del Gobierno.",
+          "razon": "Se aprovecha su experiencia y la oposición también tiene que aceptarlo.",
+          "precio": "Aunque haber sido alto cargo seguirá pesando en cómo se le ve.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-058-c",
+          "texto": "Solo tras un tiempo corto fuera del Gobierno, de uno o dos años.",
+          "razon": "Se aprovecha la experiencia sin pasar directamente de un lado al otro.",
+          "precio": "Aunque se pierde a gente preparada justo cuando mejor conoce el sector.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-058-d",
+          "texto": "No, hasta que pasen muchos años desde que dejó el cargo.",
+          "razon": "Un tiempo largo fuera del Gobierno ayuda a mantener la independencia.",
+          "precio": "Aunque habrá menos personas con experiencia para elegir.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "AF061"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-057",
+      "porQueMide": "Enfrenta impedir por ley que quien fue alto cargo en los años anteriores dirija un organismo regulador (AF061 muy a favor, +2) con que la mayoría elija sin límites (muy en contra, −2). AF061 no tiene opciones razonadas: la b (aval de una mayoría amplia) y la c (espera corta) son intermedias propias. Para C-209: AF061 de acuerdo no distingue c de d («recientemente» no acredita muchos años). Otra decisión que la del hermano.",
+      "riesgoSesgo": "El paso del Gobierno al organismo empuja hacia +2: la experiencia y la rapidez ante una crisis, el argumento en contra de AF061, van como razón fuerte de la a. No se dice qué mayoría gobierna ni qué organismo real es; las reglas de nombramiento de los reguladores, sin comprobar [no verificado]; supervisar la energía evita evocar un nombramiento concreto del banco central."
+    },
+    {
+      "id": "CA-059",
+      "version": 1,
+      "temaId": "T12",
+      "ejeId": "D10",
+      "escena": "Una fiscal investiga una subvención que concedió el Gobierno. El Gobierno propone a la persona que dirige la fiscalía. Esa persona puede dar instrucciones a la fiscal sobre el asunto.",
+      "pregunta": "¿Quién debería elegir a quien dirige la fiscalía?",
+      "opciones": [
+        {
+          "id": "CA-059-a",
+          "texto": "Que el Gobierno decida a quién elige para dirigir la fiscalía.",
+          "razon": "Al votar se le pueden pedir cuentas por esa elección.",
+          "precio": "Aunque la fiscalía puede tener que investigar al Gobierno que lo eligió.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-059-b",
+          "texto": "El Gobierno, tras un informe público de los órganos de jueces y fiscales.",
+          "razon": "Decide quien responde ante los votantes, con una opinión experta a la vista.",
+          "precio": "Aunque el informe no obliga y la última palabra sigue en el Gobierno.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-059-c",
+          "texto": "El Gobierno, entre los candidatos que apruebe el Congreso por mayoría amplia.",
+          "razon": "La elección pasa por el Parlamento y no solo por el Gobierno.",
+          "precio": "Aunque al final elige el Gobierno entre los que se aprueben.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-059-d",
+          "texto": "El Congreso por una mayoría amplia que obligue a pactar con la oposición.",
+          "razon": "Quien dirige la fiscalía no depende de un solo Gobierno.",
+          "precio": "Aunque sin acuerdo el puesto puede quedar bloqueado mucho tiempo.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D10-03"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-060",
+      "porQueMide": "Enfrenta exigir una mayoría cualificada del Congreso para nombrar a quien dirige la fiscalía (A-D10-03 de acuerdo, +2) con que la elija el Gobierno (en contra, −2). La c (el Gobierno elige entre candidatos que aprueba el Congreso por mayoría amplia) recoge la terna de la única postura declarada (revisión de D10, n.º 2). Mismas pregunta y opciones que CA-060: una sola decisión. Para C-209: A-D10-03 en contra no distingue a de b, ni de acuerdo documenta la c.",
+      "riesgoSesgo": "La investigación al Gobierno empuja hacia +2: responder ante los votantes va como razón fuerte de la a. Premisa comprobada (Ley 50/1981, arts. 29.1 y 25; premisas de la ola 1, §10). La escena no dice que nadie frenara la investigación ni evoca un caso real. Sin AF093, que trata de quién instruye."
+    },
+    {
+      "id": "CA-060",
+      "version": 1,
+      "temaId": "T12",
+      "ejeId": "D10",
+      "escena": "Un Gobierno gana las elecciones prometiendo perseguir más las estafas por internet. Quien dirige la fiscalía puede dar instrucciones a los fiscales, y lo propone ese Gobierno.",
+      "pregunta": "¿Quién debería elegir a quien dirige la fiscalía?",
+      "opciones": [
+        {
+          "id": "CA-060-a",
+          "texto": "Que el Gobierno decida a quién elige para dirigir la fiscalía.",
+          "razon": "Al votar se le pueden pedir cuentas por esa elección.",
+          "precio": "Aunque la fiscalía puede tener que investigar al Gobierno que lo eligió.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-060-b",
+          "texto": "El Gobierno, tras un informe público de los órganos de jueces y fiscales.",
+          "razon": "Decide quien responde ante los votantes, con una opinión experta a la vista.",
+          "precio": "Aunque el informe no obliga y la última palabra sigue en el Gobierno.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-060-c",
+          "texto": "El Gobierno, entre los candidatos que apruebe el Congreso por mayoría amplia.",
+          "razon": "La elección pasa por el Parlamento y no solo por el Gobierno.",
+          "precio": "Aunque al final elige el Gobierno entre los que se aprueben.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-060-d",
+          "texto": "El Congreso por una mayoría amplia que obligue a pactar con la oposición.",
+          "razon": "Quien dirige la fiscalía no depende de un solo Gobierno.",
+          "precio": "Aunque sin acuerdo el puesto puede quedar bloqueado mucho tiempo.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D10-03"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-059",
+      "porQueMide": "Mismas pregunta, opciones y ancla que CA-059, a propósito: una sola decisión, vista desde una investigación al Gobierno y desde un programa votado. A-D10-03 de acuerdo, +2; en contra, −2.",
+      "riesgoSesgo": "El programa votado empuja hacia −2: que quien dirige la fiscalía no dependa de un solo Gobierno va como razón fuerte de la d. Promesa elegida para que no tenga color ni evoque una campaña real. Premisa de las instrucciones, comprobada (Ley 50/1981, art. 25; premisas, §10). Mientras el motor cuente escenas y no decisiones (C-205, CC-002), responder igual en los dos hermanos pesa doble."
+    }
+  ]
+}

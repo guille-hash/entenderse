@@ -1,0 +1,400 @@
+{
+  "meta": {
+    "tipo": "casos",
+    "version": "0.1.0",
+    "contrato": "0.3.0",
+    "fecha": "2026-12-03",
+    "generadoPor": "C-202: opciones de D03 de Claude sobre la rejilla v2, corregidas con la revisión independiente; borrador fuera del banco hasta completar los diez ejes",
+    "datosDeEjemplo": false
+  },
+  "casos": [
+    {
+      "id": "CA-013",
+      "version": 1,
+      "temaId": "T06",
+      "ejeId": "D03",
+      "escena": "Un hombre lleva meses esperando una operación de rodilla en el hospital público. Una clínica privada de su ciudad podría operarle la semana que viene, y lo pagaría la sanidad pública.",
+      "pregunta": "¿Qué debería hacer la sanidad pública con pacientes en su situación?",
+      "opciones": [
+        {
+          "id": "CA-013-a",
+          "texto": "Dejarle elegir centro, público o privado, y pagarlo con dinero público.",
+          "razon": "Lo que importa es que le operen pronto, lo haga quien lo haga.",
+          "precio": "Aunque el hospital público pierde pacientes y, con ellos, presupuesto.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-013-b",
+          "texto": "Enviarle a la clínica cuando su espera pase de un plazo fijado.",
+          "razon": "Pone un límite a la espera sin depender siempre de la privada.",
+          "precio": "Aunque mientras las esperas no bajen se pagará a la clínica cada año.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-013-c",
+          "texto": "Reforzar el hospital público y enviarle a la clínica solo hasta que haya quirófanos.",
+          "razon": "Usa la clínica como apoyo, no como solución, mientras crece lo público.",
+          "precio": "Aunque durante un tiempo se pagan las dos cosas.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-013-d",
+          "texto": "Que la sanidad pública opere siempre con sus propios medios.",
+          "razon": "Lo que paga todo el mundo debe gestionarse sin buscar beneficio.",
+          "precio": "Aunque él seguirá esperando mientras no haya más medios.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D03-10"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-014",
+      "decisionId": "D03-ESPERAS",
+      "porQueMide": "Enfrenta concertar con centros privados con atender con medios públicos propios, desde quien espera una operación.",
+      "riesgoSesgo": "El dolor y la espera empujan; ninguna opción presenta la clínica como mejor ni peor en calidad. Hay garantías de tiempo máximo y derivaciones al superarlas (RD 1039/2011) [no verificado: vigencia y aplicación autonómica]; la escena no afirma nada que lo contradiga. AF044 (gestión privada de hospitales públicos) sale: es otra decisión; falta un ancla +1 sobre derivaciones, para C-204."
+    },
+    {
+      "id": "CA-014",
+      "version": 1,
+      "temaId": "T06",
+      "ejeId": "D03",
+      "escena": "Los quirófanos de un hospital público de comarca no se usan por las tardes porque no hay equipos para cubrir ese turno. Mientras, la sanidad pública paga a clínicas privadas por esas mismas operaciones.",
+      "pregunta": "¿Dónde debería ir el dinero para reducir las esperas?",
+      "opciones": [
+        {
+          "id": "CA-014-a",
+          "texto": "A las clínicas privadas, que pueden operar desde ya.",
+          "razon": "Reducen las esperas rápido, sin esperar a contratar a nadie.",
+          "precio": "Aunque los quirófanos públicos siguen sin uso por las tardes.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-014-b",
+          "texto": "Sobre todo a las clínicas, y una parte a contratar personal.",
+          "razon": "Baja las esperas ahora y prepara el hospital para después.",
+          "precio": "Aunque el hospital tardará en poder operar por las tardes.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-014-c",
+          "texto": "Sobre todo a contratar personal, y a las clínicas mientras tanto.",
+          "razon": "Abre los quirófanos de tarde y cubre las esperas mientras tanto.",
+          "precio": "Aunque contratar lleva tiempo y las esperas bajarán más despacio.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-014-d",
+          "texto": "Solo a contratar personal para abrir los quirófanos públicos.",
+          "razon": "Aprovecha quirófanos que ya están pagados.",
+          "precio": "Aunque mientras tanto las esperas seguirán siendo largas.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D03-10"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-013",
+      "decisionId": "D03-ESPERAS",
+      "porQueMide": "Enfrenta concertar con centros privados con atender con medios públicos propios, desde el hospital que podría operar.",
+      "riesgoSesgo": "«Parados» sugería despilfarro: la escena dice «no se usan» y las opciones concertadas llevan su mejor razón, la rapidez. Fuera AF044 (otra decisión) y A-D03-06 (gasto total, D02)."
+    },
+    {
+      "id": "CA-015",
+      "version": 1,
+      "temaId": "T07",
+      "ejeId": "D03",
+      "escena": "Unos padres quieren llevar a su hija a un colegio concertado cerca de casa, con un proyecto que les gusta. No le queda plaza concertada, y la plaza pública libre está a media hora en autobús.",
+      "pregunta": "¿Qué papel debería tener el dinero público en la elección de colegio?",
+      "opciones": [
+        {
+          "id": "CA-015-a",
+          "texto": "Dar a cada familia un cheque para el colegio que elija.",
+          "razon": "La familia elige y el dinero sigue a cada alumno.",
+          "precio": "Aunque algunos colegios públicos pueden quedarse sin alumnos.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-015-b",
+          "texto": "Pagar más plazas concertadas donde las familias las piden.",
+          "razon": "Respeta lo que eligen las familias dentro del sistema actual.",
+          "precio": "Aunque queda menos dinero para mejorar los colegios públicos.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-015-c",
+          "texto": "Dar prioridad a la pública en las plazas nuevas, sin quitar conciertos.",
+          "razon": "Acerca la escuela pública sin quitar nada a quien ya eligió.",
+          "precio": "Aunque las familias que prefieren el concertado tendrán menos plazas.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-015-d",
+          "texto": "Reducir poco a poco los conciertos y pasar ese dinero a la pública.",
+          "razon": "Una escuela pública fuerte da a todos las mismas oportunidades.",
+          "precio": "Aunque algunas familias perderán el colegio que eligieron.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "AF049",
+        "A-D03-11",
+        "AF050"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-016",
+      "decisionId": "D03-FINANCIACION-ESCOLAR",
+      "porQueMide": "Enfrenta financiar la enseñanza concertada que eligen las familias con concentrar el dinero en la escuela pública, desde la familia que elige.",
+      "riesgoSesgo": "La distancia fuerza la respuesta; la escena no la exagera (media hora). La plaza pública lejana depende del sistema de zonas de cada comunidad [no verificado]. Escalera común con el hermano, la de AF050: −2 cheque, −1 financiar los conciertos que se piden, +1 prioridad a la pública sin retirar conciertos, +2 reducirlos."
+    },
+    {
+      "id": "CA-016",
+      "version": 1,
+      "temaId": "T07",
+      "ejeId": "D03",
+      "escena": "La escuela pública de un pueblo pierde alumnos cada curso porque muchas familias los llevan a un concertado del pueblo de al lado. Si baja más, tendrá que cerrar una de sus clases.",
+      "pregunta": "¿A qué debería dedicarse el dinero público para escuelas?",
+      "opciones": [
+        {
+          "id": "CA-016-a",
+          "texto": "A que cada familia lleve el dinero al colegio que elija.",
+          "razon": "Las familias saben qué escuela quieren para sus hijos.",
+          "precio": "Aunque la escuela del pueblo puede acabar cerrando.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-016-b",
+          "texto": "A seguir pagando los conciertos que las familias piden, sin cambiarlos.",
+          "razon": "Respeta a las familias que se van y a las que se quedan.",
+          "precio": "Aunque la escuela pública seguirá perdiendo alumnos.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-016-c",
+          "texto": "A dar prioridad a la escuela pública del pueblo, sin quitar conciertos.",
+          "razon": "Compite con un proyecto mejor, sin quitar nada a nadie.",
+          "precio": "Aunque puede que las familias que se fueron no vuelvan.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-016-d",
+          "texto": "A la escuela pública, reduciendo poco a poco los conciertos.",
+          "razon": "Una escuela pública fuerte da a todos las mismas oportunidades.",
+          "precio": "Aunque algunas familias perderán el colegio que eligieron.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "AF049",
+        "A-D03-11",
+        "AF050"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-015",
+      "decisionId": "D03-FINANCIACION-ESCOLAR",
+      "porQueMide": "Enfrenta financiar la enseñanza concertada que eligen las familias con concentrar el dinero en la escuela pública, desde la escuela que pierde alumnos.",
+      "riesgoSesgo": "El cierre emociona; las opciones recogen también la libertad de elección de las familias que se van. Misma escalera que el hermano (AF050)."
+    },
+    {
+      "id": "CA-017",
+      "version": 1,
+      "temaId": "T13",
+      "ejeId": "D03",
+      "escena": "En una comarca no hay residencia de mayores pública. Una privada ofrece plazas concertadas el año que viene, y una pública tardaría años en construirse.",
+      "pregunta": "¿Cómo deberían crearse las plazas de residencia que se pagan con dinero público?",
+      "opciones": [
+        {
+          "id": "CA-017-a",
+          "texto": "Concertándolas con residencias privadas, que pueden abrir antes.",
+          "razon": "Las familias necesitan plazas ahora, no dentro de años.",
+          "precio": "Aunque la comarca dependerá de lo que ofrezcan las residencias privadas.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-017-b",
+          "texto": "Concertando la mayoría y construyendo una residencia pública.",
+          "razon": "Da plazas pronto y deja una pública como referencia.",
+          "precio": "Aunque la pública tardará años y la mayoría seguirá concertada.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-017-c",
+          "texto": "Construyendo residencias públicas, y concertando solo mientras tanto.",
+          "razon": "Asegura el control público sin dejar a nadie sin plaza.",
+          "precio": "Aunque durante años habrá que pagar dos sistemas a la vez.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-017-d",
+          "texto": "Solo en residencias públicas, gestionadas por la administración.",
+          "razon": "Los cuidados que paga todo el mundo debe darlos la administración directamente.",
+          "precio": "Aunque las plazas tardarán años en llegar.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D03-18",
+        "AF099"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-018",
+      "porQueMide": "Enfrenta concertar plazas con residencias privadas con crearlas en residencias públicas, desde la comarca sin plazas.",
+      "riesgoSesgo": "La urgencia empuja a lo concertado: la calidad y el control de lo público van como razón fuerte. Misma pregunta y opciones que el hermano."
+    },
+    {
+      "id": "CA-018",
+      "version": 1,
+      "temaId": "T13",
+      "ejeId": "D03",
+      "escena": "Un hombre visita cada día a su padre en una residencia concertada. Ve que las cuidadoras cambian a menudo y que cada una atiende a muchas personas.",
+      "pregunta": "¿Cómo deberían crearse las plazas de residencia que se pagan con dinero público?",
+      "opciones": [
+        {
+          "id": "CA-018-a",
+          "texto": "Concertándolas con residencias privadas, que pueden abrir antes.",
+          "razon": "Las familias necesitan plazas ahora, no dentro de años.",
+          "precio": "Aunque la comarca dependerá de lo que ofrezcan las residencias privadas.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-018-b",
+          "texto": "Concertando la mayoría y construyendo una residencia pública.",
+          "razon": "Da plazas pronto y deja una pública como referencia.",
+          "precio": "Aunque la pública tardará años y la mayoría seguirá concertada.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-018-c",
+          "texto": "Construyendo residencias públicas, y concertando solo mientras tanto.",
+          "razon": "Asegura el control público sin dejar a nadie sin plaza.",
+          "precio": "Aunque durante años habrá que pagar dos sistemas a la vez.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-018-d",
+          "texto": "Solo en residencias públicas, gestionadas por la administración.",
+          "razon": "Los cuidados que paga todo el mundo debe darlos la administración directamente.",
+          "precio": "Aunque las plazas tardarán años en llegar.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D03-18",
+        "AF099"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-017",
+      "porQueMide": "Enfrenta concertar plazas con residencias privadas con crearlas en residencias públicas, desde quien visita a un familiar.",
+      "riesgoSesgo": "Que la concertada parezca mala por definición: la rapidez y la cercanía van como razón fuerte del otro lado. Las opciones miden la proporción entre lo concertado y lo público, no el nivel de control, que ya se exige a toda plaza concertada [no verificado: acuerdo de acreditación del Consejo Territorial de 2022]. Misma pregunta y opciones que el hermano."
+    }
+  ]
+}

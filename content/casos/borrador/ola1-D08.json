@@ -1,0 +1,390 @@
+{
+  "meta": {
+    "tipo": "casos",
+    "version": "0.1.0",
+    "contrato": "0.3.0",
+    "fecha": "2026-12-03",
+    "generadoPor": "C-202: opciones de D08 de Claude sobre la rejilla v2; borrador fuera del banco hasta completar los diez ejes",
+    "datosDeEjemplo": false
+  },
+  "casos": [
+    {
+      "id": "CA-043",
+      "version": 1,
+      "temaId": "T09",
+      "ejeId": "D08",
+      "escena": "Un agricultor de una provincia del interior tiene que cambiar su forma de abonar por una norma europea. Dice que quien la escribió no conoce su tierra.",
+      "pregunta": "¿Dónde deberían decidirse las normas del campo?",
+      "opciones": [
+        {
+          "id": "CA-043-a",
+          "texto": "En España, todas las normas que afecten al campo.",
+          "razon": "Quien conoce la tierra y el clima sabe qué norma encaja aquí.",
+          "precio": "Aunque cada país competirá en el mismo mercado con reglas y costes distintos.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-043-b",
+          "texto": "En España casi todas, salvo ayudas comunes y reglas para competir.",
+          "razon": "Lo práctico se decide aquí y las ayudas comunes se mantienen.",
+          "precio": "Aunque habrá que negociar sin fin qué es práctico y qué es común.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-043-c",
+          "texto": "En la Unión, con más voz del campo y margen por país.",
+          "razon": "Las reglas siguen siendo comunes y se ajustan a cada tierra.",
+          "precio": "Aunque la última palabra no será solo de España.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-043-d",
+          "texto": "En la Unión, con las mismas reglas para todos los países.",
+          "razon": "Quien vende en Europa compite con las mismas reglas que sus vecinos.",
+          "precio": "Aunque la misma norma llegará a tierras muy distintas.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "AF106"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-044",
+      "porQueMide": "Enfrenta decidir en España las normas del campo (AF106 de acuerdo, −2) con decidirlas en la Unión con reglas iguales (muy en contra, +2). Las intermedias siguen las opciones razonadas de AF106: casi todas en España con las ayudas y la competencia en la Unión (−1); en la Unión con más voz y margen para cada país (+1). Sin AF088 (suspender normas europeas), que no responde a dónde se deciden.",
+      "riesgoSesgo": "El agricultor empuja hacia −2: la norma no se presenta como absurda ni como acertada, y la competencia con las mismas reglas va como razón fuerte de la d. Misma pregunta y opciones que CA-044, a propósito: cuenta como una sola decisión."
+    },
+    {
+      "id": "CA-044",
+      "version": 1,
+      "temaId": "T09",
+      "ejeId": "D08",
+      "escena": "Una cooperativa de fruta de un pueblo vende en varios países de la Unión. Le ahorra papeleo que todos cultiven con las mismas normas.",
+      "pregunta": "¿Dónde deberían decidirse las normas del campo?",
+      "opciones": [
+        {
+          "id": "CA-044-a",
+          "texto": "En España, todas las normas que afecten al campo.",
+          "razon": "Quien conoce la tierra y el clima sabe qué norma encaja aquí.",
+          "precio": "Aunque cada país competirá en el mismo mercado con reglas y costes distintos.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-044-b",
+          "texto": "En España casi todas, salvo ayudas comunes y reglas para competir.",
+          "razon": "Lo práctico se decide aquí y las ayudas comunes se mantienen.",
+          "precio": "Aunque habrá que negociar sin fin qué es práctico y qué es común.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-044-c",
+          "texto": "En la Unión, con más voz del campo y margen por país.",
+          "razon": "Las reglas siguen siendo comunes y se ajustan a cada tierra.",
+          "precio": "Aunque la última palabra no será solo de España.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-044-d",
+          "texto": "En la Unión, con las mismas reglas para todos los países.",
+          "razon": "Quien vende en Europa compite con las mismas reglas que sus vecinos.",
+          "precio": "Aunque la misma norma llegará a tierras muy distintas.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "AF106"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-043",
+      "porQueMide": "Misma pregunta, opciones y ancla que CA-043, a propósito: cuenta como una sola decisión. AF106 responde de pleno a dónde se deciden las normas del campo.",
+      "riesgoSesgo": "La cooperativa empuja hacia +2: es «de un pueblo» para que no parezca la grande frente al pequeño, y conocer la tierra va como razón fuerte de la a."
+    },
+    {
+      "id": "CA-045",
+      "version": 1,
+      "temaId": "T03",
+      "ejeId": "D08",
+      "escena": "Imagina que, para cumplir las reglas fiscales europeas, España decide gastar menos de lo previsto. Una de las obras que se aplazan es la reforma de un hospital.",
+      "pregunta": "¿Cuánto deberían pesar las reglas europeas en el gasto de España?",
+      "opciones": [
+        {
+          "id": "CA-045-a",
+          "texto": "Ninguno: el límite de gasto lo fija España cada año.",
+          "razon": "España vota sus cuentas y puede dar prioridad a obras como ese hospital.",
+          "precio": "Aunque una deuda alta encarece los préstamos y pesa sobre los demás socios del euro.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-045-b",
+          "texto": "Cumplirlas salvo si exigen recortar los servicios básicos.",
+          "razon": "Se respeta lo común sin tocar lo que más se nota.",
+          "precio": "Aunque los socios se fiarán menos si cada país pone sus excepciones.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-045-c",
+          "texto": "Cumplirlas por etapas, sin recortar sanidad, educación ni pensiones.",
+          "razon": "Se cumple lo acordado sin un recorte brusco en lo esencial.",
+          "precio": "Aunque obras como la del hospital tardarán más en llegar.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-045-d",
+          "texto": "Cumplirlas a tiempo, aunque haya que aplazar la obra.",
+          "razon": "Las reglas comunes dan confianza y evitan dejar deuda a quien venga después.",
+          "precio": "Aunque el hospital seguirá así unos años más.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "AF024"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-046",
+      "porQueMide": "Enfrenta cumplir las reglas fiscales europeas aunque obliguen a recortar (AF024 muy a favor, +2) con que el límite lo fije España según sus necesidades (muy en contra, −2); intermedias según AF024: sin recortar servicios básicos (−1) y por etapas protegiéndolos (+1). Sin A-D08-07, que no responde. Para C-204 y C-209: aceptar las reglas no acredita aceptar un recorte concreto, ni pedir su reforma acredita incumplirlas; cada posición se comprueba en los dos sentidos (Codex, `73b6766`).",
+      "riesgoSesgo": "El hospital empuja hacia −2: el riesgo de una deuda alta para los socios del euro va como precio de la a y la confianza como razón de la d; la Unión no aparece como culpable. El supuesto es explícito («Imagina»): las reglas fijan una senda de gasto a varios años y de ello no se deduce un recorte este año ni una obra concreta (Reglamento (UE) 2024/1263; premisas de la ola 1, §12)."
+    },
+    {
+      "id": "CA-046",
+      "version": 1,
+      "temaId": "T03",
+      "ejeId": "D08",
+      "escena": "Dos pueblos, uno a cada lado de la frontera, quieren recuperar el tren que los unía. Ningún país lo pagaría solo, porque cada uno lo usaría poco.",
+      "pregunta": "¿Cómo debería pagarse una obra que sirve a varios países de la Unión?",
+      "opciones": [
+        {
+          "id": "CA-046-a",
+          "texto": "Que cada país pague su parte, si quiere la obra.",
+          "razon": "Cada país decide en qué gasta y responde solo de su deuda.",
+          "precio": "Aunque una obra que nadie pagaría solo se puede quedar sin hacer.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-046-b",
+          "texto": "Con los fondos europeos que ya existen, sin deuda común nueva.",
+          "razon": "Se aprovecha lo común sin responder de la deuda de otros.",
+          "precio": "Aunque esos fondos tienen que alcanzar para otras obras.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-046-c",
+          "texto": "Con deuda común, pero con un tope y solo si cada país la aprueba.",
+          "razon": "Se reparte el coste y cada país conserva su voto.",
+          "precio": "Aunque un solo país podrá frenar una obra que quieren los demás.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-046-d",
+          "texto": "Con deuda común europea para obras como esta, que pagan entre todos.",
+          "razon": "Una obra que sirve a varios se paga mejor con el coste repartido.",
+          "precio": "Aunque cada país responde de una deuda cuyo gasto decide con otros.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D08-04"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-045",
+      "porQueMide": "Enfrenta emitir deuda común europea para obras entre países (A-D08-04 de acuerdo, +2) con que cada país pague su parte (muy en contra, −2, como su argumento en contra: no responder del gasto ajeno). La b usa fondos comunes sin deuda nueva; la c admite deuda común con tope y con el voto de cada país; la d es A-D08-04 tal cual (revisión de D08, n.º 2). Otra decisión que la del hermano: allí las reglas de gasto; aquí cómo se paga una obra común.",
+      "riesgoSesgo": "El tren empuja hacia +2: la deuda común no parece gratis, porque su precio (pagarla entre todos y decidir con otros) va en la c y la d, y responder solo de lo propio va como razón fuerte de la a. Ningún tren ni frontera real."
+    },
+    {
+      "id": "CA-047",
+      "version": 1,
+      "temaId": "T11",
+      "ejeId": "D08",
+      "escena": "Una fábrica de una provincia hace vehículos militares. El Ministerio de Defensa puede comprárselos a ella o a una empresa de otro país de la Unión, con una oferta parecida.",
+      "pregunta": "¿A quién debería comprar el Ministerio de Defensa?",
+      "opciones": [
+        {
+          "id": "CA-047-a",
+          "texto": "A la fábrica de aquí: con ofertas parecidas, se compra en casa.",
+          "razon": "Tener industria propia evita depender de otros en una crisis.",
+          "precio": "Aunque sin competir con los socios las próximas ofertas pueden salir más caras.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-047-b",
+          "texto": "A la de aquí esta vez, abriendo a toda la Unión las próximas compras.",
+          "razon": "Se cuida la fábrica sin cerrar la puerta a los socios.",
+          "precio": "Aunque la fábrica tendrá que competir después con empresas de fuera.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-047-c",
+          "texto": "A la mejor oferta, contando también el empleo que deja aquí.",
+          "razon": "Se compite con los socios sin olvidar a quien trabaja aquí.",
+          "precio": "Aunque la fábrica perderá el contrato si la otra oferta es algo mejor.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-047-d",
+          "texto": "A la mejor oferta de la Unión, sin preferir la de aquí.",
+          "razon": "Competir entre socios abarata, y las piezas sirven a los ejércitos de todos.",
+          "precio": "Aunque la fábrica y sus empleos se pueden quedar sin el contrato.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D08-09"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-048",
+      "porQueMide": "Enfrenta preferir al proveedor español con una oferta europea equivalente (A-D08-09 de acuerdo, −2) con elegir la mejor oferta de la Unión sin preferencia (muy en contra, +2, como su argumento en contra: limitar la competencia entre socios encarece). La b prefiere esta vez y abre las siguientes; la c compite con el empleo como un criterio más. Sin AF084 (defensa común), que mide otra decisión: su desacuerdo puede venir del rechazo al gasto militar, no de preferir la industria propia.",
+      "riesgoSesgo": "El empleo local empuja hacia −2: la razón europea (abaratar y no duplicar) va en su versión fuerte en la d y el precio de la d dice lo que se pierde. Premisa por comprobar con fuente: si las reglas de contratación de defensa permiten contar el empleo local como criterio (c) [no verificado]."
+    },
+    {
+      "id": "CA-048",
+      "version": 1,
+      "temaId": "T11",
+      "ejeId": "D08",
+      "escena": "Varios países de la Unión compran juntos el mismo modelo de vehículo militar. Les sale más barato y las piezas sirven a todos.",
+      "pregunta": "¿Cómo debería comprar España su material de defensa?",
+      "opciones": [
+        {
+          "id": "CA-048-a",
+          "texto": "Por su cuenta, decidiendo sola qué compra y a quién.",
+          "razon": "Cada país decide su defensa y cuida la industria que da empleo aquí.",
+          "precio": "Aunque comprar por separado sale más caro y con piezas distintas.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-048-b",
+          "texto": "Por su cuenta, uniéndose a otros solo en proyectos concretos.",
+          "razon": "Se coopera donde conviene sin ceder la decisión sobre su defensa.",
+          "precio": "Aunque se pierde buena parte del ahorro de comprar juntos.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-048-c",
+          "texto": "Con otros países de la Unión; cada país decide si envía tropas.",
+          "razon": "Se compra mejor en común y cada país decide sobre sus tropas.",
+          "precio": "Aunque España tendrá que aceptar modelos que se eligen entre varios.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-048-d",
+          "texto": "Con otros países de la Unión, dentro de una defensa común europea.",
+          "razon": "En común se gasta mejor y se depende menos de terceros.",
+          "precio": "Aunque la industria de aquí pesará menos en lo que se decide comprar.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "AF084"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-047",
+      "porQueMide": "Enfrenta una defensa común con compras conjuntas (AF084 muy a favor, +2) con comprar por su cuenta (muy en contra, −2); intermedias según AF084 (−1 y +1). **No entra en el banco con AF084 proyectando** hasta que C-209 aplique la regla de enunciados compuestos (§3.1) en los dos sentidos: rechazar el gasto militar no es preferir comprar solo, ni pedir autonomía europea documenta la c (revisiones de D08, n.º 1, y de Codex, `73b6766`). D08 es personal: hoy sin porcentajes.",
+      "riesgoSesgo": "La compra conjunta empuja hacia +2: el empleo en la industria del país va como razón fuerte de la a para que no parezca solo ahorro. Para revisión de método: parte del desacuerdo con AF084 viene del rechazo al gasto militar, que este eje no mide; la a no atribuye preferencia industrial más allá de decidir por su cuenta."
+    }
+  ]
+}

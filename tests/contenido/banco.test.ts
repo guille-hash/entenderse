@@ -144,3 +144,18 @@ describe.runIf(fs.existsSync(path.join(RAIZ, DIR_BANCO)) && fs.readdirSync(path.
     expect(comprobarBanco(archivos, ejes, new Map(enunciados.map((e) => [e.id, e])))).toEqual([]);
   });
 });
+
+// Borradores por eje (C-202): las reglas de cada caso, anclas y hermanos, sin los totales de la ola,
+// que solo se exigen al banco completo de content/casos.
+const DIR_BORRADOR = `${DIR_BANCO}/borrador`;
+describe.runIf(fs.existsSync(path.join(RAIZ, DIR_BORRADOR)))('borradores del banco (content/casos/borrador)', () => {
+  it('cada caso cumple las reglas del banco, salvo los totales', () => {
+    const archivos = fs
+      .readdirSync(path.join(RAIZ, DIR_BORRADOR))
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => ArchivoCasos.parse(leer(`${DIR_BORRADOR}/${f}`)));
+    const ejes = ArchivoEjes.parse(leer('data/ejes.json'));
+    const { enunciados } = leer('data/enunciados.json') as { enunciados: { id: string; ejeId: string | null; aptoProyeccion?: boolean }[] };
+    expect(comprobarBanco(archivos, ejes, new Map(enunciados.map((e) => [e.id, e]))).filter((x) => x.casoId !== null)).toEqual([]);
+  });
+});

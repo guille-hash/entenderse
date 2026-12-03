@@ -1,0 +1,398 @@
+{
+  "meta": {
+    "tipo": "casos",
+    "version": "0.1.0",
+    "contrato": "0.3.0",
+    "fecha": "2026-12-03",
+    "generadoPor": "C-202: opciones de D02 de Claude sobre la rejilla v2, corregidas con la revisión independiente; borrador fuera del banco hasta completar los diez ejes",
+    "datosDeEjemplo": false
+  },
+  "casos": [
+    {
+      "id": "CA-007",
+      "version": 1,
+      "temaId": "T03",
+      "ejeId": "D02",
+      "escena": "Un carpintero autónomo cobra este año algo más, lo justo para cubrir lo que ha subido todo. El impuesto sube por tramos según lo que se gana, y esos tramos no cambian con los precios. Así que le toca pagar una parte mayor.",
+      "pregunta": "¿Cómo debería tratar el impuesto una subida así?",
+      "opciones": [
+        {
+          "id": "CA-007-a",
+          "texto": "Ajustar los tramos y además bajar el impuesto a las rentas medias y bajas.",
+          "razon": "Nadie debería pagar más solo porque todo sube.",
+          "precio": "Aunque habrá menos dinero para los servicios públicos.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-007-b",
+          "texto": "Ajustar cada año los tramos a lo que suben los precios.",
+          "razon": "Así solo se paga una parte mayor si se gana más de verdad.",
+          "precio": "Aunque se recauda menos justo cuando los servicios cuestan más.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-007-c",
+          "texto": "Ajustar los tramos a los precios solo para las rentas más bajas.",
+          "razon": "Protege a quien más nota la subida de los precios.",
+          "precio": "Aunque las rentas medias seguirán pagando una parte mayor.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-007-d",
+          "texto": "Dejar los tramos como están y dedicar lo recaudado a servicios y ayudas.",
+          "razon": "Los servicios también encarecen y esa recaudación los sostiene.",
+          "precio": "Aunque se paga más sin haber ganado más de verdad.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D02-11",
+        "AF026"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-008",
+      "porQueMide": "Enfrenta pagar menos impuestos cuando suben los precios con mantener la recaudación que paga servicios y ayudas, desde quien paga. Correspondencia con las anclas: indexar sin más rebaja es −1; quien apoya indexar (A-D02-11) y además bajar el IRPF a rentas medias y bajas (AF026) es −2.",
+      "riesgoSesgo": "Premisa: la escala estatal y los mínimos no se actualizan solos con los precios (Ley 35/2006, arts. 56 a 63; escala de la Ley 11/2020) [no verificado para diciembre de 2026: comprobar en el BOE consolidado que no ha habido deflactación estatal en 2025-2026]. La escena no habla de la parte autonómica. La razón fuerte del otro lado va en la opción +2."
+    },
+    {
+      "id": "CA-008",
+      "version": 1,
+      "temaId": "T13",
+      "ejeId": "D02",
+      "escena": "Un hombre cuida en casa a su hermana adulta, que tiene una discapacidad grave. La ayuda que reciben paga unas pocas horas de apoyo a la semana; ampliarla costaría dinero público.",
+      "pregunta": "¿Cómo debería pagarse más ayuda como esa?",
+      "opciones": [
+        {
+          "id": "CA-008-a",
+          "texto": "No ampliarla y bajar impuestos, recortando otros gastos públicos.",
+          "razon": "Cada familia sabe mejor qué apoyo necesita y cómo pagarlo.",
+          "precio": "Aunque quien tiene menos dinero podrá pagar menos apoyo.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-008-b",
+          "texto": "Ampliarla recortando otros gastos públicos, sin subir impuestos.",
+          "razon": "Da prioridad a quien más lo necesita sin subir impuestos.",
+          "precio": "Aunque otros servicios tendrán menos dinero.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-008-c",
+          "texto": "Ampliarla con una subida pequeña de impuestos repartida entre todos.",
+          "razon": "Atiende la necesidad sin cargar a nadie demasiado.",
+          "precio": "Aunque todos pagarán algo más, también quien gana poco.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-008-d",
+          "texto": "Ampliarla subiendo impuestos, sobre todo a quien más gana.",
+          "razon": "Cuidar a quien depende de otras personas es tarea de todos.",
+          "precio": "Aunque se pagarán más impuestos y algunos lo notarán mucho.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D02-07",
+        "AF022"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-007",
+      "porQueMide": "Enfrenta más gasto social pagado con impuestos con menos impuestos y menos gasto, desde quien recibe una ayuda. La opción b vale −1 porque amplía esta ayuda sin subir impuestos ni el gasto total; +1 y +2 se distinguen por cuánto se sube y a quién se cobra.",
+      "riesgoSesgo": "La necesidad pesa: no subir impuestos va con la misma fuerza que subirlos. La dependencia es terreno de D03: la pregunta se centra en cómo se paga, no en quién presta el servicio."
+    },
+    {
+      "id": "CA-009",
+      "version": 1,
+      "temaId": "T03",
+      "ejeId": "D02",
+      "escena": "Una mujer hereda la casa de su madre en el pueblo. Es lo único de valor que le deja. Se debate si una herencia así debe pagar impuesto.",
+      "pregunta": "¿Cómo debería tratarse esa herencia?",
+      "opciones": [
+        {
+          "id": "CA-009-a",
+          "texto": "Que ninguna herencia pague impuesto, sea grande o pequeña.",
+          "razon": "Lo ahorrado ya pagó impuestos mientras se ganaba.",
+          "precio": "Aunque las herencias muy grandes tampoco pagarán nada.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-009-b",
+          "texto": "Que no pague si vale como una casa corriente; las grandes, sí.",
+          "razon": "Protege lo que una familia normal deja a sus hijos.",
+          "precio": "Aunque se recauda menos para los servicios comunes.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-009-c",
+          "texto": "Que pague poco si es modesta y bastante si es grande.",
+          "razon": "Todos aportan, pero sin ahogar a quien hereda poco.",
+          "precio": "Aunque quien hereda una casa tendrá que buscar ese dinero.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-009-d",
+          "texto": "Que pague como un sueldo del mismo valor, sin trato especial.",
+          "razon": "Heredar no depende del esfuerzo propio y agranda las diferencias.",
+          "precio": "Aunque algunas familias tendrán que vender la casa para pagar.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "AF018",
+        "A-D02-09"
+      ],
+      "expres": true,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-010",
+      "decisionId": "D02-HERENCIA",
+      "porQueMide": "Enfrenta no gravar lo que se hereda con gravarlo para repartir, desde quien hereda algo modesto.",
+      "riesgoSesgo": "La casa familiar y modesta empuja a no gravar; el hermano presenta la desigualdad de partida. Sin diferencias entre comunidades, que son de D07: ni la escena ni las opciones dicen cuánto se paga hoy. Anclas provisionales: AF018 y A-D02-09 piden un mínimo común entre comunidades, que no es la decisión del caso; sirven solo de contexto hasta tener en C-204 un ancla general sobre sucesiones (revisión independiente de D02, «bloquea»)."
+    },
+    {
+      "id": "CA-010",
+      "version": 1,
+      "temaId": "T13",
+      "ejeId": "D02",
+      "escena": "Dos amigos cobran el mismo sueldo. Uno hereda un piso y vive sin pagar alquiler; el otro paga alquiler cada mes.",
+      "pregunta": "¿Qué papel debería tener el impuesto de herencias ante esa diferencia?",
+      "opciones": [
+        {
+          "id": "CA-010-a",
+          "texto": "Que no pague nada: lo que dejan los padres es asunto familiar.",
+          "razon": "Es fruto del esfuerzo de los padres, que ya pagaron impuestos.",
+          "precio": "Aunque las diferencias de partida pasarán de padres a hijos.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-010-b",
+          "texto": "Que paguen solo las herencias muy grandes, no un piso normal.",
+          "razon": "Un piso como el suyo no debería pagar; una fortuna, algo.",
+          "precio": "Aunque la diferencia entre los dos amigos seguirá igual.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-010-c",
+          "texto": "Que pague algo, para ayudar a quien empieza sin nada.",
+          "razon": "Compensa en parte la diferencia de partida entre los dos.",
+          "precio": "Aunque quien hereda tendrá que pagar al recibir el piso.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-010-d",
+          "texto": "Que grave bastante las herencias para igualar las oportunidades de partida.",
+          "razon": "Nadie elige en qué familia nace ni qué le dejan.",
+          "precio": "Aunque los padres tendrán menos motivos para ahorrar para sus hijos.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "AF018",
+        "A-D02-09"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-009",
+      "decisionId": "D02-HERENCIA",
+      "porQueMide": "Enfrenta no gravar lo que se hereda con gravarlo para repartir, desde la diferencia entre quien hereda y quien no.",
+      "riesgoSesgo": "La herencia de un piso puede leerse como suerte o como esfuerzo de los padres: las dos lecturas van en las opciones. Anclas provisionales: AF018 y A-D02-09 piden un mínimo común entre comunidades, que no es la decisión del caso; sirven solo de contexto hasta tener en C-204 un ancla general sobre sucesiones (revisión independiente de D02, «bloquea»)."
+    },
+    {
+      "id": "CA-011",
+      "version": 1,
+      "temaId": "T01",
+      "ejeId": "D02",
+      "escena": "En un barrio hay bastantes pisos vacíos desde hace años, mientras los jóvenes del barrio no encuentran alquiler. El ayuntamiento estudia qué hacer.",
+      "pregunta": "¿Qué debería hacer el ayuntamiento con los pisos vacíos?",
+      "opciones": [
+        {
+          "id": "CA-011-a",
+          "texto": "Ningún impuesto especial, ni recargo ni rebaja: cada dueño decide.",
+          "razon": "Ya paga su impuesto cada año; un recargo cobraría dos veces.",
+          "precio": "Aunque seguirá habiendo pisos vacíos donde falta alquiler.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-011-b",
+          "texto": "Bajar impuestos a quien lo alquile o lo reforme.",
+          "razon": "Anima a sacar pisos al alquiler sin cobrar más a nadie.",
+          "precio": "Aunque se recauda menos y algunos alquilarían igualmente.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-011-c",
+          "texto": "Subir algo el impuesto a los pisos vacíos, con excepciones.",
+          "razon": "Empuja a alquilar sin cargar a quien tiene un motivo justificado.",
+          "precio": "Aunque las excepciones son difíciles de comprobar.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-011-d",
+          "texto": "Subir mucho el impuesto a los pisos vacíos, con pocas excepciones.",
+          "razon": "Un piso vacío donde falta alquiler es un coste para todos.",
+          "precio": "Aunque algún dueño sin dinero tendrá que vender el piso.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D02-01",
+        "A-D02-02"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-012",
+      "porQueMide": "Enfrenta gravar los pisos vacíos con dejar la decisión al dueño o premiar el alquiler con menos impuestos, desde el barrio. −2 es no usar el impuesto para dirigir; −1, usarlo solo como premio; +1 y +2 se distinguen por cuánto se sube.",
+      "riesgoSesgo": "Riesgo de deslizar a D01 (obligar a alquilar): las opciones se limitan a impuestos y bonificaciones. Premisa: el recargo del IBI a viviendas desocupadas tiene requisitos y topes (TRLRHL, art. 72.4, tras la Ley 12/2023) y las bonificaciones están tasadas (art. 74) [no verificado: comprobar el texto consolidado a diciembre de 2026]; la pregunta es qué debería hacerse, no qué permite hoy la ley."
+    },
+    {
+      "id": "CA-012",
+      "version": 1,
+      "temaId": "T01",
+      "ejeId": "D02",
+      "escena": "Una mujer tiene un piso viejo en un barrio céntrico. Necesita una reforma que no puede pagar, y mientras tanto sigue vacío.",
+      "pregunta": "¿Qué debería hacer el ayuntamiento con los pisos vacíos?",
+      "opciones": [
+        {
+          "id": "CA-012-a",
+          "texto": "Ningún impuesto especial, ni recargo ni rebaja: cada dueño decide.",
+          "razon": "Ya paga su impuesto cada año; un recargo cobraría dos veces.",
+          "precio": "Aunque seguirá habiendo pisos vacíos donde falta alquiler.",
+          "valor": {
+            "principal": -2
+          }
+        },
+        {
+          "id": "CA-012-b",
+          "texto": "Bajar impuestos a quien lo alquile o lo reforme.",
+          "razon": "Anima a sacar pisos al alquiler sin cobrar más a nadie.",
+          "precio": "Aunque se recauda menos y algunos alquilarían igualmente.",
+          "valor": {
+            "principal": -1
+          }
+        },
+        {
+          "id": "CA-012-c",
+          "texto": "Subir algo el impuesto a los pisos vacíos, con excepciones.",
+          "razon": "Empuja a alquilar sin cargar a quien tiene un motivo justificado.",
+          "precio": "Aunque las excepciones son difíciles de comprobar.",
+          "valor": {
+            "principal": 1
+          }
+        },
+        {
+          "id": "CA-012-d",
+          "texto": "Subir mucho el impuesto a los pisos vacíos, con pocas excepciones.",
+          "razon": "Un piso vacío donde falta alquiler es un coste para todos.",
+          "precio": "Aunque algún dueño sin dinero tendrá que vender el piso.",
+          "valor": {
+            "principal": 2
+          }
+        }
+      ],
+      "anclas": [
+        "A-D02-01",
+        "A-D02-02"
+      ],
+      "expres": false,
+      "ola": 1,
+      "procedencia": {
+        "codificacion": "ia",
+        "modelos": [
+          "Claude"
+        ],
+        "validacion": {
+          "estado": "pendiente"
+        }
+      },
+      "hermanoId": "CA-011",
+      "porQueMide": "Enfrenta gravar los pisos vacíos con dejar la decisión al dueño o premiar el alquiler con menos impuestos, desde la dueña. −2 es no usar el impuesto para dirigir; −1, usarlo solo como premio; +1 y +2 se distinguen por cuánto se sube.",
+      "riesgoSesgo": "La dueña sin dinero despierta simpatía: los jóvenes sin alquiler van como razón fuerte del otro lado. Misma pregunta y opciones que el hermano. Premisa: el recargo del IBI a viviendas desocupadas tiene requisitos y topes (TRLRHL, art. 72.4, tras la Ley 12/2023) y las bonificaciones están tasadas (art. 74) [no verificado: comprobar el texto consolidado a diciembre de 2026]; la pregunta es qué debería hacerse, no qué permite hoy la ley."
+    }
+  ]
+}
