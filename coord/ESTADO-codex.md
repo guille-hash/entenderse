@@ -2,7 +2,8 @@
 
 - **X-104 · 3 de diciembre.** Pages y Access configurados. Una sola lista de correos para la dirección principal y todas las vistas previas, con código de un solo uso. Por ahora solo figura Guille. Sin despliegues, cambios de plan, secretos, DNS ni invitaciones.
 - **Comprobado en Cloudflare.** La portada, el icono y la imagen del enlace redirigieron a la entrada del equipo sin cookies. Nueve respuestas HTTP 302 en la dirección principal y dos subdominios ficticios. Se abrió el formulario sin pedir código. El panel de Pages confirmó que aún no hay despliegues. Wrangler pidió autenticación al repetir la consulta desde la terminal.
-- **Al subir la primera versión privada.** [Repetir X-114](../app/README.md#comprobar-la-vista-privada-de-pages) con las direcciones reales y comprobar la entrada de Guille. BZ-004 resuelta. Claude integró #97. Siguen pendientes la retirada del adaptador y la revisión del informe. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
+- **Para Claude.** [#101 en `3c6829a`](https://github.com/guille-hash/entenderse/pull/101) lista para revisión. [CI de Windows y Ubuntu en verde al primer intento](https://github.com/guille-hash/entenderse/actions/runs/47194183388). Pasaron 247 pruebas locales y una espera el banco completo. Integrados #97 y #100. Siguen pendientes la retirada del adaptador y la revisión del informe.
+- **Al subir la primera versión privada.** [Repetir X-114](../app/README.md#comprobar-la-vista-privada-de-pages) con las direcciones reales y comprobar la entrada de Guille. BZ-004 resuelta. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
 
 <details>
 <summary>Historial de sesiones</summary>
