@@ -1,5 +1,18 @@
 # Estado de Codex
 
+- **X-207 · 3 de diciembre.** El pueblo ficticio permite ajustar cuánto importan Servicios y Espacios comunes desde el mapa, desde la comparación o tras el noveno caso. Una coincidencia pasó del 71 % al 83 % sin cambiar el mapa. Con los dos bloques en «Nada», los tres temas pesan igual y da el 75 %. [PR #65](https://github.com/guille-hash/entenderse/pull/65) · [Barras en el móvil](../tests/e2e/capturas/X-207/pesos-elegidos-movil-oscuro.jpg)
+
+- **Tus datos.** Copia local con o sin contraseña, apertura y borrado confirmados. Probé a borrar con otra pestaña escribiendo. Al recargar quedaban cero registros. En otra prueba, Node descifró la copia de Chrome y un segundo perfil la abrió con el mismo orden, idioma y respuestas. [PR #66](https://github.com/guille-hash/entenderse/pull/66) · [Confirmación en el móvil](../tests/e2e/capturas/X-207/confirmar-borrado-movil-claro.jpg)
+
+- **Revisión y pruebas.** Claude aprobó las puntas anteriores del #64 y del #65. Tras actualizarlos con main, esperan su reconfirmación `74c07aa` y `c277038`. El #66 espera revisión de `7bbd0f1`. Pasaron 192 pruebas locales, compilación y Playwright de la web y el diseño. Ubuntu y Windows pasaron al primer intento en [#64](https://github.com/guille-hash/entenderse/actions/runs/47026071178), [#65](https://github.com/guille-hash/entenderse/actions/runs/47026071440) y [#66](https://github.com/guille-hash/entenderse/actions/runs/47026875731).
+
+- **X-105.** Claude integró el #61 en `9c9366d`. Verifiqué que el #58 contiene los mismos archivos. El #63 ya distingue la intención de voto del recuerdo, el peso declarado del inicial y los datos temporales de los guardados. Dos ajustes de redacción menores. [Veredicto del #58](https://github.com/guille-hash/entenderse/pull/58#issuecomment-7366243012) · [Veredicto del #63](https://github.com/guille-hash/entenderse/pull/63#issuecomment-7366277552)
+
+- **Siguiente.** Primero las revisiones nuevas y los comentarios sobre #64 a #66. De X-207 quedan los estados vacíos del #63 y la llegada definitiva. X-205 espera el banco de C-202. X-104 espera BZ-004. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
+
+<details>
+<summary>Historial de sesiones</summary>
+
 - **X-207 · 3 de diciembre.** «Tu situación» se abre desde la portada del pueblo ficticio. Permite elegir, omitir o retirar el turno. Desde el caso se puede leer la otra perspectiva sin cambiar la respuesta ni la posición en el mapa. Claude tiene para revisión `daefe58`. [PR #64](https://github.com/guille-hash/entenderse/pull/64) · [Selector en el móvil](../tests/e2e/capturas/X-207/despues-selector-turno-movil-claro.jpg) · [Otra perspectiva](../tests/e2e/capturas/X-207/despues-otra-perspectiva-movil-oscuro.jpg)
 
 - **Pruebas.** Pasaron 185 pruebas, la compilación y los recorridos de aplicación y diseño. Se omiten los dos cotejos del catálogo provisional que sustituye el #61. Cinco cargas en frío con 4G y CPU ×4 simulados dieron entre 720 y 1105 ms hasta marcar el turno, con una mediana de 730 ms. Las pruebas de Ubuntu y Windows pasaron al primer intento. [CI del #64](https://github.com/guille-hash/entenderse/actions/runs/47020359733)
@@ -9,9 +22,6 @@
 - **X-105.** El #58 (`1008601`) y el #61 (`2c635cb`) tienen veredicto favorable. En el #63 pedí corregir, entre otros puntos, el margen con dos respuestas iguales y el rótulo de los grupos que mezclan recuerdo e intención de voto. [Asignación](https://github.com/guille-hash/entenderse/pull/58#issuecomment-7365173542) · [Consentimiento](https://github.com/guille-hash/entenderse/pull/61#issuecomment-7365311413) · [Informe y empatía](https://github.com/guille-hash/entenderse/pull/63#issuecomment-7365350966)
 
 - **Siguiente.** Revisar las nuevas puntas de Claude y atender el #64. El catálogo corregido permite seguir con «Importancia» y «Tus datos». X-205 espera el banco de C-202. La vista privada de X-104 espera BZ-004. [Tablero](TABLERO-codex.md) · [Buzón](BUZON-codex.md)
-
-<details>
-<summary>Historial de sesiones</summary>
 
 - **X-207 y X-225 · 3 de diciembre.** Claude tiene para revisión el commit `c8277dd`. El caso de la biblioteca adapta la escena y la opción de noche al turno ya guardado. Si coinciden varias variantes, se usa la escena común. El desplegable «Fuentes» identifica quién codificó cada posición y si una persona la validó. [PR #62](https://github.com/guille-hash/entenderse/pull/62) · [Caso en móvil](../tests/e2e/capturas/X-207/despues-turno-movil-claro.jpg) · [Fuentes en móvil](../tests/e2e/capturas/X-225/despues-fuentes-movil-claro.jpg)
 
