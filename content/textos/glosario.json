@@ -63,7 +63,7 @@
     {
       "id": "glosario.coincidencia",
       "tipo": "glosario",
-      "es": "Cuánto se parecen tus respuestas a las de una propuesta, de 0 % a 100 %, en los casos que tenéis en común. La importancia que das a cada bloque se reparte a partes iguales entre sus temas con datos."
+      "es": "Cuánto se parecen tus respuestas a las de una propuesta, de 0 % a 100 %, en los casos que tenéis en común. La importancia que das a cada bloque se reparte a partes iguales entre sus temas con datos. Si todos los bloques con datos están en «Nada», todos esos temas cuentan igual."
     },
     {
       "id": "glosario.cobertura",

@@ -67,8 +67,14 @@
     {
       "id": "situacion.garantias",
       "tipo": "aviso",
-      "es": "Es opcional y no cambia tu mapa. Se queda en este navegador, salvo que tú lo incluyas en tu informe con IA.",
-      "contexto": "La excepción solo se muestra si la IA está activa; si no, se omite desde «salvo»."
+      "es": "Es opcional y no cambia tu mapa. Se guarda solo en este navegador. Si descargas una copia de tus datos, también va en ella.",
+      "contexto": "Siempre visible. Lo del informe con IA va aparte, en situacion.garantias-ia."
+    },
+    {
+      "id": "situacion.garantias-ia",
+      "tipo": "aviso",
+      "es": "Además, solo sale de aquí si tú decides incluirla en tu informe con IA.",
+      "contexto": "Se muestra solo si el informe con IA está activo, justo después de situacion.garantias."
     },
     {
       "id": "situacion.prefiero-no-decirlo",
@@ -108,7 +114,8 @@
     {
       "id": "importancia.por-defecto",
       "tipo": "aviso",
-      "es": "Si no mueves un bloque, pesa lo mismo que los demás."
+      "es": "Todos los bloques empiezan con el mismo peso. El que no muevas se queda en ese punto de partida.",
+      "contexto": "El valor de partida es 1 (spec/metodo.md §3.3); no se iguala a los bloques que la persona mueve."
     },
     {
       "id": "importancia.poco",
@@ -119,7 +126,8 @@
     {
       "id": "importancia.nada-explica",
       "tipo": "aviso",
-      "es": "Con «Nada», este bloque no cuenta al comparar."
+      "es": "Con «Nada», este bloque no cuenta al comparar. Si todos los bloques que entran en una comparación están en «Nada», todos sus temas cuentan igual.",
+      "contexto": "Regla de core/src/comparacion.ts (pesosDeTemas): si el peso total de los temas presentes es 0, todos pesan 1."
     },
     {
       "id": "importancia.mucho",
@@ -197,12 +205,14 @@
     {
       "id": "datos.contrasena-mal",
       "tipo": "aviso",
-      "es": "La contraseña no es correcta. Prueba otra vez."
+      "es": "No podemos abrir esta copia: la contraseña no es correcta o el archivo está dañado. Revisa la contraseña y prueba otra vez.",
+      "contexto": "Cuando falla el descifrado. AES-GCM da el mismo error con otra contraseña que con un archivo alterado, así que el aviso nombra las dos causas."
     },
     {
       "id": "datos.archivo-mal",
       "tipo": "aviso",
-      "es": "No podemos abrir este archivo. Puede estar dañado o ser de una versión que ya no sirve."
+      "es": "No podemos abrir este archivo. Puede estar dañado o ser de una versión que ya no sirve.",
+      "contexto": "Solo para lo que se detecta antes de descifrar: no es una copia, formato o versión desconocidos."
     },
     {
       "id": "datos.cargado",

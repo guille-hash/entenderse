@@ -72,3 +72,28 @@ describe('catálogo de la interfaz', () => {
     for (const t of catalogo.textos) expect(usados.has(t.id), t.id).toBe(true);
   });
 });
+
+// Revisión de Codex del #61 (menor): el recorrido también lleva campos que no pueden perderse al traducir,
+// como el {contacto} para salir de la beta.
+describe('catálogo del recorrido', () => {
+  const recorrido = ArchivoTextos.parse(leer('content/textos/recorrido.json'));
+
+  it('no repite identificadores', () => {
+    expect(new Set(recorrido.textos.map((t) => t.id)).size).toBe(recorrido.textos.length);
+  });
+
+  it('las llaves y los campos de cada lengua son correctos', () => {
+    expect(erroresDelCatalogo(recorrido.textos)).toEqual([]);
+  });
+
+  it('detecta un campo cambiado al traducir y una llave suelta', () => {
+    const roto = recorrido.textos.map((t) => {
+      if (t.id === 'testers.salir') return { ...t, gl: 'Escribe a {correo}.' };
+      if (t.id === 'importancia.valor') return { ...t, es: t.es + ' {' };
+      return t;
+    });
+    const errores = erroresDelCatalogo(roto);
+    expect(errores).toContain('testers.salir (gl): campos distintos del castellano');
+    expect(errores).toContain('importancia.valor (es): llave suelta');
+  });
+});
