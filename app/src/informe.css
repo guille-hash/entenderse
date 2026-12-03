@@ -65,13 +65,16 @@
   .informe .intervalo-eje > :last-child { display: inline-block; max-width: 100%; }
   .informe .tira-continua * { animation: none; }
   .informe .anexo { font-size: 11pt; }
-  .informe .anexo p, .informe .apartado-comparacion li + li { margin-top: 2mm; }
+  .informe .anexo p { margin-top: 2mm; }
+  .informe .apartado-comparacion li + li { margin-top: 1.5mm; }
+  .informe .comparacion-impresa + p { break-before: avoid; }
   .informe .propuestas { margin-top: 3mm; grid-auto-rows: auto; }
   .informe .propuesta { display: block; break-inside: avoid; padding: 3mm; border-radius: 0; }
   .informe .propuesta li { padding-block: .7mm; }
-  .informe .apartado-comparacion { display: block; padding-block: 4mm; }
+  .informe .apartado-comparacion { display: block; padding-block: 3mm; }
   .informe .propuestas + .firma-informe { break-before: page; }
   .informe .firma-informe + .apartado-comparacion { padding-top: 0; border-top: 0; }
   .informe .apartado-comparacion ul { margin-top: 2mm; }
   .informe .metodo-impreso { padding-block-start: 4mm; break-inside: avoid; }
+  .informe .metodo-impreso p + p { margin-top: 1.5mm; }
 }
