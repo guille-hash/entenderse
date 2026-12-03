@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { ArchivoCasos, ArchivoEjes, ArchivoEnunciados } from '../../data/schemas/contrato.ts';
+import { ArchivoCasos, ArchivoEjes, ArchivoEnunciados, ArchivoSituaciones } from '../../data/schemas/contrato.ts';
 
 // Solo datos públicos del mismo commit. Nunca se lee el registro ni la matriz de candidaturas.
 export function leerBorrador(revision) {
@@ -13,5 +13,8 @@ export function leerBorrador(revision) {
   if (!casos.length) throw new Error('No hay casos en borrador.');
   const {ejes, temas} = ArchivoEjes.parse(json('data/ejes.json'));
   const {enunciados} = ArchivoEnunciados.parse(json('data/enunciados.json'));
-  return {sha, casos, ejes, temas, enunciados, fecha: git('show', '-s', '--format=%cs', sha)};
+  const ruta = 'data/situaciones.json';
+  const situaciones = git('ls-tree', '--name-only', sha, ruta)
+    ? ArchivoSituaciones.parse(json(ruta)).situaciones : [];
+  return {sha, casos, ejes, temas, enunciados, situaciones, fecha: git('show', '-s', '--format=%cs', sha)};
 }

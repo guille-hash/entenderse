@@ -6,6 +6,7 @@ import { expect } from '@playwright/test';
 import ejemplo from '../../data/ejemplo/casos.json' with {type: 'json'};
 import ejes from '../../data/ejemplo/ejes.json' with {type: 'json'};
 import enunciados from '../../data/ejemplo/enunciados.json' with {type: 'json'};
+import situaciones from '../../data/ejemplo/situaciones.json' with {type: 'json'};
 import { comprobarReflujo } from './accesibilidad.mjs';
 import { visorParejas } from './visor-parejas.mjs';
 
@@ -17,28 +18,40 @@ function bancoDePrueba() {
     escena: 'Vives en la plaza. Un grupo de vecinos quiere tocar música allí los viernes.'};
   for (const o of b.opciones) o.id = o.id.replace(a.id, b.id);
   casos.push(a, b);
-  return {...ejes, casos, enunciados: enunciados.enunciados};
+  return {...ejes, casos, enunciados: enunciados.enunciados, situaciones: situaciones.situaciones};
 }
 
 export async function probarParejas(navegador, capturar = false) {
   const banco = bancoDePrueba();
-  const html = visorParejas(banco, 'plaza');
+  const orden = '01a2b3c4';
+  const html = visorParejas(banco, orden);
+  const ids = texto => [...texto.matchAll(/<dt><small>(CA-\d+-\w)/g)].map(m => m[1]);
+  assert.notDeepEqual(ids(visorParejas(banco, '01a2b3c5')), ids(html));
+  assert.throws(() => visorParejas(banco, '../fuera'), /código de orden/);
+  const sinNombres = visorParejas({...banco, situaciones: []}, orden);
+  assert.match(sinNombres, /Otra escena de CA-002<\/summary>/);
+  assert.ok(!sinNombres.includes('turnos-noche'));
   const espejo = structuredClone(banco);
   for (const {polos} of espejo.ejes) [polos.mas2, polos.menos2] = [polos.menos2, polos.mas2];
   for (const c of espejo.casos) for (const {valor} of c.opciones.reverse()) {
     valor.principal *= -1;
     if (valor.secundario) valor.secundario.valor *= -1;
   }
-  assert.equal(visorParejas(espejo, 'plaza'), html);
+  assert.equal(visorParejas(espejo, orden), html);
   const cambio = structuredClone(banco);
   cambio.casos[3].opciones[0].valor.principal = .5;
-  const distinto = visorParejas(cambio, 'plaza');
+  const distinto = visorParejas(cambio, orden);
   assert.ok(!distinto.includes('En ambas escenas') && distinto.includes('25 % del recorrido'));
-  assert.throws(() => visorParejas({...banco, casos: banco.casos.slice(1)}), /Revisar pareja/);
+  assert.throws(() => visorParejas({...banco, casos: banco.casos.slice(1)}, orden), /Revisar pareja/);
   cambio.casos[0].pregunta = '<b>Lectura</b>';
-  assert.ok(visorParejas(cambio).includes('&lt;b&gt;Lectura&lt;/b&gt;'));
+  cambio.casos[1].variantes.push({...cambio.casos[1].variantes[0], situacionId: 'otra'});
+  cambio.situaciones[1].texto = '<b>Noche</b>';
+  const variantes = visorParejas(cambio, orden);
+  assert.ok(variantes.includes('&lt;b&gt;Lectura&lt;/b&gt;'));
+  assert.match(variantes, /Otra escena de CA-002 · 1 de 2 · &lt;b&gt;Noche&lt;\/b&gt;/);
+  assert.match(variantes, /Otra escena de CA-002 · 2 de 2<\/summary>/);
 
-  const destino = 'tests/e2e/capturas/X-234';
+  const destino = 'tests/e2e/capturas/X-235';
   if (capturar) mkdirSync(destino, {recursive: true});
   mkdirSync('test-results', {recursive: true});
   const carpeta = mkdtempSync('test-results/parejas-');
@@ -62,12 +75,14 @@ export async function probarParejas(navegador, capturar = false) {
           fullPage: true, type: 'jpeg', quality: 84});
       };
       await expect(pagina.locator('article:visible,form,script,input,textarea')).toHaveCount(0);
+      await expect(pagina.locator('.aviso')).toContainText('Orden de las opciones · ' + orden);
       await ver('indice');
       await pagina.locator('#indice-CA-001').press('Enter');
       const par = pagina.locator('article:visible');
       await expect(par).toBeFocused();
       await expect(par.locator('.escenas .lista-opciones li')).toHaveCount(8);
       await expect(par.locator('dd:visible')).toHaveCount(0);
+      await expect(par.locator('summary').first()).toHaveText('Otra escena de CA-002 · Trabajo de noche');
       await ver('distintas');
       await par.locator('summary').first().press('Space');
       await expect(par.getByText(banco.casos[1].variantes[0].escena)).toBeVisible();
