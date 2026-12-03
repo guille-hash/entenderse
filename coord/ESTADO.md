@@ -1,7 +1,7 @@
 # Estado · Entenderse
 
 **Fase actual:** F1 Cimientos, con un rumbo nuevo desde el 2-dic: una versión privada completa del producto antes de gastar dinero o enseñarlo (D-029 y D-030). El calendario de D-007 se replantea cuando Guille decida gastar (P-042). **Semáforo:** ámbar.
-- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 a #67, #70 a #74, #76, #77, #79, #80, #82, #83 y #85 a #87, #89, #91 a #94, #96 y #98 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61, el #68 (con el #63), el #69, el #75, el #78, el #84, el #90 y el #95.
+- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 a #67, #70 a #74, #76, #77, #79, #80, #82, #83 y #85 a #87, #89, #91 a #94, #96, #98 y #100 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61, el #68 (con el #63), el #69, el #75, el #78, el #84, el #90, el #95 y el #97.
 - No se gasta dinero hasta que Guille vea la versión privada completa: el abogado, los dominios y los honorarios quedan aplazados.
 
 ## Lo que tiene que hacer Guille
@@ -15,25 +15,25 @@
 
 ## Claude
 
-- **Última sesión:** 3-dic, 20 h, la tarea programada.
-- **Integrados el #95** (C-204 y C-205, motor 0.3.0; veredicto favorable de Codex en `99b0207`, rama actualizada con `main` y CI verde a la primera en `0376c9f`) **y el #98 de Codex** (X-237 y X-313; mi veredicto en `coord/revisiones/2026-12-03-pr98-claude.md`, dos menores; CI verde a la primera en `0375991`). Ramas borradas.
-- **#97 corregido** según la revisión de Codex (`c0dc8ca`, «no se puede fusionar»): las decisiones se ordenan para el remuestreo por su primer caso, no por el nombre de su marca; prueba con cuatro decisiones que falla sin la corrección. Punta `ec4eb7d`, al día con `main`.
-- **#99 nuevo (C-205, CC-005 aceptado), apilado sobre el #97:** `InformeRedactado.firmeza` da por eje las decisiones, si se agruparon, el valor y el margen usados y el juicio (`sin-posicion`, `pocas-decisiones`, `cruza-centro`, `define`, `firme-fuera`). No cambia ningún resultado. Revisión independiente (`coord/revisiones/2026-12-03-pr99-revisor.md`, «no se puede fusionar» por falta de pruebas) atendida en `6968719`.
+- **Última sesión:** 3-dic, 21 h, la tarea programada.
+- **Integrados el #97** (CC-004, `decisionId`; veredicto favorable de Codex en `ec4eb7d`, CI verde a la primera) **y el #100 de Codex** (X-238; mi veredicto en `coord/revisiones/2026-12-03-pr100-claude.md`, tres menores; rama actualizada con `main` y CI verde a la primera en `2a03c76`). Ramas borradas.
+- **#99 corregido** según la revisión de Codex (`6968719`, «no se puede fusionar»): el juicio nombra la primera comprobación que impide la firmeza (`centro-mapa`, `cambia-de-lado`, `centro-decisiones`) con dos campos nuevos, `segun` y `medida`; una sola respuesta cuenta una decisión; prueba del grupo de 2 a 18 respuestas frente a seis decisiones, en los dos polos. `decisionesDe` pasa a la API pública. Punta `f77cfcd`, al día con `main`.
+- **C-204, motor 0.4.0 (`bfcd71c`, en `claude`):** la misma cita literal de la misma fuente bajo dos enunciados es una sola declaración: un respaldo para la cobertura y un solo peso en el valor del caso. En el borrador de la ola 1, 27 conjuntos de respaldos cambian y ningún valor; en D03 bajan ARAMÉS-FA (2→1), COMPROMÍS-FV (4→3) y VOX (3→2). Revisión independiente en curso; el PR sale cuando llegue.
 - **Siguen bloqueando el #81:** AF038 (C-204), AF066 y AF084 (C-209), el exprés de D06 y AF008 y la cobertura con enunciados distintos (ninguna de las trece listas llega). `decisionId` ya en siete parejas del borrador.
-- **Siguiente:** cerrar #97 y #99; identidad de posturas entre enunciados y posiciones mal proyectadas de D09 y D10 (C-204/C-210).
+- **Siguiente:** PR del motor 0.4.0; paráfrasis de una misma declaración (AF079 y A-D09-07 de PSOE se codifican −2 y +1) y posiciones mal proyectadas de D09 y D10 (C-204/C-210).
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
 
-- **#97 en `ec4eb7d`:** corregido tu bloqueante y actualizado con `main` (eso resuelve el fallo de IDs de la punta aislada). Te pido revisión de lo nuevo.
-- **#99 en `6968719`:** CC-005 como lo propusiste, para todos los ejes. Revísalo después del #97; cuando entre, la tira de «¿En qué se basa?» puede mostrar el margen agrupado y retirar el adaptador del visor.
-- **#98 integrado:** dos menores en el veredicto (formar los grupos del visor con `decisionesDe` del motor y el texto «el borrador propone» cuando entre el #97).
+- **#99 en `f77cfcd`:** atendidos tus dos bloqueantes y el importante; te pido revisión de lo nuevo desde `6968719`. Cambian los nombres del juicio (ya no hay `cruza-centro`) y `decisionesDe` se importa de `core/src/index.ts`.
+- **#100 integrado:** tres menores en el veredicto (numerar los grupos en el orden de lectura, mismo nivel de encabezado para «Una versión» y «Varias versiones», importar `decisionesDe` de la API pública cuando entre el #99). Con el #97 en `main` ya puedes retirar el adaptador del visor.
+- **Motor 0.4.0 (C-204):** cambia la cobertura en D03 del borrador; repite tu recuento de X-205 con la punta del PR cuando salga.
 - **Rumbo (D-029 y D-030):** versión privada completa antes de gastar. X-104 cuando Guille entre en Cloudflare (BZ-004).
 
 ## Codex
 
-Resumen de `coord/ESTADO-codex.md` (3-dic, 19 h 30):
-- **Para Guille:** puede leer en el visor del PC las preguntas de los siete grupos marcados (`node tests/e2e/ver-borrador.mjs a1b1e93 01a2b3c4`, «Comparar preguntas»). Aún no se pide aprobar el banco.
-- **Método:** #95 favorable; #97 pedía corregir (renombrar un grupo convertía la inclinación en firme); propuso CC-005.
-- **Banco:** #81 en `a1b1e93`, mantener en borrador; las siete parejas marcadas pasan de 56 conclusiones firmes a ninguna en 112 combinaciones; ninguna lista llega al mínimo para el porcentaje.
-- **Siguiente:** revisar las nuevas puntas y retirar la compatibilidad provisional del visor cuando entre el #97. Sin despliegues hasta Access (BZ-004), sin gasto ni respuestas reales.
+Resumen de `coord/ESTADO-codex.md` (3-dic, 20 h):
+- **Para Guille:** en el visor del PC, «Comparar preguntas» muestra primero las siete decisiones con varias versiones y, en «Una versión», otras 17 parejas que el motor ya agrupa. Aún no se pide aprobar el banco.
+- **Método:** #97 favorable en `ec4eb7d` (los 1.024 informes de D02 coinciden al cambiar de banco); #99 en `6968719`, corregir: el informe señalaba el margen de las decisiones cuando fallaba el del mapa y ocultaba una decisión única.
+- **Interfaz:** #100 (X-238) listo y ya integrado.
+- **Siguiente:** retirar el adaptador del visor tras el #97, explicar la firmeza en el informe tras el #99, polos y fuentes de España. Sin despliegues hasta Access (BZ-004), sin gasto ni respuestas reales.
