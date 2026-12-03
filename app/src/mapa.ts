@@ -1,5 +1,5 @@
 import { planoContinuo, tiraContinua } from '../../design/sistema/componentes.mjs';
-import type { Eje, PosicionPersona, Registro } from './contrato';
+import type { Eje, PosicionPersona, Registro, Resultado } from './contrato';
 import { ejes, ejesResumenEjemplo, invertido, perfil, plaza, respuestaDelCaso } from './datos';
 import { escapar, marcado, rotulo, rotulosHtml, type Idioma, type TextoLocalizado } from './idiomas';
 
@@ -26,7 +26,7 @@ function leerEje(eje: Eje, posicion: PosicionPersona, registro: Registro, idioma
 }
 type Lectura = ReturnType<typeof leerEje>;
 
-function porcentajes(lang: Idioma, ...valores: number[]): TextoLocalizado {
+export function porcentajes(lang: Idioma, ...valores: number[]): TextoLocalizado {
   const formato = new Intl.NumberFormat([lang, 'es'], { style: 'percent', maximumFractionDigits: 1 });
   return { texto: valores.map(formato.format).join(' – '), lang };
 }
@@ -97,11 +97,14 @@ function resumen(x: Lectura, y: Lectura, registro: Registro, ejemplo: boolean, i
     <p data-lectura="margenes"${x.banda && y.banda ? '' : ' hidden'}>${t('margenesPlano')}</p>${accion}</div>${plano(x, y, idioma)}</section>`;
 }
 
+export function lecturasDelMapa(resultado: Resultado, registro: Registro, idioma: Idioma) {
+  const posiciones = new Map(resultado.ejes.map(posicion => [posicion.ejeId, posicion]));
+  return ejes.ejes.map(eje => leerEje(eje, posiciones.get(eje.id)!, registro, idioma));
+}
+
 export function mapa(registro: Registro, ejemplo: boolean, idioma: Idioma): string {
   const t = rotulosHtml(idioma);
-  const resultado = perfil(registro);
-  const posiciones = new Map(resultado.ejes.map(posicion => [posicion.ejeId, posicion]));
-  const lecturas = ejes.ejes.map(eje => leerEje(eje, posiciones.get(eje.id)!, registro, idioma));
+  const lecturas = lecturasDelMapa(perfil(registro), registro, idioma);
   const conPosicion = lecturas.filter(eje => eje.punto !== null).length;
   const introduccion = conPosicion ? t('introMapa', { conPosicion, total: lecturas.length }) : t('introVacio');
   const escala = rotulo('explicaEscala', idioma);
@@ -120,6 +123,7 @@ export function mapa(registro: Registro, ejemplo: boolean, idioma: Idioma): stri
     ${horizontal && vertical ? resumen(horizontal, vertical, registro, ejemplo, idioma) : ''}
     <div class="acciones"><a class="boton" href="#${ejemplo ? 'comparacion-ejemplo' : 'comparacion'}">${t(ejemplo ? 'verComparacionEjemplo' : 'verComparacion')}</a>
       <a class="enlace" href="#inicio">${t('volverPortada')}</a>
+      <a class="enlace" href="#${ejemplo ? 'tarjeta-ejemplo' : 'tarjeta'}">${t('verTarjeta')}</a>
       ${ejemplo ? '' : `<a class="enlace" href="#caso-1">${t('revisar')}</a>`}</div>
   </div></main>`;
 }

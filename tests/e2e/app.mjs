@@ -10,6 +10,7 @@ import { comprobarVetados } from '../../factory/vetados.ts';
 import { comprobarReflujo, relacionContraste } from './accesibilidad.mjs';
 import { probarAyudas } from './ayudas.mjs';
 import { probarComparacion, probarIntercambio, probarLetraNueva } from './comparacion.mjs';
+import { capturarEntrada, generarPortadaSocial, probarFichaYPostal, probarPrivacidadPostal } from './compartir.mjs';
 import { probarBorradoConBorrador, probarBorradoDelNavegador, probarSaltarTrasBorrado, probarSaltoConRespuestaNueva } from './borrado.mjs';
 import { probarEntradaAlAncla, probarFocoInicial, probarRecargaDelAncla, probarSaltoAntesDelModulo } from './foco-inicial.mjs';
 import { capturarAvisos, comprobarPorcentajes, probarCatalogoParcial } from './idiomas.mjs';
@@ -263,10 +264,14 @@ let navegador;
 try {
   const origen = `http://127.0.0.1:${servidor.httpServer.address().port}`;
   navegador = await chromium.launch({channel:process.env.ENTENDERSE_CANAL_CHROMIUM || undefined});
+  if (process.argv.includes('--portada-social')) await generarPortadaSocial(navegador, origen);
   for (const tamano of ['movil','escritorio']) {
     for (const tema of ['claro','oscuro']) {
       await recorrido(navegador, origen, tamano, tema);
       await probarComparacion(navegador, origen, tamano, tema, process.argv.includes('--capturas-comparacion'));
+      const capturarPostal = process.argv.includes('--capturas-postal');
+      await probarFichaYPostal(navegador, origen, tamano, tema, capturarPostal);
+      if (capturarPostal) await capturarEntrada(navegador, origen, tamano, tema, 'despues');
       const capturarLetra = process.argv.includes('--capturas-letra');
       if (capturarLetra || (tamano === 'movil' && tema === 'claro')) {
         await probarLetraNueva(navegador, origen, tamano, tema, capturarLetra ? 'despues' : undefined);
@@ -283,6 +288,7 @@ try {
   }
   await entradasDirectas(navegador, origen);
   await probarIntercambio(navegador, origen);
+  await probarPrivacidadPostal(navegador, origen);
   await probarEntradaAlAncla(navegador, origen);
   await probarSaltoConRespuestaNueva(navegador, origen);
   await probarAyudas(navegador, origen, process.argv.includes('--capturas-ayudas') ? 'despues' : undefined);

@@ -115,6 +115,9 @@ async function probarCopia(navegador, origen, catalogo) {
     await expect(estatica.getByRole('link', {name: catalogo.saltarContenido.es, exact: true})).toHaveCount(1);
     await expect(estatica.locator('main p')).toHaveText(catalogo.sinJs.es);
     await expect(estatica.locator('meta[name="description"]')).toHaveAttribute('content', catalogo.entrada.es);
+    await expect(estatica.locator('meta[property="og:title"]')).toHaveAttribute('content', catalogo.tituloPagina.es);
+    await expect(estatica.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://pueblo.example/');
+    await expect(estatica.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://pueblo.example/vista-previa.png');
     await comprobarReflujo(estatica);
   } finally { await estatica.close(); }
 
@@ -222,6 +225,15 @@ async function probarCopia(navegador, origen, catalogo) {
     await expect(primera.locator('p > [lang="es"]').last()).toContainText('Comparada en 9 casos');
     await expect(primera.locator('li [lang="eu"] [lang="es"]').first()).toHaveText('Biblioteca');
     await comprobarReflujo(pagina);
+    await primera.locator('button').click();
+    await primera.locator('summary').press('Enter');
+    await primera.locator('details > a').click();
+    await expect(pagina.locator('h1 [lang="eu"] [lang="es"]')).toHaveText('Lista Beta');
+    await comprobarReflujo(pagina);
+    await pagina.goto(origen + '/?lang=eu#tarjeta-ejemplo');
+    await expect(pagina.locator('#guardar-postal')).toHaveText(catalogo.guardarImagen.eu);
+    await expect(pagina.locator('.puentes-postal li').first()).toContainText('Biblioteca, en 1 caso.');
+    await comprobarReflujo(pagina);
   } finally { await pagina.close(); }
 }
 
@@ -250,7 +262,14 @@ export async function probarCatalogoParcial(navegador) {
     const parciales = textosComparacion.textos.map(f => ({...f, eu: traducciones[f.id]}));
     const rutaTextos = join(copia, 'comparacion-prueba.json');
     await writeFile(rutaTextos, JSON.stringify({...textosComparacion, textos: parciales}));
-    await build({configFile, logLevel: 'error', resolve: {alias: {'../../content/textos/comparacion.json': rutaTextos}}});
+    const urlAnterior = process.env.ENTENDERSE_URL_VISTA_PREVIA;
+    try {
+      process.env.ENTENDERSE_URL_VISTA_PREVIA = 'https://pueblo.example/ruta/?lang=eu#ficha-D';
+      await build({configFile, logLevel: 'error', resolve: {alias: {'../../content/textos/comparacion.json': rutaTextos}}});
+    } finally {
+      if (urlAnterior === undefined) delete process.env.ENTENDERSE_URL_VISTA_PREVIA;
+      else process.env.ENTENDERSE_URL_VISTA_PREVIA = urlAnterior;
+    }
     servidor = await preview({configFile, preview: {host: '127.0.0.1', port: 0}});
     await probarCopia(navegador, 'http://127.0.0.1:' + servidor.httpServer.address().port, catalogo);
   } finally {
