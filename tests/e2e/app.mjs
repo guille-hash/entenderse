@@ -20,6 +20,7 @@ import { probarImportancia, probarPesosEntrePestanas } from './importancia.mjs';
 import { probarInforme } from './informe.mjs';
 import { probarGlosario } from './glosario.mjs';
 import { probarCasosEje } from './casos-eje.mjs';
+import { probarCobertura } from './cobertura.mjs';
 import { probarConexionTemporal, probarLlegada } from './llegada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { capturarMapaEntrePestanas, probarMapaEntrePestanas, probarVueltaSinCanal } from './pestanas.mjs';
@@ -285,6 +286,7 @@ try {
       await probarInforme(navegador, origen, tamano, tema, process.argv.includes('--capturas-informe') ? 'despues' : undefined);
       await probarGlosario(navegador, origen, tamano, tema, process.argv.includes('--capturas-glosario') ? 'despues' : undefined);
       await probarCasosEje(navegador, origen, tamano, tema, process.argv.includes('--capturas-eje') ? 'despues' : undefined);
+      await probarCobertura(navegador, origen, tamano, tema, process.argv.includes('--capturas-cobertura') ? 'despues' : undefined);
       await probarCopias(navegador, origen, tamano, tema, process.argv.includes('--capturas-datos'));
       const capturarPostal = process.argv.includes('--capturas-postal');
       await probarFichaYPostal(navegador, origen, tamano, tema, capturarPostal, process.argv.includes('--capturas-lectura-png'));

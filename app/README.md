@@ -381,6 +381,25 @@ Las cuatro listas reveladas conservan el orden y los márgenes que tenían a cie
 
 `npm run test:e2e:app -- --capturas-comparacion` reproduce las capturas. Playwright recorre los casos por sus controles, lee el registro antes y después del revelado y abre las siglas por separado y en conjunto sin conexión. Comprueba los textos del árbol de accesibilidad y del DOM, el intercambio de letras, los tres motivos de comparación insuficiente y el cambio de respuestas desde otra pestaña. [Prueba del recorrido](../tests/e2e/comparacion.mjs)
 
+### Por qué falta un porcentaje
+
+Responde los ocho primeros casos del pueblo y marca **No lo tengo claro** en el noveno. En la comparación, **Mis respuestas por eje** permite abrir Jardines y encontrar esa duda. Al guardar, saltar o volver sin guardar, el foco vuelve al caso. La duda se puede conservar.
+
+Con ocho opciones elegidas no aparece ningún porcentaje. Si eliges una en los nueve casos, tres de las cuatro propuestas del pueblo llegan al mínimo. A la cuarta le faltan posiciones documentadas. Si ninguna pudiese llegar, la web ofrecería volver al mapa. El anexo del informe da las mismas razones sin revelar siglas.
+
+| Vista | Antes | Después |
+| --- | --- | --- |
+| Comparación | [Promesa de porcentaje](../tests/e2e/capturas/X-228/antes-aviso-escritorio-oscuro.jpg) | [Límite y revisión por eje](../tests/e2e/capturas/X-228/despues-por-eje-escritorio-oscuro.jpg) |
+| Propuesta sin porcentaje | [Dos casos en común](../tests/e2e/capturas/X-228/antes-sin-fuentes-movil-claro.jpg) | [Faltan posiciones](../tests/e2e/capturas/X-228/despues-sin-fuentes-movil-claro.jpg) · [Faltan respuestas](../tests/e2e/capturas/X-228/despues-sin-respuestas-movil-claro.jpg) |
+| Vuelta con teclado | [Título del eje](../tests/e2e/capturas/X-228/antes-regreso-foco-movil-claro.jpg) | [Caso revisado](../tests/e2e/capturas/X-228/despues-foco-movil-claro.jpg) |
+| Informe de ejemplo | [Entradilla](../tests/e2e/capturas/X-228/antes-regreso-informe-movil-oscuro.jpg) | [Alcance del informe](../tests/e2e/capturas/X-228/despues-informe-movil-oscuro.jpg) |
+
+La web consulta el máximo una vez a `calcular`, con las mismas fuentes que la comparación y una opción ficticia por caso del recorrido. La cobertura depende de la existencia de la respuesta. De ese ensayo se conservan en memoria solo los identificadores de las propuestas aptas. No se guarda ni se muestra ninguna coincidencia simulada. La comparación personal se calcula aparte, con el registro vigente. El desglose cuenta casos propios de cada eje. Una aportación secundaria puede aparecer en el mapa sin contar como otro caso en la comparación.
+
+Estos límites corresponden al [pueblo inventado](../data/ejemplo/posiciones.json) con el método actual. Al incorporar otro banco, una regla sobre posturas distintas o un filtro de validación, el ensayo deberá usar el mismo recorrido y las mismas reglas que la comparación personal. [Revisión de la cobertura en España](../coord/revisiones/2026-12-03-ampliacion-expres-codex.md)
+
+`npm run test:e2e:app -- --capturas-cobertura` reproduce las [vistas actuales de X-228](../tests/e2e/capturas/X-228/). Las [pruebas con fuentes incompletas](cobertura.test.mjs) intercambian las etiquetas, invierten los signos y apartan votos y posiciones rechazadas. [Prueba de teclado e impresión](../tests/e2e/cobertura.mjs).
+
 ### Letra de una propuesta nueva
 
 Al recuperar una comparación, las candidaturas que siguen en ella conservan su letra. Cada incorporación recibe por sorteo una de las letras que quedan libres de la A a la Z. El navegador guarda ese reparto para la siguiente visita.

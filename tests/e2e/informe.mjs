@@ -35,6 +35,7 @@ export async function probarInforme(navegador, origen, tamano, tema, etapa) {
     await expect(titulo).toHaveText('El informe de una persona ficticia');
     await expect(titulo).toBeFocused();
     const informe = p.locator('[data-autoria="plantilla"]');
+    await expect(informe.locator('.entradilla')).toContainText(/no te dice qué pensar ni a quién votar/i);
     await expect(informe.locator('ol li')).toHaveCount(3);
     await expect(informe).toContainText('«Fiestas»');
     await expect(p.locator('.anexo')).toBeHidden();
@@ -52,6 +53,7 @@ export async function probarInforme(navegador, origen, tamano, tema, etapa) {
     await expect(p.locator('#imprimir-informe')).toBeHidden();
     assert.deepEqual(await p.locator('.propuesta h3').allInnerTexts(), propuestas);
     const impreso = await p.locator('main').innerText();
+    assert.match(impreso, /no te dice qué pensar ni a quién votar/i);
     for (const s of ['Datos de ejemplo','Puentes','Tu criterio propio','Fiestas','Margen de incertidumbre','plantillas fijas']) {
       assert.ok(impreso.includes(s), s);
     }
@@ -80,6 +82,10 @@ export async function probarInforme(navegador, origen, tamano, tema, etapa) {
     sesion.registro.respuestas = [respuesta(3, {tipo:'no-claro'})];
     await actualizar();
     await expect(informe).toContainText('1 caso con «No lo tengo claro»');
+    await p.emulateMedia({media:'print'});
+    await expect(p.locator('.anexo .aviso-comparacion')).toContainText('Dudar es una respuesta válida');
+    await expect(p.locator('.anexo .propuesta')).toHaveCount(0);
+    await p.emulateMedia({media:'screen'});
     const libre = respuesta(1, {tipo:'libre', texto:palabras, parecidaA:['CA-001-a'], propuestaIA:false});
     sesion.registro.respuestas.push(libre, respuesta(2, {tipo:'opcion', opcionId:'CA-002-a'}));
     sesion.registro.importancias = {B01:0.5, B02:0.5};

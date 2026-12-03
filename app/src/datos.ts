@@ -229,3 +229,16 @@ export function perfil(registro: Registro, candidaturas?: DatosCandidaturas) {
   const respuestas = respuestasVigentes(registro.respuestas, porId).sort((a, b) => a.casoId.localeCompare(b.casoId));
   return calcular({ ejes, casos, registro: { ...registro, respuestas }, ...(candidaturas ? { candidaturas } : {}) });
 }
+
+// La cobertura depende de que exista una respuesta, sea cual sea la opción.
+// Consultamos al motor con el recorrido completo y descartamos todos los valores de coincidencia.
+export function propuestasConCobertura(candidaturas: DatosCandidaturas): ReadonlySet<string> {
+  const registro: Registro = {
+    meta: modelo.meta, idioma: 'es', bancoVersion: casos.meta.version, situaciones: [], importancias: {},
+    respuestas: pueblo.map(({ caso }) => ({
+      tipo: 'opcion', casoId: caso.id, casoVersion: caso.version, opcionId: caso.opciones[0]!.id,
+    })),
+  };
+  const { comparacion } = calcular({ ejes, casos, registro, candidaturas }, { remuestreos: 0 });
+  return new Set(comparacion?.candidaturas.filter(c => c.apta).map(c => c.candidaturaId));
+}

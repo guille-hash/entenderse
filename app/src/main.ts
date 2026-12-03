@@ -336,7 +336,15 @@ async function iniciar() {
     const desde = desdeFicha?.comparacion ?? anterior;
     if (desde !== (rutaDeFicha(siguiente)?.comparacion ?? siguiente)) siglasVisibles.clear();
     pintar(true);
-    if (rutaDeEje(anterior)?.mapa === siguiente) document.getElementById('ver-' + anterior)?.focus();
+    const revisado = anterior.startsWith('revisar-') ? porRuta.get(anterior) : undefined;
+    if (revisado?.siguiente === siguiente) document.getElementById('abrir-' + revisado.caso.id)?.focus();
+    const desdeEje = rutaDeEje(anterior);
+    if (desdeEje?.mapa === siguiente) document.getElementById('ver-' + anterior)?.focus();
+    if (desdeEje?.mapa === 'mapa' && siguiente === 'comparacion') {
+      const enlace = document.getElementById('revisar-' + desdeEje.eje.id);
+      enlace?.closest('details')?.setAttribute('open', '');
+      enlace?.focus();
+    }
     if (desdeFicha?.comparacion === siguiente) {
       document.getElementById('ficha-' + desdeFicha.letra)?.setAttribute('open', '');
       document.getElementById('abrir-ficha-' + desdeFicha.letra)?.focus();

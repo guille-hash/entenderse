@@ -7,6 +7,10 @@ const configFile = fileURLToPath(new URL('../../app/vite.config.mjs', import.met
 const servidor = await preview({configFile, preview:{host:'127.0.0.1', port:0}});
 const origen = 'http://127.0.0.1:' + servidor.httpServer.address().port;
 const tareas = {
+  'comparacion-ejemplo': async p => {
+    await p.locator('#ver-C').tap();
+    await expect(p.locator('#sigla-C')).toBeFocused();
+  },
   'mapa-D03': async p => {
     await p.locator('#abrir-CA-009').tap();
     await expect(p.getByRole('radio').first()).toBeVisible();

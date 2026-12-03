@@ -173,6 +173,14 @@ button { cursor: pointer; }
 .comparacion { overflow-wrap: anywhere; }
 .comparacion .apertura-mapa { align-items: center; }
 .aviso-comparacion { max-width: 72ch; border-inline-start: .25rem solid var(--tinta); padding: .65rem 1rem; }
+#cobertura-ejes { border-block-start: 1px solid var(--divisor); }
+#cobertura-ejes summary { font-weight: var(--peso-accion); }
+#cobertura-ejes p { color: var(--tinta-secundaria); font-size: 1rem; }
+#cobertura-ejes ul { padding: 0; max-width: 38ch; list-style: none; margin-block-start: var(--espacio-2); }
+#cobertura-ejes li + li { border-block-start: 1px solid var(--divisor); }
+#cobertura-ejes a { display: flex; justify-content: space-between; flex-wrap: wrap; text-decoration: none; }
+#cobertura-ejes a span:first-child { text-decoration: underline; }
+#cobertura-ejes a span:last-child { font: 1rem/1.5 var(--mono); }
 .revelado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: var(--espacio-3) var(--espacio-5); margin-block: var(--espacio-4) var(--espacio-7); }
 .revelado p, .propuesta p + p, .apartado-comparacion p, .fuentes-propuesta small { color: var(--tinta-secundaria); }

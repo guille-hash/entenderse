@@ -71,6 +71,7 @@ export async function probarCasosEje(navegador, origen, tamano, tema, etapa) {
     const radio = id => p.locator(`[name=eleccion][value="${id}"]`);
     await radio('CA-009-d').check();
     await activar(guardar);
+    await expect(noveno).toBeFocused();
     await expect(p.locator('#caso-CA-009 .opcion-confirmada')).toContainText('bosque');
     await expect(otra.locator('#caso-CA-009 .opcion-confirmada')).toContainText('bosque');
     assert.equal(await otra.evaluate(() => document.activeElement.id), 'abrir-CA-009');
@@ -84,6 +85,7 @@ export async function probarCasosEje(navegador, origen, tamano, tema, etapa) {
     await radio('CA-009-b').check();
     await activar(p.getByRole('link', {name: 'Volver sin guardar'}));
     await expect(titulo).toHaveText('Jardines');
+    await expect(noveno).toBeFocused();
     assert.deepEqual(await leerSesion(p), confirmada);
 
     // Una sola de las dos opciones parecidas cuenta, con peso parcial, en Jardines.
@@ -116,9 +118,12 @@ export async function probarCasosEje(navegador, origen, tamano, tema, etapa) {
     await expect(p.locator('textarea')).toHaveValue(privada);
     await activar(p.locator('#saltar'));
     await expect(titulo).toHaveText('Sonido');
+    await expect(p.locator('#abrir-CA-006')).toBeFocused();
     await expect(otra.locator('#caso-CA-006')).toHaveCount(0);
     await expect(otra.locator('.marca-punto')).toHaveCount(0);
     const anterior = await leerSesion(p);
+    anterior.registro.situaciones = ['turnos-noche'];
+    anterior.registro.importancias = {B02: 1.5};
     anterior.registro.respuestas.find(r => r.casoId === 'CA-009').casoVersion++;
     await guardarSesionDePrueba(p, anterior);
     await ir('mapa-D03');
@@ -129,7 +134,30 @@ export async function probarCasosEje(navegador, origen, tamano, tema, etapa) {
     await expect(p.locator('#aviso-version')).toContainText('o saltas el caso');
     await activar(p.getByRole('link', {name: 'Volver sin guardar'}));
     await expect(titulo).toHaveText('Jardines');
+    await expect(noveno).toBeFocused();
     assert.deepEqual(await leerSesion(p), anterior);
+    for (const tipo of ['opcion', 'saltar']) {
+      if (tipo === 'saltar') {
+        await guardarSesionDePrueba(p, anterior);
+        await p.evaluate(() => window.dispatchEvent(new Event('focus')));
+        await expect(p.locator('#caso-CA-009')).toContainText('versión anterior');
+      }
+      await activar(noveno);
+      await expect(p.locator('#aviso-version')).toBeVisible();
+      if (tipo === 'opcion') await radio('CA-009-b').check();
+      await activar(tipo === 'opcion' ? guardar : p.locator('#saltar'));
+      await expect(noveno).toBeFocused();
+      await expect(p.locator('.uso-eje')).toHaveText(tipo === 'opcion' ? '1 respuesta' : '0 respuestas');
+      const { registro, orden } = await leerSesion(p);
+      const respuestas = registro.respuestas.filter(r => r.casoId === 'CA-009');
+      assert.equal(respuestas.length, 1);
+      assert.equal(respuestas[0].casoVersion, confirmada.registro.respuestas[0].casoVersion);
+      assert.equal(respuestas[0].tipo, tipo);
+      if (tipo === 'opcion') assert.equal(respuestas[0].opcionId, 'CA-009-b');
+      assert.deepEqual(registro.situaciones, anterior.registro.situaciones);
+      assert.deepEqual(registro.importancias, anterior.registro.importancias);
+      assert.deepEqual(orden, anterior.orden);
+    }
     await ir('mapa-D04');
     await expect(detalle.locator('a')).toHaveCount(0);
     await expect(p.locator('.metodo-eje')).toContainText('solo lectura');
