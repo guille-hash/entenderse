@@ -148,7 +148,10 @@ async function probarCopia(navegador, origen, catalogo) {
     await pagina.goto(origen + '/?lang=eu');
     await expect(pagina.getByRole('banner').getByText('Datos de ejemplo: nada de esto es real.')).toBeVisible();
     await expect(pagina.locator('.salto [lang="eu"]')).toHaveText(catalogo.saltarContenido.eu);
-    await expect(pagina.locator('.entradilla [lang="eu"]')).toHaveText(catalogo.entrada.eu);
+    await expect(pagina.locator('.entradilla [lang="eu"]')).toBeVisible();
+    await pagina.locator('.guia-inicio summary').click();
+    await expect(pagina.locator('.guia-inicio p').first()).toContainText(catalogo.entrada.eu);
+    await expect(pagina.locator('#largo [lang="eu"]')).toContainText('9');
     await expect(meta).toHaveAttribute('content', catalogo.entrada.eu);
     await expect(meta).toHaveAttribute('lang', 'eu');
     await expect(pagina.locator('#tema option:checked')).toHaveText(catalogo.sistema.eu);
@@ -283,7 +286,7 @@ export async function probarCatalogoParcial(navegador) {
   let servidor;
   try {
     for (const ruta of ['app/index.html', 'app/vite.config.mjs', 'app/rotulos.ts', 'app/textos-recorrido.ts', 'app/public', 'app/src',
-      'core/src', 'data/ejemplo', 'design/sistema', 'design/direcciones/fuentes']) {
+      'core/src', 'data/ejemplo', 'data/schemas/contrato.ts', 'design/sistema', 'design/direcciones/fuentes']) {
       await cp(join(raiz, ruta), join(copia, ruta), {recursive: true});
     }
     // Horarios empieza con un nombre largo y Jardines acaba con otro.
@@ -312,8 +315,12 @@ export async function probarCatalogoParcial(navegador) {
     const carpetaTextos = join(copia, 'content', 'textos');
     await mkdir(carpetaTextos, {recursive: true});
     await writeFile(join(carpetaTextos, 'interfaz.json'), JSON.stringify({...interfaz, textos}));
-    const recorrido = leerTextosRecorrido().map(t => t.id === 'situacion.titulo' ? {...t, eu: 'Zure egoera'} : t);
-    await writeFile(join(carpetaTextos, 'recorrido.json'), JSON.stringify({...interfaz, textos: recorrido}));
+    const recorrido = leerTextosRecorrido().map(t => t.id === 'situacion.titulo' ? {...t, eu: 'Zure egoera'}
+      : /^(llegada|vacio)\./.test(t.id) ? {...t, eu: alargar(t.es)} : t);
+    for (const nombre of ['recorrido', 'informe']) {
+      const fichas = recorrido.filter(t => t.id.startsWith('vacio.') === (nombre === 'informe'));
+      await writeFile(join(carpetaTextos, nombre + '.json'), JSON.stringify({...interfaz, textos: fichas}));
+    }
     const configFile = join(copia, 'app', 'vite.config.mjs');
     const traducciones = { 'comparacion.propuesta': '{letra} < & >', 'comparacion.coincidencia': '{valor} ({desde} – {hasta})',
       'comparacion.cobertura': '{casos} / {ejes} / {minimoCasos}', 'comparacion.tema': '{tema}, {valor} ({casos})',

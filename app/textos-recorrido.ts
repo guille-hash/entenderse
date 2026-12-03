@@ -1,38 +1,53 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import type { Texto } from './src/contrato';
 
-// Copia de los rótulos de C-208 necesarios para probar el pueblo mientras se integra su PR.
-const muestra = [
-  { id: 'situacion.titulo', tipo: 'titulo', es: 'Tu situación' },
-  { id: 'situacion.intro-ejemplo', tipo: 'texto', es: 'Si quieres, indica algo de tu vida para que los casos te resulten más cercanos.' },
-  { id: 'situacion.garantias', tipo: 'aviso', es: 'Es opcional y no cambia tu mapa. Se guarda solo en este navegador. Si descargas una copia de tus datos, también va en ella.' },
-  { id: 'situacion.prefiero-no-decirlo', tipo: 'boton', es: 'Prefiero no decirlo' },
-  { id: 'situacion.saltar', tipo: 'boton', es: 'Saltar este paso' },
-  { id: 'situacion.guardar', tipo: 'boton', es: 'Seguir con los casos' },
-  { id: 'situacion.otro-lado', tipo: 'boton', es: 'Ver el caso desde el otro lado' },
-  { id: 'situacion.otro-lado-explica', tipo: 'texto', es: 'Es el mismo caso, contado desde otra vida. Solo es para mirarlo: tu respuesta no cambia.' },
-  { id: 'importancia.titulo', tipo: 'titulo', es: 'Lo que más te importa' },
-  { id: 'importancia.intro-ejemplo', tipo: 'texto', es: 'Mueve la barra de cada bloque según lo que te importe. Su peso se reparte entre sus temas.' },
-  { id: 'importancia.efecto-ejemplo', tipo: 'aviso', es: 'La importancia no mueve tu posición en el mapa. Sirve para comparar tus respuestas con las propuestas.' },
-  { id: 'importancia.por-defecto', tipo: 'aviso', es: 'Todos los bloques empiezan con el mismo peso. El que no muevas se queda en ese punto de partida.' },
-  { id: 'importancia.poco', tipo: 'texto', es: 'Nada' },
-  { id: 'importancia.mucho', tipo: 'texto', es: 'Mucho' },
-  { id: 'importancia.nada-explica', tipo: 'aviso', es: 'Con «Nada», este bloque no cuenta al comparar. Si todos los bloques que entran en una comparación están en «Nada», todos sus temas cuentan igual.' },
-  { id: 'importancia.valor', tipo: 'texto', es: '{bloque}: {valor} de {maximo}' },
-  { id: 'importancia.igualar', tipo: 'boton', es: 'Dejar todos iguales' },
-  { id: 'importancia.continuar', tipo: 'boton', es: 'Ver mi mapa' },
+const obligatorias = [
+  'situacion.intro-ejemplo', 'importancia.intro-ejemplo', 'importancia.efecto-ejemplo',
+  'datos.clave-ejemplo', 'datos.repetir-ejemplo', 'datos.sin-clave-ejemplo', 'datos.con-clave-ejemplo',
+  'datos.distintas-ejemplo', 'datos.cambios-ejemplo', 'datos.fallo-ejemplo', 'datos.temporal-ejemplo',
+  'vacio.sin-respuestas', 'vacio.no-existe', 'vacio.sin-conexion', 'vacio.sin-conexion-temporal',
+  'llegada.que-no-es', 'llegada.datos', 'llegada.saber-mas',
+  'situacion.titulo', 'situacion.garantias', 'situacion.prefiero-no-decirlo', 'situacion.saltar',
+  'situacion.guardar', 'situacion.otro-lado', 'situacion.otro-lado-explica', 'importancia.titulo',
+  'importancia.por-defecto', 'importancia.poco', 'importancia.mucho', 'importancia.nada-explica',
+  'importancia.valor', 'importancia.igualar', 'importancia.continuar', 'datos.titulo',
+  'datos.donde', 'datos.copia', 'datos.copia-explica', 'datos.contrasena',
+  'datos.cargar', 'datos.cargar-confirma', 'datos.cargar-si', 'datos.cargar-no',
+  'datos.contrasena-mal', 'datos.archivo-mal', 'datos.cargado', 'datos.borrar',
+  'datos.borrar-confirma', 'datos.borrar-si', 'datos.borrar-no', 'datos.borrado',
+];
+
+// Rótulos específicos del pueblo propuestos para C-208. El catálogo editorial tiene prioridad.
+const ejemplo = [
+  { id: 'datos.anterior-ejemplo', tipo: 'aviso', es: 'Tu copia conserva datos que esta versión del pueblo ya no reconoce. Puedes descargarla, pero no podrás abrirla aquí. Sin contraseña, cualquiera puede leerla en un editor de texto.' },
+  { id: 'llegada.intro-ejemplo', tipo: 'texto', es: '¿Cuándo abrirías la biblioteca? Toma dos decisiones y mira tu mapa. Con más casos puedes compararte con varias propuestas a ciegas. Sus nombres solo aparecen si los pides.' },
+  { id: 'llegada.privacidad-ejemplo', tipo: 'texto', es: 'Tus respuestas se quedan en este navegador.' },
+  { id: 'llegada.biblioteca-ejemplo', tipo: 'texto', es: 'Biblioteca · {total} casos · unos {minutos} min' },
+  { id: 'llegada.pueblo-ejemplo', tipo: 'texto', es: 'Pueblo · {total} casos · unos {minutos} min' },
+  { id: 'llegada.avance-biblioteca', tipo: 'texto', es: 'Biblioteca · {vistos} de {total} casos vistos' },
+  { id: 'llegada.avance-pueblo', tipo: 'texto', es: 'Pueblo · {vistos} de {total} casos vistos' },
+  { id: 'llegada.recorrer-ejemplo', tipo: 'boton', es: 'Recorrer el pueblo' },
+  { id: 'llegada.seguir-ejemplo', tipo: 'boton', es: 'Seguir por el caso {actual}' },
+  { id: 'llegada.casos-ejemplo', tipo: 'texto', es: 'El recorrido del pueblo incluye los casos de la biblioteca. Puedes seguir donde lo dejaste sin repetirlos.' },
+  { id: 'vacio.dudas', tipo: 'texto', es: 'Has marcado «No lo tengo claro». Cada duda cuenta en su eje sin situarte en ningún punto.' },
+  { id: 'vacio.saltos', tipo: 'texto', es: 'En este recorrido solo has saltado casos. Puedes volver a ellos cuando quieras.' },
+  { id: 'vacio.version', tipo: 'texto', es: 'Algunas respuestas son de una versión anterior de los casos y ya no cuentan. Vuelve a responderlos para ver tu mapa.' },
 ] satisfies Texto[];
 
 export function leerTextosRecorrido(): Texto[] {
-  const ruta = new URL('../content/textos/recorrido.json', import.meta.url);
-  if (!existsSync(ruta)) return muestra;
-  const archivo: { textos: Texto[] } = JSON.parse(readFileSync(ruta, 'utf8'));
-  const porId = new Map(archivo.textos.map(t => [t.id, t]));
-  return muestra.map(ficha => {
-    const texto = porId.get(ficha.id);
-    if (texto?.es) return texto;
-    // El pueblo no incluye vivienda, sanidad ni la selección de temas para la empatía.
-    if (ficha.id.endsWith('-ejemplo')) return ficha;
-    throw new Error('Falta el texto del recorrido ' + ficha.id);
+  const porId = new Map<string, Texto>();
+  for (const nombre of ['recorrido', 'informe']) {
+    const ruta = new URL(`../content/textos/${nombre}.json`, import.meta.url);
+    const archivo: { textos: Texto[] } = JSON.parse(readFileSync(ruta, 'utf8'));
+    for (const ficha of archivo.textos) {
+      if (porId.has(ficha.id)) throw new Error('Texto repetido del recorrido ' + ficha.id);
+      porId.set(ficha.id, ficha);
+    }
+  }
+  const textos = obligatorias.map(id => {
+    const texto = porId.get(id);
+    if (!texto?.es) throw new Error('Falta el texto del recorrido ' + id);
+    return texto;
   });
+  return [...textos, ...ejemplo.map(ficha => porId.get(ficha.id) ?? ficha)];
 }
