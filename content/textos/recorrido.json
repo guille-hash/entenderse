@@ -441,7 +441,7 @@
     {
       "id": "cobertura.respuestas",
       "tipo": "texto",
-      "es": "Faltan respuestas con una opción elegida en casos donde se conoce la posición de esta propuesta.",
+      "es": "Faltan opciones elegidas en casos donde se conoce la posición de esta propuesta.",
       "contexto": "Tarjeta sin porcentaje cuando sí llegaría al mínimo eligiendo opción en más casos. Las dudas y los saltos no cuentan como opción elegida."
     },
     {
