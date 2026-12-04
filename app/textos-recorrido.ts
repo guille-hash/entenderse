@@ -3,8 +3,8 @@ import type { Texto } from './src/contrato';
 import { TEXTOS_INFORME } from '../core/src/index.ts';
 import { palabras } from './src/indice-glosario.ts';
 
-// Propuestas de X-244 y X-245 para C-208. El catálogo prevalece por ID.
-const consulta: Texto[] = [
+// Propuestas de X-244, X-245 y X-315 para C-208. El catálogo prevalece por ID.
+const propuestas: Texto[] = [
   { id: 'ficha.elegir', tipo: 'boton', es: 'Consultar por pregunta' },
   { id: 'ficha.completa', tipo: 'boton', es: 'Ver la ficha completa' },
   { id: 'ficha.limite', tipo: 'texto', es: 'Estos enunciados pueden dejar parte de la pregunta sin responder.' },
@@ -18,10 +18,13 @@ const consulta: Texto[] = [
   { id: 'ficha.dos', tipo: 'titulo', es: 'Fuentes de {primera} y {segunda}' },
   { id: 'ficha.una', tipo: 'boton', es: 'Ver solo la ficha de {sigla}' },
   { id: 'ficha.sin-voto', tipo: 'texto', es: 'Sin votación documentada.' },
+  { id: 'postal.formatos', tipo: 'texto', es: 'El archivo incluye el mapa, sus márgenes y los puentes. Queda en tu dispositivo sin contraseña, aunque borres tus respuestas.' },
+  { id: 'postal.guardar-texto', tipo: 'boton', es: 'Guardar texto TXT' },
+  { id: 'postal.error-texto', tipo: 'aviso', es: 'No se ha podido guardar el texto. Puedes volver a intentarlo.' },
 ];
 
 const obligatorias = [
-  ...consulta.map(f => f.id),
+  ...propuestas.map(f => f.id),
   'datos.copia-temporal-ejemplo', 'datos.banco-ejemplo', 'metodo.titulo', 'metodo.probar',
   'metodo.apertura', 'metodo.turno', 'metodo.opciones', 'metodo.centro',
   'metodo.banda', 'metodo.sorteos', 'metodo.medias', 'metodo.limite',
@@ -85,7 +88,7 @@ export function leerTextosRecorrido(): Texto[] {
     const archivo: { textos: Texto[] } = JSON.parse(readFileSync(ruta, 'utf8'));
     return archivo.textos;
   });
-  for (const texto of consulta) if (!fichas.some(f => f.id === texto.id)) fichas.push(texto);
+  for (const texto of propuestas) if (!fichas.some(f => f.id === texto.id)) fichas.push(texto);
   // Propuesta de X-242 para C-208. El catálogo tiene preferencia en cuanto llegue.
   if (!fichas.some(f => f.id === 'cobertura.sin-orden')) fichas.push({
     id: 'cobertura.sin-orden', tipo: 'texto',

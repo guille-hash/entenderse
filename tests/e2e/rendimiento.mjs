@@ -8,6 +8,10 @@ const configFile = fileURLToPath(new URL('../../app/vite.config.mjs', import.met
 const servidor = await preview({configFile, preview:{host:'127.0.0.1', port:0}});
 const origen = 'http://127.0.0.1:' + servidor.httpServer.address().port;
 const tareas = {
+  'tarjeta-ejemplo': async p => {
+    const [archivo] = await Promise.all([p.waitForEvent('download'), p.locator('#guardar-postal-texto').tap()]);
+    expect(archivo.suggestedFilename()).toBe('entenderse-perfil.txt');
+  },
   'comparacion-ejemplo': async p => {
     await p.locator('#ver-C').tap();
     await expect(p.locator('#sigla-C')).toBeFocused();

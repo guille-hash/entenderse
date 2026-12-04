@@ -300,6 +300,10 @@ button { cursor: pointer; }
 .vista-postal { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);
   gap: var(--espacio-6); align-items: start; margin-block-start: var(--espacio-5); }
 .opciones-postal .entradilla { margin: 0; }
+.opciones-postal .acciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--espacio-3); align-items: stretch; }
+.opciones-postal .boton { padding-inline: var(--espacio-3); text-wrap: balance; }
+.opciones-postal .enlace { margin-top: var(--espacio-2); }
 .postal { padding: clamp(1rem, 3vw, 2.4rem); background: var(--papel); color: var(--tinta);
   border: 1px solid var(--trazo); border-radius: var(--radio-billete); }
 .postal header { padding-bottom: 1rem; border-bottom: 1px dashed var(--trazo); }

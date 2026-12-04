@@ -9,7 +9,7 @@ import { prepararRotulos } from '../../app/rotulos.ts';
 import { leerTextosRecorrido } from '../../app/textos-recorrido.ts';
 import textosComparacion from '../../content/textos/comparacion.json' with {type: 'json'};
 import { comprobarAnchoSelector, comprobarReflujo } from './accesibilidad.mjs';
-import { comprobarLecturaPng } from './compartir.mjs';
+import { comprobarLecturaPng, comprobarTarjetaTxt } from './compartir.mjs';
 import { prepararInformeFirme } from './respaldo.mjs';
 
 const capturas = fileURLToPath(new URL('./capturas/X-109/', import.meta.url));
@@ -304,6 +304,8 @@ async function probarCopia(navegador, origen, catalogo) {
     await expect(pagina.locator('.puentes-postal li').first()).toContainText('Biblioteca, en 1 caso.');
     await comprobarReflujo(pagina);
     await comprobarLecturaPng(pagina);
+    const txt = await comprobarTarjetaTxt(pagina);
+    for (const extremo of escala) assert.ok(txt.includes('(' + extremo + ')'));
   } finally { await pagina.close(); }
 }
 

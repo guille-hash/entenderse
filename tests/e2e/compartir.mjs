@@ -12,6 +12,7 @@ const carpeta = fileURLToPath(new URL('./capturas/X-305/', import.meta.url));
 const carpetaLectura = fileURLToPath(new URL('./capturas/X-310/', import.meta.url));
 const carpetaProcedencia = fileURLToPath(new URL('./capturas/X-225/', import.meta.url));
 const carpetaConsulta = fileURLToPath(new URL('./capturas/X-244/', import.meta.url));
+const carpetaTexto = fileURLToPath(new URL('./capturas/X-315/', import.meta.url));
 const prohibido = /\b(?:ALFA|BETA|GAMMA|DELTA)\b|Propuesta [A-Z]\b|coincidencia con tus respuestas|empate entre|mi texto privado/i;
 const opciones = (tamano, tema) => ({
   viewport: tamano === 'movil' ? {width: 360, height: 800} : {width: 1366, height: 900},
@@ -87,6 +88,26 @@ async function descargar(pagina) {
   assert.equal(png.readUInt32BE(16), 1080);
   assert.ok(png.readUInt32BE(20) > 630);
   return png;
+}
+
+export async function comprobarTarjetaTxt(pagina, tacto = false) {
+  const boton = pagina.locator('#guardar-postal-texto');
+  const [descarga] = await Promise.all([pagina.waitForEvent('download'), tacto ? boton.tap() : boton.press('Space')]);
+  assert.equal(descarga.suggestedFilename(), 'entenderse-perfil.txt');
+  const texto = new TextDecoder('utf-8', {fatal:true}).decode(await readFile(await descarga.path()));
+  const tarjeta = pagina.locator('.postal');
+  const sinEspacios = s => s.replace(/\s/gu, '');
+  const esperado = await tarjeta.evaluate(n => {
+    const copia = n.cloneNode(true);
+    for (const dd of copia.querySelectorAll('dd')) dd.textContent = '(' + dd.textContent + ')';
+    return copia.textContent;
+  });
+  assert.equal(sinEspacios(texto), sinEspacios(esperado), 'El TXT debe reproducir solo la tarjeta visible');
+  assert.doesNotMatch(texto, prohibido);
+  assert.equal(texto.trim().split('\n\n').length, 3 + await tarjeta.locator('.eje-postal').count());
+  if (!tacto) await expect(boton).toBeFocused();
+  await expect(pagina.locator('#error-postal')).toBeEmpty();
+  return texto;
 }
 
 // Mide lo que se dibuja en la descarga, incluyendo la transformación del lienzo y cualquier compresión de la letra.
@@ -339,6 +360,20 @@ export async function probarFichaYPostal(navegador, origen, tamano, tema, captur
     await expect(postal.locator('.puentes-postal li')).toHaveText(['Biblioteca, en 1 caso.', 'Plazas, en 2 casos.', 'Parques, en 2 casos.']);
     assert.doesNotMatch(await postal.evaluate(n => n.outerHTML), prohibido);
     assert.doesNotMatch(await postal.ariaSnapshot(), prohibido);
+    await expect(pagina.locator('#guardar-postal-texto')).toHaveAccessibleName('Guardar texto TXT');
+    await expect(pagina.getByRole('group', {name: 'Tarjeta para compartir'})).toHaveAccessibleDescription(/sin contraseña, aunque borres tus respuestas/);
+    const antesTexto = await historial();
+    if (process.argv.includes('--capturas-tarjeta-texto')) {
+      await pagina.mouse.move(0, 0);
+      await pagina.evaluate(() => scrollTo(0, 0));
+      await captura(pagina, 'despues', tamano, tema, pagina, carpetaTexto);
+    }
+    const texto = await comprobarTarjetaTxt(pagina, tamano === 'movil');
+    assert.match(texto, /Sonido\nPlazas con música \(0\s*%\)\nPlazas tranquilas \(100\s*%\)\nPosición 41,7/);
+    assert.deepEqual(await historial(), antesTexto);
+    if (process.argv.includes('--capturas-tarjeta-texto') && tamano === 'movil' && tema === 'claro') {
+      await writeFile(join(carpetaTexto, 'ejemplo.txt'), texto);
+    }
     if (capturar) {
       await captura(pagina, 'guardar', tamano, tema);
       await captura(pagina, 'tarjeta', tamano, tema, postal);
@@ -370,6 +405,7 @@ export async function probarPrivacidadPostal(navegador, origen) {
     await pagina.getByRole('link', {name: 'Ver la tarjeta para compartir'}).click();
     await expect(pagina.getByText(/hacen falta al menos dos respuestas/)).toBeVisible();
     await expect(pagina.locator('#guardar-postal')).toHaveCount(0);
+    await expect(pagina.locator('#guardar-postal-texto')).toHaveCount(0);
     const sesion = await leerSesion(pagina);
     sesion.registro.respuestas = structuredClone(registroEjemplo.respuestas);
     sesion.registro.importancias = registroEjemplo.importancias;
@@ -378,6 +414,7 @@ export async function probarPrivacidadPostal(navegador, origen) {
     await expect(pagina.locator('#nombre-postal')).toHaveText('Mi mapa del pueblo');
     await comprobarReflujo(pagina);
     const original = await descargar(pagina);
+    const texto = await comprobarTarjetaTxt(pagina);
     const lectura = await pagina.evaluate(() => window.textosDelPng.join(' ').replace(/\s+/gu, ' '));
     assert.match(lectura, /Pueblo ficticio · Datos del 1 de diciembre de 2026/);
     assert.match(lectura, /Puentes.*Biblioteca, en 1 caso.*Parques, en 2 casos/);
@@ -390,6 +427,20 @@ export async function probarPrivacidadPostal(navegador, origen) {
     await pagina.reload();
     await expect(pagina.locator('#nombre-postal')).toHaveText('Mi mapa del pueblo');
     assert.ok(original.equals(await descargar(pagina)), 'La permutación de las letras y las palabras privadas conservan el PNG entero');
+    assert.equal(await comprobarTarjetaTxt(pagina), texto);
+
+    // El texto funciona sin Canvas. Un fallo al crear el archivo avisa sin repetir datos del perfil.
+    await pagina.evaluate(() => {
+      window.contextoPostal = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = () => null;
+      const crear = URL.createObjectURL;
+      URL.createObjectURL = () => { URL.createObjectURL = crear; throw new Error('Fallo de prueba'); };
+    });
+    await pagina.locator('#guardar-postal-texto').press('Enter');
+    await expect(pagina.locator('#error-postal')).toHaveText('No se ha podido guardar el texto. Puedes volver a intentarlo.');
+    await comprobarReflujo(pagina);
+    assert.equal(await comprobarTarjetaTxt(pagina), texto);
+    await pagina.evaluate(() => { HTMLCanvasElement.prototype.getContext = window.contextoPostal; });
 
     // Recuperación tras un fallo del codificador sin salir de la vista.
     await pagina.evaluate(() => {
@@ -407,10 +458,12 @@ export async function probarPrivacidadPostal(navegador, origen) {
     await expect(pagina.locator('.eje-postal circle')).toHaveCount(1);
     await expect(pagina.locator('.puentes-postal p')).toContainText('aún no hay puentes');
     assert.ok(!original.equals(await descargar(pagina)));
+    assert.notEqual(await comprobarTarjetaTxt(pagina), texto);
     sesion.registro.respuestas = [];
     await guardarSesionDePrueba(pagina, sesion);
     await pagina.evaluate(() => dispatchEvent(new Event('focus')));
     await expect(pagina.locator('#guardar-postal')).toHaveCount(0);
+    await expect(pagina.locator('#guardar-postal-texto')).toHaveCount(0);
     await expect(pagina.locator('#titulo')).toBeFocused();
     await comprobarReflujo(pagina);
   } finally { await pagina.close(); }

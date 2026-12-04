@@ -337,7 +337,8 @@ aplicacion.addEventListener('click', evento => {
   consultar(evento, aplicacion, idioma);
   const boton = evento.target instanceof Element ? evento.target.closest('button') : null;
   if (!boton) return;
-  if (boton.id === 'guardar-postal') void guardarPostal(boton);
+  if (boton.id === 'guardar-postal') void guardarPostal(boton, 'png', idioma);
+  if (boton.id === 'guardar-postal-texto') void guardarPostal(boton, 'txt', idioma);
   if (boton.id === 'imprimir-informe') window.print();
   if (boton.matches('[data-fuente-caso], [data-otra-ficha]') && rutaDeFicha(location.hash.slice(1))) {
     consultarFuentes(boton, consulta => vistaDeLectura(location.hash.slice(1), consulta));
