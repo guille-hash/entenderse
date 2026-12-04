@@ -1,10 +1,10 @@
 {
   "meta": {
     "tipo": "textos",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "contrato": "0.3.0",
     "fecha": "2026-12-04",
-    "generadoPor": "C-208 partes 3 y 5 a 10: textos del recorrido, con propuestas de Codex (#66, #77, #80, #82, #85, #96, X-227, X-314 y X-239); borrador pendiente de revisión humana y de la puerta legal (D-021)",
+    "generadoPor": "C-208 partes 3 y 5 a 11: textos del recorrido, con propuestas de Codex (#66, #77, #80, #82, #85, #96, X-227, X-314, X-239 y X-242); borrador pendiente de revisión humana y de la puerta legal (D-021)",
     "datosDeEjemplo": false
   },
   "textos": [
@@ -459,6 +459,12 @@
       "id": "cobertura.orden",
       "tipo": "texto",
       "es": "Las propuestas sin porcentaje van al final, por orden de letra."
+    },
+    {
+      "id": "cobertura.sin-orden",
+      "tipo": "texto",
+      "es": "Hay menos de dos propuestas con porcentaje, así que el orden no indica cercanía con tus respuestas. Cada candidatura de referencia tiene una letra fija, sorteada para ti. Las propuestas sin porcentaje van por orden de letra. No es una recomendación de voto.",
+      "contexto": "Sustituye a la explicación del orden cuando cero o una propuestas tienen porcentaje (X-242). Supone que al menos una propuesta no tiene porcentaje, lo que ocurre siempre que haya dos o más candidaturas de referencia."
     },
     {
       "id": "cobertura.declarado",
