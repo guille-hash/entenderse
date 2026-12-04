@@ -17,7 +17,6 @@ beforeAll(async () => {
 afterAll(() => vi.unstubAllGlobals());
 
 it('conserva la regla de cobertura al cambiar de lengua, de letras y de número de fichas', () => {
-  const nueva = moldes.textos.some(f => f.id === 'comparacion.cita-unica');
   const otro = structuredClone(registro);
   [otro.ciegas.letras.ALFA, otro.ciegas.letras.DELTA] = [otro.ciegas.letras.DELTA, otro.ciegas.letras.ALFA];
   for (const respuestas of [[], registro.respuestas.slice(0, 3), registro.respuestas]) {
@@ -25,13 +24,11 @@ it('conserva la regla de cobertura al cambiar de lengua, de letras y de número 
     for (const r of [registro,otro]) for (const idioma of ['es','ca','gl','eu']) {
       const html = comparacionImpresa(resultado,r,false,idioma);
       if (!respuestas.length) {
-        expect(html).not.toMatch(/cita-unica|una misma cita/i);
-      } else if (nueva) {
+        expect(html).not.toMatch(/cita-unica|una misma cita|de más a menos coincidencia/i);
+      } else {
         expect(html.match(/class="cita-unica"/g)).toHaveLength(1);
         expect(html.indexOf('class="cita-unica"')).toBeLessThan(html.indexOf('class="propuestas"'));
         if (idioma === 'es') expect(html.match(/una misma cita/gi)).toHaveLength(1);
-      } else if (idioma === 'es') {
-        expect(html).toContain('Una misma cita');
       }
     }
   }
