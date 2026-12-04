@@ -99,12 +99,14 @@
   .informe .tira-continua * { animation: none; }
   .informe .anexo { font-size: 11pt; }
   .informe .anexo p { margin-top: 2mm; }
+  .informe .anexo > .firma-informe { margin-block: 0 3mm; }
+  .informe .anexo .aviso-comparacion { padding-block: 1mm; max-width: none; }
   .informe .apartado-comparacion li + li { margin-top: 1.5mm; }
   .informe .comparacion-impresa + p { break-before: avoid; }
-  .informe .propuestas { margin-top: 3mm; grid-auto-rows: auto; }
+  .informe .propuestas { margin-top: 3mm; grid-auto-rows: 1fr; }
   .informe .propuesta { display: block; break-inside: avoid; padding: 3mm; border-radius: 0; }
   .informe .propuesta li { padding-block: .7mm; }
-  .informe .limites-ejes { margin-top: 2mm; }
+  .informe .propuesta > :is(p, .limites-ejes) { margin-top: 1.25mm; }
   .informe .propuestas:has(.limites-ejes) { column-gap: 4mm; line-height: 1.22; }
   .informe .propuestas:has(.limites-ejes) .propuesta { padding: 2.5mm; }
   .informe .apartado-comparacion { display: block; padding-block: 3mm; }

@@ -3,8 +3,9 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { escapar } from '../design/sistema/componentes.mjs';
 import interfaz from '../content/textos/interfaz.json' with { type: 'json' };
+import comparacion from '../content/textos/comparacion.json' with { type: 'json' };
 import { prepararRotulos } from './rotulos.ts';
-import { leerTextosRecorrido } from './textos-recorrido.ts';
+import { leerTextosRecorrido, moldesWeb, sinNotas } from './textos-recorrido.ts';
 
 const cabeceras = Object.fromEntries(readFileSync(new URL('./public/_headers', import.meta.url), 'utf8')
   .split(/\r?\n/).filter(linea => linea.startsWith('  ')).map(linea => {
@@ -17,7 +18,9 @@ export default defineConfig({
   base: './',
   define: {
     __ROTULOS_ENTENDERSE__: JSON.stringify(rotulos),
-    __TEXTOS_RECORRIDO__: JSON.stringify(leerTextosRecorrido()),
+    // Las notas de traducción se conservan en el catálogo. La web solo necesita las fichas sin esas notas.
+    __TEXTOS_RECORRIDO__: JSON.stringify(sinNotas(leerTextosRecorrido())),
+    __TEXTOS_COMPARACION__: JSON.stringify({...comparacion, textos:moldesWeb(comparacion.textos)}),
   },
   build: { target: 'es2020', assetsInlineLimit: 0 },
   preview: { headers: cabeceras },
