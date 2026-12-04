@@ -735,7 +735,39 @@ describe('remuestreo por decisión (C-205, ensayo X-205 de Codex)', () => {
     }
   });
 
-  // Sin decisiones repetidas el sorteo es el mismo que por caso: lo comprueba la prueba de data/ejemplo/resultado.json,
-  // que no cambia con el motor 0.6.0.
+  it('sin decisiones repetidas, el sorteo es el mismo que por caso (revisión independiente)', () => {
+    const entrada = { ejes, casos, registro: registroEjemplo, candidaturas: datos };
+    const sin = calcular(entrada).comparacion!.candidaturas;
+    expect(sin.some((c) => c.intervalo !== null)).toBe(true);
+    // Mismo resultado con un mapa en que cada caso es su propia decisión, llamando a comparar directamente.
+    const persona = new Map(simples.map((c, k) => [c.id, { valor: k % 3 === 0 ? 2 : -1, temaId: c.temaId, ejeId: c.ejeId }] as const));
+    const valores = new Map([['X', new Map([...persona.keys()].map((id, i) => [id, (i % 5) - 2]))]]);
+    const ejesTodos = new Set([...persona.values()].map((p) => p.ejeId));
+    const op = { semilla: 5, remuestreos: 200, nivel: 0.9 };
+    const r = comparar(persona, valores, ['X'], new Map(), new Map(), op, undefined, [...ejesTodos]);
+    const s = comparar(persona, valores, ['X'], new Map(), new Map(), op, undefined, [...ejesTodos], new Map([...persona.keys()].map((id) => [id, id])));
+    expect(r.candidaturas[0]!.intervalo).not.toBeNull();
+    expect(s.candidaturas).toEqual(r.candidaturas);
+  });
+
+  it('agrupa también por decisionId, sin depender del nombre de la marca', () => {
+    // Los gemelos cambian la pregunta: solo la marca CC-004 los une con su caso.
+    const marcar = (nombre: (i: number) => string) =>
+      ArchivoCasos.parse({
+        ...banco,
+        casos: [
+          ...otros,
+          ...simples.map((c, i) => ({ ...c, decisionId: nombre(i) })),
+          ...gemelos.map((c, i) => ({ ...c, pregunta: c.pregunta + ' En otra escena.', decisionId: nombre(i) })),
+        ],
+      });
+    const conMarca = (b: ReturnType<typeof marcar>, doble: boolean) =>
+      calcular({ ejes, casos: b, registro: responder(12, doble), candidaturas: datos }).comparacion!;
+    const a = marcar((i) => `R${i}`);
+    const z = marcar((i) => `Z${8 - i}`);
+    const cifras = (c: ReturnType<typeof conMarca>) => c.candidaturas.map((x) => [x.candidaturaId, x.coincidencia, x.intervalo, x.puestos]);
+    expect(cifras(conMarca(z, true))).toEqual(cifras(conMarca(a, true)));
+    expect(cifras(conMarca(a, true))).toEqual(cifras(conMarca(a, false)));
+  });
 
 });
