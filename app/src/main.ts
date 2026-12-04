@@ -186,12 +186,12 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
         actualizarLecturas(aplicacion, vistaDeLectura(hash));
         return;
       }
-      const zona = aplicacion.querySelector<HTMLElement>('[data-lectura="comparacion"]')!;
-      const foco = zona.contains(document.activeElement) ? document.activeElement?.id : '';
+      const zona = aplicacion.querySelector<HTMLElement>('main.comparacion')!;
+      const foco = zona.contains(document.activeElement) ? document.activeElement : null;
       const abiertos = [...zona.querySelectorAll('details[open]')].map(detalle => detalle.id);
       actualizarLecturas(aplicacion, vistaDeLectura(hash));
       for (const id of abiertos) document.getElementById(id)?.setAttribute('open', '');
-      if (foco) (document.getElementById(foco) ?? titular).focus({ preventScroll: true });
+      if (foco?.id && !foco.isConnected) (document.getElementById(foco.id) ?? titular).focus({ preventScroll: true });
     };
     return;
   }

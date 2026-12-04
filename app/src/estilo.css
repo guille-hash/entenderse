@@ -206,7 +206,9 @@ button { cursor: pointer; }
 .resumen { margin-block-end: var(--espacio-5); }
 .resumen .enlace { margin-top: var(--espacio-2); }
 .comparacion { overflow-wrap: anywhere; }
-.comparacion .apertura-mapa { align-items: center; }
+.comparacion .apertura-mapa { align-items: start; padding-bottom: var(--espacio-3); }
+.comparacion .aviso-comparacion { margin-top: var(--espacio-5); }
+.comparacion .lectura { margin-block: 0; border-top: 1px solid var(--divisor); }
 .comparacion :is(.alcance, .cita-unica) { margin-top: var(--espacio-4); max-width: 60ch; text-wrap: pretty; }
 .aviso-comparacion { max-width: 72ch; border-inline-start: .25rem solid var(--tinta); padding: .65rem 1rem; }
 #cobertura-ejes { border-block-start: 1px solid var(--divisor); }

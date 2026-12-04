@@ -535,6 +535,20 @@ En el ejemplo, **3 de 4** propuestas tienen porcentaje. El texto que explica a c
 
 Tras compilar, ejecuta `npm run test:e2e:app -- --capturas-alcance`. Para probar cero, uno y cuatro porcentajes, [Playwright](../tests/e2e/alcance.mjs) compila tres variantes temporales con posiciones ficticias. Comprueba un catálogo con solo el texto singular traducido, la impresión tras revelar las siglas y el registro antes y después. La [comparación personal](../tests/e2e/cobertura.mjs) pasa de cero a tres porcentajes sin recargar. El catálogo de C-208 aporta también los 17 textos del método y los dos avisos sobre la copia temporal y el banco. Si falta cualquiera, la compilación se detiene.
 
+### Ver el empate o lo que falta en la primera pantalla
+
+En X-243 el aviso aparece bajo el título. Se puede continuar desde ahí o consultar «Cómo leer esta comparación» antes de cualquier sigla. Sin fichas o con una sola, la explicación de pantalla y papel conserva el aviso sobre el voto y omite las referencias al orden y al sorteo. La web usa el texto de la portada del catálogo. Con dos o más fichas rige X-242.
+
+En Chrome a 360 × 800, letra estándar, ambos temas y desde el inicio de la página, medimos el borde inferior del aviso, incluidos los enlaces y controles. En los tres ejemplos el aviso completo queda a la vista.
+
+| Estado del pueblo | Antes | Ahora |
+| --- | ---: | ---: |
+| Empate en el ejemplo resuelto | [1.057 px](../tests/e2e/capturas/X-243/antes-empate-movil-oscuro.jpg) | [479 px](../tests/e2e/capturas/X-243/despues-empate-movil-oscuro.jpg) |
+| Una duda | [817 px](../tests/e2e/capturas/X-243/antes-duda-movil-claro.jpg) | [530 px](../tests/e2e/capturas/X-243/despues-duda-movil-claro.jpg) |
+| Una opción y una duda | [962 px](../tests/e2e/capturas/X-243/antes-limite-movil-claro.jpg) | [555 px](../tests/e2e/capturas/X-243/despues-limite-movil-claro.jpg) |
+
+Tras compilar, `npm run test:e2e:app -- --capturas-apertura` reproduce las 12 vistas posteriores del [conjunto de 24](../tests/e2e/capturas/X-243/). Se comprueban el orden de lectura accesible, la vuelta a las respuestas y la actualización con el método abierto y el foco en su título. Con letra doble a 320 px se comprueba el reflujo. En ese tamaño puede hacer falta desplazarse para leer todo el aviso.
+
 ### Qué significa el orden de las propuestas
 
 X-242 explica desde el principio que **con menos de dos porcentajes el orden no indica cercanía**. La letra sigue siendo la del sorteo personal. Las propuestas sin porcentaje siguen en orden de letra. Si todas tienen porcentaje desaparece la frase sobre las que no lo tienen. El motor conserva el orden, el margen y la decisión sobre el empate.

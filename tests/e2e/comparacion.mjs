@@ -125,6 +125,24 @@ export async function probarComparacion(navegador, origen, tamano, tema, captura
     colorScheme: tema === 'claro' ? 'light' : 'dark', hasTouch: movil, locale: 'es', reducedMotion: 'reduce',
   });
   const pagina = await contexto.newPage();
+  const capturarApertura = process.argv.includes('--capturas-apertura');
+  const apertura = async nombre => {
+    await pagina.evaluate(() => document.fonts.ready);
+    await pagina.evaluate(() => window.scrollTo(0, 0));
+    const aviso = pagina.locator('.aviso-comparacion');
+    await expect(aviso).toBeInViewport({ratio:1});
+    const lectura = await pagina.locator('main').ariaSnapshot();
+    const mensaje = lectura.indexOf(await aviso.locator(':scope > p').innerText());
+    const metodo = lectura.indexOf('Cómo leer esta comparación');
+    assert.ok(mensaje >= 0 && metodo > mensaje);
+    if (nombre !== 'duda') assert.ok(lectura.indexOf('Ver la sigla') > metodo);
+    if (!capturarApertura) return;
+    const destino = fileURLToPath(new URL('./capturas/X-243/', import.meta.url));
+    await mkdir(destino, {recursive:true});
+    console.log(tamano, tema, nombre, await aviso.boundingBox());
+    await pagina.screenshot({path:join(destino, ['despues',nombre,tamano,tema].join('-') + '.jpg'),
+      type:'jpeg',quality:88,animations:'disabled'});
+  };
   const captura = async (nombre, elemento) => {
     await comprobarReflujo(pagina);
     if (!capturar) return;
@@ -133,7 +151,7 @@ export async function probarComparacion(navegador, origen, tamano, tema, captura
       type: 'jpeg', quality: 85, animations: 'disabled'});
   };
   try {
-    if (capturar) {
+    if (capturar || capturarApertura) {
       // Las cuatro series de imágenes muestran exactamente el mismo reparto y el mismo orden de opciones.
       await pagina.addInitScript(() => { Math.random = () => .75; });
       await pagina.goto(origen);
@@ -150,6 +168,7 @@ export async function probarComparacion(navegador, origen, tamano, tema, captura
     await expect(pagina.locator('.propuesta')).toHaveCount(4);
     await comprobarCiegas(pagina);
     await expect(pagina.locator('.aviso-comparacion')).toContainText('Empate entre A, B y D');
+    await apertura('empate');
     const letras = muestra.ciegas.letras;
     const orden = ['BETA', 'ALFA', 'GAMMA', 'DELTA'];
     await expect(pagina.locator('.propuesta h2')).toHaveText(orden.map(id => 'Propuesta ' + letras[id]));
@@ -216,6 +235,8 @@ export async function probarComparacion(navegador, origen, tamano, tema, captura
     const aviso = pagina.locator('.aviso-comparacion');
     await expect(aviso).toContainText('Aún no hay ninguna respuesta');
     await expect(pagina.locator('.propuesta')).toHaveCount(0);
+    await expect(pagina.locator('#responder-pueblo')).toBeInViewport();
+    assert.doesNotMatch(await pagina.locator('.entradilla').innerText(), /orden|letra/);
     await captura('sin-respuestas');
     await pagina.getByRole('link', {name: 'Responder los casos que faltan'}).click();
     await pagina.getByRole('radio', {name: 'No lo tengo claro'}).check();
@@ -223,6 +244,9 @@ export async function probarComparacion(navegador, origen, tamano, tema, captura
     await expect(pagina).toHaveURL(/#pueblo-2$/);
     await pagina.goto(origen + '/#comparacion');
     await expect(aviso).toContainText('Dudar es una respuesta válida');
+    await apertura('duda');
+    await expect(pagina.locator('#responder-pueblo')).toHaveAttribute('href', '#pueblo-2');
+    assert.doesNotMatch(await pagina.locator('.entradilla').innerText(), /orden|letra/);
     await expect(pagina.locator('.propuesta')).toHaveCount(0);
     await captura('duda');
     await pagina.getByRole('link', {name: 'Responder los casos que faltan'}).click();
@@ -232,6 +256,7 @@ export async function probarComparacion(navegador, origen, tamano, tema, captura
     await pagina.goto(origen + '/#comparacion');
     await expect(pagina.locator('.propuesta')).toHaveCount(4);
     await expect(aviso).toContainText('Ninguna candidatura tiene posiciones documentadas en suficientes casos');
+    await apertura('limite');
     assert.doesNotMatch(await pagina.locator('.propuestas').innerText(), /%/);
     await captura('cobertura');
     await pagina.getByRole('link', {name: 'Responder los casos que faltan'}).click();
