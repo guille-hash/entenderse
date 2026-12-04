@@ -418,12 +418,10 @@ async function iniciar() {
   addEventListener('offline', avisarConexion);
 }
 const inicio = iniciar();
-const avisarGuardado = observarSesion(leerCambios, () => {
-  if (temporal) {
-    sesion = prepararSesion();
-    siglasVisibles.clear();
-    pintar(true);
-  }
+// El aviso llega tras el borrado confirmado. Descartar la edición aun si volver a leer falla.
+const avisarGuardado = observarSesion(leerCambios, vacia => {
+  lecturaPendiente++;
+  if (sesion) reiniciarVista(vacia, true);
 });
 
 async function guardarVigente(aplicar: (base: SesionCasos) => SesionCasos) {
@@ -453,14 +451,22 @@ async function leerCambios() {
   if (turno === lecturaPendiente && !temporal) mostrarSesion(reciente);
 }
 
+function reiniciarVista(reciente: SesionCasos, borrado = false) {
+  // También descarta borradores, contraseñas y letras reveladas en las demás pestañas.
+  sesion = reciente;
+  siglasVisibles.clear();
+  pintar(true);
+  if (borrado && !document.getElementById('estado-datos')) {
+    document.getElementById('contenido')!.insertAdjacentHTML('beforebegin',
+      '<p id="estado-datos" class="limite aviso-almacen" role="status" tabindex="-1"></p>');
+  }
+  avisarDatos(borrado ? 'borrado-otra' : 'cambios-ejemplo', idioma);
+}
+
 function mostrarSesion(reciente: SesionCasos) {
   if (JSON.stringify(reciente) === JSON.stringify(sesion)) return;
   if (reciente.reinicio !== sesion.reinicio) {
-    // También descarta borradores, contraseñas y letras reveladas en las demás pestañas.
-    sesion = reciente;
-    siglasVisibles.clear();
-    pintar(true);
-    avisarDatos('cambios-ejemplo', idioma);
+    reiniciarVista(reciente);
     return;
   }
   const ruta = location.hash.slice(1);

@@ -3,7 +3,7 @@ import type { Texto } from './src/contrato';
 import { TEXTOS_INFORME } from '../core/src/index.ts';
 import { palabras } from './src/indice-glosario.ts';
 
-// Propuestas de X-244, X-245 y X-315 para C-208. El catálogo prevalece por ID.
+// Propuestas de X-244, X-245, X-247 y X-315 para C-208. El catálogo prevalece por ID.
 const propuestas: Texto[] = [
   { id: 'ficha.elegir', tipo: 'boton', es: 'Consultar por pregunta' },
   { id: 'ficha.completa', tipo: 'boton', es: 'Ver la ficha completa' },
@@ -21,6 +21,8 @@ const propuestas: Texto[] = [
   { id: 'postal.formatos', tipo: 'texto', es: 'El archivo incluye el mapa, sus márgenes y los puentes. Queda en tu dispositivo sin contraseña, aunque borres tus respuestas.' },
   { id: 'postal.guardar-texto', tipo: 'boton', es: 'Guardar texto TXT' },
   { id: 'postal.error-texto', tipo: 'aviso', es: 'No se ha podido guardar el texto. Puedes volver a intentarlo.' },
+  { id: 'datos.borrado-otra', tipo: 'aviso', es: 'Se ha confirmado «Borrar todo» en otra pestaña. Aquí también se han descartado los cambios sin guardar.' },
+  { id: 'datos.borrar-pestanas', tipo: 'aviso', es: 'Cierra antes las demás pestañas de Entenderse para que no guarden respuestas pendientes.' },
 ];
 
 const obligatorias = [

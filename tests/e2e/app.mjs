@@ -37,7 +37,7 @@ import { comprobarVigilancia, probarRecorridoSinIA } from './recorrido.mjs';
 import { capturarAvisoRegistro, probarFechasRegistro, probarRegistroAnterior } from './registro.mjs';
 import { probarSituacionGuardada } from './situacion.mjs';
 import { probarSelectorTurno, probarTurnosEntrePestanas, probarTurnoDuranteNavegacion } from './elegir-turno.mjs';
-import { probarArchivosInvalidos, probarBorradoEntrePestanas, probarCopias, probarCopiaTemporal } from './tus-datos.mjs';
+import { probarArchivosInvalidos, probarBorradoEntrePestanas, probarConfirmacionTrasBorrado, probarCopias, probarCopiaTemporal, probarSegundoBorrado } from './tus-datos.mjs';
 import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarSaltoSinSubmitter, probarVersionYOrden } from './tarjeta.mjs';
 
 const capturar = process.argv.includes('--capturas');
@@ -303,6 +303,7 @@ try {
         : process.argv.includes('--capturas-catalogo') ? 'catalogo'
         : process.argv.includes('--capturas-opciones') ? 'opciones' : undefined);
       await probarCopias(navegador, origen, tamano, tema, process.argv.includes('--capturas-datos'));
+      await probarSegundoBorrado(navegador, origen, tamano, tema, process.argv.includes('--capturas-segundo-borrado') ? 'despues' : undefined);
       await probarBancoLocal(navegador, origen, tamano, tema, process.argv.includes('--capturas-banco'));
       const capturarPostal = process.argv.includes('--capturas-postal');
       await probarFichaYPostal(navegador, origen, tamano, tema, capturarPostal, process.argv.includes('--capturas-lectura-png'));
@@ -355,6 +356,7 @@ try {
   await probarPesosEntrePestanas(navegador, origen);
   await probarArchivosInvalidos(navegador, origen);
   await probarBorradoEntrePestanas(navegador, origen);
+  await probarConfirmacionTrasBorrado(navegador, origen);
   await probarCopiaTemporal(navegador, origen);
   await probarTurnoDuranteNavegacion(navegador, origen);
   await probarMapaEntrePestanas(navegador, origen);

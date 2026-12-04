@@ -100,7 +100,8 @@ export async function probarCopias(navegador, origen, tamano, tema, capturar) {
     assert.notDeepEqual(otra.subarray(cabecera + 16, cabecera + 28), cifrada.subarray(cabecera + 16, cabecera + 28));
 
     await boton(p, 'Borrar todo').click();
-    await expect(p.getByRole('dialog')).toHaveAccessibleDescription(textos.get('datos.borrar-confirma'));
+    await expect(p.getByRole('dialog')).toHaveAccessibleDescription(
+      textos.get('datos.borrar-confirma') + ' ' + textos.get('datos.borrar-pestanas'));
     await expect(cancelar(p)).toBeFocused();
     await captura('confirmar-borrado', true);
     await cancelar(p).press('Escape');
@@ -243,6 +244,15 @@ export async function probarArchivosInvalidos(navegador, origen) {
     const copia = await descargar(p, false);
     const previa = await leerSesion(p);
     await comprobarReflujo(p);
+    await boton(p, 'Borrar todo').press('Enter');
+    const titulo = p.locator('#titulo-confirmacion');
+    await expect(titulo).toBeFocused();
+    await expect(titulo).toBeInViewport();
+    assert.ok(await p.getByRole('dialog').evaluate(d => d.scrollTop === 0 && d.scrollWidth <= d.clientWidth));
+    await titulo.press('Tab');
+    await expect(cancelar(p)).toBeFocused();
+    await cancelar(p).press('Escape');
+    await expect(boton(p, 'Borrar todo')).toBeFocused();
     for (const cambiar of [
       c => { c.formato = 'desconocido'; },
       c => { c.registro.bancoVersion = '100.0.0'; },
@@ -348,6 +358,116 @@ export async function probarBorradoEntrePestanas(navegador, origen) {
     await cancelar(datos).press('Escape');
     await datos.evaluate(() => window.continuarApertura());
     assert.deepEqual(await leerSesion(datos), actual);
+  } finally { await contexto.close(); }
+}
+
+// El segundo borrado deja el mismo registro vacío. La escritura que empezó antes debe caducar.
+export async function probarSegundoBorrado(navegador, origen, tamano, tema, etapa) {
+  const movil = tamano === 'movil';
+  const contexto = await navegador.newContext({
+    viewport: movil ? {width: 360, height: 800} : {width: 1366, height: 900},
+    colorScheme: tema === 'claro' ? 'light' : 'dark', isMobile: movil, hasTouch: movil,
+    locale: 'es-ES', reducedMotion: 'reduce',
+  });
+  try {
+    // Dos sorteos iguales siguen perteneciendo a sesiones distintas.
+    await contexto.addInitScript(() => { Math.random = () => 0.75; });
+    const datos = await contexto.newPage();
+    await datos.goto(origen + '/#datos');
+    const activar = b => movil ? b.tap() : b.press('Enter');
+    const captura = async (p, nombre, fullPage) => {
+      const destino = fileURLToPath(new URL('./capturas/X-247/', import.meta.url));
+      await mkdir(destino, {recursive: true});
+      await p.evaluate(() => document.fonts.ready);
+      await comprobarReflujo(p);
+      await p.screenshot({path: join(destino, [nombre, tamano, tema].join('-') + '.jpg'),
+        fullPage, type: 'jpeg', quality: 85, animations: 'disabled'});
+    };
+    const vaciar = async (primera = false) => {
+      await activar(boton(datos, 'Borrar todo'));
+      if (primera && etapa === 'despues') await captura(datos, 'confirmar', false);
+      await activar(borrar(datos));
+      await expect(datos.locator('#estado-datos')).toBeVisible();
+      await expect(datos.locator('#estado-datos')).toContainText('Hemos borrado todo');
+      assert.equal(await contarRegistros(datos), 0);
+    };
+    await vaciar(true);
+    const edita = await contexto.newPage();
+    await edita.goto(origen + '/#caso-1');
+    const frase = 'Me gusta leer al salir del taller.';
+    await edita.getByRole('radio', {name: 'Lo diría de otra forma'}).check();
+    await edita.getByRole('textbox').fill(frase);
+    await edita.getByRole('checkbox').first().check();
+    const copia = await contexto.newPage();
+    await copia.goto(origen + '/#datos');
+    await copia.locator('#clave-nueva').fill(clave);
+    await contexto.setOffline(true);
+    await edita.evaluate(retenerSiguienteApertura);
+    const formulario = await edita.locator('form').elementHandle();
+    await formulario.evaluate(f => f.requestSubmit());
+    await edita.waitForFunction(() => !!window.continuarApertura);
+    await vaciar();
+    if (etapa !== 'antes') {
+      await expect(edita.locator('textarea')).toHaveValue('');
+      await expect(edita.getByRole('radio', {checked: true})).toHaveCount(0);
+      const aviso = edita.locator('#estado-datos');
+      await expect(aviso).toBeFocused();
+      await expect(aviso).toBeInViewport();
+      await expect(aviso).toHaveText(textos.get('datos.borrado-otra'));
+      await expect(copia.locator('#clave-nueva')).toHaveValue('');
+      await expect(copia.locator('#estado-datos')).toHaveText(textos.get('datos.borrado-otra'));
+    }
+    if (etapa) await captura(edita, etapa, true);
+    await edita.evaluate(() => window.continuarApertura());
+    await expect.poll(() => formulario.evaluate(f => f.inert)).toBe(false);
+    if (etapa === 'antes') {
+      assert.equal((await leerSesion(edita)).registro.respuestas[0].texto, frase);
+      return;
+    }
+    assert.equal(await contarRegistros(datos), 0);
+    await expect(edita).toHaveURL(/#caso-1$/);
+    await edita.getByRole('radio', {name: 'No lo tengo claro'}).check();
+    await activar(boton(edita, 'Continuar'));
+    await expect(edita).toHaveURL(/#caso-2$/);
+    assert.deepEqual((await leerSesion(datos)).registro.respuestas.map(r => r.tipo), ['no-claro']);
+  } finally { await contexto.close(); }
+}
+
+// La transacción ya terminó, pero esta pestaña aún no ha recibido la confirmación.
+export async function probarConfirmacionTrasBorrado(navegador, origen) {
+  const contexto = await navegador.newContext();
+  try {
+    const edita = await contexto.newPage();
+    await edita.goto(origen + '/#caso-1');
+    await edita.getByRole('radio', {name: 'Lo diría de otra forma'}).check();
+    await edita.getByRole('textbox').fill('Solo por las tardes.');
+    await edita.getByRole('checkbox').first().check();
+    await edita.evaluate(() => {
+      const poner = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function (...args) {
+        IDBObjectStore.prototype.put = poner;
+        const transaccion = this.transaction;
+        const confirmar = transaccion.oncomplete;
+        transaccion.oncomplete = evento => { window.confirmarGuardado = () => confirmar.call(transaccion, evento); };
+        return poner.apply(this, args);
+      };
+    });
+    const formulario = await edita.locator('form').elementHandle();
+    await formulario.evaluate(f => f.requestSubmit());
+    await edita.waitForFunction(() => !!window.confirmarGuardado);
+    const datos = await contexto.newPage();
+    await datos.goto(origen + '/#datos');
+    assert.equal((await leerSesion(datos)).registro.respuestas.length, 1);
+    // El aviso debe bastar aunque esta pestaña ya no tenga acceso al almacén.
+    await edita.evaluate(() => { IDBFactory.prototype.open = () => { throw new Error('Almacén no disponible'); }; });
+    await boton(datos, 'Borrar todo').click();
+    await borrar(datos).click();
+    await expect(edita.locator('#estado-datos')).toHaveText(textos.get('datos.borrado-otra'));
+    await edita.evaluate(() => window.confirmarGuardado());
+    await expect.poll(() => formulario.evaluate(f => f.inert)).toBe(false);
+    assert.equal(await contarRegistros(datos), 0);
+    assert.equal(await edita.locator('textarea').inputValue(), '');
+    await expect(edita.locator('#estado-datos')).toBeFocused();
   } finally { await contexto.close(); }
 }
 

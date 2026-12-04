@@ -119,9 +119,11 @@
 #aviso-copia { margin-top: var(--espacio-4); }
 #aviso-copia[data-no-copiable] ~ .controles-copia { display: none; }
 .tus-datos dialog { color: var(--tinta); background: var(--papel); border: 1px solid var(--trazo);
-  padding: clamp(1rem, 4vw, 2.5rem); width: min(35rem, 95vw); max-height: 92dvh; border-radius: var(--radio-opcion); margin: auto; }
+  padding: clamp(min(1rem, 5vw), 4vw, 2.5rem); width: min(35rem, 95vw); max-width: calc(100% - 24px);
+  max-height: 92dvh; border-radius: var(--radio-opcion); margin: auto; }
 .tus-datos dialog::backdrop { background: rgb(0 0 0 / .6); }
 .tus-datos h2 { font-size: var(--tipo-subtitulo); line-height: 1.1; margin-bottom: var(--espacio-4); }
+#aviso-confirmacion p + p { margin-block-start: var(--espacio-3); }
 #nombre-archivo { margin-block-start: var(--espacio-3); color: var(--tinta-secundaria); font: 1rem/1.45 var(--mono); }
 #error-copia:not(:empty) { margin-top: var(--espacio-3); font-weight: var(--peso-accion); }
 .otra-perspectiva { padding-block: var(--espacio-2); border-top: 1px solid var(--trazo); }

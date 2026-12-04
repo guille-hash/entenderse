@@ -29,7 +29,7 @@ export function tusDatos(idioma: Idioma, temporal: boolean, sesion: SesionCasos,
         <button class="enlace discreto" id="borrar-todo" type="button" aria-haspopup="dialog">${t('borrar')}</button>
       </div>
       <dialog aria-labelledby="titulo-confirmacion" aria-describedby="aviso-confirmacion">
-        <h2 id="titulo-confirmacion"></h2><p id="aviso-confirmacion"></p>
+        <h2 id="titulo-confirmacion" tabindex="-1"></h2><div id="aviso-confirmacion"></div>
         <p id="nombre-archivo" dir="auto" hidden></p>
         <label hidden>${t('clave-ejemplo')}<input id="clave-copia" type="password" autocomplete="off"></label>
         <p id="error-copia" role="alert"></p>
@@ -122,13 +122,20 @@ export function prepararDatos(raiz: HTMLElement, idioma: Idioma, sesion: () => S
     nombre.textContent = fichero?.name ?? '';
     nombre.hidden = !copia;
     clave.parentElement!.hidden = !copia?.cifrada;
-    raiz.querySelector('#titulo-confirmacion')!.innerHTML = t(accion);
-    raiz.querySelector('#aviso-confirmacion')!.innerHTML = t(accion + '-confirma');
+    const titulo = raiz.querySelector<HTMLElement>('#titulo-confirmacion')!;
+    titulo.innerHTML = t(accion);
+    raiz.querySelector('#aviso-confirmacion')!.innerHTML =
+      `<p>${t(accion + '-confirma')}</p>` + (copia ? '' : `<p>${t('borrar-pestanas')}</p>`);
     cancelar.innerHTML = t(accion + '-no');
     aceptar.innerHTML = t(accion + '-si');
     aceptar.disabled = false;
     dialogo!.showModal();
     if (copia?.cifrada) clave.focus();
+    // Con letra grande, el foco en «No, volver» puede dejar las consecuencias fuera de la vista.
+    if (!copia && dialogo!.scrollHeight > dialogo!.clientHeight) {
+      titulo.focus();
+      dialogo!.scrollTop = 0;
+    }
     const abierto = () => vigente() && turno === intento && dialogo!.open;
     aceptar.onclick = async () => {
       aceptar.disabled = true;
