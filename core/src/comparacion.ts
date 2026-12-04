@@ -303,6 +303,12 @@ export function comparar(
    * que no esté en la lista se añade al final, por identificador: el desglose siempre suma `casosComunes`.
    */
   ejesEnOrden?: readonly string[],
+  /**
+   * Clave de la decisión de cada caso (`decisionesDe`, C-205). Si se da, el remuestreo sortea decisiones
+   * completas: los casos que repiten una decisión entran o salen juntos, y repetir respuestas idénticas
+   * no estrecha el margen (ensayo X-205 de Codex). Sin repetidas, el sorteo es el mismo que por caso.
+   */
+  decisionDe?: ReadonlyMap<string, string>,
 ): Comparacion {
   const pares = new Map<string, Par[]>();
   const resultados: ComparacionCandidatura[] = [];
@@ -310,14 +316,22 @@ export function comparar(
   const euclidea = new Map<string, number>();
   const acuerdos = new Map<string, number>();
 
-  // Muestras comunes: se sortean una vez sobre los casos de la persona, con la semilla del cálculo.
+  // Muestras comunes: se sortean una vez sobre las decisiones de la persona, con la semilla del cálculo.
+  // Cada decisión es un grupo de casos (los que la repiten), en el orden de su primer caso. Sin repetidas,
+  // cada grupo es un caso y el sorteo coincide con el de un caso por extracción.
   const casosPersona = [...persona.keys()].sort((a, b) => a.localeCompare(b));
+  const grupos = new Map<string, number[]>();
+  casosPersona.forEach((casoId, i) => {
+    const clave = decisionDe?.get(casoId) ?? casoId;
+    grupos.set(clave, [...(grupos.get(clave) ?? []), i]);
+  });
+  const unidades = [...grupos.values()];
   const muestras: number[][] = [];
-  if (opciones.remuestreos > 0 && casosPersona.length > 0) {
+  if (opciones.remuestreos > 0 && unidades.length > 0) {
     const azar = generador(opciones.semilla);
     for (let r = 0; r < opciones.remuestreos; r += 1) {
-      const muestra = new Array<number>(casosPersona.length);
-      for (let i = 0; i < casosPersona.length; i += 1) muestra[i] = Math.floor(azar() * casosPersona.length);
+      const muestra: number[] = [];
+      for (let i = 0; i < unidades.length; i += 1) muestra.push(...(unidades[Math.floor(azar() * unidades.length)] as number[]));
       muestras.push(muestra);
     }
   }
