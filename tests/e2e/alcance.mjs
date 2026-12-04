@@ -6,6 +6,7 @@ import { expect } from '@playwright/test';
 import { build, preview } from 'vite';
 import datos from '../../data/ejemplo/posiciones.json' with { type: 'json' };
 import moldes from '../../content/textos/comparacion.json' with { type: 'json' };
+import { moldesWeb } from '../../app/textos-recorrido.ts';
 import { comprobarReflujo } from './accesibilidad.mjs';
 import { leerSesion } from './tarjeta.mjs';
 
@@ -22,16 +23,17 @@ async function ensayo(aptas, probar) {
     : datos.posiciones.filter(p => p.candidaturaId !== 'DELTA')
       .concat(datos.posiciones.filter(p => p.candidaturaId === 'GAMMA').map(p => ({...p, candidaturaId:'DELTA'})));
   // Catálogo deliberadamente parcial. No se traduce el molde para varias propuestas.
-  const parciales = {'comparacion.alcance': '{aptas} / {total}', 'criterio-propio.explicacion-una': 'Bakarra'};
-  const textos = moldes.textos.map(t => ({...t, eu: parciales[t.id]}));
+  const parciales = {'comparacion.alcance': '{aptas} / {total}', 'criterio-propio.explicacion-una': 'Bakarra',
+    'comparacion.cita-unica': 'Aipua <b> &'};
+  const textos = moldesWeb(moldes.textos).map(t => ({...t, eu: parciales[t.id]}));
   const outDir = await mkdtemp(join(raiz, '.prueba-idiomas-alcance-'));
   assert.equal(dirname(outDir), raiz);
   const config = {configFile: join(raiz, 'app', 'vite.config.mjs'), build:{outDir}, logLevel:'error'};
   let servidor;
   try {
-    await build({...config, plugins:[{name:'cobertura-ficticia', enforce:'pre', load(id) {
+    await build({...config, define:{__TEXTOS_COMPARACION__:JSON.stringify({...moldes, textos})},
+      plugins:[{name:'cobertura-ficticia', enforce:'pre', load(id) {
       if (id.endsWith('/data/ejemplo/posiciones.json')) return JSON.stringify({...datos, posiciones});
-      if (id.endsWith('/content/textos/comparacion.json')) return JSON.stringify({...moldes, textos});
     }}]});
     servidor = await preview({...config, preview:{host:'127.0.0.1', port:0}});
     await probar('http://127.0.0.1:' + servidor.httpServer.address().port);
@@ -65,6 +67,8 @@ async function probar(navegador, origen, aptas, tamano, tema, etapa, pdf) {
     assert.doesNotMatch(await principal.innerHTML(), identidades);
     if (aptas === 4) {
       await expect(alcance).toHaveCount(0);
+      await expect(p.locator('.cita-unica')).toHaveCount(0);
+      assert.doesNotMatch(await principal.innerText(), /una misma cita/i);
       return;
     }
     const texto = 'Hay porcentaje para ' + aptas + ' de 4 propuestas';
@@ -76,6 +80,11 @@ async function probar(navegador, origen, aptas, tamano, tema, etapa, pdf) {
       await p.selectOption('#idioma', 'eu');
       await expect(alcance.locator('[lang="eu"]')).toHaveText('1 / 4');
       await expect(criterio.locator('p [lang="eu"]')).toHaveText('Bakarra');
+      if (moldes.textos.some(f => f.id === 'comparacion.cita-unica')) {
+        await expect(p.locator('.cita-unica [lang="eu"]')).toHaveText('Aipua <b> &');
+        await expect(p.locator('.cita-unica b')).toHaveCount(0);
+        assert.doesNotMatch(await principal.innerText(), /una misma cita/i);
+      }
       await p.selectOption('#idioma', 'es');
     }
     const mensaje = await alcance.innerText();
