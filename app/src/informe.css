@@ -107,6 +107,7 @@
   .informe .propuesta { display: block; break-inside: avoid; padding: 3mm; border-radius: 0; }
   .informe .propuesta li { padding-block: .7mm; }
   .informe .propuesta > :is(p, .limites-ejes) { margin-top: 1.25mm; }
+  .informe .propuesta > p { text-wrap: balance; }
   .informe .propuestas:has(.limites-ejes) { column-gap: 4mm; line-height: 1.22; }
   .informe .propuestas:has(.limites-ejes) .propuesta { padding: 2.5mm; }
   .informe .apartado-comparacion { display: block; padding-block: 3mm; }
