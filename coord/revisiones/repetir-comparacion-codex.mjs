@@ -12,9 +12,17 @@ const candidaturas = {referencia:dato('legislatura').referencia, candidaturas:da
 const modelo = dato('registro');
 const simples = casos.casos.filter(c => ejes.ejes.some(e => e.id === c.ejeId && e.uso === 'comparable'));
 assert.equal(simples.length, 9);
-const gemelos = simples.map(c => {
+const parcial = process.argv.includes('--parcial');
+const juntos = process.argv.includes('--juntos');
+const gemelos = simples.map((c,i) => {
   delete c.variantes;
-  const id = c.id.replace('CA-0','CA-1');
+  // Control que mantiene a cada hermano junto al original al ordenar los casos.
+  if (juntos) {
+    const nuevo = 'CA-' + (300 + 2*i);
+    c.opciones = c.opciones.map(o => ({...o,id:o.id.replace(c.id,nuevo)}));
+    c.id = nuevo;
+  }
+  const id = juntos ? 'CA-' + (301 + 2*i) : c.id.replace('CA-0','CA-1');
   c.hermanoId = id;
   return {...c, id, hermanoId:c.id, expres:false,
     opciones:c.opciones.map(o => ({...o, id:o.id.replace(c.id,id)}))};
@@ -44,6 +52,9 @@ const amplitud = [0,0], empates = [0,0];
 for (let m=0; m<512; m++) {
   const a = comparar(m,false), b = comparar(m,true);
   assert.deepEqual(cifras(a),cifras(b));
+  if (parcial) {
+    assert.deepEqual(a.candidaturas.map(c => c.intervalo), b.candidaturas.map(c => c.intervalo));
+  }
   for (const [i,r] of [a,b].entries()) {
     const valores = amplitudes(r);
     assert.equal(valores.length,3);
@@ -103,6 +114,48 @@ for (let m=0; m<512; m++) {
   }
 }
 console.log('Cambio de primera única en el método principal al repetir solo una', giros, 'de 4608, perfiles', perfiles.size);
+
+// Desde 0.6.0. En la sustitución se mantiene exactamente una respuesta por decisión.
+// En la adición parcial cambia el número de escenas de una sola decisión (P-049).
+if (parcial) {
+  const ensayar = (respuestas, listas=candidaturas) =>
+    calcular({casos,ejes,registro:{...modelo,situaciones:[],importancias:{},respuestas},candidaturas:listas}).comparacion;
+  const resumen = r => r.candidaturas.filter(c => c.apta).map(c =>
+    [c.candidaturaId,c.coincidencia,c.intervalo,c.puestos]);
+  const distintos = (a,b) => JSON.stringify(a) !== JSON.stringify(b);
+  for (const sustituir of [false,true]) {
+    const cambios = {pierden:0,ganan:0,otras:0,intervalos:0,estrechan:0};
+    for (let m=0; m<512; m++) {
+      const todas = responder(m,true).respuestas;
+      const unas = todas.slice(0,9), a = ensayar(unas);
+      for (const [i,repetida] of todas.slice(9).entries()) {
+        const respuestas = sustituir ? unas.with(i,repetida) : [...unas,repetida];
+        const b = ensayar(respuestas);
+        if (sustituir) assert.deepEqual(cifras(a),cifras(b));
+        if (distintos(a.candidaturas.map(c=>c.intervalo),b.candidaturas.map(c=>c.intervalo))) cambios.intervalos++;
+        const antes = amplitudes(a);
+        if (amplitudes(b).some((v,j)=> v + 1e-9 < antes[j])) cambios.estrechan++;
+        if (a.empate && !b.empate) {
+          if (!cambios.pierden) {
+            const inversa = ensayar(respuestas,permutadas);
+            assert.equal(inversa.empate,b.empate);
+            assert.deepEqual(ensayar(respuestas.toReversed()),b);
+            for (const c of b.candidaturas) {
+              const original = inversa.candidaturas.find(x => x.candidaturaId === cambiar(c.candidaturaId));
+              assert.deepEqual({...original,candidaturaId:c.candidaturaId},c);
+            }
+            console.log('Primera pérdida', m, repetida.casoId, a.empatadas, JSON.stringify([resumen(a),resumen(b)]));
+          }
+          cambios.pierden++;
+        } else if (!a.empate && b.empate) {
+          if (!cambios.ganan) console.log('Primer empate nuevo', m, repetida.casoId, b.empatadas);
+          cambios.ganan++;
+        } else if (distintos(a.empatadas,b.empatadas)) cambios.otras++;
+      }
+    }
+    console.log(sustituir ? 'Sustituir por el hermano' : 'Añadir un hermano', cambios);
+  }
+}
 
 // Prueba de mínimo por eje. Las tres citas de una fuente reaparecen en los otros dos ejes.
 const repetidas = structuredClone(candidaturas);

@@ -71,7 +71,7 @@ Los enlaces identifican el eje o el número del caso. El orden del recorrido y e
 
 [Mapa antes](../tests/e2e/capturas/X-227/antes-mapa-movil-claro.jpg) · [Mapa ahora](../tests/e2e/capturas/X-227/despues-mapa-movil-claro.jpg) · [Horarios en el móvil](../tests/e2e/capturas/X-227/despues-ejemplo-movil-oscuro.jpg) · [Jardines en escritorio](../tests/e2e/capturas/X-227/despues-personal-escritorio-claro.jpg) · [Revisar el noveno caso](../tests/e2e/capturas/X-227/despues-editar-movil-claro.jpg).
 
-Para repetir la prueba tras compilar, ejecuta `npm run test:e2e:app -- --capturas-eje`. Sin la opción de capturas se prueban las dos orientaciones de Jardines. [Datos ficticios](../data/ejemplo/casos.json) y [prueba de X-227](../tests/e2e/casos-eje.mjs). Los rótulos `eje.*` son propuestas para el catálogo de Claude.
+Para repetir la prueba tras compilar, ejecuta `npm run test:e2e:app -- --capturas-eje`. Sin la opción de capturas se prueban las dos orientaciones de Jardines. [Datos ficticios](../data/ejemplo/casos.json) y [prueba de X-227](../tests/e2e/casos-eje.mjs). Los rótulos `eje.*` vienen del [catálogo del recorrido](../content/textos/recorrido.json).
 
 ### De dónde sale el punto
 
@@ -89,7 +89,7 @@ Después de compilar, `npm run test:e2e:app -- --capturas-desglose` repite las [
 
 En el mapa, toca **Posición** o **Margen de incertidumbre**. En la comparación, abre **¿Cuándo se muestra un porcentaje?** y en la ficha, **¿Qué significa «pendiente de validación»?**. La explicación aparece en primer lugar. Puedes abrir otras a la vez. Con **Cerrar** o Escape vuelves al enlace desde el que preguntaste. El pie del recorrido da acceso a las 16 palabras, también mientras escribes una respuesta.
 
-La dirección `#glosario` abre la página completa. Al copiar un enlace como `#glosario-margen`, la dirección solo identifica el término. Las [definiciones de Claude](../content/textos/glosario.json) se incluyen en la compilación y se pueden consultar sin conexión una vez cargada la web. Los [rótulos propuestos](textos-recorrido.ts) ceden el paso a los del catálogo editorial. El glosario está pendiente de revisión humana.
+La dirección `#glosario` abre la página completa. Al copiar un enlace como `#glosario-margen`, la dirección solo identifica el término. Las [definiciones de Claude](../content/textos/glosario.json) se incluyen en la compilación y se pueden consultar sin conexión una vez cargada la web. La [compilación](textos-recorrido.ts) exige los títulos, las definiciones y los controles del catálogo editorial. Omite las notas para traducir el recorrido y la comparación. El glosario está pendiente de revisión humana.
 
 | Pantalla | Móvil | Escritorio |
 | --- | --- | --- |
@@ -517,6 +517,10 @@ Para probarlo, abre `#comparacion-ejemplo`. La propuesta C tiene pocos casos en 
 En esa compilación, la propuesta C combina ambos motivos. X-240 agrupa Horarios y Jardines en el lugar del primer eje con pocos casos y conserva el orden de sus nombres. Sonido mantiene sus dos cifras. La misma prueba comprueba el anexo después de revelar todas las siglas en pantalla. Los nombres se leen en la lengua del banco del pueblo (castellano), igual que en el plano del mapa. [Antes en móvil](../tests/e2e/capturas/X-240/antes-movil-claro.jpg) · [Después en móvil](../tests/e2e/capturas/X-240/despues-movil-claro.jpg) · [Capturas](../tests/e2e/capturas/X-240/).
 
 En los dos ejemplos de la prueba, las cuatro fichas tienen el mismo tamaño y caben en la tercera página del informe A4. La prueba mide el anexo en la superficie útil de la hoja (178 × 266 mm). [Antes, página 3](../tests/e2e/capturas/X-240/antes-a4-3.png) y [página 4](../tests/e2e/capturas/X-240/antes-a4-4.png) · [Después, las cuatro juntas](../tests/e2e/capturas/X-240/despues-a4-3.png). Con más propuestas o textos distintos, la paginación puede cambiar.
+
+Con los moldes del [#113](https://github.com/guille-hash/entenderse/pull/113), X-241 explica una sola vez, antes de las fichas, cómo se cuentan las citas en cada eje. El motor omite la explicación si todas tienen porcentaje o si no hay fichas. La compilación aparta las dos copias literales en castellano mientras sigan en el catálogo. Con el catálogo anterior se conserva la explicación en sus lugares originales. Tras compilar, `npm run test:e2e:app -- --capturas-cita` guarda ocho vistas con el catálogo instalado. [Antes](../tests/e2e/capturas/X-241/antes-ficha-movil-claro.jpg) · [Regla común](../tests/e2e/capturas/X-241/despues-inicio-movil-oscuro.jpg) · [Ficha](../tests/e2e/capturas/X-241/despues-ficha-movil-claro.jpg) · [Dos versiones, pantalla y papel](../tests/e2e/capturas/X-241/).
+
+Si hay más de cuatro fichas y ninguna tiene porcentaje, el anexo coloca «Cómo leer esta comparación» junto al aviso inicial. La prueba añade nueve propuestas ficticias a una compilación temporal y tres motivos de prueba a la ficha G para medir la altura. Las trece fichas siguen enteras y del mismo tamaño. En Chrome, con las mismas letras y márgenes, el informe A4 pasa de siete a seis páginas. [Antes](../tests/e2e/capturas/X-241/antes-trece-a4-3.png) · [Después](../tests/e2e/capturas/X-241/despues-trece-a4-3.png). Repetir con el banco definitivo.
 
 La ficha omite los recuentos exactos por eje si no hacen falta para explicar la diferencia. Los totales y los temas ya pueden ayudar a deducir una sigla a quien conozca las fuentes. [Ensayo del borrador y límites](../coord/revisiones/2026-12-04-pr110-cobertura-codex.md). Para repetirlo con el motor del #110, ejecuta `node coord/revisiones/cobertura-borrador-codex.mjs a1b1e93 4b074d1`.
 

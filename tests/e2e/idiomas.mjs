@@ -355,7 +355,7 @@ export async function probarCatalogoParcial(navegador) {
       'comparacion.cobertura': '{casos} / {ejes} / {minimoCasos}', 'comparacion.tema': '{tema}, {valor} ({casos})',
       'comparacion.tema-sin-porcentaje': '{tema} / {casos}',
       'unidad.caso': 'kasu', 'unidad.casos': 'kasu' };
-    const parciales = textosComparacion.textos.map(f => ({...f, eu: traducciones[f.id]}));
+    const parciales = textosComparacion.textos.map(f => ({...f, eu: traducciones[f.id], contexto: nota}));
     const rutaTextos = join(carpetaTextos, 'comparacion.json');
     await writeFile(rutaTextos, JSON.stringify({...textosComparacion, textos: parciales}));
     const urlAnterior = process.env.ENTENDERSE_URL_VISTA_PREVIA;
