@@ -464,7 +464,7 @@
       "id": "cobertura.sin-orden",
       "tipo": "texto",
       "es": "Hay menos de dos propuestas con porcentaje, así que el orden no indica cercanía con tus respuestas. Cada candidatura de referencia tiene una letra fija, sorteada para ti. Las propuestas sin porcentaje van por orden de letra. No es una recomendación de voto.",
-      "contexto": "Sustituye a la explicación del orden cuando cero o una propuestas tienen porcentaje (X-242). Supone que al menos una propuesta no tiene porcentaje, lo que ocurre siempre que haya dos o más candidaturas de referencia."
+      "contexto": "Sustituye a la explicación del orden cuando cero o una propuestas tienen porcentaje (X-242). La web lo muestra solo con dos o más tarjetas; con menos basta el aviso de que no es una recomendación de voto (revisión del #118)."
     },
     {
       "id": "cobertura.declarado",
