@@ -4,17 +4,38 @@ import moldes from '../content/textos/comparacion.json';
 import registro from '../data/ejemplo/registro.json';
 import { prepararRotulos } from './rotulos.ts';
 import { datosDelPueblo, perfil } from './src/datos.ts';
-import { leerTextosRecorrido } from './textos-recorrido.ts';
+import { leerTextosRecorrido, moldesWeb } from './textos-recorrido.ts';
 
 let comparacionImpresa;
 beforeAll(async () => {
   vi.stubGlobal('__ROTULOS_ENTENDERSE__', prepararRotulos(interfaz.textos));
-  vi.stubGlobal('__TEXTOS_COMPARACION__', moldes);
+  vi.stubGlobal('__TEXTOS_COMPARACION__', {...moldes, textos:moldesWeb(moldes.textos)});
   vi.stubGlobal('__TEXTOS_RECORRIDO__', leerTextosRecorrido().map(t => t.id === 'cobertura.pocos-casos'
     ? {...t, gl:'Menos de {minimo} casos en común por eixe.'} : t));
   ({comparacionImpresa} = await import('./src/comparacion.ts'));
 });
 afterAll(() => vi.unstubAllGlobals());
+
+it('conserva la regla de cobertura al cambiar de lengua, de letras y de número de fichas', () => {
+  const nueva = moldes.textos.some(f => f.id === 'comparacion.cita-unica');
+  const otro = structuredClone(registro);
+  [otro.ciegas.letras.ALFA, otro.ciegas.letras.DELTA] = [otro.ciegas.letras.DELTA, otro.ciegas.letras.ALFA];
+  for (const respuestas of [[], registro.respuestas.slice(0, 3), registro.respuestas]) {
+    const resultado = perfil({...registro,respuestas}, datosDelPueblo);
+    for (const r of [registro,otro]) for (const idioma of ['es','ca','gl','eu']) {
+      const html = comparacionImpresa(resultado,r,false,idioma);
+      if (!respuestas.length) {
+        expect(html).not.toMatch(/cita-unica|una misma cita/i);
+      } else if (nueva) {
+        expect(html.match(/class="cita-unica"/g)).toHaveLength(1);
+        expect(html.indexOf('class="cita-unica"')).toBeLessThan(html.indexOf('class="propuestas"'));
+        if (idioma === 'es') expect(html.match(/una misma cita/gi)).toHaveLength(1);
+      } else if (idioma === 'es') {
+        expect(html).toContain('Una misma cita');
+      }
+    }
+  }
+});
 
 it('lee resultados anteriores a CC-006 con los totales y sin inventar ejes ni causas', () => {
   const resultado = perfil(registro, datosDelPueblo);

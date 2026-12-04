@@ -135,6 +135,9 @@ function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo:
   const titulo = ejemplo ? t('comparacionEjemplo') : en('comparacion.titulo').titulo;
   const orden = editorial('cobertura.orden', idioma);
   const alcance = base.alcance ? `<p class="alcance">${en('comparacion.alcance').alcance}</p>` : '';
+  // C-206 (#113) añade este campo. Con el motor anterior la frase sigue dentro de los moldes.
+  const lectura: ComparacionRedactada & { citaUnica?: string | null } = en('comparacion.cita-unica');
+  const regla = lectura.citaUnica ? `<p class="cita-unica">${lectura.citaUnica}</p>` : '';
   const explicacion = en('comparacion.explicacion').explicacion + (alcance ? '' : ' ' + orden);
   const insuficiente = resultado.sinComparacion === 'cobertura-insuficiente';
   const limite = posibles.size ? '' : editorial('cobertura.imposible', idioma);
@@ -145,12 +148,17 @@ function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo:
   const metodo = [editorial('cobertura.declarado', idioma), ...(alcance ? [orden] : []), ...lineas(c => c.comoLeer.lineas)]
     .map(texto => `<p>${texto}</p>`).join('');
   const propuestas = tarjetas.length ? `<div class="propuestas">${tarjetas.join('')}</div>` : '';
-  if (!visibles) return `<section class="comparacion-impresa">
-    <h2>${titulo}</h2><p>${explicacion}</p>${alcance}${aviso ? `<p class="aviso-comparacion">${aviso}</p>` : ''}
-    ${propuestas}
-    ${apartados ? `<p class="firma-informe"><b>${t('marca')}</b> · ${editorial('aviso.ejemplo', idioma)}</p>` + apartados : ''}
-    <section class="metodo-impreso"><h3>${en('como-leer.titulo').comoLeer.titulo}</h3>${metodo}</section>
-    </section>`;
+  if (!visibles) {
+    const comoLeer = `<section class="metodo-impreso"><h3>${en('como-leer.titulo').comoLeer.titulo}</h3>${metodo}</section>`;
+    // En un anexo largo sin porcentajes, explicar la lectura junto al aviso aprovecha
+    // la primera hoja y evita separar el método de los límites por varias páginas.
+    const metodoPrimero = insuficiente && tarjetas.length > 4;
+    return `<section class="comparacion-impresa">
+      <h2>${titulo}</h2><p>${explicacion}</p>${alcance}${regla}${aviso ? `<p class="aviso-comparacion">${aviso}</p>` : ''}
+      ${metodoPrimero ? comoLeer : ''}${propuestas}
+      ${apartados ? `<p class="firma-informe"><b>${t('marca')}</b> · ${editorial('aviso.ejemplo', idioma)}</p>` + apartados : ''}
+      ${metodoPrimero ? '' : comoLeer}</section>`;
+  }
   const quedan = base.tarjetas.some(c => !visibles.has(c.candidaturaId));
   const acciones = tarjetas.length ? `<div class="revelado"><p>${en('comparacion.ver-aviso').botones.aviso}</p>
     <button class="boton" type="button" data-revelar="todas" id="ver-todas"${quedan ? '' : ' hidden'}>${en('comparacion.ver-todas').botones.verTodas}</button></div>` : '';
@@ -162,7 +170,7 @@ function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo:
     : responder + (insuficiente ? revisarEjes(registro, idioma) : '');
   return `<main id="contenido" class="atlas comparacion" lang="es"><div class="limite">
     <div class="apertura-mapa"><h1 id="titulo" tabindex="-1">${titulo}</h1>
-      <div><div data-lectura="explicacion-comparacion"><p class="entradilla">${explicacion}</p>${alcance}</div>
+      <div><div data-lectura="explicacion-comparacion"><p class="entradilla">${explicacion}</p>${alcance}${regla}</div>
         ${enlaceGlosario(editorial('guia.cobertura', idioma), 'cobertura')}</div></div>
     <div data-lectura="comparacion">
       ${aviso ? `<div class="aviso-comparacion"><p>${aviso}</p>${seguir}</div>` : ''}

@@ -72,3 +72,16 @@ export function leerTextosRecorrido(): Texto[] {
 export function sinNotas(fichas: Texto[]): Texto[] {
   return fichas.map(({ contexto, ...ficha }) => ficha);
 }
+
+export function moldesWeb(fichas: Texto[]): Texto[] {
+  const moldes = sinNotas(fichas);
+  // Transición de C-206 (#113). Hasta que el catálogo retire la frase antigua,
+  // omitir solo esa copia literal y solo si está la explicación independiente.
+  if (moldes.some(f => f.id === 'comparacion.cita-unica' && f.es.trim())) {
+    const copia = ' Una misma cita de la misma fuente cuenta una sola vez, aunque respalde varios enunciados.';
+    for (const f of moldes) {
+      if (f.id === 'comparacion.alcance' || f.id === 'comparacion.no-apta') f.es = f.es.replace(copia, '');
+    }
+  }
+  return moldes;
+}

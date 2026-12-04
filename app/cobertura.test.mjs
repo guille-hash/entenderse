@@ -4,7 +4,7 @@ import moldes from '../content/textos/comparacion.json';
 import registro from '../data/ejemplo/registro.json';
 import { prepararRotulos } from './rotulos.ts';
 import { datosDelPueblo, perfil, propuestasConCobertura, pueblo } from './src/datos.ts';
-import { leerTextosRecorrido } from './textos-recorrido.ts';
+import { leerTextosRecorrido, moldesWeb } from './textos-recorrido.ts';
 
 it('toda opción del recorrido aporta al eje de su caso, incluida la primera usada para medir la cobertura', () => {
   for (const {caso} of pueblo) {
@@ -45,7 +45,7 @@ it('sin posiciones suficientes en un eje no invita a responder más ni promete p
   expect(propuestasConCobertura(datos).size).toBe(0);
   vi.stubGlobal('__ROTULOS_ENTENDERSE__', prepararRotulos(interfaz.textos));
   vi.stubGlobal('__TEXTOS_RECORRIDO__', leerTextosRecorrido());
-  vi.stubGlobal('__TEXTOS_COMPARACION__', moldes);
+  vi.stubGlobal('__TEXTOS_COMPARACION__', {...moldes, textos:moldesWeb(moldes.textos)});
   vi.doMock('./src/datos.ts', async importar => ({...await importar(), datosDelPueblo: datos}));
   try {
     const { comparacion, comparacionImpresa } = await import('./src/comparacion.ts');
