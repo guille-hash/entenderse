@@ -88,6 +88,18 @@ const respaldos = casos => comparacion.respaldosPorCaso(casos, candidaturas.enun
 const declaradas = (casos, id, red) => distintos(casos.map(c => red.get(id)?.get(c.id) ?? []));
 if (comparacion.respaldosPorCaso) {
   const red = respaldos(todos);
+  let cruces = 0;
+  for (const id of referencia) {
+    const ejesDe = new Map();
+    for (const c of todos.filter(c => comparables.includes(c.ejeId))) {
+      for (const respaldo of red.get(id)?.get(c.id) ?? []) {
+        if (!ejesDe.has(respaldo)) ejesDe.set(respaldo, new Set());
+        ejesDe.get(respaldo).add(c.ejeId);
+      }
+    }
+    cruces += [...ejesDe.values()].filter(s => s.size > 1).length;
+  }
+  console.log('Respaldos de la referencia que cuentan en varios ejes comparables', cruces);
   const listas = [...new Set(candidaturas.posiciones.posiciones.map(p=>p.candidaturaId))];
   for (const ids of [referencia, listas]) {
     let cambios = 0, fuera = 0, celdas = 0;
