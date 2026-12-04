@@ -51,7 +51,26 @@ function medir(renombrar, invertir) {
     for (const regla of variantes) f[regla] = casosConRespaldoDistinto(filas.filter(x => x[regla]).map(x => x.r));
     cobertura.push(f);
   }
-  return {parejas, cobertura};
+  return {parejas, cobertura, desalojo: medirDesalojo(cc.filter(c => c.ejeId === 'D06' && c.opciones), pp, renombrar)};
+}
+
+// Mantener el resto del eje fijo. Comprobar también si la ausencia sustituye a un cero.
+function medirDesalojo(escenas, pp, renombrar) {
+  const anclas = ['AF008', 'A-D06-12'];
+  assert.equal(escenas.length, 6);
+  return [[], [anclas[0]], [anclas[1]], anclas].map(fuera => {
+    const args = [escenas, enunciados, pp.filter(p => !fuera.includes(p.enunciadoId)), opciones];
+    const valores = valoresPorCaso(...args);
+    const red = respaldosPorCaso(...args);
+    const filas = ids.map(id => {
+      const lista = renombrar(id);
+      const valor = valores.get(lista)?.get('CA-035');
+      assert.equal(valor, valores.get(lista)?.get('CA-036'));
+      const distintos = casosConRespaldoDistinto(escenas.map(c => red.get(lista)?.get(c.id) ?? []));
+      return {valor, distintos};
+    });
+    return {fuera:fuera.join(' y '), filas};
+  });
 }
 
 const base = medir(id => id, false);
@@ -66,3 +85,7 @@ for (const regla of variantes) {
   console.log(regla, sobreMinimo);
 }
 console.table(base.cobertura.filter(f => f.actual >= MINIMO_CASOS_POR_EJE && f.ambas < MINIMO_CASOS_POR_EJE));
+console.table(base.desalojo.map(({fuera, filas}) => ({
+  fuera, conValor:filas.filter(f => f.valor !== undefined).length, ceros:filas.filter(f => f.valor === 0).length,
+  minimoD06:filas.filter(f => f.distintos >= MINIMO_CASOS_POR_EJE).length,
+})));
