@@ -142,16 +142,43 @@ function valoresRespaldados(
     const previa = elegida.get(clave);
     if (!previa || prioridad(p.canal) < prioridad(previa.canal)) elegida.set(clave, p);
   }
-  // Identidad de declaraciones (C-204; desde el motor 0.7.0, sin la puntuación del final; desde el 0.8.0, por documento):
-  // dos enunciados cuya posición elegida cita el mismo fragmento literal del mismo documento son una sola declaración de la candidatura. Cuentan como un solo respaldo
-  // (el enunciado de id menor la representa en todos los casos) y, dentro de un caso, pesan una vez.
+  // Identidad de declaraciones (C-204; desde el motor 0.7.0, sin la puntuación del final; desde el 0.8.0, por documento;
+  // desde el 0.9.0, también por `Posicion.declaracion`): dos enunciados cuya posición elegida cita el mismo fragmento literal
+  // del mismo documento, o que la fábrica marca con la misma declaración (paráfrasis revisada), son una sola declaración de
+  // la candidatura. Las dos reglas se encadenan (unión de conjuntos). Cuentan como un solo respaldo (el enunciado de id
+  // menor la representa en todos los casos) y, dentro de un caso, pesan una vez.
+  const padre = new Map<string, string>();
+  const raiz = (x: string): string => {
+    let r = x;
+    while (padre.get(r) !== r) r = padre.get(r) as string;
+    padre.set(x, r);
+    return r;
+  };
+  const unir = (a: string, b: string) => {
+    const ra = raiz(a);
+    const rb = raiz(b);
+    if (ra !== rb) padre.set(ra < rb ? rb : ra, ra < rb ? ra : rb);
+  };
+  const primeroCon = new Map<string, string>();
+  for (const p of elegida.values()) {
+    const propio = `${p.candidaturaId}\u0000${p.enunciadoId}`;
+    padre.set(propio, padre.get(propio) ?? propio);
+    const texto = normalizarCita(p.cita?.cita);
+    const claves: string[] = [];
+    if (texto) claves.push(`${p.candidaturaId}\u0000cita\u0000${opciones.documentoDe?.get(p.cita!.fuenteId) ?? p.cita!.fuenteId}\u0000${texto}`);
+    if (p.declaracion !== undefined) claves.push(`${p.candidaturaId}\u0000declaracion\u0000${p.declaracion}`);
+    for (const k of claves) {
+      const otro = primeroCon.get(k);
+      if (otro === undefined) primeroCon.set(k, propio);
+      else unir(otro, propio);
+    }
+  }
   const declaracion = new Map<string, string>();
   const representante = new Map<string, string>();
   for (const p of elegida.values()) {
-    const texto = normalizarCita(p.cita?.cita);
-    const documento = texto ? (opciones.documentoDe?.get(p.cita!.fuenteId) ?? p.cita!.fuenteId) : '';
-    const d = texto ? `${p.candidaturaId}\u0000${documento}\u0000${texto}` : `${p.candidaturaId}\u0000enunciado\u0000${p.enunciadoId}`;
-    declaracion.set(`${p.candidaturaId}\u0000${p.enunciadoId}`, d);
+    const propio = `${p.candidaturaId}\u0000${p.enunciadoId}`;
+    const d = raiz(propio);
+    declaracion.set(propio, d);
     const previo = representante.get(d);
     if (previo === undefined || p.enunciadoId < previo) representante.set(d, p.enunciadoId);
   }

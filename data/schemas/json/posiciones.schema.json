@@ -166,6 +166,11 @@
             ],
             "additionalProperties": false
           },
+          "declaracion": {
+            "description": "Declaración de la candidatura que esta posición comparte con otras (C-204, motor 0.9.0): la fábrica la pone cuando una revisión humana juzga que dos citas distintas son la misma afirmación o el mismo compromiso dicho dos veces (paráfrasis). Las posiciones de la misma candidatura con la misma declaración cuentan como un solo respaldo y pesan una vez en cada caso, igual que la misma cita literal. Solo en posiciones declaradas con valor; nunca en votos.",
+            "type": "string",
+            "pattern": "^DEC-\\d{4}$"
+          },
           "procedencia": {
             "type": "object",
             "properties": {
