@@ -286,7 +286,11 @@ export function pesosPorDeclaracion(respaldos: readonly (readonly string[])[]): 
  */
 function pesosEnGrupos(pares: readonly Par[], clave: (p: Par) => string): number[] {
   const grupos = new Map<string, number[]>();
-  pares.forEach((p, i) => grupos.set(clave(p), [...(grupos.get(clave(p)) ?? []), i]));
+  pares.forEach((p, i) => {
+    const grupo = grupos.get(clave(p));
+    if (grupo) grupo.push(i);
+    else grupos.set(clave(p), [i]);
+  });
   const salida = pares.map(() => 1);
   for (const indices of grupos.values()) {
     const pesos = pesosPorDeclaracion(indices.map((i) => (pares[i] as Par).respaldos ?? []));
@@ -314,17 +318,24 @@ function pesosDeTemas(temasPresentes: ReadonlySet<string>, bloqueDe: ReadonlyMap
   return pesos;
 }
 
-/** Distancia del método principal (0 a 4) sobre una lista de pares. */
+/** Pesos por declaración de cada par dentro de su tema, los que usa `distanciaPrincipal` (C-204, motor 0.10.0). */
+export const pesosPorTema = (pares: readonly Par[]): number[] => pesosEnGrupos(pares, (p) => p.temaId);
+
+/**
+ * Distancia del método principal (0 a 4) sobre una lista de pares. `pesosPares` son los de `pesosPorTema(pares)`; se pasan
+ * ya calculados en el remuestreo, porque siempre son los de la base completa, y si faltan se calculan aquí.
+ */
 export function distanciaPrincipal(
   pares: readonly Par[],
   bloqueDe: ReadonlyMap<string, string>,
   importancia: ReadonlyMap<string, number>,
   indices?: readonly number[],
+  pesosPares?: readonly number[],
 ): number {
   const porTema = new Map<string, { suma: number; n: number }>();
   const n = indices ? indices.length : pares.length;
   // Pesos por declaración dentro de cada tema, sobre la base completa (C-204, motor 0.10.0).
-  const peso = pesosEnGrupos(pares, (p) => p.temaId);
+  const peso = pesosPares ?? pesosPorTema(pares);
   for (let i = 0; i < n; i += 1) {
     const k = indices ? (indices[i] as number) : i;
     const p = pares[k] as Par;
@@ -527,7 +538,8 @@ export function comparar(
       resultados.push({ candidaturaId: id, apta, coincidencia: null, intervalo: null, casosComunes: lista.length, ejesComparables, coberturaPorEje, porTema, puestos: null });
       continue;
     }
-    const distancia = distanciaPrincipal(lista, bloqueDe, importancia);
+    const pesosLista = pesosPorTema(lista);
+    const distancia = distanciaPrincipal(lista, bloqueDe, importancia, undefined, pesosLista);
     // Las mismas muestras de casos para todas las candidaturas: el intervalo no depende de su nombre (intercambio de etiquetas).
     let intervalo: [number, number] | null = null;
     if (muestras.length > 0) {
@@ -535,7 +547,7 @@ export function comparar(
       const valoresMuestra: number[] = [];
       for (const muestra of muestras) {
         const indices = muestra.map((k) => posicion.get(casosPersona[k] as string)).filter((x): x is number => x !== undefined);
-        if (indices.length > 0) valoresMuestra.push(aCoincidencia(distanciaPrincipal(lista, bloqueDe, importancia, indices)));
+        if (indices.length > 0) valoresMuestra.push(aCoincidencia(distanciaPrincipal(lista, bloqueDe, importancia, indices, pesosLista)));
       }
       valoresMuestra.sort((a, b) => a - b);
       const cola = (1 - opciones.nivel) / 2;
