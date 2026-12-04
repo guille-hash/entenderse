@@ -125,6 +125,74 @@ const MISMO_DOCUMENTO: Readonly<Record<string, string>> = {
   'SIN-POS-5C3A183CD175': 'F0040',
   'SIN-POS-EC1034960211': 'F0060',
 };
+/**
+ * Paráfrasis de una misma declaración (C-204, parte 5): las parejas que la revisión independiente del 4-dic juzgó
+ * «paráfrasis» (coord/revisiones/2026-12-04-parafrasis-revisor.md §4; constante VEREDICTOS de
+ * fuentes/investigacion/2026-12-04-parafrasis-declaraciones.mjs), con los mismos umbrales para todas las candidaturas.
+ * Las «dudosas» no se unen. Se deja fuera la pareja de PSOE A-D06-12 / AF008 (hallazgo 32): la misma frase empuja en
+ * sentidos opuestos en D06 y la integridad rechaza esa unión; queda para la validación humana (C-209).
+ */
+export const PARAFRASIS: readonly (readonly [candidatura: string, a: string, b: string])[] = [
+  ['BNG', 'A-D04-05', 'AF038'],
+  ['BNG', 'A-D07-05', 'AF067'],
+  ['COMPROMÍS-FV', 'A-D04-05', 'AF038'],
+  ['EH', 'A-D04-05', 'AF038'],
+  ['ERC', 'A-D04-03', 'AF031'],
+  ['ERC', 'A-D04-03', 'AF035'],
+  ['ERC', 'AF031', 'AF035'],
+  ['ERC', 'A-D07-03', 'AF069'],
+  ['ERC', 'A-D07-05', 'AF067'],
+  ['FA', 'A-D07-04', 'AF072'],
+  ['GBAI', 'A-D07-11', 'AF068'],
+  ['JUNTS', 'A-D04-03', 'AF035'],
+  ['PNV', 'A-D04-03', 'AF035'],
+  ['PNV', 'A-D07-09', 'AF066'],
+  ['PNV', 'A-D07-10', 'AF066'],
+  ['PNV', 'A-D07-11', 'AF068'],
+  ['PODEMOS', 'A-D04-03', 'AF031'],
+  ['PP', 'A-D04-05', 'AF038'],
+  ['PP', 'AF067', 'AF075'],
+  ['UPN-PP', 'A-D06-12', 'AF008'],
+  ['UPN-PP', 'A-D07-11', 'AF066'],
+  ['UPN-PP', 'A-D07-11', 'AF068'],
+  ['VOX', 'A-D04-01', 'AF098'],
+  ['VOX', 'A-D04-10', 'AF034'],
+  ['VOX', 'A-D06-12', 'AF008'],
+];
+
+/**
+ * Anota `declaracion` en las posiciones declaradas de cada grupo de paráfrasis (unión de las parejas de PARAFRASIS).
+ * Los códigos DEC-#### se numeran por candidatura y enunciado menor, así que no dependen del orden de la tabla.
+ * Si una pareja no encuentra sus dos posiciones declaradas con valor, la tabla está desfasada: para.
+ * Con un paquete que no trae a la candidatura o los enunciados de la pareja (el de las pruebas), se omite.
+ */
+export function anotarParafrasis(posiciones: Posicion[], enunciadosDelPaquete: ReadonlySet<string>, tabla: typeof PARAFRASIS = PARAFRASIS): void {
+  const clave = (c: string, e: string) => `${c}\u0000${e}`;
+  const declarada = new Map<string, Posicion>();
+  for (const p of posiciones) if (p.canal !== 'votos' && p.valor !== null) declarada.set(clave(p.candidaturaId, p.enunciadoId), p);
+  const presentes = new Set(posiciones.map((p) => p.candidaturaId));
+  const padre = new Map<string, string>();
+  const raiz = (x: string): string => (padre.get(x) === x ? x : raiz(padre.get(x) as string));
+  for (const [c, a, b] of tabla) {
+    if (!presentes.has(c) || !enunciadosDelPaquete.has(a) || !enunciadosDelPaquete.has(b)) continue;
+    for (const e of [a, b]) {
+      const k = clave(c, e);
+      if (!declarada.has(k)) throw new Error(`PARAFRASIS: ${c} no tiene posición declarada con valor en ${e}; revisa la tabla (C-204).`);
+      if (!padre.has(k)) padre.set(k, k);
+    }
+    const ra = raiz(clave(c, a));
+    const rb = raiz(clave(c, b));
+    if (ra !== rb) padre.set(ra < rb ? rb : ra, ra < rb ? ra : rb);
+  }
+  const grupos = new Map<string, string[]>();
+  for (const k of padre.keys()) grupos.set(raiz(k), [...(grupos.get(raiz(k)) ?? []), k]);
+  const ordenados = [...grupos.values()].map((g) => g.sort()).sort((x, y) => (x[0] as string).localeCompare(y[0] as string));
+  ordenados.forEach((g, i) => {
+    const codigo = `DEC-${String(i + 1).padStart(4, '0')}`;
+    for (const k of g) (declarada.get(k) as Posicion).declaracion = codigo;
+  });
+}
+
 const MODELOS: Record<string, string[]> = {
   'solo A': ['manual A: Claude', 'síntesis: Codex'],
   'solo B': ['manual B: Codex', 'síntesis: Codex'],
@@ -624,6 +692,8 @@ export function migrar(entrada: Entrada): Salida {
       procedencia: pendiente(MODELOS[p.modelos_sostienen_final ?? 'ninguno'] ?? MODELOS.ninguno),
     });
   }
+
+  anotarParafrasis(posiciones, new Set(enunciados.map((e) => e.id)));
 
   // ── Medidas ──
   const TIPOS: Record<string, Medida['tipo']> = { 'medida concreta': 'medida', 'declaración genérica': 'declaracion', objetivo: 'objetivo', 'objetivo general': 'objetivo' };

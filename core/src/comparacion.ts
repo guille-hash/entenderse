@@ -107,6 +107,44 @@ export function respaldosPorCaso(
   return salida;
 }
 
+/**
+ * Declaración de cada posición elegida (C-204, motor 0.9.0): clave `candidatura\0enunciado` → identificador de su
+ * declaración. Une, dentro de cada candidatura, la misma cita literal del mismo documento (`normalizarCita` y
+ * `documentoDe`) y el mismo código `declaracion` (paráfrasis revisada), encadenando las dos reglas. El identificador es la
+ * clave menor del conjunto, así que no depende del orden. Las posiciones deben ser una por candidatura y enunciado (las
+ * elegidas); la integridad usa la misma función para comprobar los signos de cada declaración.
+ */
+export function declaracionesDe(elegidas: Iterable<Posicion>, documentoDe?: ReadonlyMap<string, string>): Map<string, string> {
+  const lista = [...elegidas];
+  const padre = new Map<string, string>();
+  const raiz = (x: string): string => {
+    let r = x;
+    while (padre.get(r) !== r) r = padre.get(r) as string;
+    padre.set(x, r);
+    return r;
+  };
+  const primeroCon = new Map<string, string>();
+  for (const p of lista) {
+    const propio = `${p.candidaturaId}\u0000${p.enunciadoId}`;
+    padre.set(propio, padre.get(propio) ?? propio);
+    const texto = normalizarCita(p.cita?.cita);
+    const claves: string[] = [];
+    if (texto) claves.push(`${p.candidaturaId}\u0000cita\u0000${documentoDe?.get(p.cita!.fuenteId) ?? p.cita!.fuenteId}\u0000${texto}`);
+    if (p.declaracion !== undefined) claves.push(`${p.candidaturaId}\u0000declaracion\u0000${p.declaracion}`);
+    for (const k of claves) {
+      const otro = primeroCon.get(k);
+      if (otro === undefined) {
+        primeroCon.set(k, propio);
+        continue;
+      }
+      const ra = raiz(otro);
+      const rb = raiz(propio);
+      if (ra !== rb) padre.set(ra < rb ? rb : ra, ra < rb ? ra : rb);
+    }
+  }
+  return new Map(lista.map((p) => [`${p.candidaturaId}\u0000${p.enunciadoId}`, raiz(`${p.candidaturaId}\u0000${p.enunciadoId}`)]));
+}
+
 function valoresRespaldados(
   casos: readonly Caso[],
   enunciados: readonly Enunciado[],
@@ -142,16 +180,15 @@ function valoresRespaldados(
     const previa = elegida.get(clave);
     if (!previa || prioridad(p.canal) < prioridad(previa.canal)) elegida.set(clave, p);
   }
-  // Identidad de declaraciones (C-204; desde el motor 0.7.0, sin la puntuación del final; desde el 0.8.0, por documento):
-  // dos enunciados cuya posición elegida cita el mismo fragmento literal del mismo documento son una sola declaración de la candidatura. Cuentan como un solo respaldo
-  // (el enunciado de id menor la representa en todos los casos) y, dentro de un caso, pesan una vez.
-  const declaracion = new Map<string, string>();
+  // Identidad de declaraciones (C-204; desde el motor 0.7.0, sin la puntuación del final; desde el 0.8.0, por documento;
+  // desde el 0.9.0, también por `Posicion.declaracion`): dos enunciados cuya posición elegida cita el mismo fragmento literal
+  // del mismo documento, o que la fábrica marca con la misma declaración (paráfrasis revisada), son una sola declaración de
+  // la candidatura. Las dos reglas se encadenan (unión de conjuntos). Cuentan como un solo respaldo (el enunciado de id
+  // menor la representa en todos los casos) y, dentro de un caso, pesan una vez.
+  const declaracion = declaracionesDe(elegida.values(), opciones.documentoDe);
   const representante = new Map<string, string>();
   for (const p of elegida.values()) {
-    const texto = normalizarCita(p.cita?.cita);
-    const documento = texto ? (opciones.documentoDe?.get(p.cita!.fuenteId) ?? p.cita!.fuenteId) : '';
-    const d = texto ? `${p.candidaturaId}\u0000${documento}\u0000${texto}` : `${p.candidaturaId}\u0000enunciado\u0000${p.enunciadoId}`;
-    declaracion.set(`${p.candidaturaId}\u0000${p.enunciadoId}`, d);
+    const d = declaracion.get(`${p.candidaturaId}\u0000${p.enunciadoId}`) as string;
     const previo = representante.get(d);
     if (previo === undefined || p.enunciadoId < previo) representante.set(d, p.enunciadoId);
   }
