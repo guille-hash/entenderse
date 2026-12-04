@@ -109,10 +109,10 @@ function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo:
   const h = visibles ? 'h2' : 'h3';
   const lista = (textos: string[]) => `<ul>${textos.map(texto => `<li>${texto}</li>`).join('')}</ul>`;
   // El motor elige el molde. Consultar la traducción de ese mismo molde aunque falte la otra.
-  const una = base.tarjetas.filter(t => t.apta).length === 1;
+  const aptas = base.tarjetas.filter(t => t.apta).length;
   const apartado = (campo: 'criterioPropio' | 'lejanas' | 'puentes', prefijo: string) => base[campo] ? `<section class="apartado-comparacion">
     <div><${h}>${en(prefijo + '.titulo')[campo]!.titulo}</${h}>
-      <p>${en(prefijo + (una && campo === 'criterioPropio' ? '.explicacion-una' : '.explicacion'))[campo]!.explicacion}</p></div>
+      <p>${en(prefijo + (aptas === 1 && campo === 'criterioPropio' ? '.explicacion-una' : '.explicacion'))[campo]!.explicacion}</p></div>
     ${lista(lineas(c => c[campo]!.lineas))}</section>` : '';
 
   const porId = new Map(resultado.comparacion?.candidaturas.map(c => [c.candidaturaId, c]));
@@ -133,19 +133,18 @@ function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo:
       ${accion ? `<div class="identidad">${accion}</div>` : ''}</article>`;
   });
   const titulo = ejemplo ? t('comparacionEjemplo') : en('comparacion.titulo').titulo;
-  const orden = editorial('cobertura.orden', idioma);
   const alcance = base.alcance ? `<p class="alcance">${en('comparacion.alcance').alcance}</p>` : '';
-  // C-206 (#113) añade este campo. Con el motor anterior la frase sigue dentro de los moldes.
-  const lectura: ComparacionRedactada & { citaUnica?: string | null } = en('comparacion.cita-unica');
-  const regla = lectura.citaUnica ? `<p class="cita-unica">${lectura.citaUnica}</p>` : '';
-  const explicacion = en('comparacion.explicacion').explicacion + (alcance ? '' : ' ' + orden);
+  const { citaUnica } = en('comparacion.cita-unica');
+  const regla = citaUnica ? `<p class="cita-unica">${citaUnica}</p>` : '';
+  const explicacion = aptas < 2 ? editorial('cobertura.sin-orden', idioma) : en('comparacion.explicacion').explicacion;
   const insuficiente = resultado.sinComparacion === 'cobertura-insuficiente';
   const limite = posibles.size ? '' : editorial('cobertura.imposible', idioma);
   const aviso = insuficiente ? limite || editorial('cobertura.posible', idioma, { posibles: posibles.size, total: tarjetas.length })
     : resultado.sinComparacion ? [en('sin-comparacion.' + resultado.sinComparacion).sinComparacion, limite].join(' ')
     : base.empate && en(causaDelEmpate(resultado)).empate;
   const apartados = apartado('criterioPropio', 'criterio-propio') + apartado('lejanas', 'lejanas') + apartado('puentes', 'puentes');
-  const metodo = [editorial('cobertura.declarado', idioma), ...(alcance ? [orden] : []), ...lineas(c => c.comoLeer.lineas)]
+  const orden = aptas >= 2 && alcance ? [editorial('cobertura.orden', idioma)] : [];
+  const metodo = [editorial('cobertura.declarado', idioma), ...orden, ...lineas(c => c.comoLeer.lineas)]
     .map(texto => `<p>${texto}</p>`).join('');
   const propuestas = tarjetas.length ? `<div class="propuestas">${tarjetas.join('')}</div>` : '';
   if (!visibles) {
