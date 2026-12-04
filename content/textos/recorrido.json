@@ -1,10 +1,10 @@
 {
   "meta": {
     "tipo": "textos",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "contrato": "0.3.0",
     "fecha": "2026-12-04",
-    "generadoPor": "C-208 partes 3 y 5 a 9: textos del recorrido de Claude, con propuestas de Codex (#66, #77, #80, #82, #85, #96, X-227 y X-314); borrador pendiente de revisión humana y de la puerta legal (D-021)",
+    "generadoPor": "C-208 partes 3 y 5 a 10: textos del recorrido, con propuestas de Codex (#66, #77, #80, #82, #85, #96, X-227, X-314 y X-239); borrador pendiente de revisión humana y de la puerta legal (D-021)",
     "datosDeEjemplo": false
   },
   "textos": [
@@ -480,6 +480,18 @@
       "tipo": "texto",
       "es": "{elegidos} de {total}",
       "contexto": "Recuento de un eje; {elegidos} y {total} son números."
+    },
+    {
+      "id": "cobertura.pocos-casos",
+      "tipo": "texto",
+      "es": "Menos de {minimo} casos en común por eje.",
+      "contexto": "Ficha sin porcentaje, bajo el nombre de los ejes que no llegan al mínimo de casos en común; {minimo} es un número. No se detallan los ceros ni las cifras por debajo del mínimo."
+    },
+    {
+      "id": "cobertura.pocos-respaldos",
+      "tipo": "texto",
+      "es": "{casos} casos en común, solo {distintos} con respaldo distinto.",
+      "contexto": "Ficha sin porcentaje, bajo el nombre de un eje con casos suficientes pero sin bastantes respaldos distintos; {casos} y {distintos} son números."
     },
     {
       "id": "informe.intro-ejemplo",
