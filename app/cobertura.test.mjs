@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import interfaz from '../content/textos/interfaz.json';
+import moldes from '../content/textos/comparacion.json';
 import registro from '../data/ejemplo/registro.json';
 import { prepararRotulos } from './rotulos.ts';
 import { datosDelPueblo, perfil, propuestasConCobertura, pueblo } from './src/datos.ts';
@@ -44,6 +45,7 @@ it('sin posiciones suficientes en un eje no invita a responder más ni promete p
   expect(propuestasConCobertura(datos).size).toBe(0);
   vi.stubGlobal('__ROTULOS_ENTENDERSE__', prepararRotulos(interfaz.textos));
   vi.stubGlobal('__TEXTOS_RECORRIDO__', leerTextosRecorrido());
+  vi.stubGlobal('__TEXTOS_COMPARACION__', moldes);
   vi.doMock('./src/datos.ts', async importar => ({...await importar(), datosDelPueblo: datos}));
   try {
     const { comparacion, comparacionImpresa } = await import('./src/comparacion.ts');

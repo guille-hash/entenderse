@@ -71,7 +71,7 @@ Los enlaces identifican el eje o el número del caso. El orden del recorrido y e
 
 [Mapa antes](../tests/e2e/capturas/X-227/antes-mapa-movil-claro.jpg) · [Mapa ahora](../tests/e2e/capturas/X-227/despues-mapa-movil-claro.jpg) · [Horarios en el móvil](../tests/e2e/capturas/X-227/despues-ejemplo-movil-oscuro.jpg) · [Jardines en escritorio](../tests/e2e/capturas/X-227/despues-personal-escritorio-claro.jpg) · [Revisar el noveno caso](../tests/e2e/capturas/X-227/despues-editar-movil-claro.jpg).
 
-Para repetir la prueba tras compilar, ejecuta `npm run test:e2e:app -- --capturas-eje`. Sin la opción de capturas se prueban las dos orientaciones de Jardines. [Datos ficticios](../data/ejemplo/casos.json) y [prueba de X-227](../tests/e2e/casos-eje.mjs). Los rótulos `eje.*` son propuestas para el catálogo de Claude.
+Para repetir la prueba tras compilar, ejecuta `npm run test:e2e:app -- --capturas-eje`. Sin la opción de capturas se prueban las dos orientaciones de Jardines. [Datos ficticios](../data/ejemplo/casos.json) y [prueba de X-227](../tests/e2e/casos-eje.mjs). Los rótulos `eje.*` vienen del [catálogo del recorrido](../content/textos/recorrido.json).
 
 ### De dónde sale el punto
 
@@ -89,7 +89,7 @@ Después de compilar, `npm run test:e2e:app -- --capturas-desglose` repite las [
 
 En el mapa, toca **Posición** o **Margen de incertidumbre**. En la comparación, abre **¿Cuándo se muestra un porcentaje?** y en la ficha, **¿Qué significa «pendiente de validación»?**. La explicación aparece en primer lugar. Puedes abrir otras a la vez. Con **Cerrar** o Escape vuelves al enlace desde el que preguntaste. El pie del recorrido da acceso a las 16 palabras, también mientras escribes una respuesta.
 
-La dirección `#glosario` abre la página completa. Al copiar un enlace como `#glosario-margen`, la dirección solo identifica el término. Las [definiciones de Claude](../content/textos/glosario.json) se incluyen en la compilación y se pueden consultar sin conexión una vez cargada la web. Los [rótulos propuestos](textos-recorrido.ts) ceden el paso a los del catálogo editorial. El glosario está pendiente de revisión humana.
+La dirección `#glosario` abre la página completa. Al copiar un enlace como `#glosario-margen`, la dirección solo identifica el término. Las [definiciones de Claude](../content/textos/glosario.json) se incluyen en la compilación y se pueden consultar sin conexión una vez cargada la web. La [compilación](textos-recorrido.ts) exige los títulos, las definiciones y los controles del catálogo editorial. Omite las notas para traducir el recorrido y la comparación. El glosario está pendiente de revisión humana.
 
 | Pantalla | Móvil | Escritorio |
 | --- | --- | --- |

@@ -1,5 +1,4 @@
 import { tiraContinua } from '../../design/sistema/componentes.mjs';
-import catalogo from '../../content/textos/comparacion.json';
 import {
   causaDelEmpate, MINIMO_CASOS_POR_EJE, redactarComparacion, textosPorId,
   type ComparacionCandidatura, type ComparacionRedactada, type LineaTexto, type Registro, type Resultado,
@@ -9,7 +8,8 @@ import { fichaDeFuentes } from './ficha-candidatura';
 import { enlaceGlosario } from './glosario';
 import { delBanco, editorial, escapar, fecha, marcado, rotulosHtml, type Idioma } from './idiomas';
 
-const plantillas = catalogo as Parameters<typeof textosPorId>[0];
+declare const __TEXTOS_COMPARACION__: Parameters<typeof textosPorId>[0];
+const plantillas = __TEXTOS_COMPARACION__;
 const fichas = new Map(plantillas.textos.map(f => [f.id, f]));
 let posiblesDelPueblo: ReadonlySet<string> | undefined;
 

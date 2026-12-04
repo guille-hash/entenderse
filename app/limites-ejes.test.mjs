@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import interfaz from '../content/textos/interfaz.json';
+import moldes from '../content/textos/comparacion.json';
 import registro from '../data/ejemplo/registro.json';
 import { prepararRotulos } from './rotulos.ts';
 import { datosDelPueblo, perfil } from './src/datos.ts';
@@ -8,6 +9,7 @@ import { leerTextosRecorrido } from './textos-recorrido.ts';
 let comparacionImpresa;
 beforeAll(async () => {
   vi.stubGlobal('__ROTULOS_ENTENDERSE__', prepararRotulos(interfaz.textos));
+  vi.stubGlobal('__TEXTOS_COMPARACION__', moldes);
   vi.stubGlobal('__TEXTOS_RECORRIDO__', leerTextosRecorrido().map(t => t.id === 'cobertura.pocos-casos'
     ? {...t, gl:'Menos de {minimo} casos en común por eixe.'} : t));
   ({comparacionImpresa} = await import('./src/comparacion.ts'));

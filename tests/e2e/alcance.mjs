@@ -29,9 +29,9 @@ async function ensayo(aptas, probar) {
   const config = {configFile: join(raiz, 'app', 'vite.config.mjs'), build:{outDir}, logLevel:'error'};
   let servidor;
   try {
-    await build({...config, plugins:[{name:'cobertura-ficticia', enforce:'pre', load(id) {
+    await build({...config, define:{__TEXTOS_COMPARACION__:JSON.stringify({...moldes, textos})},
+      plugins:[{name:'cobertura-ficticia', enforce:'pre', load(id) {
       if (id.endsWith('/data/ejemplo/posiciones.json')) return JSON.stringify({...datos, posiciones});
-      if (id.endsWith('/content/textos/comparacion.json')) return JSON.stringify({...moldes, textos});
     }}]});
     servidor = await preview({...config, preview:{host:'127.0.0.1', port:0}});
     await probar('http://127.0.0.1:' + servidor.httpServer.address().port);
