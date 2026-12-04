@@ -10,7 +10,7 @@
   },
   "actuales": {
     "contrato": "0.3.0",
-    "motor": "0.6.0",
+    "motor": "0.7.0",
     "banco": "0.1.0",
     "datos": "0.1.0",
     "textos": "0.1.0"
@@ -62,13 +62,19 @@
       "fecha": "2026-12-04",
       "pieza": "motor",
       "version": "0.5.0",
-      "que": "Cada propuesta lleva el desglose de su cobertura por eje comparable: casos en común y casos con respaldo distinto, con ceros y en el orden del mapa (CC-006, C-204). No cambia ningún porcentaje, cobertura ni puesto."
+      "que": "Cada propuesta lleva el desglose de su cobertura por eje comparable: casos en común y casos con respaldo distinto, con ceros y en el orden del mapa (CC-006, C-204)."
     },
     {
       "fecha": "2026-12-04",
       "pieza": "motor",
       "version": "0.6.0",
-      "que": "El margen se calcula sorteando decisiones completas: los casos que repiten una misma decisión entran o salen juntos del remuestreo, en el lugar de su menor caso en el banco. Contestar una escena u otra da lo mismo, y repetir igual todas las decisiones ya no estrecha el margen ni deshace empates; repetir solo algunas aún puede moverlo (C-205, X-205, P-049). No cambia ningún porcentaje, cobertura ni puesto."
+      "que": "El margen se calcula sorteando decisiones completas: los casos que repiten una decisión entran o salen juntos, en el lugar de su menor caso. La decisión ocupa el mismo lugar del sorteo sea cual sea la escena contestada, y repetir igual todas las decisiones con escenas equivalentes ya no estrecha el margen ni deshace empates mientras sigan siendo aptas las mismas propuestas; repetir solo algunas aún puede moverlo (C-205, X-205, P-049). No cambia ningún porcentaje, cobertura ni puesto."
+    },
+    {
+      "fecha": "2026-12-04",
+      "pieza": "motor",
+      "version": "0.7.0",
+      "que": "La regla de la cita única compara las citas sin la puntuación ni los espacios del final: dos citas de la misma fuente que solo difieren en el punto final son una sola declaración (C-204, auditoría de paráfrasis). Una cita que se queda vacía cuenta como sin texto."
     }
   ]
 }

@@ -638,6 +638,19 @@ describe('motor: casos con respaldo distinto (CC-002, C-204)', () => {
       expect(valoresPorCaso(casos.casos, enunciados.enunciados, lista, op).get('ALFA')).toEqual(valoresPorCaso(casos.casos, enunciados.enunciados, posiciones.posiciones, op).get('ALFA'));
     });
 
+    it('también si solo cambia la puntuación del final (motor 0.7.0), pero no la de dentro', () => {
+      const sinPunto = frase.slice(0, -1);
+      for (const otra of [sinPunto, `${sinPunto}…»`, `${frase} `]) {
+        const lista = conCita(posiciones.posiciones, { EN008: { cita: frase }, EN009: { cita: otra } }, 'ALFA');
+        expect(respaldosPorCaso(casos.casos, enunciados.enunciados, lista, op).get('ALFA')!.get('CA-009')).toEqual(['EN008']);
+      }
+      const dentro = conCita(posiciones.posiciones, { EN008: { cita: frase }, EN009: { cita: frase.replace(' de la', ', de la') } }, 'ALFA');
+      expect(respaldosPorCaso(casos.casos, enunciados.enunciados, dentro, op).get('ALFA')!.get('CA-008')).toEqual(['EN008', 'EN009']);
+      // Solo puntuación: queda sin texto, su propia declaración, como una posición sin cita.
+      const vacia = conCita(posiciones.posiciones, { EN008: { cita: '…' }, EN009: { cita: '.' } }, 'ALFA');
+      expect(respaldosPorCaso(casos.casos, enunciados.enunciados, vacia, op).get('ALFA')!.get('CA-008')).toEqual(['EN008', 'EN009']);
+    });
+
     it('el mismo texto en otra fuente, o sin texto de cita, son declaraciones distintas', () => {
       const otraFuente = conCita(posiciones.posiciones, { EN008: { cita: frase }, EN009: { cita: frase, fuenteId: 'F-0002' } }, 'ALFA');
       const res = calcular({ ...entrada(registro(MANO)), candidaturas: { ...datos, posiciones: { ...posiciones, posiciones: otraFuente } } }, { remuestreos: 0 });
