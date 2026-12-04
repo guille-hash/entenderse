@@ -15,6 +15,28 @@ const carpeta = join(raiz, 'tests/e2e/capturas/X-239');
 const mezclados = join(raiz, 'tests/e2e/capturas/X-240');
 const siglas = /ALFA|BETA|GAMMA|DELTA|F-000\d|EN00\d|Cita de prueba|\{\w+\}/;
 
+// A4 con los márgenes de @page informe. Las cuatro fichas del pueblo, con y sin
+// porcentaje, deben ocupar la misma superficie y caber juntas después del aviso.
+async function comprobarHoja(p) {
+  const ventana = p.viewportSize();
+  const px = mm => mm * 96 / 25.4;
+  await p.setViewportSize({width:Math.round(px(210 - 32)),height:Math.round(px(297 - 31))});
+  const rectangulos = await p.locator('.anexo').evaluate(async anexo => {
+    await document.fonts.ready;
+    const inicio = anexo.getBoundingClientRect().top;
+    return [...anexo.querySelectorAll('.propuesta')].map(ficha => {
+      const {width,height,bottom} = ficha.getBoundingClientRect();
+      return {width,height,fin:bottom-inicio};
+    });
+  });
+  await p.setViewportSize(ventana);
+  assert.equal(rectangulos.length,4);
+  for (const {width,height,fin} of rectangulos) {
+    assert.ok(Math.abs(width-rectangulos[0].width)<1 && Math.abs(height-rectangulos[0].height)<1);
+    assert.ok(fin <= px(297 - 31), 'La ficha pasa a otra hoja A4: ' + fin + ' px desde el título del anexo');
+  }
+}
+
 async function probar(navegador, origen, tamano, tema, capturas, pdf) {
   const movil = tamano === 'movil';
   const p = await navegador.newPage({viewport:movil ? {width:360,height:800} : {width:1366,height:900},
@@ -66,6 +88,7 @@ async function probar(navegador, origen, tamano, tema, capturas, pdf) {
     assert.equal(await impreso.innerText(), web);
     assert.equal(await p.locator('.anexo .propuesta[aria-labelledby="propuesta-C"] .limites-ejes').innerText(), causas);
     assert.doesNotMatch(await p.locator('.anexo').innerHTML(), siglas);
+    if (!movil) await comprobarHoja(p);
     if (pdf && !movil && tema === 'claro') await p.pdf({path:join(pdf,'respaldos.pdf'),format:'A4',tagged:true});
     await p.emulateMedia({media:'screen'});
     await activar('#comparar-informe');
@@ -82,6 +105,7 @@ async function probar(navegador, origen, tamano, tema, capturas, pdf) {
     await p.emulateMedia({media:'print'});
     await expect(impreso).toBeVisible();
     await expect(impreso).toContainText('Menos de 3 casos en común');
+    if (!movil) await comprobarHoja(p);
     if (pdf && !movil && tema === 'claro') await p.pdf({path:join(pdf,'casos.pdf'),format:'A4',tagged:true});
     await p.emulateMedia({media:'screen'});
     await activar('#comparar-informe');
