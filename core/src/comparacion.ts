@@ -275,6 +275,19 @@ function puestos(valores: ReadonlyMap<string, number>, mayorEsMejor: boolean): M
   return salida;
 }
 
+/**
+ * Orden fijo de cada decisión en el sorteo (C-205): el menor identificador de caso que la repite en todo el
+ * banco, respondido o no. No depende de qué hermano se respondiera ni del nombre de la marca `decisionId`.
+ */
+export function ordenDecisiones(decisionDe?: ReadonlyMap<string, string>): Map<string, string> {
+  const salida = new Map<string, string>();
+  for (const [casoId, clave] of decisionDe ?? []) {
+    const actual = salida.get(clave);
+    if (actual === undefined || casoId.localeCompare(actual) < 0) salida.set(clave, casoId);
+  }
+  return salida;
+}
+
 export interface OpcionesComparacion {
   semilla: number;
   remuestreos: number;
@@ -303,6 +316,14 @@ export function comparar(
    * que no esté en la lista se añade al final, por identificador: el desglose siempre suma `casosComunes`.
    */
   ejesEnOrden?: readonly string[],
+  /**
+   * Clave de la decisión de cada caso (`decisionesDe`, C-205). Si se da, el remuestreo sortea decisiones
+   * completas: los casos que repiten una decisión entran o salen juntos, en el lugar de su menor caso en el
+   * banco (por eso el mapa debe cubrir todo el banco). Contestar una escena u otra da lo mismo, y repetir
+   * igual todas las decisiones no estrecha el margen; repetir solo algunas puede moverlo, porque cada escena
+   * pesa en la muestra (P-049). Sin repetidas, el sorteo es el mismo que por caso (ensayo X-205 de Codex).
+   */
+  decisionDe?: ReadonlyMap<string, string>,
 ): Comparacion {
   const pares = new Map<string, Par[]>();
   const resultados: ComparacionCandidatura[] = [];
@@ -310,14 +331,26 @@ export function comparar(
   const euclidea = new Map<string, number>();
   const acuerdos = new Map<string, number>();
 
-  // Muestras comunes: se sortean una vez sobre los casos de la persona, con la semilla del cálculo.
+  // Muestras comunes: se sortean una vez sobre las decisiones de la persona, con la semilla del cálculo.
+  // Cada decisión es un grupo de casos (los que la repiten), ordenado por el menor caso de esa decisión en
+  // todo el banco, haya respondido la persona ese caso o su hermano (revisión de Codex del #114). Sin
+  // repetidas, cada grupo es un caso y el sorteo coincide con el de un caso por extracción.
+  const ordenDe = ordenDecisiones(decisionDe);
   const casosPersona = [...persona.keys()].sort((a, b) => a.localeCompare(b));
+  const grupos = new Map<string, { orden: string; indices: number[] }>();
+  casosPersona.forEach((casoId, i) => {
+    const clave = decisionDe?.get(casoId) ?? casoId;
+    const g = grupos.get(clave) ?? { orden: ordenDe.get(clave) ?? casoId, indices: [] };
+    g.indices.push(i);
+    grupos.set(clave, g);
+  });
+  const unidades = [...grupos.values()].sort((a, b) => a.orden.localeCompare(b.orden)).map((g) => g.indices);
   const muestras: number[][] = [];
-  if (opciones.remuestreos > 0 && casosPersona.length > 0) {
+  if (opciones.remuestreos > 0 && unidades.length > 0) {
     const azar = generador(opciones.semilla);
     for (let r = 0; r < opciones.remuestreos; r += 1) {
-      const muestra = new Array<number>(casosPersona.length);
-      for (let i = 0; i < casosPersona.length; i += 1) muestra[i] = Math.floor(azar() * casosPersona.length);
+      const muestra: number[] = [];
+      for (let i = 0; i < unidades.length; i += 1) muestra.push(...(unidades[Math.floor(azar() * unidades.length)] as number[]));
       muestras.push(muestra);
     }
   }
