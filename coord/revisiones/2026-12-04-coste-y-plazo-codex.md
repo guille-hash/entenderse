@@ -26,6 +26,8 @@ BNG y VOX están entre las trece listas de referencia. PODEMOS figura en el banc
 
 ## Ejercicio para el panel
 
+Primero probé el cambio mínimo en memoria. Marcar solo AF101 con `aptoProyeccion: false` elimina las tres atribuciones de CA-051. Las demás proyecciones permanecen idénticas y el banco de 60 casos pasa el comprobador. En el perfil personal b/b persiste la misma frase sobre el coste. **Corregir las atribuciones deja pendiente qué se pregunta a la persona.**
+
 Dos decisiones con dos perspectivas cada una. El exprés presenta a quien quiere reducir antes las emisiones de la línea y a quien tiene dificultades para pagar los paneles. En las otras escenas aparece la preocupación inversa. La pregunta, las condiciones y las opciones se mantienen. Cada opción tiene razón y precio.
 
 | Decisión ficticia | Qué se elige | Qué permanece igual |

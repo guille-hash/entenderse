@@ -121,6 +121,17 @@ const posiciones = datos.posiciones.posiciones;
 const proyectadas = valoresPorCaso(originales, enunciados, posiciones, opciones);
 console.log('CA-051, incluyendo pendientes', [...proyectadas].filter(([,p]) => p.has('CA-051'))
   .map(([id,p]) => [id,p.get('CA-051'),datos.referencia.includes(id)]));
+// Separar la corrección de las atribuciones de la revisión de las preguntas.
+const sinProyectar = enunciados.map(e => e.id === 'AF101' ? {...e, aptoProyeccion:false} : e);
+assert.deepEqual(comprobarBanco([{meta,casos}], ejes, new Map(sinProyectar.map(e => [e.id,e]))), []);
+const conLimite = valoresPorCaso(casos, sinProyectar, posiciones, opciones);
+const sinLimite = valoresPorCaso(casos, enunciados, posiciones, opciones);
+for (const lista of sinLimite.values()) lista.delete('CA-051');
+assert.deepEqual(conLimite, sinLimite);
+assert([...conLimite.values()].every(lista => !lista.has('CA-051')));
+const entrada = {ejes, casos:{meta,casos}, registro:registro(expres(originales),'bb')};
+assert.deepEqual(medir({...entrada,candidaturas:datos}), medir({...entrada,candidaturas:{
+  ...datos,enunciados:{...datos.enunciados,enunciados:sinProyectar}}}));
 const excluidas = posiciones.filter(p => datos.referencia.includes(p.candidaturaId)
   && opciones.canales.includes(p.canal) && p.valor !== null && p.procedencia.validacion.estado !== 'rechazada'
   && anclas.get(p.enunciadoId).aptoProyeccion === false);
