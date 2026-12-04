@@ -11,6 +11,7 @@
  */
 import type { Caso, Eje, PosicionPersona, Respuesta } from '../../data/schemas/contrato.ts';
 import { remuestrear, semillaDe } from './azar.ts';
+import { ordenDecisiones } from './comparacion.ts';
 
 /** Con menos de este número de casos en un eje, no se informa su posición. */
 export const MINIMO_RESPUESTAS_EJE = 2;
@@ -160,10 +161,14 @@ export function posicionPorDecisiones(
   }
   // Orden fijo por caso dentro de cada decisión: la media no depende del orden en que se respondió.
   for (const xs of grupos.values()) xs.sort((a, b) => a.casoId.localeCompare(b.casoId));
-  // Orden fijo de las decisiones por el primer caso que aporta, nunca por su clave: renombrar un
-  // `decisionId` no puede reasignar los índices del remuestreo (revisión de Codex del #97).
-  const lista: Aporte[] = [...grupos.values()]
-    .sort((a, b) => a[0]!.casoId.localeCompare(b[0]!.casoId))
+  // Orden fijo de las decisiones por su menor caso en todo el banco, nunca por su clave ni por el hermano
+  // respondido: renombrar un `decisionId` (revisión de Codex del #97) o contestar la otra escena
+  // (revisión de Codex del #114) no reasigna los índices del remuestreo.
+  const ordenDe = ordenDecisiones(decisionDe);
+  const orden = (d: string, xs: Aporte[]) => ordenDe.get(d) ?? xs[0]!.casoId;
+  const lista: Aporte[] = [...grupos.entries()]
+    .sort(([da, a], [db, b]) => orden(da, a).localeCompare(orden(db, b)))
+    .map(([, xs]) => xs)
     .map((xs) => ({ casoId: xs[0]!.casoId, ejeId, valor: mediaPonderada(xs), peso: xs.reduce((s, x) => s + x.peso, 0) / xs.length }));
   const agrupadas = [...grupos.values()].some((xs) => xs.length > 1);
   if (lista.length === 0) return { decisiones: 0, agrupadas, valor: null, intervalo: null };
