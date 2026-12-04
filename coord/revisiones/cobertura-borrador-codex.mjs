@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { calcular, CANALES_DECLARADO, MINIMO_CASOS_POR_EJE, MINIMO_EJES_COMPARABLES, VERSION_MOTOR,
   redactarInforme, textosPorId } from '../../core/src/index.ts';
 import * as comparacion from '../../core/src/comparacion.ts';
+import * as nucleo from '../../core/src/index.ts';
 const { valoresPorCaso } = comparacion;
 
 const sha = process.argv[2] ?? '';
@@ -88,6 +89,29 @@ const respaldos = casos => comparacion.respaldosPorCaso(casos, candidaturas.enun
 const declaradas = (casos, id, red) => distintos(casos.map(c => red.get(id)?.get(c.id) ?? []));
 if (comparacion.respaldosPorCaso) {
   const red = respaldos(todos);
+  // Sensibilidad del mínimo a las preguntas repetidas. No altera las posturas ni el motor.
+  if (!porRedactar.length && nucleo.decisionesDe) {
+    const decision = nucleo.decisionesDe(todos);
+    for (const eje of comparables) {
+      const casos = todos.filter(c => c.ejeId === eje);
+      const n = {porCaso:0, porDecision:0, repetidasTodas:0};
+      for (const id of referencia) {
+        const filas = casos.map(c => red.get(id)?.get(c.id) ?? []);
+        const porDecision = new Map();
+        for (const [i,c] of casos.entries()) {
+          const clave = decision.get(c.id);
+          assert.ok(clave);
+          porDecision.set(clave, [...new Set([...(porDecision.get(clave) ?? []), ...filas[i]])]);
+        }
+        const agrupadas = [...porDecision.values()];
+        assert.equal(distintos(agrupadas), comparacion.casosConRespaldoDistinto(agrupadas));
+        if (distintos(filas) >= MINIMO_CASOS_POR_EJE) n.porCaso++;
+        if (distintos(agrupadas) >= MINIMO_CASOS_POR_EJE) n.porDecision++;
+        if (comparacion.casosConRespaldoDistinto([...filas,...filas]) >= MINIMO_CASOS_POR_EJE) n.repetidasTodas++;
+      }
+      console.log('Listas que llegan al mínimo del eje', eje, n);
+    }
+  }
   let cruces = 0;
   for (const id of referencia) {
     const ejesDe = new Map();
