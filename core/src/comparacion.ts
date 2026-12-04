@@ -319,9 +319,11 @@ export function comparar(
   /**
    * Clave de la decisión de cada caso (`decisionesDe`, C-205). Si se da, el remuestreo sortea decisiones
    * completas: los casos que repiten una decisión entran o salen juntos, en el lugar de su menor caso en el
-   * banco (por eso el mapa debe cubrir todo el banco). Contestar una escena u otra da lo mismo, y repetir
-   * igual todas las decisiones no estrecha el margen; repetir solo algunas puede moverlo, porque cada escena
-   * pesa en la muestra (P-049). Sin repetidas, el sorteo es el mismo que por caso (ensayo X-205 de Codex).
+   * banco (por eso el mapa debe cubrir todo el banco). La decisión ocupa el mismo lugar conteste la persona
+   * una escena u otra; las cifras solo se conservan con escenas equivalentes. Repetir igual todas las
+   * decisiones no estrecha el margen solo si siguen siendo aptas las mismas propuestas: una escena nueva puede
+   * dar porcentaje a otra (revisión del #119). Repetir solo algunas puede moverlo, porque cada escena pesa en
+   * la muestra (P-049). Sin repetidas, el sorteo es el mismo que por caso (ensayo X-205 de Codex).
    */
   decisionDe?: ReadonlyMap<string, string>,
 ): Comparacion {
