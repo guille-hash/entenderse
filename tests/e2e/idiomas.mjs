@@ -9,7 +9,7 @@ import { prepararRotulos } from '../../app/rotulos.ts';
 import { leerTextosRecorrido } from '../../app/textos-recorrido.ts';
 import textosComparacion from '../../content/textos/comparacion.json' with {type: 'json'};
 import { comprobarAnchoSelector, comprobarReflujo } from './accesibilidad.mjs';
-import { comprobarLecturaPng } from './compartir.mjs';
+import { comprobarLecturaPng, comprobarTarjetaTxt } from './compartir.mjs';
 import { prepararInformeFirme } from './respaldo.mjs';
 
 const capturas = fileURLToPath(new URL('./capturas/X-109/', import.meta.url));
@@ -273,14 +273,29 @@ async function probarCopia(navegador, origen, catalogo) {
     await expect(sinPorcentaje).toContainText('Ejes con ese mínimo: 0 de 3.');
     await comprobarReflujo(pagina);
     await primera.locator('button').click();
-    await primera.locator('summary').press('Enter');
+    await primera.locator('.fuentes-propuesta > summary').press('Enter');
+    await primera.locator('[data-eje-fuentes=D01] summary').press('Enter');
     const procedencia = catalogo.codificadaPersona.eu + ' · ' + catalogo.corregidaPosicion.eu;
+    await expect(primera.locator('details li').first().locator('small').last()).toHaveText(procedencia);
+    await pagina.locator('#idioma').selectOption('es');
+    await expect(pagina.locator('#idioma')).toBeFocused();
+    await expect(primera.locator('details li').first()).toBeVisible();
+    await expect(primera.locator('details li').first().locator('small').last()).not.toHaveText(procedencia);
+    await pagina.locator('#idioma').selectOption('eu');
     await expect(primera.locator('details li').first().locator('small').last()).toHaveText(procedencia);
     await primera.locator('details > a').click();
     await expect(pagina.locator('h1 [lang="eu"] [lang="es"]')).toHaveText('Lista Beta');
     await expect(pagina).toHaveTitle('Fuentes · Entenderse');
     await expect(pagina.locator('head title')).toHaveAttribute('lang', 'es');
     await expect(pagina.locator('.evidencia').first().locator('small').last()).toHaveText(procedencia);
+    await pagina.locator('#elegir-fuente').press('Enter');
+    await pagina.locator('.preguntas-ficha details summary').first().press('Enter');
+    await pagina.locator('[data-fuente-caso=CA-001]').press('Enter');
+    await expect(pagina.locator('.evidencia').first().locator('[lang=eu] [lang=es]')).toHaveText('Abrir tarde');
+    await pagina.locator('#idioma').selectOption('es');
+    await expect(pagina.locator('#idioma')).toBeFocused();
+    await expect(pagina.locator('#pregunta-fuente')).toHaveText('¿Qué horario propondrías?');
+    await expect(pagina.locator('.evidencia')).toHaveCount(2);
     await comprobarReflujo(pagina);
     await pagina.goto(origen + '/?lang=eu#tarjeta-ejemplo');
     await expect(pagina.locator('#guardar-postal')).toHaveText(catalogo.guardarImagen.eu);
@@ -289,6 +304,8 @@ async function probarCopia(navegador, origen, catalogo) {
     await expect(pagina.locator('.puentes-postal li').first()).toContainText('Biblioteca, en 1 caso.');
     await comprobarReflujo(pagina);
     await comprobarLecturaPng(pagina);
+    const txt = await comprobarTarjetaTxt(pagina);
+    for (const extremo of escala) assert.ok(txt.includes('(' + extremo + ')'));
   } finally { await pagina.close(); }
 }
 
@@ -344,7 +361,7 @@ export async function probarCatalogoParcial(navegador) {
     const recorrido = leerTextosRecorrido().map(t => t.id === 'situacion.titulo' ? {...t, eu: 'Zure egoera', contexto: nota}
       : t.id === 'informe.respaldo' ? {...t, eu: 'Zertan oinarritzen da?'}
       : t.id === 'glosario.margen' ? {...t, eu: alargar(t.es) + ' <b> &'}
-      : /^(llegada|vacio)\./.test(t.id) ? {...t, eu: alargar(t.es)} : t);
+      : /^(llegada|vacio|ficha)\./.test(t.id) ? {...t, eu: alargar(t.es)} : t);
     for (const nombre of ['recorrido', 'informe', 'glosario']) {
       const archivo = id => id.startsWith('glosario.') ? 'glosario' : id.startsWith('informe.') ? 'informe' : 'recorrido';
       const fichas = recorrido.filter(t => archivo(t.id) === nombre);

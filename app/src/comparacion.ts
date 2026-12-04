@@ -127,16 +127,17 @@ function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo:
         posibles.has(candidaturaId) ? 'cobertura.respuestas' : 'cobertura.posiciones', idioma)}</p>`;
     const accion = !visibles ? '' : visibles.has(candidaturaId) ? fichaDeFuentes(candidaturaId, letra, idioma, ejemplo)
       : `<button id="ver-${letra}" class="enlace discreto" type="button" data-revelar="${letra}" aria-labelledby="ver-${letra} propuesta-${letra}">${en('comparacion.ver-sigla').botones.verSigla}</button>`;
+    const contenido = `<${h} id="propuesta-${letra}">${titulo}</${h}>${lectura}${ejesInsuficientes(propuesta, idioma)}
+      ${lineas(c => c.tarjetas[i]!.lineas).map(texto => `<p>${texto}</p>`).join('')}${temas.length ? lista(temas) : ''}`;
     return `<article class="propuesta" aria-labelledby="propuesta-${letra}">
-      <${h} id="propuesta-${letra}">${titulo}</${h}>${lectura}${ejesInsuficientes(propuesta, idioma)}
-      ${lineas(c => c.tarjetas[i]!.lineas).map(texto => `<p>${texto}</p>`).join('')}${temas.length ? lista(temas) : ''}
-      ${accion ? `<div class="identidad">${accion}</div>` : ''}</article>`;
+      ${accion ? `<div class="lectura-propuesta">${contenido}</div><div class="identidad">${accion}</div>` : contenido}</article>`;
   });
   const titulo = ejemplo ? t('comparacionEjemplo') : en('comparacion.titulo').titulo;
   const alcance = base.alcance ? `<p class="alcance">${en('comparacion.alcance').alcance}</p>` : '';
   const { citaUnica } = en('comparacion.cita-unica');
   const regla = citaUnica ? `<p class="cita-unica">${citaUnica}</p>` : '';
-  const explicacion = aptas < 2 ? editorial('cobertura.sin-orden', idioma) : en('comparacion.explicacion').explicacion;
+  const explicacion = tarjetas.length < 2 ? editorial('llegada.que-no-es', idioma)
+    : aptas < 2 ? editorial('cobertura.sin-orden', idioma) : en('comparacion.explicacion').explicacion;
   const insuficiente = resultado.sinComparacion === 'cobertura-insuficiente';
   const limite = posibles.size ? '' : editorial('cobertura.imposible', idioma);
   const aviso = insuficiente ? limite || editorial('cobertura.posible', idioma, { posibles: posibles.size, total: tarjetas.length })
@@ -168,14 +169,19 @@ function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo:
     ? `<a class="enlace" href="#mapa">${t('volverMapa')}</a>`
     : responder + (insuficiente ? revisarEjes(registro, idioma) : '');
   return `<main id="contenido" class="atlas comparacion" lang="es"><div class="limite">
-    <div class="apertura-mapa"><h1 id="titulo" tabindex="-1">${titulo}</h1>
+    <div class="apertura-mapa">
+      <div><h1 id="titulo" tabindex="-1">${titulo}</h1>
+        <div data-lectura="aviso-comparacion">
+          ${aviso ? `<div class="aviso-comparacion"><p>${aviso}</p>${seguir}</div>` : ''}
+        </div>
+      </div>
       <div><div data-lectura="explicacion-comparacion"><p class="entradilla">${explicacion}</p>${alcance}${regla}</div>
-        ${enlaceGlosario(editorial('guia.cobertura', idioma), 'cobertura')}</div></div>
+        ${enlaceGlosario(editorial('guia.cobertura', idioma), 'cobertura')}
+        <details class="lectura" id="metodo-comparacion" data-lectura="metodo-comparacion">
+          <summary id="leer-comparacion">${en('como-leer.titulo').comoLeer.titulo}</summary>${metodo}</details>
+      </div></div>
     <div data-lectura="comparacion">
-      ${aviso ? `<div class="aviso-comparacion"><p>${aviso}</p>${seguir}</div>` : ''}
       ${propuestas}${acciones}${apartados}
-      <details class="lectura" id="metodo-comparacion"><summary id="leer-comparacion">${en('como-leer.titulo').comoLeer.titulo}</summary>
-        ${metodo}</details>
       <div class="acciones"><a class="enlace" id="volver-mapa" href="#${ejemplo ? 'ejemplo' : 'mapa'}">${t('volverMapa')}</a>
         <a class="enlace" id="abrir-informe" href="#${ejemplo ? 'informe-ejemplo' : 'informe'}">${editorial('informe.leer', idioma)}</a>
         <a class="enlace" id="abrir-postal" href="#${ejemplo ? 'tarjeta-ejemplo' : 'tarjeta'}">${t('verTarjeta')}</a>

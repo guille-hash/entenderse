@@ -3,7 +3,31 @@ import type { Texto } from './src/contrato';
 import { TEXTOS_INFORME } from '../core/src/index.ts';
 import { palabras } from './src/indice-glosario.ts';
 
+// Propuestas de X-244, X-245, X-247, X-249 y X-315 para C-208. El catálogo prevalece por ID.
+const propuestas: Texto[] = [
+  { id: 'ficha.elegir', tipo: 'boton', es: 'Consultar por pregunta' },
+  { id: 'ficha.completa', tipo: 'boton', es: 'Ver la ficha completa' },
+  { id: 'ficha.limite', tipo: 'texto', es: 'Estos enunciados pueden dejar parte de la pregunta sin responder.' },
+  { id: 'ficha.a-favor', tipo: 'texto', es: 'A favor, hacia «{polo}».' },
+  { id: 'ficha.en-contra', tipo: 'texto', es: 'En contra, hacia «{polo}».' },
+  { id: 'ficha.centro', tipo: 'texto', es: 'En el punto medio de la escala de acuerdo.' },
+  { id: 'ficha.excluido', tipo: 'texto', es: 'Este enunciado queda fuera del cálculo.' },
+  { id: 'ficha.sin-enunciados', tipo: 'texto', es: 'Esta pregunta no tiene enunciados vinculados.' },
+  { id: 'ficha.sin-votos', tipo: 'texto', es: 'No consta ninguna votación para esta pregunta.' },
+  { id: 'ficha.contrastar', tipo: 'boton', es: 'Contrastar con otra ficha revelada' },
+  { id: 'ficha.dos', tipo: 'titulo', es: 'Fuentes de {primera} y {segunda}' },
+  { id: 'ficha.una', tipo: 'boton', es: 'Ver solo la ficha de {sigla}' },
+  { id: 'ficha.sin-voto', tipo: 'texto', es: 'Sin votación documentada.' },
+  { id: 'postal.formatos', tipo: 'texto', es: 'El archivo incluye el mapa, sus márgenes y los puentes. Queda en tu dispositivo sin contraseña, aunque borres tus respuestas.' },
+  { id: 'postal.guardar-texto', tipo: 'boton', es: 'Guardar texto TXT' },
+  { id: 'postal.error-texto', tipo: 'aviso', es: 'No se ha podido guardar el texto. Puedes volver a intentarlo.' },
+  { id: 'datos.borrado-otra', tipo: 'aviso', es: 'Se ha confirmado «Borrar todo» en otra pestaña. Aquí también se han descartado los cambios sin guardar.' },
+  { id: 'datos.borrar-pestanas', tipo: 'aviso', es: 'Cierra antes las demás pestañas de Entenderse para que no guarden respuestas pendientes.' },
+  { id: 'ficha.eje-personal', tipo: 'texto', es: 'Las preguntas de este eje quedan fuera del porcentaje de coincidencia.' },
+];
+
 const obligatorias = [
+  ...propuestas.map(f => f.id),
   'datos.copia-temporal-ejemplo', 'datos.banco-ejemplo', 'metodo.titulo', 'metodo.probar',
   'metodo.apertura', 'metodo.turno', 'metodo.opciones', 'metodo.centro',
   'metodo.banda', 'metodo.sorteos', 'metodo.medias', 'metodo.limite',
@@ -67,6 +91,7 @@ export function leerTextosRecorrido(): Texto[] {
     const archivo: { textos: Texto[] } = JSON.parse(readFileSync(ruta, 'utf8'));
     return archivo.textos;
   });
+  for (const texto of propuestas) if (!fichas.some(f => f.id === texto.id)) fichas.push(texto);
   // Propuesta de X-242 para C-208. El catálogo tiene preferencia en cuanto llegue.
   if (!fichas.some(f => f.id === 'cobertura.sin-orden')) fichas.push({
     id: 'cobertura.sin-orden', tipo: 'texto',

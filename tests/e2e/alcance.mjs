@@ -115,7 +115,7 @@ async function probar(navegador, origen, aptas, tamano, tema, etapa, pdf, orden)
     }
     const mensaje = await alcance.allTextContents();
     await p.locator('#ver-todas').press('Enter');
-    await expect(p.locator('.identidad summary')).toHaveCount(4);
+    await expect(p.locator('.fuentes-propuesta > summary')).toHaveCount(4);
     await p.locator('#abrir-informe').press('Enter');
     await p.emulateMedia({media:'print'});
     await expect(p.locator('.anexo .alcance')).toHaveText(mensaje);

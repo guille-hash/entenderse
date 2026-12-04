@@ -8,7 +8,7 @@ import { comparacion, revelar } from './comparacion';
 import { consultar } from './consultas';
 import type { Respuesta } from './contrato';
 import { anotarRespuesta, muestra, porRuta, prepararSesion, respuestaAntigua, respuestaDelCaso, siguientePendiente, type Guardar, type SesionCasos } from './datos';
-import { fichaCandidatura, rutaDeFicha } from './ficha-candidatura';
+import { consultaAbierta, consultarFuentes, fichaCandidatura, mostrarDeclaraciones, rutaDeFicha, type Consulta } from './ficha-candidatura';
 import { enlaceGlosario, enlaceMetodo, glosario } from './glosario';
 import { editorial, elegirIdioma, rotulo, rotulosHtml, textoEditorial } from './idiomas';
 import { importancia, prepararPesos, type EdicionPesos } from './importancia';
@@ -41,7 +41,7 @@ let leerEdicion: (() => Edicion | undefined) | undefined;
 let editorTurno: ReturnType<typeof prepararTurno> | undefined;
 let editorPesos: ReturnType<typeof prepararPesos> | undefined;
 
-function vistaDeLectura(ruta: string) {
+function vistaDeLectura(ruta: string, consulta?: Consulta) {
   if (ruta === 'metodo') return metodo(idioma);
   if (ruta.startsWith('glosario')) return glosario(ruta, idioma) ?? paginaNoEncontrada(idioma);
   if (ruta === 'datos') return tusDatos(idioma, temporal, sesion, bancoIncompatible);
@@ -65,8 +65,11 @@ function vistaDeLectura(ruta: string) {
   const ficha = rutaDeFicha(ruta);
   if (ficha) {
     const registro = ficha.comparacion === 'comparacion' ? sesion.registro : muestra(sesion.registro);
-    const id = Object.keys(registro.ciegas!.letras).find(id => registro.ciegas!.letras[id] === ficha.letra && siglasVisibles.has(id));
-    if (id) return fichaCandidatura(id, ficha.comparacion, idioma);
+    const letras = registro.ciegas!.letras;
+    const abiertas = Object.keys(letras).filter(id => siglasVisibles.has(id))
+      .sort((a, b) => letras[a]!.localeCompare(letras[b]!));
+    const id = abiertas.find(id => letras[id] === ficha.letra);
+    if (id) return fichaCandidatura(id, ficha.comparacion, idioma, abiertas, consulta);
     // Un enlace copiado, una recarga o un sorteo nuevo empiezan de nuevo a ciegas.
     history.replaceState(history.state, '', '#' + ficha.comparacion);
     salto.setAttribute('href', location.hash);
@@ -103,11 +106,32 @@ function actualizarTitulo(titular: HTMLElement, ruta: string) {
   document.title = titulo.texto + ' · ' + rotulo('marca', titulo.lang).texto;
 }
 
+// Al actualizar una comparación, la tarjeta que se estaba leyendo puede cambiar de puesto.
+function conservarLectura(actualizar: () => void) {
+  const zona = aplicacion.querySelector('main.comparacion');
+  if (!zona) return actualizar();
+  const foco = zona.contains(document.activeElement) ? document.activeElement : null;
+  const rect = foco?.getBoundingClientRect();
+  const aLaVista = rect && rect.bottom > 0 && rect.top < innerHeight;
+  const abiertos = [...zona.querySelectorAll('details[open]')].map(d => d.id);
+  actualizar();
+  for (const id of abiertos) {
+    const detalle = document.getElementById(id);
+    if (!(detalle instanceof HTMLDetailsElement)) continue;
+    detalle.open = true;
+    mostrarDeclaraciones(detalle, idioma);
+  }
+  if (foco?.id && !foco.isConnected) {
+    (document.getElementById(foco.id) ?? document.getElementById('titulo')!).focus({ preventScroll: !aLaVista });
+  }
+}
+
 function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?: BorradorTurno, pesos?: EdicionPesos) {
   const t = rotulosHtml(idioma);
   const ruta = location.hash.slice(1);
   const paso = porRuta.get(ruta);
-  const pagina = paso ? tarjeta(paso, idioma, sesion, edicion?.campos) : vistaDeLectura(ruta);
+  const consulta = !enfocar && rutaDeFicha(ruta) ? consultaAbierta(aplicacion) : undefined;
+  const pagina = paso ? tarjeta(paso, idioma, sesion, edicion?.campos) : vistaDeLectura(ruta, consulta);
   const hash = location.hash.slice(1);
   const pie = ruta === 'datos' ? '' : `<footer class="pie"><div class="limite">
     ${temporal ? '' : `<p>${t('privacidad')}</p>`}<div class="enlaces-pie">
@@ -182,16 +206,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
         if (foco?.id && !foco.isConnected) (document.getElementById(foco.id) ?? titular).focus({ preventScroll: true });
         return;
       }
-      if (hash !== 'comparacion') {
-        actualizarLecturas(aplicacion, vistaDeLectura(hash));
-        return;
-      }
-      const zona = aplicacion.querySelector<HTMLElement>('[data-lectura="comparacion"]')!;
-      const foco = zona.contains(document.activeElement) ? document.activeElement?.id : '';
-      const abiertos = [...zona.querySelectorAll('details[open]')].map(detalle => detalle.id);
-      actualizarLecturas(aplicacion, vistaDeLectura(hash));
-      for (const id of abiertos) document.getElementById(id)?.setAttribute('open', '');
-      if (foco) (document.getElementById(foco) ?? titular).focus({ preventScroll: true });
+      conservarLectura(() => actualizarLecturas(aplicacion, vistaDeLectura(hash)));
     };
     return;
   }
@@ -314,12 +329,21 @@ aplicacion.addEventListener('focusin', evento => {
   if (top < 8 || bottom > innerHeight - 8) inicio.scrollIntoView({ block: 'start' });
 });
 
+aplicacion.addEventListener('toggle', evento => {
+  if (evento.target instanceof HTMLDetailsElement) mostrarDeclaraciones(evento.target, idioma);
+}, true);
+
 aplicacion.addEventListener('click', evento => {
   consultar(evento, aplicacion, idioma);
   const boton = evento.target instanceof Element ? evento.target.closest('button') : null;
   if (!boton) return;
-  if (boton.id === 'guardar-postal') void guardarPostal(boton);
+  if (boton.id === 'guardar-postal') void guardarPostal(boton, 'png', idioma);
+  if (boton.id === 'guardar-postal-texto') void guardarPostal(boton, 'txt', idioma);
   if (boton.id === 'imprimir-informe') window.print();
+  if (boton.matches('[data-fuente-caso], [data-otra-ficha]') && rutaDeFicha(location.hash.slice(1))) {
+    consultarFuentes(boton, consulta => vistaDeLectura(location.hash.slice(1), consulta));
+    actualizarTitulo(document.getElementById('titulo')!, location.hash.slice(1));
+  }
   if (boton.dataset.revelar) {
     const ejemplo = location.hash === '#comparacion-ejemplo';
     revelar(boton, ejemplo ? muestra(sesion.registro) : sesion.registro, idioma, siglasVisibles, ejemplo);
@@ -343,7 +367,7 @@ aplicacion.addEventListener('change', evento => {
     const nueva = new URL(location.href);
     nueva.searchParams.set('lang', idioma);
     history.replaceState(null, '', nueva);
-    pintar(false, leerEdicion?.(), revisar, editorTurno?.borrador(), editorPesos?.borrador());
+    conservarLectura(() => pintar(false, leerEdicion?.(), revisar, editorTurno?.borrador(), editorPesos?.borrador()));
     document.getElementById('idioma')!.focus();
   }
 });
@@ -394,12 +418,10 @@ async function iniciar() {
   addEventListener('offline', avisarConexion);
 }
 const inicio = iniciar();
-const avisarGuardado = observarSesion(leerCambios, () => {
-  if (temporal) {
-    sesion = prepararSesion();
-    siglasVisibles.clear();
-    pintar(true);
-  }
+// El aviso llega tras el borrado confirmado. Descartar la edición aun si volver a leer falla.
+const avisarGuardado = observarSesion(leerCambios, vacia => {
+  lecturaPendiente++;
+  if (sesion) reiniciarVista(vacia, true);
 });
 
 async function guardarVigente(aplicar: (base: SesionCasos) => SesionCasos) {
@@ -429,14 +451,22 @@ async function leerCambios() {
   if (turno === lecturaPendiente && !temporal) mostrarSesion(reciente);
 }
 
+function reiniciarVista(reciente: SesionCasos, borrado = false) {
+  // También descarta borradores, contraseñas y letras reveladas en las demás pestañas.
+  sesion = reciente;
+  siglasVisibles.clear();
+  pintar(true);
+  if (borrado && !document.getElementById('estado-datos')) {
+    document.getElementById('contenido')!.insertAdjacentHTML('beforebegin',
+      '<p id="estado-datos" class="limite aviso-almacen" role="status" tabindex="-1"></p>');
+  }
+  avisarDatos(borrado ? 'borrado-otra' : 'cambios-ejemplo', idioma);
+}
+
 function mostrarSesion(reciente: SesionCasos) {
   if (JSON.stringify(reciente) === JSON.stringify(sesion)) return;
   if (reciente.reinicio !== sesion.reinicio) {
-    // También descarta borradores, contraseñas y letras reveladas en las demás pestañas.
-    sesion = reciente;
-    siglasVisibles.clear();
-    pintar(true);
-    avisarDatos('cambios-ejemplo', idioma);
+    reiniciarVista(reciente);
     return;
   }
   const ruta = location.hash.slice(1);

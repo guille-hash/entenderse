@@ -2,7 +2,7 @@ import { tiraContinua } from '../../design/sistema/componentes.mjs';
 import { lecturasPorIdioma } from './comparacion';
 import type { Registro } from './contrato';
 import { datosDelPueblo, perfil } from './datos';
-import { escapar, fecha, marcado, rotulo, rotulosHtml, type Idioma } from './idiomas';
+import { editorial, escapar, fecha, marcado, rotulo, rotulosHtml, type Idioma } from './idiomas';
 import { lecturasDelMapa, porcentajes } from './mapa';
 
 export function postal(registro: Registro, ejemplo: boolean, idioma: Idioma) {
@@ -35,9 +35,11 @@ export function postal(registro: Registro, ejemplo: boolean, idioma: Idioma) {
   });
   return `<main id="contenido" lang="es" class="atlas"><div class="limite">${titulo}
     <div class="vista-postal" data-lectura="postal"><div class="opciones-postal">
-      <p class="entradilla">${t('explicaPostal')}</p><div class="acciones">
-        <button type="button" class="boton" id="guardar-postal">${t('guardarImagen')}</button>${volver}</div>
-      <p id="error-postal" role="status" hidden>${t('falloImagen')}</p></div>
+      <p class="entradilla" id="formatos-postal">${editorial('postal.formatos', idioma)}</p>
+      <div class="acciones" role="group" aria-labelledby="titulo" aria-describedby="formatos-postal">
+        <button type="button" class="boton" id="guardar-postal">${t('guardarImagen')}</button>
+        <button type="button" class="boton" id="guardar-postal-texto">${editorial('postal.guardar-texto', idioma)}</button></div>
+      <div id="error-postal" role="status"></div>${volver}</div>
     <article class="postal" aria-labelledby="nombre-postal"><header><span class="firma">${t('marca')}</span>
       <h2 id="nombre-postal">${t(ejemplo ? 'postalEjemplo' : 'postalPersonal')}</h2></header>
       <ul class="perfil-postal">${filas.join('')}</ul><section class="puentes-postal"><h3>${tituloPuentes}</h3>
@@ -73,7 +75,34 @@ function lineasDelParrafo(ctx: CanvasRenderingContext2D, texto: string, ancho: n
   return lineas;
 }
 
-// La imagen lee solo los campos de la postal que la persona tiene delante. No recibe su registro.
+// Ambas descargas leen solo estos campos de la tarjeta visible. No reciben el registro.
+function leerPostal(articulo: HTMLElement) {
+  const contenido = (elemento: Element) => (elemento.textContent ?? '').trim().replace(/[\t\n\f\r ]+/g, ' ');
+  const leer = (zona: Element, clave: string) => contenido(zona.querySelector(clave)!);
+  return {
+    firma: leer(articulo, '.firma'),
+    titulo: leer(articulo, 'h2'),
+    ejes: [...articulo.querySelectorAll('.eje-postal')].map(eje => ({
+      nombre: leer(eje, 'h3'), lectura: leer(eje, 'p'), grafico: eje.querySelector('svg'),
+      polos: [...eje.querySelectorAll('.polos > div')].map(p => ({nombre: leer(p, 'dt'), cifra: leer(p, 'dd')})),
+    })),
+    puentes: leer(articulo, '.puentes-postal h3'),
+    explicacion: leer(articulo, '.puentes-postal p'),
+    temas: [...articulo.querySelectorAll('.puentes-postal li')].map(contenido),
+    fecha: leer(articulo, 'footer'),
+  };
+}
+
+function textoDePostal(articulo: HTMLElement) {
+  const tarjeta = leerPostal(articulo);
+  const lineas = [tarjeta.firma, tarjeta.titulo];
+  for (const eje of tarjeta.ejes) {
+    lineas.push('', eje.nombre, ...eje.polos.map(p => `${p.nombre} (${p.cifra})`), eje.lectura);
+  }
+  lineas.push('', tarjeta.puentes, tarjeta.explicacion, ...tarjeta.temas, '', tarjeta.fecha, '');
+  return new Blob([lineas.join('\n')], { type: 'text/plain;charset=utf-8' });
+}
+
 function imagenDePostal(articulo: HTMLElement) {
   const lienzo = document.createElement('canvas');
   lienzo.width = 1080;
@@ -86,7 +115,7 @@ function imagenDePostal(articulo: HTMLElement) {
   // La composición usa el ancho del móvil. El PNG guarda más píxeles para abrirlo también en grande.
   const anchoLectura = 320, escala = lienzo.width / anchoLectura;
   const borde = 16, ancho = anchoLectura - borde * 2;
-  const contenido = (elemento: Element) => (elemento.textContent ?? '').trim().replace(/[\t\n\f\r ]+/g, ' ');
+  const tarjeta = leerPostal(articulo);
 
   // La primera pasada mide los saltos de línea, también en traducciones largas.
   function componer(g: CanvasRenderingContext2D, pintar: boolean) {
@@ -108,16 +137,16 @@ function imagenDePostal(articulo: HTMLElement) {
       if (pintar) { g.fillStyle = trazo; g.fillRect(borde, y, ancho, 1); }
       y += 9;
     };
-    y = texto(contenido(articulo.querySelector('.firma')!), y, 16, 600, secundaria);
-    y = texto(contenido(articulo.querySelector('h2')!), y + 3, 29, 660);
-    for (const eje of articulo.querySelectorAll('.eje-postal')) {
+    y = texto(tarjeta.firma, y, 16, 600, secundaria);
+    y = texto(tarjeta.titulo, y + 3, 29, 660);
+    for (const eje of tarjeta.ejes) {
       regla();
-      y = texto(contenido(eje.querySelector('h3')!), y, 21, 620);
-      const punto = eje.querySelector('circle.marca-punto');
+      y = texto(eje.nombre, y, 21, 620);
+      const punto = eje.grafico?.querySelector('circle.marca-punto');
       if (punto) {
         const x = (n: Element, atributo: string) => parseFloat(n.getAttribute(atributo)!) * ancho / 100;
-        const franja = eje.querySelector('.franja');
-        const extremo = eje.querySelector('.extremo');
+        const franja = eje.grafico!.querySelector('.franja');
+        const extremo = eje.grafico!.querySelector('.extremo');
         y += 7;
         if (pintar) {
           g.fillStyle = trazo;
@@ -132,20 +161,19 @@ function imagenDePostal(articulo: HTMLElement) {
         }
         y += 8;
         // La fila de porcentajes empieza donde termina el nombre más largo de los dos.
-        for (const campo of ['dt', 'dd']) {
-          const extremos = eje.querySelectorAll('.polos ' + campo);
-          y = Math.max(texto(contenido(extremos.item(0)), y, 16, 400, secundaria, 'primero'),
-            texto(contenido(extremos.item(1)), y, 16, 400, secundaria, 'segundo'));
+        for (const campo of ['nombre', 'cifra'] as const) {
+          y = Math.max(texto(eje.polos[0]![campo], y, 16, 400, secundaria, 'primero'),
+            texto(eje.polos[1]![campo], y, 16, 400, secundaria, 'segundo'));
         }
       }
-      y = texto(contenido(eje.querySelector('p')!), y + 4, 16, 400);
+      y = texto(eje.lectura, y + 4, 16, 400);
     }
     regla();
-    y = texto(contenido(articulo.querySelector('.puentes-postal h3')!), y, 21, 620);
-    y = texto(contenido(articulo.querySelector('.puentes-postal p')!), y, 16, 400);
-    for (const puente of articulo.querySelectorAll('.puentes-postal li')) y = texto(contenido(puente), y + 4, 16, 600);
+    y = texto(tarjeta.puentes, y, 21, 620);
+    y = texto(tarjeta.explicacion, y, 16, 400);
+    for (const puente of tarjeta.temas) y = texto(puente, y + 4, 16, 600);
     regla();
-    y = texto(contenido(articulo.querySelector('footer')!), y, 16, 400, secundaria);
+    y = texto(tarjeta.fecha, y, 16, 400, secundaria);
     return y + 16;
   }
   lienzo.height = Math.ceil(componer(ctx, false) * escala);
@@ -156,26 +184,35 @@ function imagenDePostal(articulo: HTMLElement) {
   return lienzo;
 }
 
-export async function guardarPostal(boton: HTMLButtonElement) {
+export async function guardarPostal(boton: HTMLButtonElement, formato: 'png' | 'txt', idioma: Idioma) {
   if (boton.hasAttribute('aria-busy')) return;
   const zona = boton.closest<HTMLElement>('.vista-postal')!;
   const aviso = zona.querySelector<HTMLElement>('#error-postal')!;
-  aviso.hidden = true;
+  aviso.replaceChildren();
   boton.setAttribute('aria-busy', 'true');
   try {
-    await document.fonts.ready;
-    if (!zona.isConnected) return;
-    const lienzo = imagenDePostal(zona.querySelector<HTMLElement>('.postal')!);
-    const imagen = await new Promise<Blob | null>(resolver => lienzo.toBlob(resolver, 'image/png'));
-    if (!imagen) throw new Error('PNG');
+    const articulo = zona.querySelector<HTMLElement>('.postal')!;
+    let archivo: Blob | null;
+    if (formato === 'txt') archivo = textoDePostal(articulo);
+    else {
+      await document.fonts.ready;
+      if (!zona.isConnected) return;
+      const lienzo = imagenDePostal(articulo);
+      archivo = await new Promise<Blob | null>(resolver => lienzo.toBlob(resolver, 'image/png'));
+      if (!archivo) throw new Error('PNG');
+    }
     if (!zona.isConnected) return;
     const enlace = document.createElement('a');
-    enlace.href = URL.createObjectURL(imagen);
-    enlace.download = 'entenderse-perfil.png';
+    enlace.href = URL.createObjectURL(archivo);
+    enlace.download = 'entenderse-perfil.' + formato;
     document.body.append(enlace);
-    enlace.click();
-    enlace.remove();
-    setTimeout(() => URL.revokeObjectURL(enlace.href), 60000);
-  } catch { aviso.hidden = false; }
+    try { enlace.click(); }
+    finally {
+      enlace.remove();
+      setTimeout(() => URL.revokeObjectURL(enlace.href), 60000);
+    }
+  } catch {
+    aviso.innerHTML = formato === 'txt' ? editorial('postal.error-texto', idioma) : marcado(rotulo('falloImagen', idioma));
+  }
   finally { boton.removeAttribute('aria-busy'); }
 }

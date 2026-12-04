@@ -114,9 +114,16 @@ export async function probarCobertura(navegador, origen, tamano, tema, etapa) {
     assert.doesNotMatch(await anexo.innerHTML(), identidades);
     await pagina.emulateMedia({media: 'screen'});
     await activar(pagina.locator('#comparar-informe'));
+    const metodo = pagina.locator('#leer-comparacion');
+    await metodo.press('Enter');
+    await expect(pagina.locator('#metodo-comparacion')).toHaveJSProperty('open', true);
+    await comprobarReflujo(pagina);
     sesion.registro.respuestas = structuredClone(muestra.respuestas);
     await actualizar();
     await expect(tarjetas.locator('.marca-punto')).toHaveCount(3);
+    await expect(pagina.locator('#metodo-comparacion')).toHaveJSProperty('open', true);
+    await expect(metodo).toBeFocused();
+    await metodo.press('Enter');
     await expect(pagina.locator('.entradilla')).toContainText('de más a menos coincidencia');
     await expect(pagina.locator('.alcance')).toContainText('Hay porcentaje para 3 de 4 propuestas');
     const alcance = await pagina.locator('.alcance').innerText();
@@ -125,7 +132,7 @@ export async function probarCobertura(navegador, origen, tamano, tema, etapa) {
     assert.doesNotMatch(await pagina.locator('main').innerHTML(), identidades);
     const letras = await tarjetas.locator('h2').allTextContents();
     await activar(pagina.locator('#ver-todas'));
-    await expect(tarjetas.locator('.identidad summary')).toHaveCount(4);
+    await expect(tarjetas.locator('.fuentes-propuesta > summary')).toHaveCount(4);
     await activar(pagina.locator('#abrir-informe'));
     await pagina.emulateMedia({media: 'print'});
     await expect(anexo.locator('.marca-punto')).toHaveCount(3);
