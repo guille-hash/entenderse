@@ -68,7 +68,7 @@
       "fecha": "2026-12-04",
       "pieza": "motor",
       "version": "0.6.0",
-      "que": "El margen se calcula sorteando decisiones completas: los casos que repiten una misma decisión entran o salen juntos del remuestreo, en el lugar de su menor caso en el banco. Contestar una escena u otra da lo mismo, y repetir igual todas las decisiones ya no estrecha el margen ni deshace empates; repetir solo algunas aún puede moverlo (C-205, X-205, P-049). No cambia ningún porcentaje, cobertura ni puesto."
+      "que": "El margen se calcula sorteando decisiones completas: los casos que repiten una misma decisión entran o salen juntos del remuestreo, en el lugar de su menor caso en el banco. La decisión ocupa el mismo lugar del sorteo sea cual sea la escena contestada, y repetir igual todas las decisiones ya no estrecha el margen ni deshace empates; repetir solo algunas aún puede moverlo (C-205, X-205, P-049). No cambia ningún porcentaje, cobertura ni puesto."
     }
   ]
 }
