@@ -20,7 +20,7 @@ import type {
 import { comparar, respaldosPorCaso, UMBRAL_ACUERDO, UMBRAL_SEPARACION, valoresPorCaso, type Canal } from './comparacion.ts';
 import { aportes, posiciones } from './posicion.ts';
 
-export const VERSION_MOTOR = '0.4.0' as const;
+export const VERSION_MOTOR = '0.5.0' as const;
 /** Versión del contrato de datos que espera el motor (data/schemas/contrato.ts). */
 export const VERSION_CONTRATO_MOTOR = '0.3.0' as const;
 /** Semilla fija del remuestreo: el día de las elecciones, 29-11-2026. */
@@ -140,7 +140,8 @@ export function calcular(entrada: EntradaMotor, opciones: OpcionesMotor = {}): R
   if (!datos) return resultado;
 
   // Lo que respondió la persona en cada caso de un eje comparable (solo el eje del caso).
-  const comparables = new Set(entrada.ejes.ejes.filter((e) => e.uso === 'comparable').map((e) => e.id));
+  const ejesEnOrden = [...new Set(entrada.ejes.ejes.filter((e) => e.uso === 'comparable').map((e) => e.id))];
+  const comparables = new Set(ejesEnOrden);
   const persona = new Map<string, { valor: number; temaId: string; ejeId: string }>();
   for (const r of usables) {
     const caso = casos.get(r.casoId) as Caso;
@@ -161,7 +162,7 @@ export function calcular(entrada: EntradaMotor, opciones: OpcionesMotor = {}): R
   const candidaturas = [...referencia].sort();
   const bloqueDe = new Map(entrada.ejes.temas.map((t) => [t.id, t.bloqueId]));
   const importancia = new Map(Object.entries(entrada.registro.importancias));
-  const c = comparar(persona, valores, candidaturas, bloqueDe, importancia, { semilla, remuestreos, nivel }, respaldos);
+  const c = comparar(persona, valores, candidaturas, bloqueDe, importancia, { semilla, remuestreos, nivel }, respaldos, ejesEnOrden);
   resultado.comparacion = { candidaturas: c.candidaturas, empate: c.empate, empatadas: c.empatadas };
 
   const aptas = c.candidaturas.filter((x) => x.apta && x.coincidencia !== null);

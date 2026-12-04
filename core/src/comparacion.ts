@@ -297,6 +297,12 @@ export function comparar(
   opciones: OpcionesComparacion,
   /** Enunciados que respaldan cada valor (CC-002). Si se dan, un eje solo es comparable con tres casos de respaldo distinto. */
   respaldos?: ReadonlyMap<string, ReadonlyMap<string, readonly string[]>>,
+  /**
+   * Ejes comparables en el orden del mapa (CC-006). Si se dan, el desglose de cobertura los lista todos,
+   * con ceros; si no, solo los ejes con algún caso en común, por identificador. Un eje con casos en común
+   * que no esté en la lista se añade al final, por identificador: el desglose siempre suma `casosComunes`.
+   */
+  ejesEnOrden?: readonly string[],
 ): Comparacion {
   const pares = new Map<string, Par[]>();
   const resultados: ComparacionCandidatura[] = [];
@@ -332,7 +338,14 @@ export function comparar(
       const r = respaldos ? (respaldos.get(id)?.get(x.casoId) ?? []) : [x.casoId];
       porEje.set(x.ejeId, [...(porEje.get(x.ejeId) ?? []), r]);
     }
-    const ejesComparables = [...porEje.values()].filter((r) => casosConRespaldoDistinto(r) >= MINIMO_CASOS_POR_EJE).length;
+    // Desglose por eje (CC-006): solo recuentos, sin enunciados ni fuentes, para decir qué eje no llega al mínimo.
+    const presentes = [...porEje.keys()].sort((a, b) => a.localeCompare(b));
+    const ordenEjes = ejesEnOrden ? [...new Set([...ejesEnOrden, ...presentes])] : presentes;
+    const coberturaPorEje = ordenEjes.map((ejeId) => {
+      const r = porEje.get(ejeId) ?? [];
+      return { ejeId, casos: r.length, conRespaldo: casosConRespaldoDistinto(r) };
+    });
+    const ejesComparables = coberturaPorEje.filter((e) => e.conRespaldo >= MINIMO_CASOS_POR_EJE).length;
     const apta = ejesComparables >= MINIMO_EJES_COMPARABLES;
 
     const porTemaMapa = new Map<string, { suma: number; n: number }>();
@@ -347,7 +360,7 @@ export function comparar(
       .map(([temaId, { suma, n }]) => ({ temaId, coincidencia: aCoincidencia(suma / n), casos: n }));
 
     if (!apta) {
-      resultados.push({ candidaturaId: id, apta, coincidencia: null, intervalo: null, casosComunes: lista.length, ejesComparables, porTema, puestos: null });
+      resultados.push({ candidaturaId: id, apta, coincidencia: null, intervalo: null, casosComunes: lista.length, ejesComparables, coberturaPorEje, porTema, puestos: null });
       continue;
     }
     const distancia = distanciaPrincipal(lista, bloqueDe, importancia);
@@ -367,7 +380,7 @@ export function comparar(
     principal.set(id, aCoincidencia(distancia));
     euclidea.set(id, distanciaEuclidea(lista));
     acuerdos.set(id, porcentajeAcuerdos(lista));
-    resultados.push({ candidaturaId: id, apta, coincidencia: aCoincidencia(distancia), intervalo, casosComunes: lista.length, ejesComparables, porTema, puestos: null });
+    resultados.push({ candidaturaId: id, apta, coincidencia: aCoincidencia(distancia), intervalo, casosComunes: lista.length, ejesComparables, coberturaPorEje, porTema, puestos: null });
   }
 
   const rPrincipal = puestos(principal, true);
