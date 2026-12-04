@@ -48,6 +48,7 @@ const textoVisible = (c: ComparacionRedactada) =>
     c.titulo,
     c.explicacion,
     c.alcance ?? '',
+    c.citaUnica ?? '',
     c.empate ?? '',
     c.sinComparacion ?? '',
     ...Object.values(c.botones),
@@ -281,6 +282,27 @@ describe('plantillas de la comparación a ciegas (C-206)', () => {
     expect(varias.lejanas?.explicacion).toMatch(/entre las que tienen porcentaje.$/);
     const pocos = motor(registroEjemplo.respuestas.filter((x) => ['CA-001', 'CA-004', 'CA-007'].includes(x.casoId)));
     expect(redactarComparacion(entrada(pocos)).alcance).toBeNull();
+  });
+
+  it('da la regla de la cita única una sola vez si alguna propuesta no tiene porcentaje', () => {
+    const regla = textos['comparacion.cita-unica']!;
+    expect(regla).toMatch(/^Para alcanzar el mínimo de cada eje, una misma cita/);
+    // Algunas sin porcentaje (3 de 4 aptas en el ejemplo): una vez, fuera de las tarjetas.
+    const varias = redactarComparacion(entrada());
+    expect(varias.tarjetas.some((x) => !x.apta)).toBe(true);
+    expect(varias.citaUnica).toBe(regla);
+    // Ninguna con porcentaje: no hay `alcance`, pero la regla sigue.
+    const pocos = redactarComparacion(entrada(motor(registroEjemplo.respuestas.filter((x) => ['CA-001', 'CA-004', 'CA-007'].includes(x.casoId)))));
+    expect(pocos.alcance).toBeNull();
+    expect(pocos.tarjetas.length).toBeGreaterThan(0);
+    expect(pocos.citaUnica).toBe(regla);
+    // Todas con porcentaje: sobra.
+    const aptas = resultado.comparacion!.candidaturas.filter((c) => c.apta);
+    const todas = Resultado.parse({ ...resultado, comparacion: { ...resultado.comparacion!, candidaturas: aptas } });
+    expect(redactarComparacion(entrada(todas)).citaUnica).toBeNull();
+    // El mismo texto al intercambiar etiquetas: la regla no depende de quién falta.
+    const otras = asignarLetras([...ids].reverse(), 7);
+    expect(redactarComparacion(entrada(resultado, otras)).citaUnica).toBe(regla);
   });
 
   it('rellenar lanza si falta un valor, para que ningún texto llegue a medias', () => {
