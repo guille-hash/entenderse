@@ -32,6 +32,28 @@ export interface OpcionesValores {
   soloValidadas: boolean;
   /** Si se da, solo cuentan los votos de estas legislaturas. */
   legislaturas?: readonly string[];
+  /**
+   * Documento de cada fuente que lo comparte con otra (`Fuente.documento`, motor 0.8.0): fuenteId → fuente que
+   * representa el documento. La misma cita literal en dos fuentes del mismo documento es una sola declaración. Las
+   * fuentes que no están son su propio documento.
+   */
+  documentoDe?: ReadonlyMap<string, string>;
+}
+
+/** Fuente → documento, a partir de las fuentes que declaran `documento` (C-204). */
+export function documentosDeFuentes(fuentes: readonly { id: string; documento?: string | undefined }[]): Map<string, string> {
+  return new Map(fuentes.filter((f) => f.documento !== undefined).map((f) => [f.id, f.documento as string]));
+}
+
+/**
+ * Forma comparable de una cita literal (C-204, motor 0.7.0): Unicode NFC, espacios colapsados y
+ * recortados y sin la puntuación ni los espacios del final (punto, comillas de cierre, puntos
+ * suspensivos…). Dos citas que solo difieren en eso son el mismo fragmento (auditoría de paráfrasis del
+ * 4-dic). Si no queda texto, cuenta como sin cita.
+ */
+export function normalizarCita(cita: string | undefined): string | undefined {
+  const texto = cita?.normalize('NFC').replace(/\s+/gu, ' ').trim().replace(/[\s\p{P}]+$/u, '');
+  return texto ? texto : undefined;
 }
 
 /** Número de una legislatura en romanos (XV → 15); 0 si falta o no es válido. */
@@ -120,14 +142,15 @@ function valoresRespaldados(
     const previa = elegida.get(clave);
     if (!previa || prioridad(p.canal) < prioridad(previa.canal)) elegida.set(clave, p);
   }
-  // Identidad de declaraciones (C-204): dos enunciados cuya posición elegida cita el mismo fragmento
-  // literal de la misma fuente son una sola declaración de la candidatura. Cuentan como un solo respaldo
+  // Identidad de declaraciones (C-204; desde el motor 0.7.0, sin la puntuación del final; desde el 0.8.0, por documento):
+  // dos enunciados cuya posición elegida cita el mismo fragmento literal del mismo documento son una sola declaración de la candidatura. Cuentan como un solo respaldo
   // (el enunciado de id menor la representa en todos los casos) y, dentro de un caso, pesan una vez.
   const declaracion = new Map<string, string>();
   const representante = new Map<string, string>();
   for (const p of elegida.values()) {
-    const texto = p.cita?.cita?.normalize('NFC').replace(/\s+/gu, ' ').trim();
-    const d = texto ? `${p.candidaturaId}\u0000${p.cita!.fuenteId}\u0000${texto}` : `${p.candidaturaId}\u0000enunciado\u0000${p.enunciadoId}`;
+    const texto = normalizarCita(p.cita?.cita);
+    const documento = texto ? (opciones.documentoDe?.get(p.cita!.fuenteId) ?? p.cita!.fuenteId) : '';
+    const d = texto ? `${p.candidaturaId}\u0000${documento}\u0000${texto}` : `${p.candidaturaId}\u0000enunciado\u0000${p.enunciadoId}`;
     declaracion.set(`${p.candidaturaId}\u0000${p.enunciadoId}`, d);
     const previo = representante.get(d);
     if (previo === undefined || p.enunciadoId < previo) representante.set(d, p.enunciadoId);
@@ -319,9 +342,11 @@ export function comparar(
   /**
    * Clave de la decisión de cada caso (`decisionesDe`, C-205). Si se da, el remuestreo sortea decisiones
    * completas: los casos que repiten una decisión entran o salen juntos, en el lugar de su menor caso en el
-   * banco (por eso el mapa debe cubrir todo el banco). Contestar una escena u otra da lo mismo, y repetir
-   * igual todas las decisiones no estrecha el margen; repetir solo algunas puede moverlo, porque cada escena
-   * pesa en la muestra (P-049). Sin repetidas, el sorteo es el mismo que por caso (ensayo X-205 de Codex).
+   * banco (por eso el mapa debe cubrir todo el banco). La decisión ocupa el mismo lugar conteste la persona
+   * una escena u otra; las cifras solo se conservan con escenas equivalentes. Repetir igual todas las
+   * decisiones no estrecha el margen solo si siguen siendo aptas las mismas propuestas: una escena nueva puede
+   * dar porcentaje a otra (revisión del #119). Repetir solo algunas puede moverlo, porque cada escena pesa en
+   * la muestra (P-049). Sin repetidas, el sorteo es el mismo que por caso (ensayo X-205 de Codex).
    */
   decisionDe?: ReadonlyMap<string, string>,
 ): Comparacion {

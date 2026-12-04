@@ -111,6 +111,20 @@ export function aptitudEjes(estadoEjes: string, ejes: readonly string[]): Map<st
 /** Margen v0 según la confianza (spec/metodo.md §3.1; C-204 lo afina con las fuentes). */
 const MARGEN = { alta: 0.5, media: 1, baja: 1.5 } as const;
 const FECHA_MANUAL = '2026-11-24';
+
+/**
+ * Fuentes que son el mismo documento registrado con dos id (C-204, parte 4b; auditoría de paráfrasis del 4-dic).
+ * Comprobado en el paquete privado (base_1_1/versiones_programas.csv y programas_trabajo/descargas.csv,
+ * consultados el 24-nov): F0106 y F0079 son el mismo PDF (SHA-256 086211fb…); F0040 y SIN-POS-5C3A183CD175, la
+ * misma página de compromisos (misma huella en la descarga del 24-nov); F0060 y SIN-POS-EC1034960211, dos
+ * ediciones del mismo programa de 91 pp. (fd5aef26… y 1ab47bae…). En data/posiciones.json no hay otra candidatura
+ * con la misma cita bajo dos id. La clave es la fuente que se une y el valor, la de id menor, que la representa.
+ */
+const MISMO_DOCUMENTO: Readonly<Record<string, string>> = {
+  F0106: 'F0079',
+  'SIN-POS-5C3A183CD175': 'F0040',
+  'SIN-POS-EC1034960211': 'F0060',
+};
 const MODELOS: Record<string, string[]> = {
   'solo A': ['manual A: Claude', 'síntesis: Codex'],
   'solo B': ['manual B: Codex', 'síntesis: Codex'],
@@ -641,6 +655,15 @@ export function migrar(entrada: Entrada): Salida {
   }
 
   const porId = <T extends { id: string }>(a: T, b: T) => a.id.localeCompare(b.id);
+  // Mismo documento con dos id (C-204, parte 4b): la cita única los une (spec/metodo.md §3.1).
+  for (const [id, documento] of Object.entries(MISMO_DOCUMENTO)) {
+    const f = fuentes.get(id);
+    const doc = fuentes.has(documento);
+    if (!f && !doc) continue; // paquete sin ese documento (p. ej., el de las pruebas)
+    // Si el paquete trae solo una de las dos, la tabla está desfasada: mejor parar que dejar de unir sin avisar.
+    if (!f || !doc) throw new Error(`MISMO_DOCUMENTO: falta la fuente ${f ? documento : id} en el paquete; revisa la tabla (C-204).`);
+    fuentes.set(id, { ...f, documento });
+  }
   const archivos: Record<string, unknown> = {
     'ejes.json': { meta: meta('ejes', FECHA_MANUAL, 'Ejes del codebook v1 del manual; C-201 los revisa (codebook v2).'), ejes, bloques, temas },
     'candidaturas.json': { meta: meta('candidaturas', fechaResultados), candidaturas },

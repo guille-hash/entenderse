@@ -19,12 +19,13 @@ import {
   ArchivoCasos,
   ArchivoEjes,
   ArchivoEnunciados,
+  ArchivoFuentes,
   ArchivoPosiciones,
   Registro as EsquemaRegistro,
   Resultado as EsquemaResultado,
   VERSION_CONTRATO,
 } from '../../data/schemas/contrato.ts';
-import { casosConRespaldoDistinto, comparar, ordenDecisiones, respaldosPorCaso, valoresPorCaso } from '../../core/src/comparacion.ts';
+import { casosConRespaldoDistinto, comparar, documentosDeFuentes, ordenDecisiones, respaldosPorCaso, valoresPorCaso } from '../../core/src/comparacion.ts';
 import { CANALES_DECLARADO } from '../../core/src/motor.ts';
 import { resultadoDeEjemplo } from '../../scripts/ejemplo-resultado.ts';
 
@@ -35,6 +36,7 @@ const casos = ArchivoCasos.parse(leer('casos.json'));
 const candidaturas = ArchivoCandidaturas.parse(leer('candidaturas.json'));
 const enunciados = ArchivoEnunciados.parse(leer('enunciados.json'));
 const posiciones = ArchivoPosiciones.parse(leer('posiciones.json'));
+const fuentes = ArchivoFuentes.parse(leer('fuentes.json'));
 const registroEjemplo = EsquemaRegistro.parse(leer('registro.json'));
 const datos = { candidaturas, enunciados, posiciones };
 
@@ -638,11 +640,47 @@ describe('motor: casos con respaldo distinto (CC-002, C-204)', () => {
       expect(valoresPorCaso(casos.casos, enunciados.enunciados, lista, op).get('ALFA')).toEqual(valoresPorCaso(casos.casos, enunciados.enunciados, posiciones.posiciones, op).get('ALFA'));
     });
 
+    it('también si solo cambia la puntuación del final (motor 0.7.0), pero no la de dentro', () => {
+      const sinPunto = frase.slice(0, -1);
+      for (const otra of [sinPunto, `${sinPunto}…»`, `${frase} `]) {
+        const lista = conCita(posiciones.posiciones, { EN008: { cita: frase }, EN009: { cita: otra } }, 'ALFA');
+        expect(respaldosPorCaso(casos.casos, enunciados.enunciados, lista, op).get('ALFA')!.get('CA-009')).toEqual(['EN008']);
+      }
+      const dentro = conCita(posiciones.posiciones, { EN008: { cita: frase }, EN009: { cita: frase.replace(' de la', ', de la') } }, 'ALFA');
+      expect(respaldosPorCaso(casos.casos, enunciados.enunciados, dentro, op).get('ALFA')!.get('CA-008')).toEqual(['EN008', 'EN009']);
+      // Solo puntuación: queda sin texto, su propia declaración, como una posición sin cita.
+      const vacia = conCita(posiciones.posiciones, { EN008: { cita: '…' }, EN009: { cita: '.' } }, 'ALFA');
+      expect(respaldosPorCaso(casos.casos, enunciados.enunciados, vacia, op).get('ALFA')!.get('CA-008')).toEqual(['EN008', 'EN009']);
+    });
+
     it('el mismo texto en otra fuente, o sin texto de cita, son declaraciones distintas', () => {
       const otraFuente = conCita(posiciones.posiciones, { EN008: { cita: frase }, EN009: { cita: frase, fuenteId: 'F-0002' } }, 'ALFA');
       const res = calcular({ ...entrada(registro(MANO)), candidaturas: { ...datos, posiciones: { ...posiciones, posiciones: otraFuente } } }, { remuestreos: 0 });
       expect(comparacionDe(res, 'ALFA')).toMatchObject({ apta: true, ejesComparables: 3 });
       expect(respaldosPorCaso(casos.casos, enunciados.enunciados, posiciones.posiciones, op).get('ALFA')!.get('CA-008')).toEqual(['EN008', 'EN009']);
+    });
+
+    it('la misma cita en dos fuentes del mismo documento es una declaración (motor 0.8.0); sin el campo, dos', () => {
+      const lista = conCita(posiciones.posiciones, { EN008: { cita: frase }, EN009: { cita: frase, fuenteId: 'F-0002' } }, 'ALFA');
+      const mismoDocumento = { ...fuentes, fuentes: fuentes.fuentes.map((f) => (f.id === 'F-0002' ? { ...f, documento: 'F-0001' } : f)) };
+      expect(comprobarIntegridad({ fuentes: mismoDocumento })).toEqual([]);
+      const documentoDe = documentosDeFuentes(mismoDocumento.fuentes);
+      expect(respaldosPorCaso(casos.casos, enunciados.enunciados, lista, { ...op, documentoDe }).get('ALFA')!.get('CA-008')).toEqual(['EN008']);
+      expect(respaldosPorCaso(casos.casos, enunciados.enunciados, lista, { ...op, documentoDe: documentosDeFuentes(fuentes.fuentes) }).get('ALFA')!.get('CA-008')).toEqual(['EN008', 'EN009']);
+      // Por calcular: con las fuentes, igual que si las dos citas fueran de la misma fuente; sin ellas, como dos fuentes.
+      const misma = conCita(posiciones.posiciones, { EN008: { cita: frase }, EN009: { cita: frase } }, 'ALFA');
+      const con = (pos: typeof lista, f?: typeof fuentes) =>
+        comparacionDe(calcular({ ...entrada(registro(MANO)), candidaturas: { ...datos, posiciones: { ...posiciones, posiciones: pos }, ...(f ? { fuentes: f } : {}) } }, { remuestreos: 0 }), 'ALFA');
+      expect(con(lista, mismoDocumento)).toEqual(con(misma));
+      expect(con(lista)).toEqual(con(lista, fuentes));
+      expect(con(lista)).not.toEqual(con(misma));
+    });
+
+    it('el documento de una fuente existe, no es ella misma y no remite a otro', () => {
+      const con = (cambios: Record<string, string>) => ({ ...fuentes, fuentes: fuentes.fuentes.map((f) => (cambios[f.id] ? { ...f, documento: cambios[f.id] } : f)) });
+      expect(comprobarIntegridad({ fuentes: con({ 'F-0002': 'F-9999' }) }).join()).toMatch(/no existe el documento F-9999/);
+      expect(comprobarIntegridad({ fuentes: con({ 'F-0002': 'F-0002' }) }).join()).toMatch(/ella misma/);
+      expect(comprobarIntegridad({ fuentes: con({ 'F-0002': 'F-0001', 'F-0001': 'F-0003' }) }).join()).toMatch(/remite a su vez/);
     });
 
     it('la misma cita en otra candidatura es otra declaración: no cambia los respaldos de Alfa (revisión independiente)', () => {
