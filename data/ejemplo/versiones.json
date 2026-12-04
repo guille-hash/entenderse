@@ -10,7 +10,7 @@
   },
   "actuales": {
     "contrato": "0.3.0",
-    "motor": "0.5.0",
+    "motor": "0.6.0",
     "banco": "0.1.0",
     "datos": "0.1.0",
     "textos": "0.1.0"
@@ -63,6 +63,12 @@
       "pieza": "motor",
       "version": "0.5.0",
       "que": "Cada propuesta lleva el desglose de su cobertura por eje comparable: casos en común y casos con respaldo distinto, con ceros y en el orden del mapa (CC-006, C-204). No cambia ningún porcentaje, cobertura ni puesto."
+    },
+    {
+      "fecha": "2026-12-04",
+      "pieza": "motor",
+      "version": "0.6.0",
+      "que": "El margen se calcula sorteando decisiones completas: los casos que repiten una misma decisión entran o salen juntos del remuestreo, en el lugar de su menor caso en el banco. Contestar una escena u otra da lo mismo, y repetir igual todas las decisiones ya no estrecha el margen ni deshace empates; repetir solo algunas aún puede moverlo (C-205, X-205, P-049). No cambia ningún porcentaje, cobertura ni puesto."
     }
   ]
 }
