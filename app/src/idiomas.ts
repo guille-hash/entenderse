@@ -11,6 +11,8 @@ declare const __ROTULOS_ENTENDERSE__: Rotulos;
 declare const __TEXTOS_RECORRIDO__: Texto[];
 const rotulos = __ROTULOS_ENTENDERSE__;
 export interface TextoLocalizado { texto: string; lang: Idioma }
+// El banco del pueblo contiene nombres y polos en castellano, incluso al traducir los rótulos.
+export const delBanco = (texto: string): TextoLocalizado => ({ texto, lang: 'es' });
 type Campos = Record<string, number | TextoLocalizado>;
 const catalogo = new Map<string, Texto>([...textosEjemplo.textos, ...__TEXTOS_RECORRIDO__].map(texto => [texto.id, texto as Texto]));
 

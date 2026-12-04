@@ -340,7 +340,8 @@ export async function probarCatalogoParcial(navegador) {
     const carpetaTextos = join(copia, 'content', 'textos');
     await mkdir(carpetaTextos, {recursive: true});
     await writeFile(join(carpetaTextos, 'interfaz.json'), JSON.stringify({...interfaz, textos}));
-    const recorrido = leerTextosRecorrido().map(t => t.id === 'situacion.titulo' ? {...t, eu: 'Zure egoera'}
+    const nota = 'NOTA_DE_TRADUCCION_DE_PRUEBA';
+    const recorrido = leerTextosRecorrido().map(t => t.id === 'situacion.titulo' ? {...t, eu: 'Zure egoera', contexto: nota}
       : t.id === 'informe.respaldo' ? {...t, eu: 'Zertan oinarritzen da?'}
       : t.id === 'glosario.margen' ? {...t, eu: alargar(t.es) + ' <b> &'}
       : /^(llegada|vacio)\./.test(t.id) ? {...t, eu: alargar(t.es)} : t);
@@ -360,7 +361,9 @@ export async function probarCatalogoParcial(navegador) {
     const urlAnterior = process.env.ENTENDERSE_URL_VISTA_PREVIA;
     try {
       process.env.ENTENDERSE_URL_VISTA_PREVIA = 'https://pueblo.example/ruta/?lang=eu#ficha-D';
-      await build({configFile, logLevel: 'error'});
+      const {output} = await build({configFile, logLevel: 'error'});
+      assert.ok(output.some(o => o.type === 'chunk' && o.code.includes('Zure egoera')));
+      assert.ok(!output.some(o => o.type === 'chunk' && o.code.includes(nota)));
     } finally {
       if (urlAnterior === undefined) delete process.env.ENTENDERSE_URL_VISTA_PREVIA;
       else process.env.ENTENDERSE_URL_VISTA_PREVIA = urlAnterior;

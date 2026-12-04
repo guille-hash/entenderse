@@ -17,7 +17,8 @@ export default defineConfig({
   base: './',
   define: {
     __ROTULOS_ENTENDERSE__: JSON.stringify(rotulos),
-    __TEXTOS_RECORRIDO__: JSON.stringify(leerTextosRecorrido()),
+    // Las notas de traducción se conservan en el catálogo. La web solo necesita las fichas sin esas notas.
+    __TEXTOS_RECORRIDO__: JSON.stringify(leerTextosRecorrido().map(({ contexto, ...ficha }) => ficha)),
   },
   build: { target: 'es2020', assetsInlineLimit: 0 },
   preview: { headers: cabeceras },
