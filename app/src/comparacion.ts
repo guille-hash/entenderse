@@ -7,7 +7,7 @@ import {
 import { casos, datosDelPueblo, ejes, pendientesPueblo, perfil, propuestasConCobertura, pueblo, respuestaDelCaso } from './datos';
 import { fichaDeFuentes } from './ficha-candidatura';
 import { enlaceGlosario } from './glosario';
-import { editorial, escapar, fecha, marcado, rotulosHtml, type Idioma } from './idiomas';
+import { delBanco, editorial, escapar, fecha, marcado, rotulosHtml, type Idioma } from './idiomas';
 
 const plantillas = catalogo as Parameters<typeof textosPorId>[0];
 const fichas = new Map(plantillas.textos.map(f => [f.id, f]));
@@ -21,7 +21,7 @@ export function lecturasPorIdioma(resultado: Resultado, registro: Registro, idio
         return [id, id === 'comparacion.alcance' ? molde.replace(/\{(?:aptas|total)\}/g, '<strong>$&</strong>')
           : molde.replace(/\{(?:valor|desde|hasta)\}/g, '<data>$&</data>')];
       }));
-    const nombre = (texto: string) => marcado({ texto, lang: 'es' });
+    const nombre = (texto: string) => marcado(delBanco(texto));
     return redactarComparacion({
       resultado, textos, letras: registro.ciegas!.letras,
       temas: Object.fromEntries(ejes.temas.map(tema => [tema.id, nombre(tema.nombre)])),
@@ -71,37 +71,33 @@ function revisarEjes(registro: Registro, idioma: Idioma) {
       return tipo === 'opcion' || tipo === 'libre';
     }).length;
     return `<li><a class="enlace" id="revisar-${eje.id}" href="#mapa-${eje.id}">
-      <span>${escapar(eje.nombre)}</span> ${editorial('cobertura.casos', idioma, { elegidos, total: pasos.length })}</a></li>`;
+      ${marcado(delBanco(eje.nombre))} ${editorial('cobertura.casos', idioma, { elegidos, total: pasos.length })}</a></li>`;
   });
   return `<details id="cobertura-ejes"><summary id="abrir-cobertura">${editorial('cobertura.revisar', idioma)}</summary>
     <p>${editorial('cobertura.explicacion', idioma)}</p><ul role="list">${filas.join('')}</ul></details>`;
 }
 
-// Adaptador hasta integrar CC-006. El campo es opcional también en los resultados guardados.
-type ConCobertura = ComparacionCandidatura & {
-  coberturaPorEje?: { ejeId: string; casos: number; conRespaldo: number }[] | undefined;
-};
-
 // Evitar que la serie completa de recuentos ayude a identificar una propuesta a ciegas.
 // Dar las dos cifras solo si hay suficientes casos pero faltan respaldos distintos.
-function ejesInsuficientes(propuesta: ConCobertura, idioma: Idioma) {
+function ejesInsuficientes(propuesta: ComparacionCandidatura, idioma: Idioma) {
   if (propuesta.apta || !propuesta.coberturaPorEje) return '';
   const minimo = MINIMO_CASOS_POR_EJE;
   const motivos: { nombres: string[]; razon: string }[] = [];
-  const pocos = editorial('cobertura.pocos-casos', idioma, { minimo });
+  const pocos: string[] = [];
   for (const { ejeId, casos, conRespaldo } of propuesta.coberturaPorEje) {
     if (conRespaldo >= minimo) continue;
     const eje = ejes.ejes.find(e => e.id === ejeId && e.uso === 'comparable');
     if (!eje) continue;
-    const ultimo = motivos[motivos.length - 1];
-    if (casos < minimo && ultimo?.razon === pocos) ultimo.nombres.push(eje.nombre);
-    else motivos.push({
-      nombres: [eje.nombre],
-      razon: casos < minimo ? pocos : editorial('cobertura.pocos-respaldos', idioma, { casos, distintos: conRespaldo }),
-    });
+    if (casos < minimo) {
+      // El grupo ocupa el lugar del primer eje afectado. Cada recuento distinto queda junto a su eje.
+      if (!pocos.length) motivos.push({ nombres: pocos, razon: editorial('cobertura.pocos-casos', idioma, { minimo }) });
+      pocos.push(eje.nombre);
+    } else {
+      motivos.push({ nombres: [eje.nombre], razon: editorial('cobertura.pocos-respaldos', idioma, { casos, distintos: conRespaldo }) });
+    }
   }
   if (!motivos.length) return '';
-  const filas = motivos.map(({ nombres, razon }) => `<div><dt lang="es">${escapar(nombres.join(' · '))}</dt>
+  const filas = motivos.map(({ nombres, razon }) => `<div><dt>${nombres.map(n => marcado(delBanco(n))).join(' · ')}</dt>
     <dd>${razon}</dd></div>`).join('');
   return `<dl class="limites-ejes">${filas}</dl>`;
 }

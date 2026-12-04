@@ -2,7 +2,7 @@ import { planoContinuo, tiraContinua } from '../../design/sistema/componentes.mj
 import type { Eje, PosicionPersona, Registro, Resultado } from './contrato';
 import { enlaceGlosario, enlaceMetodo } from './glosario';
 import { casos, ejes, ejesResumenEjemplo, hayRespuestasAntiguas, invertido, pendientesPueblo, perfil, plaza, pueblo, respuestaDelCaso } from './datos';
-import { editorial, escapar, marcado, recuento, rotulo, rotulosHtml, type Idioma, type TextoLocalizado } from './idiomas';
+import { delBanco, editorial, escapar, marcado, recuento, rotulo, rotulosHtml, type Idioma, type TextoLocalizado } from './idiomas';
 
 // Distancias desde el primer polo visible. La misma lectura alimenta la tira, la tabla y el plano.
 export function distanciaDelPolo(valor: number, invertir: boolean) {
@@ -51,7 +51,7 @@ export function graficoEje(eje: Lectura, idioma: Idioma, visible = false): strin
   const incertidumbre = rotulo('margen', idioma);
   const escala = rotulo('poloEscala', idioma);
   const polo = (nombre: string, extremo: number) => eje.punto === null ? `<span>${escapar(nombre)}</span>`
-    : marcado(escala, { polo: { texto: nombre, lang: 'es' }, porcentaje: porcentajes(escala.lang, extremo) });
+    : marcado(escala, { polo: delBanco(nombre), porcentaje: porcentajes(escala.lang, extremo) });
   const aviso = eje.punto === null ? t('insuficiente') : !eje.banda ? t('sinMargen') : '';
   let lectura = '';
   if (eje.punto !== null) {
@@ -88,7 +88,6 @@ function filaTabla(eje: Lectura, idioma: Idioma): string {
 
 function plano(x: Lectura, y: Lectura, idioma: Idioma): string {
   const t = rotulosHtml(idioma);
-  const delBanco = (texto: string): TextoLocalizado => ({ texto, lang: 'es' });
   if (x.punto === null || y.punto === null) {
     const aviso = x.punto === null && y.punto === null
       ? t('faltanDosEjes', { horizontal: delBanco(x.nombre), vertical: delBanco(y.nombre) })

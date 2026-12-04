@@ -6,15 +6,14 @@ import { expect } from '@playwright/test';
 import { build, preview } from 'vite';
 import posiciones from '../../data/ejemplo/posiciones.json' with { type:'json' };
 import registro from '../../data/ejemplo/registro.json' with { type:'json' };
-import resultado from '../../data/ejemplo/resultado.json' with { type:'json' };
 import { comprobarReflujo } from './accesibilidad.mjs';
 import { guardarSesionDePrueba } from './registro.mjs';
 import { leerSesion } from './tarjeta.mjs';
 
 const raiz = fileURLToPath(new URL('../../', import.meta.url));
 const carpeta = join(raiz, 'tests/e2e/capturas/X-239');
-const conDesglose = 'coberturaPorEje' in resultado.comparacion.candidaturas[0];
-const siglas = /ALFA|BETA|GAMMA|DELTA|F-0001|EN00[89]|Cita de prueba|\{\w+\}/;
+const mezclados = join(raiz, 'tests/e2e/capturas/X-240');
+const siglas = /ALFA|BETA|GAMMA|DELTA|F-000\d|EN00\d|Cita de prueba|\{\w+\}/;
 
 async function probar(navegador, origen, tamano, tema, capturas, pdf) {
   const movil = tamano === 'movil';
@@ -41,11 +40,15 @@ async function probar(navegador, origen, tamano, tema, capturas, pdf) {
       if (capturas) await b.screenshot({path:join(carpeta, [nombre,tamano,tema].join('-') + '.jpg'),
         type:'jpeg',quality:88,animations:'disabled'});
     };
-    if (!conDesglose) {
-      await expect(p.locator('.limites-ejes')).toHaveCount(0);
-      await foto('antes');
-      return;
-    }
+    const c = p.getByRole('article', {name:'Propuesta C'});
+    const motivos = c.locator('.limites-ejes');
+    await expect(motivos.locator('dt')).toHaveText(['Horarios · Jardines', 'Sonido']);
+    await expect(motivos.locator('dd')).toHaveText([
+      'Menos de 3 casos en común por eje.', '3 casos en común, solo 2 con respaldo distinto.',
+    ]);
+    if (capturas) await c.screenshot({path:join(mezclados, ['despues',tamano,tema].join('-') + '.jpg'),
+      type:'jpeg',quality:88,animations:'disabled'});
+    const causas = await motivos.innerText();
     const limites = b.locator('.limites-ejes');
     await expect(limites.locator('dt')).toHaveText(['Jardines']);
     await expect(limites.locator('dd')).toHaveText(['3 casos en común, solo 2 con respaldo distinto.']);
@@ -61,6 +64,7 @@ async function probar(navegador, origen, tamano, tema, capturas, pdf) {
     const impreso = p.locator('.anexo .propuesta[aria-labelledby="propuesta-B"] .limites-ejes');
     await expect(impreso).toBeVisible();
     assert.equal(await impreso.innerText(), web);
+    assert.equal(await p.locator('.anexo .propuesta[aria-labelledby="propuesta-C"] .limites-ejes').innerText(), causas);
     assert.doesNotMatch(await p.locator('.anexo').innerHTML(), siglas);
     if (pdf && !movil && tema === 'claro') await p.pdf({path:join(pdf,'respaldos.pdf'),format:'A4',tagged:true});
     await p.emulateMedia({media:'screen'});
@@ -93,10 +97,16 @@ async function probar(navegador, origen, tamano, tema, capturas, pdf) {
 
 export async function probarLimites(navegador, capturas = false, pdf) {
   if (capturas) await mkdir(carpeta, {recursive:true});
+  if (capturas) await mkdir(mezclados, {recursive:true});
   // Únicamente la compilación de prueba repite la cita. El cálculo lo hace el motor instalado.
   const copia = structuredClone(posiciones);
+  const sonido = copia.posiciones.find(p => p.candidaturaId === 'DELTA' && p.enunciadoId === 'EN004');
   for (const p of copia.posiciones) {
     if (p.candidaturaId === 'ALFA' && ['EN008','EN009'].includes(p.enunciadoId)) p.cita.cita = 'Cita de prueba';
+    // C tiene pocos casos en Horarios y Jardines. En medio, Sonido llega a tres pero repite una cita.
+    if (p.candidaturaId === 'DELTA' && ['EN005','EN006'].includes(p.enunciadoId)) {
+      Object.assign(p, sonido, {enunciadoId:p.enunciadoId, cita:{...sonido.cita, cita:'Cita de prueba'}});
+    }
   }
   const outDir = await mkdtemp(join(raiz,'.prueba-idiomas-limites-'));
   const config = {configFile:join(raiz,'app/vite.config.mjs'), build:{outDir}, logLevel:'error'};
