@@ -71,6 +71,29 @@ export async function probarIntercambio(navegador, origen) {
     await expect(primera.locator('details')).toHaveJSProperty('open', true);
     await expect(lectora.locator('.fuentes-propuesta')).toHaveCount(1);
     await comprobarReflujo(lectora);
+
+    // Aunque falten porcentajes, contrastar dos fuentes requiere haber revelado ambas.
+    await lectora.locator('#ver-todas').click();
+    await primera.locator('a').press('Enter');
+    await lectora.locator('#elegir-fuente').press('Enter');
+    await lectora.locator('.preguntas-ficha details summary').first().press('Enter');
+    await lectora.locator('[data-fuente-caso="CA-001"]').press('Enter');
+    await lectora.locator('.otras-fichas summary').press('Enter');
+    const opciones = lectora.locator('[data-otra-ficha]');
+    assert.deepEqual(await opciones.evaluateAll(bs => bs.map(b => b.dataset.otraFicha)),
+      Object.keys(letras).filter(id => id !== 'BETA').sort((a,b) => letras[a].localeCompare(letras[b])));
+    await comprobarReflujo(lectora);
+    await lectora.locator('[data-otra-ficha="ALFA"]').press('Enter');
+    await expect(lectora.locator('#pregunta-fuente')).toBeFocused();
+    await expect(lectora.locator('#pregunta-fuente')).toBeInViewport();
+    await expect(lectora.locator('.dos-fuentes dt')).toHaveText(['BETA','ALFA','BETA','ALFA']);
+    await lectora.emulateMedia({forcedColors:'active'});
+    await comprobarReflujo(lectora);
+    await editora.goto(origen + '/#datos');
+    await editora.locator('#borrar-todo').click();
+    await editora.getByRole('button',{name:'Sí, borrar todo'}).click();
+    await expect(lectora).toHaveURL(/#comparacion$/);
+    await comprobarCiegas(lectora);
   } finally { await contexto.close(); }
 }
 

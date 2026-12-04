@@ -17,7 +17,8 @@ async function ficha(datos) {
   vi.resetModules();
   vi.doMock('./src/datos.ts', async importar => ({...await importar(), ...datos}));
   const { fichaCandidatura } = await import('./src/ficha-candidatura.ts');
-  return (lista, caso) => fichaCandidatura(lista, 'comparacion', 'es', caso);
+  return (lista, pregunta, otra = '', abiertas = [lista]) =>
+    fichaCandidatura(lista, 'comparacion', 'es', abiertas, {pregunta, otra});
 }
 
 it('las consultas siguen a la fuente al intercambiar las identidades y al invertir los polos y direcciones', async () => {
@@ -37,7 +38,23 @@ it('las consultas siguen a la fuente al intercambiar las identidades y al invert
   for (const id of ids) for (const {caso} of pueblo) {
     const html = invertida(cambiar(id), caso.id);
     expect(html.replace(`data-fuentes="${cambiar(id)}"`, `data-fuentes="${id}"`)).toBe(base(id, caso.id));
+    for (const otra of ids.filter(c => c !== id)) {
+      const par = invertida(cambiar(id), caso.id, cambiar(otra), ids);
+      expect(par.replace(`data-fuentes="${cambiar(id)}"`, `data-fuentes="${id}"`)
+        .replace(`data-par="${cambiar(otra)}"`, `data-par="${otra}"`)).toBe(base(id, caso.id, otra, ids));
+    }
   }
+});
+
+it('ignora la segunda lista si no está revelada, es la misma o no se ha elegido la pregunta', async () => {
+  const leer = await ficha({datosDelPueblo, ejes, pueblo});
+  const sola = leer('BETA','CA-001');
+  expect(leer('BETA','CA-001','DELTA')).toBe(sola);
+  expect(leer('BETA','CA-001','BETA')).toBe(sola);
+  expect(leer('BETA','','DELTA',['BETA','DELTA'])).toBe(leer('BETA',''));
+  const abierta = leer('BETA','CA-001','ALFA',['BETA','DELTA']);
+  expect(abierta).not.toMatch(/ALFA|GAMMA|dos-fuentes/);
+  expect(abierta).toContain('Fuentes de DELTA');
 });
 
 it('resuelve el eje secundario, conserva los ceros, omite los rechazos y distingue los casos sin anclas', async () => {

@@ -8,7 +8,7 @@ import { comparacion, revelar } from './comparacion';
 import { consultar } from './consultas';
 import type { Respuesta } from './contrato';
 import { anotarRespuesta, muestra, porRuta, prepararSesion, respuestaAntigua, respuestaDelCaso, siguientePendiente, type Guardar, type SesionCasos } from './datos';
-import { consultarFuentes, fichaCandidatura, rutaDeFicha } from './ficha-candidatura';
+import { consultaAbierta, consultarFuentes, fichaCandidatura, rutaDeFicha, type Consulta } from './ficha-candidatura';
 import { enlaceGlosario, enlaceMetodo, glosario } from './glosario';
 import { editorial, elegirIdioma, rotulo, rotulosHtml, textoEditorial } from './idiomas';
 import { importancia, prepararPesos, type EdicionPesos } from './importancia';
@@ -41,7 +41,7 @@ let leerEdicion: (() => Edicion | undefined) | undefined;
 let editorTurno: ReturnType<typeof prepararTurno> | undefined;
 let editorPesos: ReturnType<typeof prepararPesos> | undefined;
 
-function vistaDeLectura(ruta: string, pregunta?: string) {
+function vistaDeLectura(ruta: string, consulta?: Consulta) {
   if (ruta === 'metodo') return metodo(idioma);
   if (ruta.startsWith('glosario')) return glosario(ruta, idioma) ?? paginaNoEncontrada(idioma);
   if (ruta === 'datos') return tusDatos(idioma, temporal, sesion, bancoIncompatible);
@@ -65,8 +65,11 @@ function vistaDeLectura(ruta: string, pregunta?: string) {
   const ficha = rutaDeFicha(ruta);
   if (ficha) {
     const registro = ficha.comparacion === 'comparacion' ? sesion.registro : muestra(sesion.registro);
-    const id = Object.keys(registro.ciegas!.letras).find(id => registro.ciegas!.letras[id] === ficha.letra && siglasVisibles.has(id));
-    if (id) return fichaCandidatura(id, ficha.comparacion, idioma, pregunta);
+    const letras = registro.ciegas!.letras;
+    const abiertas = Object.keys(letras).filter(id => siglasVisibles.has(id))
+      .sort((a, b) => letras[a]!.localeCompare(letras[b]!));
+    const id = abiertas.find(id => letras[id] === ficha.letra);
+    if (id) return fichaCandidatura(id, ficha.comparacion, idioma, abiertas, consulta);
     // Un enlace copiado, una recarga o un sorteo nuevo empiezan de nuevo a ciegas.
     history.replaceState(history.state, '', '#' + ficha.comparacion);
     salto.setAttribute('href', location.hash);
@@ -107,9 +110,8 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
   const t = rotulosHtml(idioma);
   const ruta = location.hash.slice(1);
   const paso = porRuta.get(ruta);
-  const pregunta = !enfocar && rutaDeFicha(ruta)
-    ? aplicacion.querySelector<HTMLElement>('[data-fuente-caso][aria-current]')?.dataset.fuenteCaso : undefined;
-  const pagina = paso ? tarjeta(paso, idioma, sesion, edicion?.campos) : vistaDeLectura(ruta, pregunta);
+  const consulta = !enfocar && rutaDeFicha(ruta) ? consultaAbierta(aplicacion) : undefined;
+  const pagina = paso ? tarjeta(paso, idioma, sesion, edicion?.campos) : vistaDeLectura(ruta, consulta);
   const hash = location.hash.slice(1);
   const pie = ruta === 'datos' ? '' : `<footer class="pie"><div class="limite">
     ${temporal ? '' : `<p>${t('privacidad')}</p>`}<div class="enlaces-pie">
@@ -322,7 +324,10 @@ aplicacion.addEventListener('click', evento => {
   if (!boton) return;
   if (boton.id === 'guardar-postal') void guardarPostal(boton);
   if (boton.id === 'imprimir-informe') window.print();
-  if (boton.hasAttribute('data-fuente-caso')) consultarFuentes(boton, idioma);
+  if (boton.matches('[data-fuente-caso], [data-otra-ficha]') && rutaDeFicha(location.hash.slice(1))) {
+    consultarFuentes(boton, consulta => vistaDeLectura(location.hash.slice(1), consulta));
+    actualizarTitulo(document.getElementById('titulo')!, location.hash.slice(1));
+  }
   if (boton.dataset.revelar) {
     const ejemplo = location.hash === '#comparacion-ejemplo';
     revelar(boton, ejemplo ? muestra(sesion.registro) : sesion.registro, idioma, siglasVisibles, ejemplo);

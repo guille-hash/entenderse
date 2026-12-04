@@ -21,7 +21,7 @@ function referencia(p: Posicion, idioma: Idioma) {
   const fuente = fuentes.get(p.cita.fuenteId)!;
   const consulta = rotulo('fechaConsulta', idioma);
   const dia = marcado(consulta, { fecha: { texto: fecha(fuente.fechaConsulta, consulta.lang), lang: consulta.lang } });
-  return `<small>${escapar(fuente.titulo)}${p.cita.localizador ? ' · ' + escapar(p.cita.localizador) : ''}
+  return `<small class="referencia">${escapar(fuente.titulo)}${p.cita.localizador ? ' · ' + escapar(p.cita.localizador) : ''}
     · <time datetime="${fuente.fechaConsulta}">${dia}</time></small>`;
 }
 
@@ -41,11 +41,11 @@ function procedencia(p: Posicion, idioma: Idioma) {
 
 export function fichaDeFuentes(id: string, letra: string, idioma: Idioma, ejemplo: boolean) {
   const t = rotulosHtml(idioma);
-  const sigla = { texto: datosDelPueblo.candidaturas.candidaturas.find(c => c.id === id)!.siglas, lang: 'es' as const };
+  const campos = { sigla: sigla(id) };
   const declaradas = evidencias(id).filter(p => CANALES_DECLARADO.includes(p.canal) && p.valor !== null);
   return `<details class="fuentes-propuesta" id="ficha-${letra}"><summary id="sigla-${letra}" aria-describedby="propuesta-${letra}">
-    ${t('fuentesPropuesta', { sigla })}</summary>
-    <a class="enlace" id="abrir-ficha-${letra}" href="#ficha${ejemplo ? '-ejemplo' : ''}-${letra}">${t('leerFicha', { sigla })}</a>
+    ${t('fuentesPropuesta', campos)}</summary>
+    <a class="enlace" id="abrir-ficha-${letra}" href="#ficha${ejemplo ? '-ejemplo' : ''}-${letra}">${t('leerFicha', campos)}</a>
     <ul>${declaradas.map(p => `<li><p>${escapar(enunciados.get(p.enunciadoId)!.texto)}</p><small>${acuerdo(p, idioma)}</small>${referencia(p, idioma)}
       ${procedencia(p, idioma)}</li>`).join('')}</ul></details>`;
 }
@@ -77,20 +77,42 @@ function sentido(p: Posicion, e: Enunciado, eje: Eje, idioma: Idioma) {
   return editorial(p.valor > 0 ? 'ficha.a-favor' : 'ficha.en-contra', idioma, { polo: delBanco(polo) });
 }
 
-function lectura(id: string, idioma: Idioma, pregunta?: string) {
+export interface Consulta { pregunta: string; otra: string }
+
+function sigla(id: string) {
+  return delBanco(datosDelPueblo.candidaturas.candidaturas.find(c => c.id === id)!.siglas);
+}
+
+function selector(id: string, otras: string[], idioma: Idioma, par?: string) {
   const t = rotulosHtml(idioma);
-  const caso = pueblo.find(p => p.caso.id === pregunta)?.caso;
+  if (par) return `<button type="button" class="enlace discreto" data-otra-ficha="">${editorial('ficha.una', idioma, { sigla: sigla(id) })}</button>`;
+  const opciones = otras.map(otra =>
+    `<button type="button" data-otra-ficha="${escapar(otra)}">${t('fuentesPropuesta', { sigla: sigla(otra) })}</button>`).join('');
+  return `<button type="button" class="enlace discreto" data-fuente-caso="">${editorial('ficha.completa', idioma)}</button>
+    ${opciones ? `<details class="otras-fichas"><summary>${editorial('ficha.contrastar', idioma)}</summary><div>${opciones}</div></details>` : ''}`;
+}
+
+function lectura(id: string, idioma: Idioma, otras: string[], caso?: Caso, par?: string) {
+  const t = rotulosHtml(idioma);
   const eje = ejes.ejes.find(e => e.id === caso?.ejeId);
   const indice = indiceDePreguntas(idioma, caso);
   const cabecera = caso ? `<div class="consulta-ficha">
     <small>${escapar(eje!.nombre)}</small>
-    <h2 tabindex="-1" id="pregunta-fuente" aria-describedby="escena-fuente">${escapar(caso.pregunta)}</h2>
+    <h2 tabindex="-1" id="pregunta-fuente" aria-describedby="${par ? 'titulo ' : ''}escena-fuente">${escapar(caso.pregunta)}</h2>
     <p id="escena-fuente">${escapar(caso.escena)}</p>
-    <button type="button" class="enlace discreto" data-fuente-caso="">${editorial('ficha.completa', idioma)}</button>
-    </div>` : '';
+    ${selector(id, caso.anclas.length ? otras : [], idioma, par)}</div>` : '';
   const claves = caso ? new Set(caso.anclas) : new Set(enunciados.keys());
   if (!claves.size) return indice + cabecera + `<p>${editorial('ficha.sin-enunciados', idioma)}</p>`;
-  const posiciones = evidencias(id).filter(p => claves.has(p.enunciadoId));
+  const ids = par ? [id, par] : [id];
+  const porEnunciado = new Map<string, Posicion[]>();
+  for (const lista of ids) {
+    for (const p of evidencias(lista)) {
+      if (!claves.has(p.enunciadoId)) continue;
+      const grupo = porEnunciado.get(p.enunciadoId) ?? [];
+      grupo.push(p);
+      porEnunciado.set(p.enunciadoId, grupo);
+    }
+  }
   const detalle = (p: Posicion) => {
     const canal = p.canal === 'votos' ? t('votoLegislatura', { legislatura: { texto: p.legislatura!, lang: 'es' } }) : t(p.canal);
     const lectura = eje ? sentido(p, enunciados.get(p.enunciadoId)!, eje, idioma) : '';
@@ -100,43 +122,64 @@ function lectura(id: string, idioma: Idioma, pregunta?: string) {
       ${p.cita?.cita ? `<blockquote>${escapar(p.cita.cita)}</blockquote>` : ''}${referencia(p, idioma)}
       ${procedencia(p, idioma)}</div>`;
   };
-  const filas = [...claves].map(clave => {
+  function fila(clave: string, votos: boolean) {
+    const posiciones = (porEnunciado.get(clave) ?? []).filter(p => votos ? p.canal === 'votos'
+      : CANALES_DECLARADO.includes(p.canal) && (p.valor !== null || p.cita));
+    if (votos && !posiciones.length) return '';
     const enunciado = enunciados.get(clave)!;
-    const declaradas = posiciones.filter(p => p.enunciadoId === clave && CANALES_DECLARADO.includes(p.canal));
-    const conFuente = declaradas.filter(p => p.valor !== null || p.cita);
+    const hueco = votos ? editorial('ficha.sin-voto', idioma) : t('sinPosicionDocumentada');
+    const fuentes = ids.map(lista => {
+      const datos = posiciones.filter(p => p.candidaturaId === lista).map(detalle).join('') || `<p>${hueco}</p>`;
+      return par ? `<div><dt>${marcado(sigla(lista))}</dt><dd>${datos}</dd></div>` : datos;
+    }).join('');
     return `<li><h3>${escapar(enunciado.texto)}</h3>
-      ${enunciado.aptoProyeccion === false ? `<p>${editorial('ficha.excluido', idioma)}</p>` : ''}
-      ${conFuente.length ? conFuente.map(detalle).join('') : `<p>${t('sinPosicionDocumentada')}</p>`}</li>`;
-  });
-  const votos = posiciones.filter(p => p.canal === 'votos');
+      ${!votos && enunciado.aptoProyeccion === false ? `<p>${editorial('ficha.excluido', idioma)}</p>` : ''}
+      ${par ? `<dl class="dos-fuentes">${fuentes}</dl>` : fuentes}</li>`;
+  }
+  const declaradas = [...claves].map(clave => fila(clave, false)).join('');
+  const votos = [...claves].map(clave => fila(clave, true)).join('');
   const sinVotos = caso ? editorial('ficha.sin-votos', idioma) : t('sinVotosDocumentados');
   return `${indice}${cabecera}
     <section><h2>${t('loDeclarado')}</h2><p>${caso ? editorial('ficha.limite', idioma) : t('fuentesDelPueblo')}</p>
       ${enlaceGlosario(editorial('guia.validacion', idioma), 'pendiente-de-validacion')}
-      <ul role="list">${filas.join('')}</ul></section>
-    <section><h2>${t('historialVotos')}</h2>${votos.length ? `<p>${editorial('cobertura.declarado', idioma)}</p>
-      <ul role="list">${votos.map(p =>
-        `<li><h3>${escapar(enunciados.get(p.enunciadoId)!.texto)}</h3>${detalle(p)}</li>`).join('')}</ul>` : `<p>${sinVotos}</p>`}</section>`;
+      <ul role="list">${declaradas}</ul></section>
+    <section><h2>${t('historialVotos')}</h2>${votos ? `<p>${editorial('cobertura.declarado', idioma)}</p>
+      <ul role="list">${votos}</ul>` : `<p>${sinVotos}</p>`}</section>`;
 }
 
-export function fichaCandidatura(id: string, vuelta: string, idioma: Idioma, pregunta?: string) {
+export function fichaCandidatura(id: string, vuelta: string, idioma: Idioma, abiertas: string[], consulta?: Consulta) {
   const t = rotulosHtml(idioma);
   const candidatura = datosDelPueblo.candidaturas.candidaturas.find(c => c.id === id)!;
+  const caso = pueblo.find(p => p.caso.id === consulta?.pregunta)?.caso;
+  const otras = abiertas.filter(otra => otra !== id);
+  const par = caso && otras.find(otra => otra === consulta?.otra);
+  const titulo = par ? editorial('ficha.dos', idioma, { primera: sigla(id), segunda: sigla(par) })
+    : t('tituloFicha', { nombre: delBanco(candidatura.nombre) });
   const volver = `<a class="enlace" href="#${vuelta}">${t('volverComparacion')}</a>`;
-  return `<main id="contenido" lang="es" class="atlas dossier"><div class="columna-caso">${volver}
-    <h1 id="titulo" tabindex="-1">${t('tituloFicha', { nombre: delBanco(candidatura.nombre) })}</h1>
-    <div data-fuentes="${escapar(id)}">${lectura(id, idioma, pregunta)}</div>
+  return `<main id="contenido" lang="es" class="atlas dossier"><div class="columna-caso"${par ? ` data-par="${escapar(par)}"` : ''}>${volver}
+    <h1 id="titulo" tabindex="-1">${titulo}</h1>
+    <div data-fuentes="${escapar(id)}">${lectura(id, idioma, otras, caso, par)}</div>
     ${volver}</div></main>`;
 }
 
 // La consulta vive solo en la ficha abierta. El historial conserva la misma letra.
-export function consultarFuentes(boton: HTMLButtonElement, idioma: Idioma) {
-  const zona = boton.closest<HTMLElement>('[data-fuentes]')!;
-  zona.innerHTML = lectura(zona.dataset.fuentes!, idioma, boton.dataset.fuenteCaso);
-  const foco = zona.querySelector<HTMLElement>('#pregunta-fuente') ?? zona.querySelector<HTMLElement>('#elegir-fuente')!;
-  foco.focus({ preventScroll: true });
-  // Mantener a la vista el nombre de la ficha mientras quepa junto al elemento enfocado.
+export function consultaAbierta(zona: HTMLElement): Consulta {
+  return {
+    pregunta: zona.querySelector<HTMLElement>('[data-fuente-caso][aria-current]')?.dataset.fuenteCaso ?? '',
+    otra: zona.querySelector<HTMLElement>('[data-par]')?.dataset.par ?? '',
+  };
+}
+
+export function consultarFuentes(boton: HTMLButtonElement, presentar: (consulta: Consulta) => string) {
+  const zona = boton.closest('main')!;
+  const consulta = consultaAbierta(zona);
+  consulta.pregunta = boton.dataset.fuenteCaso ?? consulta.pregunta;
+  consulta.otra = boton.dataset.otraFicha ?? consulta.otra;
+  zona.outerHTML = presentar(consulta);
   const titulo = document.getElementById('titulo')!;
+  const foco = document.getElementById('pregunta-fuente') ?? document.getElementById('elegir-fuente') ?? titulo;
+  foco.focus({ preventScroll: true });
+  // Mantener a la vista las siglas mientras quepan junto al elemento enfocado.
   const caben = foco.getBoundingClientRect().bottom - titulo.getBoundingClientRect().top < innerHeight - 24;
   (caben ? titulo : foco).scrollIntoView({ block: 'start' });
 }

@@ -604,6 +604,23 @@ Se leen **todos los enunciados vinculados**. En cada declaración con valor se i
 
 Tras compilar, `npm run test:e2e:app -- --capturas-consulta` reproduce 16 de las [20 vistas](../tests/e2e/capturas/X-244/). Las cuatro anteriores corresponden a `73f1ca7`. [El ensayo de X-205](../coord/revisiones/2026-12-04-anclas-parciales-codex.md) mide cuántas posturas del borrador se apoyan en un solo enunciado. La aplicación sigue usando únicamente el pueblo inventado.
 
+### Contrastar dos fichas reveladas
+
+En la comparación de ejemplo, revela C y D. Abre la ficha de C, elige Horarios y la primera pregunta de la biblioteca. En **Contrastar con otra ficha revelada** elige las fuentes de BETA. Sobre abrir antes de las ocho hay dos posturas distintas. Sobre abrir de noche solo hay una. Cambia a Sonido y elige la plaza los viernes para consultar una votación por separado.
+
+X-245 agrupa las fuentes por enunciado y canal. Muestra las dos propuestas que elijas, incluso sin porcentaje. Conserva los márgenes, las fechas y el estado de validación. Una postura o una votación que falta queda identificada en su propia ficha. No se asigna ninguna opción a la lista ni se estima una afinidad entre las dos.
+
+- El selector solo aparece al consultar una pregunta con enunciados y al haber revelado otra propuesta. Las alternativas siguen el orden de las letras sorteadas. Ninguna se preselecciona. Se lee primero la ficha de origen.
+- El contraste se conserva al elegir otra pregunta o idioma. Puedes volver a la ficha individual en la misma pregunta. Al salir se olvida la selección. La dirección conserva solo la letra de entrada y el título de la pestaña sigue siendo «Fuentes». Ni el registro ni la tarjeta para compartir reciben la consulta.
+- El foco vuelve a la pregunta, cuya descripción accesible incluye las dos siglas y la escena. El ancho disponible determina si las fichas se leen en dos columnas iguales o una debajo de otra.
+
+| Pantalla | Antes, una sola lista | Elegir la segunda | Contraste |
+| --- | --- | --- | --- |
+| Móvil | [Biblioteca](../tests/e2e/capturas/X-244/una-fuente-movil-claro.jpg) | [Oscuro](../tests/e2e/capturas/X-245/elegir-movil-oscuro.jpg) | [Biblioteca](../tests/e2e/capturas/X-245/horarios-movil-claro.jpg) · [Plaza](../tests/e2e/capturas/X-245/sonido-movil-oscuro.jpg) |
+| Escritorio | [Biblioteca](../tests/e2e/capturas/X-244/una-fuente-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-245/elegir-escritorio-claro.jpg) | [Biblioteca](../tests/e2e/capturas/X-245/horarios-escritorio-oscuro.jpg) · [Plaza](../tests/e2e/capturas/X-245/sonido-escritorio-claro.jpg) |
+
+Tras compilar, `npm run test:e2e:app -- --capturas-contraste` reproduce las [12 vistas](../tests/e2e/capturas/X-245/). Playwright comprueba el orden, las dimensiones, el foco, la ausencia de envíos y el borrado desde otra pestaña. `npm test -- app/ficha-candidatura.test.mjs` comprueba las 108 combinaciones de pregunta y pareja ordenada al intercambiar identidades y polos. Solo se usan los datos ficticios del pueblo.
+
 ### Leer la imagen en el móvil
 
 Al ajustar la imagen a 320 px de ancho, la fecha pasa de 8 a 16 px y la posición y el margen pasan de 8,9 a 16 px. Cada polo se lee junto a su extremo de la tira. La altura del PNG se adapta al texto. [Antes en móvil](../tests/e2e/capturas/X-308/antes-movil-claro.png) · [Ahora en claro](../tests/e2e/capturas/X-308/despues-movil-claro.png) · [Ahora en oscuro](../tests/e2e/capturas/X-308/despues-movil-oscuro.png)

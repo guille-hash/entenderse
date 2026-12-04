@@ -3,7 +3,7 @@ import type { Texto } from './src/contrato';
 import { TEXTOS_INFORME } from '../core/src/index.ts';
 import { palabras } from './src/indice-glosario.ts';
 
-// Propuestas de X-244 para C-208. Cada ficha del catálogo sustituye la propuesta del mismo ID.
+// Propuestas de X-244 y X-245 para C-208. El catálogo prevalece por ID.
 const consulta: Texto[] = [
   { id: 'ficha.elegir', tipo: 'boton', es: 'Consultar por pregunta' },
   { id: 'ficha.completa', tipo: 'boton', es: 'Ver la ficha completa' },
@@ -14,6 +14,10 @@ const consulta: Texto[] = [
   { id: 'ficha.excluido', tipo: 'texto', es: 'Este enunciado queda fuera del cálculo.' },
   { id: 'ficha.sin-enunciados', tipo: 'texto', es: 'Esta pregunta no tiene enunciados vinculados.' },
   { id: 'ficha.sin-votos', tipo: 'texto', es: 'No consta ninguna votación para esta pregunta.' },
+  { id: 'ficha.contrastar', tipo: 'boton', es: 'Contrastar con otra ficha revelada' },
+  { id: 'ficha.dos', tipo: 'titulo', es: 'Fuentes de {primera} y {segunda}' },
+  { id: 'ficha.una', tipo: 'boton', es: 'Ver solo la ficha de {sigla}' },
+  { id: 'ficha.sin-voto', tipo: 'texto', es: 'Sin votación documentada.' },
 ];
 
 const obligatorias = [

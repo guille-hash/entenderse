@@ -240,6 +240,7 @@ export async function probarFichaYPostal(navegador, origen, tamano, tema, captur
     }
     await foto('despues');
     await consultar('Sonido', 'CA-004', true);
+    await expect(pagina.locator('[data-otra-ficha]')).toHaveCount(0);
     await expect(pregunta).toHaveAccessibleDescription('Un grupo de vecinos quiere tocar música los viernes en la plaza.');
     await expect(declaradas.locator('.evidencia p')).toHaveText([
       'Programa · A favor, hacia «Plazas tranquilas».', 'Programa · A favor, hacia «Plazas con música».']);
@@ -266,6 +267,49 @@ export async function probarFichaYPostal(navegador, origen, tamano, tema, captur
     await expect(declaradas.locator('time')).toHaveCount(1);
     await expect(declaradas.locator('li').last()).toContainText('Sin posición documentada.');
     await foto('una-fuente', true);
+    const contraste = async nombre => {
+      if (!process.argv.includes('--capturas-contraste')) return;
+      const carpeta = fileURLToPath(new URL('./capturas/X-245/', import.meta.url));
+      await mkdir(carpeta, {recursive:true});
+      await pagina.screenshot({path:join(carpeta, [nombre,tamano,tema].join('-') + '.jpg'),
+        fullPage:true, quality:86, animations:'disabled'});
+    };
+    const previa = await historial();
+    const elegirOtra = pagina.locator('.otras-fichas summary');
+    await elegirOtra.press('Enter');
+    await expect(pagina.locator('[data-otra-ficha]')).toHaveText(['Fuentes de BETA']);
+    await contraste('elegir');
+    const otra = pagina.locator('[data-otra-ficha="BETA"]');
+    if (tamano === 'movil') await otra.tap();
+    else await otra.press('Enter');
+    await expect(pregunta).toBeFocused();
+    await expect(pregunta).toHaveAccessibleDescription(/^Fuentes de DELTA y BETA /);
+    await expect(declaradas.locator('dt')).toHaveText(['DELTA','BETA','DELTA','BETA']);
+    await expect(declaradas.locator('time')).toHaveCount(3);
+    await expect(declaradas.locator('dd').nth(2)).toHaveText('Sin posición documentada.');
+    const [primera, segunda] = await declaradas.locator('dl').first().locator('div:has(> dt)').evaluateAll(
+      tarjetas => tarjetas.map(t => t.getBoundingClientRect().toJSON()));
+    assert.ok(Math.abs(primera.width - segunda.width) < 1);
+    assert.ok(tamano === 'movil' ? primera.bottom < segunda.top
+      : primera.right < segunda.left && primera.top === segunda.top && primera.height === segunda.height);
+    assert.doesNotMatch(await pagina.locator('main').evaluate(e => e.outerHTML), /ALFA|GAMMA|%/);
+    await comprobarReflujo(pagina);
+    await contraste('horarios');
+    await consultar('Sonido','CA-004');
+    await expect(votos.locator('dt')).toHaveText(['DELTA','BETA']);
+    await expect(votos.locator('dd').first()).toHaveText('Sin votación documentada.');
+    await expect(votos.locator('dd').last()).toContainText('Actas de ejemplo del pleno');
+    await expect(declaradas).not.toContainText('Actas de ejemplo');
+    await contraste('sonido');
+    assert.deepEqual(await historial(), previa);
+    await pagina.locator('#idioma').selectOption('eu');
+    await expect(pagina.locator('#titulo')).toHaveText('Fuentes de DELTA y BETA');
+    await expect(votos.locator('time')).toHaveCount(1);
+    await pagina.locator('#idioma').selectOption('es');
+    await pagina.getByRole('button',{name:'Ver solo la ficha de DELTA'}).press('Space');
+    await expect(pregunta).toBeFocused();
+    await expect(pagina.locator('[data-fuente-caso="CA-004"]')).toHaveAttribute('aria-current','true');
+    await expect(votos.locator('time')).toHaveCount(0);
     if (tamano === 'movil') {
       const ventana = pagina.viewportSize();
       await pagina.setViewportSize({width:320, height:600});
