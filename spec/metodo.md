@@ -29,7 +29,7 @@ Este documento fija el método y los umbrales **antes** de medir con el banco re
   - «Saltar» no cuenta.
 - **El contexto personal** («Tu situación») no entra en el cálculo: nunca mueve la posición. Una prueba lo comprueba.
 - **Posición:** media ponderada de los aportes del eje.
-- **Intervalo del 90 %:** remuestreo de decisiones con reemplazo (cada decisión, con todos los casos que la repiten; sin repetidas, un caso cada una), 2.000 veces, con cuantiles del 5 % y del 95 % por interpolación lineal. Esa interpolación es simétrica: invertir las respuestas invierte el intervalo exactamente.
+- **Intervalo del 90 %:** remuestreo de casos con reemplazo, 2.000 veces, con cuantiles del 5 % y del 95 % por interpolación lineal. Esa interpolación es simétrica: invertir las respuestas invierte el intervalo exactamente.
 - **Semilla:**
   - la semilla fija es 29112026, el día de las elecciones;
   - cada eje usa una semilla propia, derivada de esa y de su identificador, para que una respuesta en otro eje no mueva su intervalo.
@@ -85,7 +85,7 @@ Con los datos del 29-N corregidos así, 73 posturas pasan al canal «votos» (le
    - si todo pesa 0, todo pesa igual.
 3. La distancia total es la media ponderada de las distancias por tema.
 4. **Coincidencia** = 100 · (1 − distancia / 4), en porcentaje.
-5. **Intervalo del 90 %:** remuestreo de los casos que respondió la persona, con las mismas muestras para todas las candidaturas (semilla del cálculo). Desde el motor 0.6.0 se sortean decisiones, no escenas (C-205): los casos que repiten una misma decisión (`decisionesDe`, §4.2) entran o salen juntos de cada muestra, en el orden de su primer caso. Responder dos veces lo mismo ya no estrecha el margen ni deshace un empate; sin decisiones repetidas, el sorteo es idéntico al de un caso por extracción. Lo propuso el ensayo X-205 de Codex (`coord/revisiones/2026-12-04-empate-escenas-codex.md`): con el sorteo por escena, duplicar las nueve respuestas del pueblo deshacía 43 empates de 512 perfiles. El peso de cada decisión en el punto (no solo en el margen) sigue en P-049. Cada candidatura usa, en cada muestra, los casos de su base común. Así el intervalo no depende del nombre de la candidatura: intercambiar las etiquetas de dos listas solo intercambia sus resultados, y una prueba lo comprueba.
+5. **Intervalo del 90 %:** remuestreo de las decisiones que respondió la persona, con las mismas muestras para todas las candidaturas (semilla del cálculo). Desde el motor 0.6.0 se sortean decisiones, no escenas (C-205): los casos que repiten una misma decisión (`decisionesDe`, §4.2) entran o salen juntos de cada muestra, en el orden de su primer caso. Responder dos veces lo mismo ya no estrecha el margen ni deshace un empate; sin decisiones repetidas, el sorteo es idéntico al de un caso por extracción. Lo propuso el ensayo X-205 de Codex (`coord/revisiones/2026-12-04-empate-escenas-codex.md`): con el sorteo por escena, duplicar las nueve respuestas del pueblo deshacía 43 empates de 512 perfiles. El peso de cada decisión en el punto (no solo en el margen) sigue en P-049. El margen de la posición por eje del mapa (§2) sigue sorteando casos; la firmeza del informe ya reevalúa cada eje con las decisiones agrupadas (`posicionPorDecisiones`). Cada candidatura usa, en cada muestra, los casos de su base común. Así el intervalo no depende del nombre de la candidatura: intercambiar las etiquetas de dos listas solo intercambia sus resultados, y una prueba lo comprueba.
 
 ### 3.4 Contraste con dos métodos más
 
