@@ -101,6 +101,32 @@ export function comprobarIntegridad(c: Conjunto): string[] {
     existe(enunciados, p.enunciadoId, 'el enunciado', donde);
     if (p.cita) existe(fuentes, p.cita.fuenteId, 'la fuente', donde);
   }
+  // Paráfrasis (C-204, motor 0.9.0): una declaración compartida une al menos dos enunciados de la candidatura y no
+  // empuja en sentidos opuestos en un mismo eje. Si lo hiciera, la media de sus anclas la anularía en el caso: la fábrica
+  // separa las dos posiciones o deja una sin proyectar, con revisión humana.
+  const porDeclaracion = new Map<string, { enunciadoId: string; valor: number }[]>();
+  for (const p of c.posiciones?.posiciones ?? []) {
+    if (p.declaracion === undefined || p.valor === null) continue;
+    const k = `${p.candidaturaId}/${p.declaracion}`;
+    porDeclaracion.set(k, [...(porDeclaracion.get(k) ?? []), { enunciadoId: p.enunciadoId, valor: p.valor }]);
+  }
+  for (const [k, lista] of porDeclaracion) {
+    if (new Set(lista.map((x) => x.enunciadoId)).size < 2) {
+      problemas.push(`Declaración ${k}: la lleva un solo enunciado (se omite el campo)`);
+      continue;
+    }
+    if (!c.enunciados) continue;
+    const empujes = new Map<string, number[]>();
+    for (const x of lista) {
+      const e = c.enunciados.enunciados.find((y) => y.id === x.enunciadoId);
+      if (!e) continue;
+      const ejesDe: [string, number][] = [[e.ejeId, e.direccion]];
+      if (e.ejeSecundario) ejesDe.push([e.ejeSecundario.ejeId, e.ejeSecundario.direccion]);
+      for (const [eje, dir] of ejesDe) if (dir * x.valor !== 0) empujes.set(eje, [...(empujes.get(eje) ?? []), dir * x.valor]);
+    }
+    for (const [eje, v] of empujes)
+      if (v.some((a) => a > 0) && v.some((a) => a < 0)) problemas.push(`Declaración ${k}: empuja en sentidos opuestos en el eje ${eje}`);
+  }
 
   const expresPorEje = new Map<string, number>();
   const ejeDeDecision = new Map<string, { ejeId: string; casoId: string }>();

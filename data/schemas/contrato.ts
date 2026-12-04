@@ -230,9 +230,19 @@ export const Posicion = z
       .meta({ description: 'Solo en el canal «votos»: legislatura de la votación, en números romanos. Distingue el voto histórico del de la legislatura en curso.' }),
     confianza: z.enum(['alta', 'media', 'baja', 'sin-evidencia']),
     cita: Cita.optional(),
+    declaracion: z
+      .string()
+      .regex(/^DEC-\d{4}$/)
+      .optional()
+      .meta({
+        description:
+          'Declaración de la candidatura que esta posición comparte con otras (C-204, motor 0.9.0): la fábrica la pone cuando una revisión humana juzga que dos citas distintas son la misma afirmación o el mismo compromiso dicho dos veces (paráfrasis). Las posiciones de la misma candidatura con la misma declaración cuentan como un solo respaldo y pesan una vez en cada caso, igual que la misma cita literal. Solo en posiciones declaradas con valor; nunca en votos.',
+      }),
     procedencia: Procedencia,
   })
   .superRefine((p, ctx) => {
+    if (p.declaracion !== undefined && (p.canal === 'votos' || p.valor === null))
+      ctx.addIssue({ code: 'custom', path: ['declaracion'], message: 'Solo una posición declarada con valor comparte declaración' });
     if (p.canal === 'votos' && p.legislatura === undefined) ctx.addIssue({ code: 'custom', path: ['legislatura'], message: 'Un voto lleva la legislatura de la votación' });
     if (p.canal !== 'votos' && p.legislatura !== undefined) ctx.addIssue({ code: 'custom', path: ['legislatura'], message: 'Solo el canal «votos» lleva legislatura' });
     if (p.valor === null) {

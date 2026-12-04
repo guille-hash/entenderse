@@ -10,7 +10,7 @@
   },
   "actuales": {
     "contrato": "0.3.0",
-    "motor": "0.8.0",
+    "motor": "0.9.0",
     "banco": "0.1.0",
     "datos": "0.1.0",
     "textos": "0.1.0"
@@ -81,6 +81,12 @@
       "pieza": "motor",
       "version": "0.8.0",
       "que": "La cita única compara por documento: la misma cita literal en dos fuentes del mismo documento (el campo opcional documento de la fuente: otra dirección del mismo archivo, otra captura de la misma página u otra edición del mismo programa) es una sola declaración. El motor lo aplica si recibe las fuentes; sin ellas, cada fuente es su propio documento (C-204, auditoría de paráfrasis)."
+    },
+    {
+      "fecha": "2026-12-04",
+      "pieza": "motor",
+      "version": "0.9.0",
+      "que": "Paráfrasis: las posiciones de una candidatura con la misma declaración (campo opcional declaracion de la posición, que la fábrica pone tras una revisión humana) son una sola declaración aunque sus citas sean distintas, igual que la misma cita literal; las dos reglas se encadenan. La integridad rechaza una declaración de un solo enunciado y la que empuja en sentidos opuestos en un eje (C-204 parte 5). El contrato sigue en 0.3.0 porque el campo es aditivo (P-050)."
     }
   ]
 }
