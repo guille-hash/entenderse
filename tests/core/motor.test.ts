@@ -26,7 +26,7 @@ import {
   Resultado as EsquemaResultado,
   VERSION_CONTRATO,
 } from '../../data/schemas/contrato.ts';
-import { type Par, casosConRespaldoDistinto, comparar, distanciaEuclidea, distanciaPrincipal, documentosDeFuentes, ordenDecisiones, pesosPorDeclaracion, porcentajeAcuerdos, respaldosPorCaso, valoresPorCaso } from '../../core/src/comparacion.ts';
+import { type Par, casosConRespaldoDistinto, comparar, distanciaEuclidea, distanciaPrincipal, documentosDeFuentes, ordenDecisiones, pesosPorDeclaracion, porcentajeAcuerdos, solapan, respaldosPorCaso, valoresPorCaso } from '../../core/src/comparacion.ts';
 import { CANALES_DECLARADO } from '../../core/src/motor.ts';
 import { resultadoDeEjemplo } from '../../scripts/ejemplo-resultado.ts';
 
@@ -891,6 +891,13 @@ describe('peso de una declaración en varios casos (C-204, motor 0.10.0)', () =>
       expect(pesosPorDeclaracion([...respaldos].reverse()).reverse()).toEqual(pesos);
       expect(pesosPorDeclaracion(respaldos.map((r) => r.map((e) => cambio.get(e) as string)))).toEqual(pesos);
     }
+  });
+
+  it('dos márgenes que se tocan con una diferencia de redondeo se solapan', () => {
+    expect(solapan([50, 60.000000000000014], [60.00000000000002, 70])).toBe(true);
+    expect(solapan([60.00000000000002, 70], [50, 60.000000000000014])).toBe(true);
+    expect(solapan([50, 60], [60.001, 70])).toBe(false);
+    expect(solapan(null, [0, 1])).toBe(false);
   });
 
   it('el peso se reparte dentro de la unidad que se promedia: tema, eje o toda la base (revisión de la parte 6)', () => {

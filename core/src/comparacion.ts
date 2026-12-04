@@ -383,6 +383,11 @@ export function porcentajeAcuerdos(pares: readonly Par[]): number {
   return (100 * acuerdo) / total;
 }
 
+/** Si dos márgenes se solapan, con la misma tolerancia que los puestos (C-204, motor 0.10.0: pesos fraccionarios). */
+export function solapan(a: readonly [number, number] | null | undefined, b: readonly [number, number] | null | undefined): boolean {
+  return !!a && !!b && a[0] <= b[1] + TOLERANCIA && b[0] <= a[1] + TOLERANCIA;
+}
+
 /** Puesto con empates compartidos (1, 2, 2, 4): `mejor` dice si un valor es mejor que otro. */
 function puestos(valores: ReadonlyMap<string, number>, mayorEsMejor: boolean): Map<string, number> {
   const salida = new Map<string, number>();
@@ -559,7 +564,7 @@ export function comparar(
     for (const p of primeras) {
       if (!p.intervalo) continue;
       for (const r of aptas) {
-        if (r.intervalo && r.intervalo[0] <= p.intervalo[1] + TOLERANCIA && p.intervalo[0] <= r.intervalo[1] + TOLERANCIA) empatadas.add(r.candidaturaId);
+        if (solapan(r.intervalo, p.intervalo)) empatadas.add(r.candidaturaId);
       }
     }
   }

@@ -7,7 +7,7 @@
  */
 import type { ArchivoTextos, Resultado } from '../../data/schemas/contrato.ts';
 import { generador, semillaDe } from './azar.ts';
-import { MINIMO_CASOS_POR_EJE, MINIMO_EJES_COMPARABLES } from './comparacion.ts';
+import { MINIMO_CASOS_POR_EJE, MINIMO_EJES_COMPARABLES, solapan } from './comparacion.ts';
 
 /** Textos que usan estas plantillas; `content/textos/comparacion.json` tiene que traerlos todos. */
 export const TEXTOS_COMPARACION = [
@@ -168,8 +168,8 @@ export function causaDelEmpate(
   const porMetodos = primeras('principal') !== primeras('euclidea') || primeras('principal') !== primeras('acuerdos');
   const delPrincipal = aptas.filter((c) => c.puestos!.principal === 1);
   const solapa = (a: (typeof aptas)[number], b: (typeof aptas)[number]) =>
-    // La misma tolerancia que el motor al decidir el empate (C-204, motor 0.10.0: pesos fraccionarios).
-    !!a.intervalo && !!b.intervalo && a.intervalo[0] <= b.intervalo[1] + 1e-9 && b.intervalo[0] <= a.intervalo[1] + 1e-9;
+    // La misma regla que el motor al decidir el empate (C-204, motor 0.10.0: con tolerancia).
+    solapan(a.intervalo, b.intervalo);
   // Solo cuenta el solapamiento de márgenes calculados: sin remuestreo, los intervalos son nulos.
   const porMargen = delPrincipal.some((p) => aptas.some((r) => r.candidaturaId !== p.candidaturaId && solapa(p, r)));
   if (porMargen && porMetodos) return 'comparacion.empate-ambos';
