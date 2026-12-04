@@ -257,18 +257,18 @@ export interface Par {
   persona: number;
   candidatura: number;
   /**
-   * Peso del caso en las medias (C-204, motor 0.10.0; `pesosPorDeclaracion`): menor que 1 si su valor se apoya en una
-   * declaración que respalda también otros casos de la base común. Si falta, 1.
+   * Declaraciones que respaldan el valor de la candidatura en este caso (`respaldosPorCaso`; C-204, motor 0.10.0). Con
+   * ellas, cada media reparte el peso por declaración dentro de su unidad (`pesosEnGrupos`). Si faltan, el caso pesa 1.
    */
-  peso?: number;
+  respaldos?: readonly string[];
 }
 
 /**
- * Peso de cada caso de la base común según sus declaraciones (C-204, motor 0.10.0): cada caso reparte su unidad a partes
- * iguales entre las declaraciones que respaldan su valor, y cada declaración divide su parte entre todos los casos que
- * respalda. Así una declaración aporta como mucho el peso de un caso, la respalde una escena o varias; un caso cuyas
- * declaraciones no respaldan ningún otro pesa 1, y sin declaraciones compartidas todas las cifras quedan como antes.
- * Un caso sin respaldos pesa 1. No depende del orden de los casos ni de las etiquetas.
+ * Peso de cada caso de un grupo según sus declaraciones (C-204, motor 0.10.0): cada caso reparte su unidad a partes
+ * iguales entre las declaraciones que respaldan su valor, y cada declaración divide su parte entre los casos del grupo que
+ * respalda. Así una declaración aporta en el grupo como mucho el peso de un caso, la respalde una escena o varias; un
+ * caso cuyas declaraciones no respaldan otro del grupo pesa 1, y sin declaraciones compartidas todo pesa 1. Un caso sin
+ * respaldos pesa 1. No depende del orden de los casos ni de las etiquetas.
  */
 export function pesosPorDeclaracion(respaldos: readonly (readonly string[])[]): number[] {
   const casosDe = new Map<string, number>();
@@ -278,6 +278,23 @@ export function pesosPorDeclaracion(respaldos: readonly (readonly string[])[]): 
     if (propias.length === 0) return 1;
     return propias.reduce((s, d) => s + 1 / (casosDe.get(d) as number), 0) / propias.length;
   });
+}
+
+/**
+ * Pesos por declaración dentro de cada grupo (`clave`: el tema, el eje o uno solo), calculados sobre la base completa
+ * `pares`: el peso de un caso solo depende de los casos con los que se promedia. En el remuestreo se usan los mismos.
+ */
+function pesosEnGrupos(pares: readonly Par[], clave: (p: Par) => string): number[] {
+  const grupos = new Map<string, number[]>();
+  pares.forEach((p, i) => grupos.set(clave(p), [...(grupos.get(clave(p)) ?? []), i]));
+  const salida = pares.map(() => 1);
+  for (const indices of grupos.values()) {
+    const pesos = pesosPorDeclaracion(indices.map((i) => (pares[i] as Par).respaldos ?? []));
+    indices.forEach((i, k) => {
+      salida[i] = pesos[k] as number;
+    });
+  }
+  return salida;
 }
 
 /** Peso de cada tema: la importancia de su bloque, repartida entre los temas del bloque presentes. */
@@ -306,10 +323,13 @@ export function distanciaPrincipal(
 ): number {
   const porTema = new Map<string, { suma: number; n: number }>();
   const n = indices ? indices.length : pares.length;
+  // Pesos por declaración dentro de cada tema, sobre la base completa (C-204, motor 0.10.0).
+  const peso = pesosEnGrupos(pares, (p) => p.temaId);
   for (let i = 0; i < n; i += 1) {
-    const p = pares[indices ? (indices[i] as number) : i] as Par;
+    const k = indices ? (indices[i] as number) : i;
+    const p = pares[k] as Par;
     const t = porTema.get(p.temaId) ?? { suma: 0, n: 0 };
-    const w = p.peso ?? 1;
+    const w = peso[k] as number;
     t.suma += w * Math.abs(p.persona - p.candidatura);
     t.n += w;
     porTema.set(p.temaId, t);
@@ -327,12 +347,16 @@ export function distanciaPrincipal(
 
 export const aCoincidencia = (distancia: number) => 100 * (1 - distancia / ESCALA);
 
-/** Distancia euclídea media por ejes (raíz de la media de los cuadrados de las diferencias de medias por eje, con el peso de cada caso). */
+/**
+ * Distancia euclídea media por ejes (raíz de la media de los cuadrados de las diferencias de medias por eje). Cada media de
+ * eje reparte el peso por declaración dentro del eje (C-204, motor 0.10.0).
+ */
 export function distanciaEuclidea(pares: readonly Par[]): number {
   const porEje = new Map<string, { p: number; c: number; n: number }>();
-  for (const x of pares) {
+  const peso = pesosEnGrupos(pares, (p) => p.ejeId);
+  for (const [i, x] of pares.entries()) {
     const e = porEje.get(x.ejeId) ?? { p: 0, c: 0, n: 0 };
-    const w = x.peso ?? 1;
+    const w = peso[i] as number;
     e.p += w * x.persona;
     e.c += w * x.candidatura;
     e.n += w;
@@ -343,12 +367,16 @@ export function distanciaEuclidea(pares: readonly Par[]): number {
   return Math.sqrt(suma / porEje.size);
 }
 
-/** Porcentaje simple de acuerdos: peso de los casos del mismo lado (diferencia de un punto o menos) sobre el peso total. */
+/**
+ * Porcentaje simple de acuerdos: peso de los casos del mismo lado (diferencia de un punto o menos) sobre el peso total,
+ * con el peso por declaración sobre toda la base (C-204, motor 0.10.0).
+ */
 export function porcentajeAcuerdos(pares: readonly Par[]): number {
   let acuerdo = 0;
   let total = 0;
-  for (const x of pares) {
-    const w = x.peso ?? 1;
+  const peso = pesosEnGrupos(pares, () => '');
+  for (const [i, x] of pares.entries()) {
+    const w = peso[i] as number;
     total += w;
     if (Math.abs(x.persona - x.candidatura) <= UMBRAL_ACUERDO + TOLERANCIA) acuerdo += w;
   }
@@ -456,13 +484,8 @@ export function comparar(
       const c = suyos.get(casoId);
       if (c !== undefined) lista.push({ casoId, temaId: p.temaId, ejeId: p.ejeId, persona: p.valor, candidatura: c });
     }
-    // Una declaración que respalda varios casos pesa, en total, como un caso (C-204, motor 0.10.0).
-    if (respaldos) {
-      const pesos = pesosPorDeclaracion(lista.map((x) => respaldos.get(id)?.get(x.casoId) ?? []));
-      lista.forEach((x, i) => {
-        x.peso = pesos[i] as number;
-      });
-    }
+    // Con respaldos, cada media reparte el peso por declaración dentro de su unidad (C-204, motor 0.10.0).
+    if (respaldos) for (const x of lista) x.respaldos = respaldos.get(id)?.get(x.casoId) ?? [];
     pares.set(id, lista);
     // Cobertura por eje: casos en común o, con respaldos, casos con un enunciado distinto cada uno (CC-002).
     const porEje = new Map<string, (readonly string[])[]>();
@@ -482,9 +505,10 @@ export function comparar(
     const apta = ejesComparables >= MINIMO_EJES_COMPARABLES;
 
     const porTemaMapa = new Map<string, { suma: number; n: number; casos: number }>();
-    for (const x of lista) {
+    const pesoEnTema = pesosEnGrupos(lista, (p) => p.temaId);
+    for (const [i, x] of lista.entries()) {
       const t = porTemaMapa.get(x.temaId) ?? { suma: 0, n: 0, casos: 0 };
-      const w = x.peso ?? 1;
+      const w = pesoEnTema[i] as number;
       t.suma += w * Math.abs(x.persona - x.candidatura);
       t.n += w;
       t.casos += 1;
@@ -535,7 +559,7 @@ export function comparar(
     for (const p of primeras) {
       if (!p.intervalo) continue;
       for (const r of aptas) {
-        if (r.intervalo && r.intervalo[0] <= p.intervalo[1] && p.intervalo[0] <= r.intervalo[1]) empatadas.add(r.candidaturaId);
+        if (r.intervalo && r.intervalo[0] <= p.intervalo[1] + TOLERANCIA && p.intervalo[0] <= r.intervalo[1] + TOLERANCIA) empatadas.add(r.candidaturaId);
       }
     }
   }

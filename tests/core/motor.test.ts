@@ -26,7 +26,7 @@ import {
   Resultado as EsquemaResultado,
   VERSION_CONTRATO,
 } from '../../data/schemas/contrato.ts';
-import { casosConRespaldoDistinto, comparar, distanciaPrincipal, documentosDeFuentes, ordenDecisiones, pesosPorDeclaracion, porcentajeAcuerdos, respaldosPorCaso, valoresPorCaso } from '../../core/src/comparacion.ts';
+import { type Par, casosConRespaldoDistinto, comparar, distanciaEuclidea, distanciaPrincipal, documentosDeFuentes, ordenDecisiones, pesosPorDeclaracion, porcentajeAcuerdos, respaldosPorCaso, valoresPorCaso } from '../../core/src/comparacion.ts';
 import { CANALES_DECLARADO } from '../../core/src/motor.ts';
 import { resultadoDeEjemplo } from '../../scripts/ejemplo-resultado.ts';
 
@@ -872,9 +872,18 @@ describe('peso de una declaración en varios casos (C-204, motor 0.10.0)', () =>
       const etiquetas = ['a', 'b', 'c', 'd', 'e'];
       const respaldos = Array.from({ length: 1 + Math.floor(azar() * 7) }, () => etiquetas.filter(() => azar() < 0.4));
       const pesos = pesosPorDeclaracion(respaldos);
-      // El peso total no pasa del número de declaraciones distintas: cada una aporta como mucho un caso.
-      const distintas = new Set(respaldos.flat()).size + respaldos.filter((r) => r.length === 0).length;
-      expect(pesos.reduce((s, p) => s + p, 0)).toBeLessThanOrEqual(distintas + 1e-12);
+      // Cada declaración aporta como mucho un caso: Σ 1/(|respaldos del caso|·casos de la declaración) ≤ 1.
+      for (const d of etiquetas) {
+        const casosDeD = respaldos.filter((r) => r.includes(d)).length;
+        const aporte = respaldos.reduce((s, r) => (r.includes(d) ? s + 1 / (new Set(r).size * casosDeD) : s), 0);
+        expect(aporte).toBeLessThanOrEqual(1 + 1e-12);
+      }
+      // Y el peso de cada caso es la suma de lo que le aportan sus declaraciones.
+      respaldos.forEach((r, i) => {
+        const propias = [...new Set(r)];
+        const suma = propias.reduce((s, d) => s + 1 / (propias.length * respaldos.filter((x) => x.includes(d)).length), 0);
+        expect(pesos[i]).toBeCloseTo(propias.length === 0 ? 1 : suma, 12);
+      });
       for (const p of pesos) expect(p).toBeGreaterThan(0);
       expect(pesos.every((p) => p <= 1)).toBe(true);
       // Orden inverso y etiquetas cambiadas: los mismos pesos, en su caso.
@@ -882,6 +891,31 @@ describe('peso de una declaración en varios casos (C-204, motor 0.10.0)', () =>
       expect(pesosPorDeclaracion([...respaldos].reverse()).reverse()).toEqual(pesos);
       expect(pesosPorDeclaracion(respaldos.map((r) => r.map((e) => cambio.get(e) as string)))).toEqual(pesos);
     }
+  });
+
+  it('el peso se reparte dentro de la unidad que se promedia: tema, eje o toda la base (revisión de la parte 6)', () => {
+    const bloque = new Map([['T', 'B1'], ['U', 'B2']]);
+    const par = (casoId: string, temaId: string, persona: number, candidatura: number, respaldos: string[]): Par => ({
+      casoId, temaId, ejeId: temaId === 'T' ? 'E1' : 'E2', persona, candidatura, respaldos,
+    });
+    const sinR = (ps: Par[]) => ps.map(({ respaldos: _r, ...x }) => x);
+    // Ensayo A: todo el tema T descansa en «a». Dentro de T, «a» no se repite frente a otra: la distancia principal y la
+    // euclídea no cambian (el peso del tema lo fija la importancia del bloque); los acuerdos, sobre toda la base, sí.
+    const a = [par('K1', 'T', 2, -2, ['a']), par('K2', 'T', -2, -2, ['a']), par('K3', 'U', 2, -2, ['c'])];
+    expect(distanciaPrincipal(a, bloque, new Map())).toBe(distanciaPrincipal(sinR(a), bloque, new Map()));
+    expect(distanciaEuclidea(a)).toBe(distanciaEuclidea(sinR(a)));
+    expect(porcentajeAcuerdos(sinR(a))).toBeCloseTo(100 / 3, 12);
+    expect(porcentajeAcuerdos(a)).toBeCloseTo(25, 12); // K1 y K2 pesan ½: acuerdo ½ de un peso total de 2.
+    // Ensayo B: «b» respalda K2 en T y K3 en U. En cada tema aparece una vez: la coincidencia de T no cambia por un
+    // caso de otro tema.
+    const b = [par('K1', 'T', 2, -2, ['a']), par('K2', 'T', -2, -2, ['b']), par('K3', 'U', 2, -2, ['b'])];
+    expect(distanciaPrincipal(b, bloque, new Map())).toBe(distanciaPrincipal(sinR(b), bloque, new Map()));
+    const persona = new Map(b.map((x) => [x.casoId, { valor: x.persona, temaId: x.temaId, ejeId: x.ejeId }]));
+    const valores = new Map([['X', new Map(b.map((x) => [x.casoId, x.candidatura]))]]);
+    const opciones = { semilla: 1, remuestreos: 0, nivel: 0.9 };
+    const conB = comparar(persona, valores, ['X'], bloque, new Map(), opciones, new Map([['X', new Map(b.map((x) => [x.casoId, x.respaldos!]))]]));
+    const sinB = comparar(persona, valores, ['X'], bloque, new Map(), opciones);
+    expect(conB.candidaturas[0]!.porTema).toEqual(sinB.candidaturas[0]!.porTema);
   });
 
   it('sin declaraciones compartidas la comparación es la misma que sin respaldos; con una compartida, cuenta una vez', () => {
@@ -905,7 +939,7 @@ describe('peso de una declaración en varios casos (C-204, motor 0.10.0)', () =>
     const una = comparar(persona, valores, ['X'], bloque, new Map(), opciones, compartida);
     expect(tema(una)).toBeCloseTo(100 * (1 - 4 / 3 / 4), 12);
     expect(distanciaPrincipal(una.pares.get('X')!, bloque, new Map())).toBeCloseTo(4 / 3, 12);
-    expect(una.pares.get('X')!.map((p) => p.peso)).toEqual([0.5, 0.5, 1, 1]);
+    expect(pesosPorDeclaracion(una.pares.get('X')!.map((p) => p.respaldos ?? []))).toEqual([0.5, 0.5, 1, 1]);
     // El porcentaje de acuerdos también: acuerdos en K3 y K4 (peso 2) de un peso total de 3.
     expect(porcentajeAcuerdos(una.pares.get('X')!)).toBeCloseTo(200 / 3, 12);
     // Los recuentos siguen siendo de casos.
