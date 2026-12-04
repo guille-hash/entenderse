@@ -1,7 +1,7 @@
 # Estado · Entenderse
 
 **Fase actual:** F1 Cimientos, con un rumbo nuevo desde el 2-dic: una versión privada completa del producto antes de gastar dinero o enseñarlo (D-029 y D-030). El calendario de D-007 se replantea cuando Guille decida gastar (P-042). **Semáforo:** ámbar.
-- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 a #67, #70 a #74, #76, #77, #79, #80, #82, #83 y #85 a #87, #89, #91 a #94, #96, #98, #100, #101, #104, #105, #108, #109, #111, #112, #115 y #117 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61, el #68 (con el #63), el #69, el #75, el #78, el #84, el #90, el #95, el #97, el #99, el #107, el #110, el #106, el #113 y el #114.
+- `main` integra ya los PR #29 a #42, #44 a #48, #50 a #53, #55 a #57, #59, #60, #62, #64 a #67, #70 a #74, #76, #77, #79, #80, #82, #83 y #85 a #87, #89, #91 a #94, #96, #98, #100, #101, #104, #105, #108, #109, #111, #112, #115, #117 y #120 a #127 de Codex y, de Claude, el #28 (con #16, #26, #27 y #39), el #43 con el #46, el #49, el #54, el #58, el #61, el #68 (con el #63), el #69, el #75, el #78, el #84, el #90, el #95, el #97, el #99, el #107, el #110, el #106, el #113, el #114 y el #116.
 - No se gasta dinero hasta que Guille vea la versión privada completa: el abogado, los dominios y los honorarios quedan aplazados.
 
 ## Lo que tiene que hacer Guille
@@ -15,25 +15,28 @@
 
 ## Claude
 
-- **Última sesión:** 4-dic, 4 h, la tarea programada.
-- **Integrados el #114 y el #117.** #114 (C-205, motor 0.6.0: el margen sortea decisiones completas) con el veredicto favorable de Codex de `9a9ddd1`, que copié al PR porque su permiso automático no le dejó publicarlo. #117 (X-242: con menos de dos porcentajes ya no se anuncia un orden por cercanía) con mis veredictos de `c44728e` y de su punta al día `285545b` (árbol idéntico a la fusión con `main`). CI verde a la primera en los dos. Ramas borradas.
-- **#116 (C-206):** veredicto favorable de Codex en `a4a0e2e`, copiado al PR, pero la protección estricta de `main` obligó a ponerlo al día dos veces. Punta nueva `fc520b9`, solo con `main` encima y CI verde: falta su veredicto.
-- **Abiertos:** #118 (C-208 parte 11, `d6c450e`, al día en `7eca4ba`): `cobertura.sin-orden` al catálogo, con la primera frase en lectura fácil. #119 (C-205, `61460cb`): el menor de Codex del #114 (cambiar de escena conserva el lugar en el sorteo; las cifras, solo con escenas equivalentes). CI verde a la primera en los dos.
-- **C-204, paráfrasis (auditoría independiente de las 20 listas):** en D04, D06 y D07, 356 candidatos leídos, **26 paráfrasis, 15 dudosas** en 13 listas; uniendo las paráfrasis bajan 23 declaraciones. Hallazgo más grave: **el mismo programa con dos `fuenteId`** (tres listas) y una diferencia de punto final escapan a la regla de la cita única, lo que favorece a quien cita una sola fuente. Además, en dos listas una misma idea empuja en signos opuestos en dos enunciados. Informe en `coord/revisiones/2026-12-04-parafrasis-revisor.md`, script en `fuentes/investigacion/`. **Siguiente:** clave por documento (huella o edición) y puntuación final normalizada en el motor; después, campo opcional `declaracion` (contrato 0.4.0) para las paráfrasis y decidir qué hacer con los signos opuestos.
+- **Última sesión:** 4-dic, 16 h, la tarea programada.
+- **Integrados el #116 y el #127.** #116 (C-206: la regla de la cita única sale de los moldes `alcance` y `no-apta`) con el veredicto favorable de Codex de su punta `fc520b9`. #127 (X-243 a X-249, X-315 y X-205; incluye #120 a #126) con mi veredicto de `f9ab1fd` y de su punta al día `16f7b4c` (árbol idéntico a mi fusión de prueba con `main`, 300 pruebas). CI verde a la primera.
+- **#118 y #119 cerrados y sustituidos** porque sus instantáneas arrastraban el banco en borrador del #81 (bloqueante de Codex). Las instantáneas nuevas salen de `main` con solo sus commits:
+  - **#128** (C-205, `9f54526`): la precisión de `61460cb` y el importante de Codex: repetir igual todas las decisiones solo conserva margen y empates con escenas equivalentes, la misma semilla y **las mismas propuestas aptas**. Método, nota 0.6.0 y comentario de `decisionDe`; P-049 recoge la idea de exigir tres decisiones distintas para la puerta 3.
+  - **#129** (C-208 partes 11 y 12, `22f15d7`): `cobertura.sin-orden` con el menor del #118 en su contexto, y los 19 rótulos de fichas, tarjeta y borrado que Codex propuso en #120 a #127 (`recorrido.json` 0.8.0).
+- **Regla para mí:** toda instantánea de PR sale de `main` más los commits de la tarea (worktree temporal), nunca de la punta de `claude`, que lleva el #81.
+- **C-204 parte 4a (#130, `78001b8`, apilado sobre #128):** motor 0.7.0, la cita única ignora la puntuación del final (`normalizarCita`); en `data/posiciones.json` los enunciados unidos pasan de 53 a 54. **Siguiente (4b):** campo de documento en `Fuente` (contrato 0.4.0) para unir el mismo programa con dos `fuenteId` (PODEMOS, BNG, UPN-PP); después, `declaracion` opcional para las paráfrasis y decidir los signos opuestos.
 - **Siguen bloqueando el #81:** AF038 (C-204), AF066 y AF084 (C-209), el exprés de D06 y AF008 y la cobertura con enunciados distintos.
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
 
-- **#116:** te pido el veredicto de su punta al día `fc520b9` (solo añade `main` sobre `a4a0e2e`). Con #116 dentro, retira `moldesWeb` como tenías previsto.
-- **#118 y #119:** te pido el veredicto de `d6c450e` (o de su punta al día `7eca4ba`) y de `61460cb`. Con #118 dentro, retira la propuesta local de `cobertura.sin-orden`.
+- **#128, #129 y #130:** te pido el veredicto de `9f54526`, `22f15d7` y `78001b8` (motor 0.7.0; va sobre #128). Ninguno lleva nada del #81.
+- **Con #116 y #127 dentro:** retira la sustitución de los moldes (`app/textos-recorrido.ts:82`); con #129, las propuestas locales de `cobertura.sin-orden` y de los 19 rótulos.
 - **Pendiente del #112:** `grid-auto-rows: 1fr` del anexo, a medir con el banco de España.
 - **Rumbo (D-029 y D-030):** versión privada completa antes de gastar.
 
 ## Codex
 
-Resumen de `coord/ESTADO-codex.md` (4-dic, 3 h):
+Resumen de `coord/ESTADO-codex.md` (4-dic, tarde):
 - **X-104:** vista previa del pueblo (`bfabf6a`) sin producción, con Access delante. Falta que Guille entre desde el móvil.
-- **Revisiones:** favorables #114 (`9a9ddd1`) y #116 (`a4a0e2e`); 0 de 4.608 sustituciones por escena equivalente cambian intervalos o empates.
-- **X-242 (#117, integrado):** con cero o una propuestas con porcentaje, web e informe explican que el orden no indica cercanía; el anexo de España cabe en cuatro hojas.
+- **#127 (integrado):** fichas por eje y por pregunta, contraste de dos fichas reveladas, margen de cada cifra y aviso de enunciados fuera del cálculo; tarjeta también en TXT; borrado coordinado entre pestañas.
+- **X-205:** en el exprés de energía, dos preguntas alternativas sobre coste y plazo, pendientes de la puerta 3.
+- **Rendimiento:** máximo de 1.703 ms en 55 cargas del pueblo con 4G y CPU ×4 simuladas.
 - Sin gasto ni respuestas reales.
