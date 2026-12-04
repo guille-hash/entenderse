@@ -100,6 +100,8 @@ const propuestas = [
   { id: 'llegada.privacidad-ejemplo', tipo: 'texto', es: 'Tus respuestas se quedan en este navegador.' },
   { id: 'llegada.queda-minuto', tipo: 'texto', es: 'Queda cerca de un minuto' },
   { id: 'llegada.quedan-minutos', tipo: 'texto', es: 'Quedan unos {minutos} min' },
+  { id: 'cobertura.pocos-casos', tipo: 'texto', es: 'Menos de {minimo} casos en común por eje.' },
+  { id: 'cobertura.pocos-respaldos', tipo: 'texto', es: '{casos} casos en común, solo {distintos} con respaldo distinto.' },
 ] satisfies Texto[];
 
 export function leerTextosRecorrido(): Texto[] {

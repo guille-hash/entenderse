@@ -28,6 +28,7 @@ import { probarGlosario } from './glosario.mjs';
 import { probarMetodo } from './metodo.mjs';
 import { probarCasosEje } from './casos-eje.mjs';
 import { probarCobertura } from './cobertura.mjs';
+import { probarLimites } from './limites-ejes.mjs';
 import { probarConexionTemporal, probarLlegada, probarPausa } from './llegada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { probarMapaAmplio } from './mapa-amplio.mjs';
@@ -340,6 +341,7 @@ try {
   await comprobarPorcentajes(navegador, origen, process.argv.includes('--capturas-idiomas') ? 'despues' : undefined);
   await probarCatalogoParcial(navegador);
   await probarFirmeza(navegador, process.argv.includes('--capturas-firmeza') ? 'despues' : undefined);
+  await probarLimites(navegador, process.argv.includes('--capturas-limites'));
   await probarAlcance(navegador, origen, process.argv.includes('--capturas-alcance') ? 'despues' : undefined);
   if (process.argv.includes('--capturas-apariencia')) await capturarApariencia(navegador, origen, 'despues');
   if (process.argv.includes('--capturas-validacion')) await capturarAvisos(navegador, origen, 'despues');

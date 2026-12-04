@@ -1,7 +1,8 @@
 import { tiraContinua } from '../../design/sistema/componentes.mjs';
 import catalogo from '../../content/textos/comparacion.json';
 import {
-  causaDelEmpate, redactarComparacion, textosPorId, type ComparacionRedactada, type LineaTexto, type Registro, type Resultado,
+  causaDelEmpate, MINIMO_CASOS_POR_EJE, redactarComparacion, textosPorId,
+  type ComparacionCandidatura, type ComparacionRedactada, type LineaTexto, type Registro, type Resultado,
 } from './contrato';
 import { casos, datosDelPueblo, ejes, pendientesPueblo, perfil, propuestasConCobertura, pueblo, respuestaDelCaso } from './datos';
 import { fichaDeFuentes } from './ficha-candidatura';
@@ -76,6 +77,35 @@ function revisarEjes(registro: Registro, idioma: Idioma) {
     <p>${editorial('cobertura.explicacion', idioma)}</p><ul role="list">${filas.join('')}</ul></details>`;
 }
 
+// Adaptador hasta integrar CC-006. El campo es opcional también en los resultados guardados.
+type ConCobertura = ComparacionCandidatura & {
+  coberturaPorEje?: { ejeId: string; casos: number; conRespaldo: number }[] | undefined;
+};
+
+// Evitar que la serie completa de recuentos ayude a identificar una propuesta a ciegas.
+// Dar las dos cifras solo si hay suficientes casos pero faltan respaldos distintos.
+function ejesInsuficientes(propuesta: ConCobertura, idioma: Idioma) {
+  if (propuesta.apta || !propuesta.coberturaPorEje) return '';
+  const minimo = MINIMO_CASOS_POR_EJE;
+  const motivos: { nombres: string[]; razon: string }[] = [];
+  const pocos = editorial('cobertura.pocos-casos', idioma, { minimo });
+  for (const { ejeId, casos, conRespaldo } of propuesta.coberturaPorEje) {
+    if (conRespaldo >= minimo) continue;
+    const eje = ejes.ejes.find(e => e.id === ejeId && e.uso === 'comparable');
+    if (!eje) continue;
+    const ultimo = motivos[motivos.length - 1];
+    if (casos < minimo && ultimo?.razon === pocos) ultimo.nombres.push(eje.nombre);
+    else motivos.push({
+      nombres: [eje.nombre],
+      razon: casos < minimo ? pocos : editorial('cobertura.pocos-respaldos', idioma, { casos, distintos: conRespaldo }),
+    });
+  }
+  if (!motivos.length) return '';
+  const filas = motivos.map(({ nombres, razon }) => `<div><dt lang="es">${escapar(nombres.join(' · '))}</dt>
+    <dd>${razon}</dd></div>`).join('');
+  return `<dl class="limites-ejes">${filas}</dl>`;
+}
+
 function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo: boolean, idioma: Idioma, visibles?: ReadonlySet<string>) {
   const t = rotulosHtml(idioma);
   const { base, en, lineas } = lecturasPorIdioma(resultado, registro, idioma);
@@ -93,7 +123,8 @@ function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo:
   const tarjetas = base.tarjetas.map(({ candidaturaId, letra }, i) => {
     const titulo = en('comparacion.propuesta').tarjetas[i]!.titulo;
     const temas = lineas(c => c.tarjetas[i]!.temas);
-    const { coincidencia, intervalo, apta } = porId.get(candidaturaId)!;
+    const propuesta = porId.get(candidaturaId)!;
+    const { coincidencia, intervalo, apta } = propuesta;
     const lectura = apta && coincidencia !== null
       ? tiraContinua('propuesta-' + letra, coincidencia / 100, intervalo ? intervalo.map(valor => valor / 100) : null)
       : `<p><strong>${editorial('cobertura.sin', idioma)}</strong> · ${editorial(
@@ -101,7 +132,7 @@ function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo:
     const accion = !visibles ? '' : visibles.has(candidaturaId) ? fichaDeFuentes(candidaturaId, letra, idioma, ejemplo)
       : `<button id="ver-${letra}" class="enlace discreto" type="button" data-revelar="${letra}" aria-labelledby="ver-${letra} propuesta-${letra}">${en('comparacion.ver-sigla').botones.verSigla}</button>`;
     return `<article class="propuesta" aria-labelledby="propuesta-${letra}">
-      <${h} id="propuesta-${letra}">${titulo}</${h}>${lectura}
+      <${h} id="propuesta-${letra}">${titulo}</${h}>${lectura}${ejesInsuficientes(propuesta, idioma)}
       ${lineas(c => c.tarjetas[i]!.lineas).map(texto => `<p>${texto}</p>`).join('')}${temas.length ? lista(temas) : ''}
       ${accion ? `<div class="identidad">${accion}</div>` : ''}</article>`;
   });
