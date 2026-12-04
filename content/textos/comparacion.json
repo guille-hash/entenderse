@@ -1,10 +1,10 @@
 {
   "meta": {
     "tipo": "textos",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "contrato": "0.2.0",
     "fecha": "2026-12-04",
-    "generadoPor": "a mano (C-206 y C-208 parte 6; cita única aparte, 4-dic): plantillas fijas de la comparación a ciegas; nunca las escribe la IA",
+    "generadoPor": "a mano (C-206 y C-208 parte 6; cita única aparte y fuera de los moldes, 4-dic): plantillas fijas de la comparación a ciegas; nunca las escribe la IA",
     "datosDeEjemplo": false
   },
   "textos": [
@@ -22,7 +22,7 @@
     {
       "id": "comparacion.alcance",
       "tipo": "texto",
-      "es": "Hay porcentaje para {aptas} de {total} propuestas. Las demás van al final, sin porcentaje, porque no llegan al mínimo de casos en común, cada uno con un enunciado distinto con postura documentada. Una misma cita de la misma fuente cuenta una sola vez, aunque respalde varios enunciados. El orden y las lecturas de abajo solo tienen en cuenta las que tienen porcentaje.",
+      "es": "Hay porcentaje para {aptas} de {total} propuestas. Las demás van al final, sin porcentaje, porque no llegan al mínimo de casos en común, cada uno con un enunciado distinto con postura documentada. El orden y las lecturas de abajo solo tienen en cuenta las que tienen porcentaje.",
       "contexto": "Solo aparece si algunas propuestas no tienen porcentaje. {aptas} y {total} son números; {total} es siempre 2 o más."
     },
     {
@@ -57,7 +57,7 @@
     {
       "id": "comparacion.no-apta",
       "tipo": "texto",
-      "es": "Hay {casos} en común. Hacen falta {minimoCasos} en común en cada uno de al menos {minimoEjes}, cada caso con un enunciado distinto de la propuesta con postura documentada. Una misma cita de la misma fuente cuenta una sola vez, aunque respalde varios enunciados. Ejes con ese mínimo: {listos} de {necesarios}.",
+      "es": "Hay {casos} en común. Hacen falta {minimoCasos} en común en cada uno de al menos {minimoEjes}, cada caso con un enunciado distinto de la propuesta con postura documentada. Ejes con ese mínimo: {listos} de {necesarios}.",
       "contexto": "Tarjeta de una candidatura por debajo de la cobertura mínima; la tarjeta ya dice «Sin porcentaje». No promete que responder más lo cambie: puede que falten posiciones documentadas. {listos} y {necesarios} son números («0 de 3»)."
     },
     {
