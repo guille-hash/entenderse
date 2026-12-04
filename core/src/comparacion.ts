@@ -256,6 +256,49 @@ export interface Par {
   ejeId: string;
   persona: number;
   candidatura: number;
+  /**
+   * Declaraciones que respaldan el valor de la candidatura en este caso (`respaldosPorCaso`; C-204, motor 0.10.0). Con
+   * ellas, cada media reparte el peso por declaración dentro de su unidad (`pesosEnGrupos`). Si faltan, el caso pesa 1.
+   */
+  respaldos?: readonly string[];
+}
+
+/**
+ * Peso de cada caso de un grupo según sus declaraciones (C-204, motor 0.10.0): cada caso reparte su unidad a partes
+ * iguales entre las declaraciones que respaldan su valor, y cada declaración divide su parte entre los casos del grupo que
+ * respalda. Así una declaración aporta en el grupo como mucho el peso de un caso, la respalde una escena o varias; un
+ * caso cuyas declaraciones no respaldan otro del grupo pesa 1, y sin declaraciones compartidas todo pesa 1. Un caso sin
+ * respaldos pesa 1. No depende del orden de los casos ni de las etiquetas.
+ */
+export function pesosPorDeclaracion(respaldos: readonly (readonly string[])[]): number[] {
+  const casosDe = new Map<string, number>();
+  for (const r of respaldos) for (const d of new Set(r)) casosDe.set(d, (casosDe.get(d) ?? 0) + 1);
+  return respaldos.map((r) => {
+    const propias = [...new Set(r)];
+    if (propias.length === 0) return 1;
+    return propias.reduce((s, d) => s + 1 / (casosDe.get(d) as number), 0) / propias.length;
+  });
+}
+
+/**
+ * Pesos por declaración dentro de cada grupo (`clave`: el tema, el eje o uno solo), calculados sobre la base completa
+ * `pares`: el peso de un caso solo depende de los casos con los que se promedia. En el remuestreo se usan los mismos.
+ */
+function pesosEnGrupos(pares: readonly Par[], clave: (p: Par) => string): number[] {
+  const grupos = new Map<string, number[]>();
+  pares.forEach((p, i) => {
+    const grupo = grupos.get(clave(p));
+    if (grupo) grupo.push(i);
+    else grupos.set(clave(p), [i]);
+  });
+  const salida = pares.map(() => 1);
+  for (const indices of grupos.values()) {
+    const pesos = pesosPorDeclaracion(indices.map((i) => (pares[i] as Par).respaldos ?? []));
+    indices.forEach((i, k) => {
+      salida[i] = pesos[k] as number;
+    });
+  }
+  return salida;
 }
 
 /** Peso de cada tema: la importancia de su bloque, repartida entre los temas del bloque presentes. */
@@ -275,20 +318,31 @@ function pesosDeTemas(temasPresentes: ReadonlySet<string>, bloqueDe: ReadonlyMap
   return pesos;
 }
 
-/** Distancia del método principal (0 a 4) sobre una lista de pares. */
+/** Pesos por declaración de cada par dentro de su tema, los que usa `distanciaPrincipal` (C-204, motor 0.10.0). */
+export const pesosPorTema = (pares: readonly Par[]): number[] => pesosEnGrupos(pares, (p) => p.temaId);
+
+/**
+ * Distancia del método principal (0 a 4) sobre una lista de pares. `pesosPares` son los de `pesosPorTema(pares)`; se pasan
+ * ya calculados en el remuestreo, porque siempre son los de la base completa, y si faltan se calculan aquí.
+ */
 export function distanciaPrincipal(
   pares: readonly Par[],
   bloqueDe: ReadonlyMap<string, string>,
   importancia: ReadonlyMap<string, number>,
   indices?: readonly number[],
+  pesosPares?: readonly number[],
 ): number {
   const porTema = new Map<string, { suma: number; n: number }>();
   const n = indices ? indices.length : pares.length;
+  // Pesos por declaración dentro de cada tema, sobre la base completa (C-204, motor 0.10.0).
+  const peso = pesosPares ?? pesosPorTema(pares);
   for (let i = 0; i < n; i += 1) {
-    const p = pares[indices ? (indices[i] as number) : i] as Par;
+    const k = indices ? (indices[i] as number) : i;
+    const p = pares[k] as Par;
     const t = porTema.get(p.temaId) ?? { suma: 0, n: 0 };
-    t.suma += Math.abs(p.persona - p.candidatura);
-    t.n += 1;
+    const w = peso[k] as number;
+    t.suma += w * Math.abs(p.persona - p.candidatura);
+    t.n += w;
     porTema.set(p.temaId, t);
   }
   const pesos = pesosDeTemas(new Set(porTema.keys()), bloqueDe, importancia);
@@ -304,14 +358,19 @@ export function distanciaPrincipal(
 
 export const aCoincidencia = (distancia: number) => 100 * (1 - distancia / ESCALA);
 
-/** Distancia euclídea media por ejes (raíz de la media de los cuadrados de las diferencias de medias por eje). */
+/**
+ * Distancia euclídea media por ejes (raíz de la media de los cuadrados de las diferencias de medias por eje). Cada media de
+ * eje reparte el peso por declaración dentro del eje (C-204, motor 0.10.0).
+ */
 export function distanciaEuclidea(pares: readonly Par[]): number {
   const porEje = new Map<string, { p: number; c: number; n: number }>();
-  for (const x of pares) {
+  const peso = pesosEnGrupos(pares, (p) => p.ejeId);
+  for (const [i, x] of pares.entries()) {
     const e = porEje.get(x.ejeId) ?? { p: 0, c: 0, n: 0 };
-    e.p += x.persona;
-    e.c += x.candidatura;
-    e.n += 1;
+    const w = peso[i] as number;
+    e.p += w * x.persona;
+    e.c += w * x.candidatura;
+    e.n += w;
     porEje.set(x.ejeId, e);
   }
   let suma = 0;
@@ -319,9 +378,25 @@ export function distanciaEuclidea(pares: readonly Par[]): number {
   return Math.sqrt(suma / porEje.size);
 }
 
-/** Porcentaje simple de acuerdos: casos del mismo lado (diferencia de un punto o menos). */
+/**
+ * Porcentaje simple de acuerdos: peso de los casos del mismo lado (diferencia de un punto o menos) sobre el peso total,
+ * con el peso por declaración sobre toda la base (C-204, motor 0.10.0).
+ */
 export function porcentajeAcuerdos(pares: readonly Par[]): number {
-  return (100 * pares.filter((x) => Math.abs(x.persona - x.candidatura) <= UMBRAL_ACUERDO + TOLERANCIA).length) / pares.length;
+  let acuerdo = 0;
+  let total = 0;
+  const peso = pesosEnGrupos(pares, () => '');
+  for (const [i, x] of pares.entries()) {
+    const w = peso[i] as number;
+    total += w;
+    if (Math.abs(x.persona - x.candidatura) <= UMBRAL_ACUERDO + TOLERANCIA) acuerdo += w;
+  }
+  return (100 * acuerdo) / total;
+}
+
+/** Si dos márgenes se solapan, con la misma tolerancia que los puestos (C-204, motor 0.10.0: pesos fraccionarios). */
+export function solapan(a: readonly [number, number] | null | undefined, b: readonly [number, number] | null | undefined): boolean {
+  return !!a && !!b && a[0] <= b[1] + TOLERANCIA && b[0] <= a[1] + TOLERANCIA;
 }
 
 /** Puesto con empates compartidos (1, 2, 2, 4): `mejor` dice si un valor es mejor que otro. */
@@ -425,6 +500,8 @@ export function comparar(
       const c = suyos.get(casoId);
       if (c !== undefined) lista.push({ casoId, temaId: p.temaId, ejeId: p.ejeId, persona: p.valor, candidatura: c });
     }
+    // Con respaldos, cada media reparte el peso por declaración dentro de su unidad (C-204, motor 0.10.0).
+    if (respaldos) for (const x of lista) x.respaldos = respaldos.get(id)?.get(x.casoId) ?? [];
     pares.set(id, lista);
     // Cobertura por eje: casos en común o, con respaldos, casos con un enunciado distinto cada uno (CC-002).
     const porEje = new Map<string, (readonly string[])[]>();
@@ -443,22 +520,26 @@ export function comparar(
     const ejesComparables = coberturaPorEje.filter((e) => e.conRespaldo >= MINIMO_CASOS_POR_EJE).length;
     const apta = ejesComparables >= MINIMO_EJES_COMPARABLES;
 
-    const porTemaMapa = new Map<string, { suma: number; n: number }>();
-    for (const x of lista) {
-      const t = porTemaMapa.get(x.temaId) ?? { suma: 0, n: 0 };
-      t.suma += Math.abs(x.persona - x.candidatura);
-      t.n += 1;
+    const porTemaMapa = new Map<string, { suma: number; n: number; casos: number }>();
+    const pesoEnTema = pesosEnGrupos(lista, (p) => p.temaId);
+    for (const [i, x] of lista.entries()) {
+      const t = porTemaMapa.get(x.temaId) ?? { suma: 0, n: 0, casos: 0 };
+      const w = pesoEnTema[i] as number;
+      t.suma += w * Math.abs(x.persona - x.candidatura);
+      t.n += w;
+      t.casos += 1;
       porTemaMapa.set(x.temaId, t);
     }
     const porTema = [...porTemaMapa.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([temaId, { suma, n }]) => ({ temaId, coincidencia: aCoincidencia(suma / n), casos: n }));
+      .map(([temaId, { suma, n, casos }]) => ({ temaId, coincidencia: aCoincidencia(suma / n), casos }));
 
     if (!apta) {
       resultados.push({ candidaturaId: id, apta, coincidencia: null, intervalo: null, casosComunes: lista.length, ejesComparables, coberturaPorEje, porTema, puestos: null });
       continue;
     }
-    const distancia = distanciaPrincipal(lista, bloqueDe, importancia);
+    const pesosLista = pesosPorTema(lista);
+    const distancia = distanciaPrincipal(lista, bloqueDe, importancia, undefined, pesosLista);
     // Las mismas muestras de casos para todas las candidaturas: el intervalo no depende de su nombre (intercambio de etiquetas).
     let intervalo: [number, number] | null = null;
     if (muestras.length > 0) {
@@ -466,7 +547,7 @@ export function comparar(
       const valoresMuestra: number[] = [];
       for (const muestra of muestras) {
         const indices = muestra.map((k) => posicion.get(casosPersona[k] as string)).filter((x): x is number => x !== undefined);
-        if (indices.length > 0) valoresMuestra.push(aCoincidencia(distanciaPrincipal(lista, bloqueDe, importancia, indices)));
+        if (indices.length > 0) valoresMuestra.push(aCoincidencia(distanciaPrincipal(lista, bloqueDe, importancia, indices, pesosLista)));
       }
       valoresMuestra.sort((a, b) => a - b);
       const cola = (1 - opciones.nivel) / 2;
@@ -495,7 +576,7 @@ export function comparar(
     for (const p of primeras) {
       if (!p.intervalo) continue;
       for (const r of aptas) {
-        if (r.intervalo && r.intervalo[0] <= p.intervalo[1] && p.intervalo[0] <= r.intervalo[1]) empatadas.add(r.candidaturaId);
+        if (solapan(r.intervalo, p.intervalo)) empatadas.add(r.candidaturaId);
       }
     }
   }

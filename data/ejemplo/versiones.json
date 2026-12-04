@@ -10,7 +10,7 @@
   },
   "actuales": {
     "contrato": "0.3.0",
-    "motor": "0.9.0",
+    "motor": "0.10.0",
     "banco": "0.1.0",
     "datos": "0.1.0",
     "textos": "0.1.0"
@@ -87,6 +87,12 @@
       "pieza": "motor",
       "version": "0.9.0",
       "que": "Paráfrasis: las posiciones de una candidatura con la misma declaración (campo opcional declaracion de la posición, que la fábrica pone tras una revisión humana) son una sola declaración aunque sus citas sean distintas, igual que la misma cita literal; las dos reglas se encadenan. La integridad rechaza una declaración de un solo enunciado y la que empuja en sentidos opuestos en un eje (C-204 parte 5). El contrato sigue en 0.3.0 porque el campo es aditivo (P-050)."
+    },
+    {
+      "fecha": "2026-12-04",
+      "pieza": "motor",
+      "version": "0.10.0",
+      "que": "Una declaración que respalda varios casos (también el mismo enunciado que ancla varios) pesa como un caso dentro de cada media: por tema en la principal, por eje en la euclídea y en toda la base en los acuerdos (pesosPorDeclaracion; campo opcional respaldos del par). El solape de márgenes usa la tolerancia de los puestos. Sin declaraciones compartidas no cambia ninguna cifra (C-204 parte 6)."
     }
   ]
 }

@@ -93,7 +93,7 @@ describe('plantillas de la comparación a ciegas (C-206)', () => {
     const beta = c.tarjetas[0]!;
     expect(beta.titulo).toBe(`Propuesta ${letras.BETA}`);
     expect(beta.lineas.map((l) => l.texto)).toEqual([
-      'Coincidencia con tus respuestas: 67\u00a0%, con un margen de 58\u00a0% a 79\u00a0%.',
+      'Coincidencia con tus respuestas: 65\u00a0%, con un margen de 58\u00a0% a 80\u00a0%.',
       'Comparada en 9\u00a0casos en común contigo, con 3\u00a0ejes que llegan al mínimo de 3\u00a0casos con enunciados distintos con postura documentada.',
     ]);
     const delta = c.tarjetas[3]!;
@@ -110,10 +110,11 @@ describe('plantillas de la comparación a ciegas (C-206)', () => {
   it('un empate se dice con las letras, con su causa sacada del resultado, y que no hay un partido tuyo', () => {
     const c = redactarComparacion(entrada());
     const empatadas = ['ALFA', 'BETA', 'GAMMA'].map((id) => letras[id]!).sort();
-    // En el ejemplo, los tres métodos dan primera a BETA, y los márgenes de ALFA y GAMMA se solapan con el suyo.
-    expect(causaDelEmpate(resultado)).toBe('comparacion.empate-margen');
+    // En el ejemplo, los márgenes de ALFA y GAMMA se solapan con el de BETA y, desde los pesos por declaración (motor
+    // 0.10.0), GAMMA comparte con BETA el primer puesto de acuerdos: la causa son el margen y los métodos.
+    expect(causaDelEmpate(resultado)).toBe('comparacion.empate-ambos');
     expect(c.empate).toBe(
-      `Empate entre ${empatadas[0]}, ${empatadas[1]} y ${empatadas[2]}: sus márgenes se solapan, así que no se puede decir cuál está más cerca de tus respuestas. No hay un partido tuyo.`,
+      `Empate entre ${empatadas[0]}, ${empatadas[1]} y ${empatadas[2]}: sus márgenes se solapan y, según cómo se mida la cercanía, va primera una u otra. No se puede decir cuál está más cerca de tus respuestas. No hay un partido tuyo.`,
     );
   });
 
