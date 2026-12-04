@@ -1,10 +1,10 @@
 {
   "meta": {
     "tipo": "textos",
-    "version": "0.3.1",
+    "version": "0.4.0",
     "contrato": "0.2.0",
-    "fecha": "2026-12-03",
-    "generadoPor": "a mano (C-206 y C-208 parte 6): plantillas fijas de la comparación a ciegas; nunca las escribe la IA",
+    "fecha": "2026-12-04",
+    "generadoPor": "a mano (C-206 y C-208 parte 6; cita única aparte, 4-dic): plantillas fijas de la comparación a ciegas; nunca las escribe la IA",
     "datosDeEjemplo": false
   },
   "textos": [
@@ -24,6 +24,12 @@
       "tipo": "texto",
       "es": "Hay porcentaje para {aptas} de {total} propuestas. Las demás van al final, sin porcentaje, porque no llegan al mínimo de casos en común, cada uno con un enunciado distinto con postura documentada. Una misma cita de la misma fuente cuenta una sola vez, aunque respalde varios enunciados. El orden y las lecturas de abajo solo tienen en cuenta las que tienen porcentaje.",
       "contexto": "Solo aparece si algunas propuestas no tienen porcentaje. {aptas} y {total} son números; {total} es siempre 2 o más."
+    },
+    {
+      "id": "comparacion.cita-unica",
+      "tipo": "texto",
+      "es": "Para alcanzar el mínimo de cada eje, una misma cita de la misma fuente cuenta una sola vez, aunque respalde varios enunciados.",
+      "contexto": "Una sola vez, antes de las propuestas, si alguna no tiene porcentaje (también si no lo tiene ninguna). Regla de C-204: la misma cita literal de la misma fuente bajo varios enunciados es un solo respaldo."
     },
     {
       "id": "comparacion.propuesta",
