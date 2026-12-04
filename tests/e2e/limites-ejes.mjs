@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect } from '@playwright/test';
+import { build, preview } from 'vite';
+import posiciones from '../../data/ejemplo/posiciones.json' with { type:'json' };
+import registro from '../../data/ejemplo/registro.json' with { type:'json' };
+import resultado from '../../data/ejemplo/resultado.json' with { type:'json' };
+import { comprobarReflujo } from './accesibilidad.mjs';
+import { guardarSesionDePrueba } from './registro.mjs';
+import { leerSesion } from './tarjeta.mjs';
+
+const raiz = fileURLToPath(new URL('../../', import.meta.url));
+const carpeta = join(raiz, 'tests/e2e/capturas/X-239');
+const conDesglose = 'coberturaPorEje' in resultado.comparacion.candidaturas[0];
+const siglas = /ALFA|BETA|GAMMA|DELTA|F-0001|EN00[89]|Cita de prueba|\{\w+\}/;
+
+async function probar(navegador, origen, tamano, tema, capturas, pdf) {
+  const movil = tamano === 'movil';
+  const p = await navegador.newPage({viewport:movil ? {width:360,height:800} : {width:1366,height:900},
+    colorScheme:tema === 'claro' ? 'light' : 'dark', hasTouch:movil, reducedMotion:'reduce', locale:'es'});
+  try {
+    await p.goto(origen + '/#comparacion');
+    await expect(p.locator('#titulo')).toBeVisible();
+    const sesion = await leerSesion(p);
+    sesion.registro = {...structuredClone(registro), meta:sesion.registro.meta, orientaciones:sesion.registro.orientaciones};
+    async function actualizar() {
+      await guardarSesionDePrueba(p, sesion);
+      await p.evaluate(() => window.dispatchEvent(new Event('focus')));
+    }
+    await actualizar();
+    const b = p.getByRole('article', {name:'Propuesta B'});
+    await expect(b).toContainText('9 casos en común');
+    await expect(b).toContainText('Ejes con ese mínimo: 2 de 3.');
+    await p.evaluate(() => document.fonts.ready);
+    const red = [];
+    p.on('request', r => { if (r.url() !== origen + '/marca.svg' || r.method() !== 'GET') red.push(r.url()); });
+    await p.context().setOffline(true);
+    const foto = async nombre => {
+      if (capturas) await b.screenshot({path:join(carpeta, [nombre,tamano,tema].join('-') + '.jpg'),
+        type:'jpeg',quality:88,animations:'disabled'});
+    };
+    if (!conDesglose) {
+      await expect(p.locator('.limites-ejes')).toHaveCount(0);
+      await foto('antes');
+      return;
+    }
+    const limites = b.locator('.limites-ejes');
+    await expect(limites.locator('dt')).toHaveText(['Jardines']);
+    await expect(limites.locator('dd')).toHaveText(['3 casos en común, solo 2 con respaldo distinto.']);
+    await expect(p.locator('.limites-ejes')).toHaveCount(2);
+    assert.doesNotMatch(await p.locator('main').innerHTML(), siglas);
+    assert.doesNotMatch(await b.innerText(), /%/);
+    await foto('respaldos');
+    const web = await limites.innerText();
+    const activar = async id => movil ? p.locator(id).tap() : p.locator(id).press('Enter');
+    await activar('#ver-todas');
+    await activar('#abrir-informe');
+    await p.emulateMedia({media:'print'});
+    const impreso = p.locator('.anexo .propuesta[aria-labelledby="propuesta-B"] .limites-ejes');
+    await expect(impreso).toBeVisible();
+    assert.equal(await impreso.innerText(), web);
+    assert.doesNotMatch(await p.locator('.anexo').innerHTML(), siglas);
+    if (pdf && !movil && tema === 'claro') await p.pdf({path:join(pdf,'respaldos.pdf'),format:'A4',tagged:true});
+    await p.emulateMedia({media:'screen'});
+    await activar('#comparar-informe');
+    assert.deepEqual(await leerSesion(p), sesion);
+    await p.locator('#ver-B').focus();
+    sesion.registro.respuestas[8] = {casoId:'CA-009',casoVersion:1,tipo:'saltar'};
+    await actualizar();
+    await expect(limites.locator('dt')).toHaveText(['Jardines']);
+    await expect(limites.locator('dd')).toHaveText(['Menos de 3 casos en común por eje.']);
+    await expect(p.locator('#ver-B')).toBeFocused();
+    await expect(p.locator('.limites-ejes')).toHaveCount(4);
+    await foto('casos');
+    await activar('#abrir-informe');
+    await p.emulateMedia({media:'print'});
+    await expect(impreso).toBeVisible();
+    await expect(impreso).toContainText('Menos de 3 casos en común');
+    if (pdf && !movil && tema === 'claro') await p.pdf({path:join(pdf,'casos.pdf'),format:'A4',tagged:true});
+    await p.emulateMedia({media:'screen'});
+    await activar('#comparar-informe');
+    await expect(b).toBeVisible();
+    await p.emulateMedia({forcedColors:'active'});
+    await p.setViewportSize({width:320,height:740});
+    await p.evaluate(() => document.documentElement.style.fontSize = '200%');
+    await comprobarReflujo(p);
+    assert.doesNotMatch(await p.locator('main').innerHTML(), siglas);
+    assert.deepEqual(red, []);
+  } finally { await p.close(); }
+}
+
+export async function probarLimites(navegador, capturas = false, pdf) {
+  if (capturas) await mkdir(carpeta, {recursive:true});
+  // Únicamente la compilación de prueba repite la cita. El cálculo lo hace el motor instalado.
+  const copia = structuredClone(posiciones);
+  for (const p of copia.posiciones) {
+    if (p.candidaturaId === 'ALFA' && ['EN008','EN009'].includes(p.enunciadoId)) p.cita.cita = 'Cita de prueba';
+  }
+  const outDir = await mkdtemp(join(raiz,'.prueba-idiomas-limites-'));
+  const config = {configFile:join(raiz,'app/vite.config.mjs'), build:{outDir}, logLevel:'error'};
+  let servidor;
+  try {
+    await build({...config, plugins:[{name:'cita-repetida',enforce:'pre',load(id) {
+      if (id.endsWith('/data/ejemplo/posiciones.json')) return JSON.stringify(copia);
+    }}]});
+    servidor = await preview({...config, preview:{host:'127.0.0.1',port:0}});
+    const origen = 'http://127.0.0.1:' + servidor.httpServer.address().port;
+    for (const tamano of ['movil','escritorio']) {
+      for (const tema of capturas ? ['claro','oscuro'] : ['claro']) {
+        await probar(navegador, origen, tamano, tema, capturas, pdf);
+      }
+    }
+  } finally {
+    await servidor?.close();
+    await rm(outDir, {recursive:true,force:true});
+  }
+}

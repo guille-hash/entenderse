@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
 import { build, preview } from 'vite';
-import * as motor from '../../core/src/index.ts';
 import archivo from '../../data/ejemplo/casos.json' with { type: 'json' };
 import { comprobarReflujo } from './accesibilidad.mjs';
 import { prepararInformeFirme } from './respaldo.mjs';
@@ -13,8 +12,6 @@ import { leerSesion } from './tarjeta.mjs';
 
 const raiz = fileURLToPath(new URL('../../', import.meta.url));
 const carpeta = join(raiz, 'tests/e2e/capturas/X-314');
-// La misma revisión del motor entrega el juicio y exporta decisionesDe (CC-005).
-const conJuicios = Object.hasOwn(motor, 'decisionesDe');
 
 async function probar(navegador, origen, tamano, tema, etapa, pdf) {
   const movil = tamano === 'movil';
@@ -50,13 +47,6 @@ async function probar(navegador, origen, tamano, tema, etapa, pdf) {
     else await pregunta.press('Space');
     await expect(detalle).toContainText('2 decisiones distintas');
     const horarios = detalle.locator('[data-juicio=D01]');
-    if (!conJuicios) {
-      await expect(detalle.getByRole('list')).toHaveCount(0);
-      await foto('regla', define);
-      await p.emulateMedia({media:'print'});
-      await expect(p.locator('.mapa-impreso')).toContainText('2 decisiones distintas');
-      return;
-    }
     await expect(horarios).toContainText('1 decisión');
     await expect(horarios).toContainText('Falta otra distinta');
     await expect(horarios.locator('.barra-firmeza')).toHaveCount(1);
@@ -81,6 +71,7 @@ async function probar(navegador, origen, tamano, tema, etapa, pdf) {
     await foto('dos', pregunta);
     await p.emulateMedia({media:'print'});
     await expect(detalle).toBeHidden();
+    await expect(p.locator('.mapa-impreso')).toContainText('al menos 2 decisiones distintas');
     const impreso = p.locator('.mapa-impreso [data-eje=D01]');
     await expect(impreso).toContainText(razon);
     await expect(impreso.locator('.cifras-firmeza')).toHaveText(grupo);

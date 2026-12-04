@@ -10,7 +10,7 @@
   },
   "actuales": {
     "contrato": "0.3.0",
-    "motor": "0.4.0",
+    "motor": "0.5.0",
     "banco": "0.1.0",
     "datos": "0.1.0",
     "textos": "0.1.0"
@@ -57,6 +57,12 @@
       "pieza": "motor",
       "version": "0.4.0",
       "que": "Dos enunciados cuya posición cita el mismo fragmento literal de la misma fuente son una sola declaración de la candidatura: cuentan como un solo respaldo para la cobertura y, dentro de un caso, pesan una vez en su valor (C-204)."
+    },
+    {
+      "fecha": "2026-12-04",
+      "pieza": "motor",
+      "version": "0.5.0",
+      "que": "Cada propuesta lleva el desglose de su cobertura por eje comparable: casos en común y casos con respaldo distinto, con ceros y en el orden del mapa (CC-006, C-204). No cambia ningún porcentaje, cobertura ni puesto."
     }
   ]
 }

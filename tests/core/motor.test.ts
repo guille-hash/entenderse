@@ -506,6 +506,119 @@ describe('motor: casos con respaldo distinto (CC-002, C-204)', () => {
     expect(comparacionDe(antes, 'ALFA')).toMatchObject({ apta: true, ejesComparables: 3 });
   });
 
+  describe('desglose de cobertura por eje (CC-006)', () => {
+    const sinEn009 = posiciones.posiciones.map((p) =>
+      p.candidaturaId === 'ALFA' && p.enunciadoId === 'EN009' ? { ...p, valor: null, margen: null, confianza: 'sin-evidencia' as const } : p,
+    );
+    const conHueco = (r: Respuesta[]) => calcular({ ...entrada(registro(r)), candidaturas: { ...datos, posiciones: { ...posiciones, posiciones: sinEn009 } } }, { remuestreos: 0 });
+    const comparables = ejes.ejes.filter((e) => e.uso === 'comparable').map((e) => e.id);
+
+    it('dice qué eje no llega: tres casos en común en D03 y solo dos con respaldo distinto', () => {
+      const alfa = comparacionDe(conHueco(MANO), 'ALFA');
+      expect(alfa.coberturaPorEje).toEqual([
+        { ejeId: 'D01', casos: 3, conRespaldo: 3 },
+        { ejeId: 'D02', casos: 3, conRespaldo: 3 },
+        { ejeId: 'D03', casos: 3, conRespaldo: 2 },
+      ]);
+    });
+
+    it('lista todos los ejes comparables en el orden del mapa, con ceros, y cuadra con los totales', () => {
+      const res = conHueco(MANO);
+      for (const c of res.comparacion!.candidaturas) {
+        expect(c.coberturaPorEje!.map((e) => e.ejeId)).toEqual(comparables);
+        expect(c.coberturaPorEje!.reduce((s, e) => s + e.casos, 0)).toBe(c.casosComunes);
+        expect(c.coberturaPorEje!.filter((e) => e.conRespaldo >= 3).length).toBe(c.ejesComparables);
+        for (const e of c.coberturaPorEje!) expect(e.conRespaldo).toBeLessThanOrEqual(e.casos);
+      }
+      // Delta solo documenta EN001 y EN004: dos casos en común y un eje a cero.
+      const delta = comparacionDe(res, 'DELTA');
+      expect(delta.casosComunes).toBe(2);
+      expect(delta.coberturaPorEje!.some((e) => e.casos === 0 && e.conRespaldo === 0)).toBe(true);
+    });
+
+    it('una respuesta que falta no cuenta en su eje', () => {
+      const alfa = comparacionDe(conHueco(MANO.filter((r) => r.casoId !== 'CA-009')), 'ALFA');
+      expect(alfa.coberturaPorEje!.find((e) => e.ejeId === 'D03')).toEqual({ ejeId: 'D03', casos: 2, conRespaldo: 2 });
+      expect(alfa.casosComunes).toBe(8);
+    });
+
+    it('no depende de las siglas: cambiar el nombre de dos listas intercambia sus desgloses', () => {
+      const cambio = (id: string) => (id === 'ALFA' ? 'GAMMA' : id === 'GAMMA' ? 'ALFA' : id);
+      const cambiadas = sinEn009.map((p) => ({ ...p, candidaturaId: cambio(p.candidaturaId) }));
+      const res = calcular({ ...entrada(registro(MANO)), candidaturas: { ...datos, posiciones: { ...posiciones, posiciones: cambiadas } } }, { remuestreos: 0 });
+      const original = conHueco(MANO);
+      expect(comparacionDe(res, 'GAMMA').coberturaPorEje).toEqual(comparacionDe(original, 'ALFA').coberturaPorEje);
+      expect(comparacionDe(res, 'ALFA').coberturaPorEje).toEqual(comparacionDe(original, 'GAMMA').coberturaPorEje);
+    });
+
+    it('sigue el orden del archivo de ejes, no el alfabético, y un eje repetido no cuenta dos veces', () => {
+      const alReves = { ...ejes, ejes: [...ejes.ejes].reverse() };
+      const res = calcular({ ...entrada(registro(MANO)), ejes: alReves }, { remuestreos: 0 });
+      expect(comparacionDe(res, 'ALFA').coberturaPorEje!.map((e) => e.ejeId)).toEqual([...comparables].reverse());
+      const repetido = { ...ejes, ejes: [...ejes.ejes, ejes.ejes.find((e) => e.id === 'D01')!] };
+      const seis = calcular({ ...entrada(registro(MANO.slice(0, 6))), ejes: repetido }, { remuestreos: 0 });
+      expect(comparacionDe(seis, 'ALFA')).toMatchObject({ apta: false, ejesComparables: 2 });
+      expect(comparacionDe(seis, 'ALFA').coberturaPorEje!.map((e) => e.ejeId)).toEqual(comparables);
+    });
+
+    it('el ejemplo de CC-006: la misma cita en EN008 y EN009 de Alfa, también con los polos invertidos', () => {
+      const frase = 'Ampliaremos el horario de la biblioteca municipal.';
+      const lista = posiciones.posiciones.map((p) =>
+        p.candidaturaId === 'ALFA' && (p.enunciadoId === 'EN008' || p.enunciadoId === 'EN009') ? { ...p, cita: { ...p.cita!, cita: frase } } : p,
+      );
+      const con = (r: Respuesta[], e = enunciados, l = lista) =>
+        comparacionDe(calcular({ ...entrada(registro(r)), candidaturas: { ...datos, enunciados: e, posiciones: { ...posiciones, posiciones: l } } }, { remuestreos: 0 }), 'ALFA');
+      const directo = con(MANO);
+      expect(directo.coberturaPorEje!.find((e) => e.ejeId === 'D03')).toEqual({ ejeId: 'D03', casos: 3, conRespaldo: 2 });
+      expect(con(MANO.filter((r) => r.casoId !== 'CA-009')).coberturaPorEje!.find((e) => e.ejeId === 'D03')).toEqual({ ejeId: 'D03', casos: 2, conRespaldo: 2 });
+      const inv = { ...enunciados, enunciados: enunciados.enunciados.map((e) => ({ ...e, direccion: (-e.direccion) as typeof e.direccion })) };
+      const invertido = con(MANO, inv, lista.map((p) => ({ ...p, valor: p.valor === null ? null : -p.valor })));
+      expect(invertido.coberturaPorEje).toEqual(directo.coberturaPorEje);
+    });
+
+    it('contrato: un resultado sin el desglose sigue validando y el desglose no admite más que recuentos', () => {
+      const res = calcular(entrada(registro(MANO)), { remuestreos: 0 });
+      const completo = EsquemaResultado.parse(res);
+      const cambiar = (f: (c: Record<string, unknown>) => Record<string, unknown>) => ({
+        ...completo,
+        comparacion: { ...completo.comparacion!, candidaturas: completo.comparacion!.candidaturas.map((c) => f({ ...c })) },
+      });
+      const sin = cambiar((c) => { delete c.coberturaPorEje; return c; });
+      expect(EsquemaResultado.safeParse(sin).success).toBe(true);
+      const fila = { ejeId: 'D01', casos: 1, conRespaldo: 1 };
+      for (const mala of [{ ...fila, fuenteId: 'F-0001' }, { ...fila, casos: -1 }, { ...fila, conRespaldo: null }]) {
+        expect(EsquemaResultado.safeParse(cambiar((c) => ({ ...c, coberturaPorEje: [mala] }))).success).toBe(false);
+      }
+    });
+
+    it('en `comparar`, un eje con casos que falte en la lista va al final y el desglose sigue sumando', () => {
+      const persona = new Map([
+        ['CA-004', { valor: 1, temaId: 'T02', ejeId: 'D02' }],
+        ['CA-001', { valor: -1, temaId: 'T01', ejeId: 'D01' }],
+      ]);
+      const valores = new Map([['ALFA', new Map([['CA-001', 0], ['CA-004', 0]])]]);
+      const c = comparar(persona, valores, ['ALFA'], new Map([['T01', 'B01'], ['T02', 'B02']]), new Map(), { semilla: 1, remuestreos: 0, nivel: 0.9 }, undefined, ['D03', 'D02']);
+      expect(c.candidaturas[0]!.coberturaPorEje).toEqual([
+        { ejeId: 'D03', casos: 0, conRespaldo: 0 },
+        { ejeId: 'D02', casos: 1, conRespaldo: 1 },
+        { ejeId: 'D01', casos: 1, conRespaldo: 1 },
+      ]);
+    });
+
+    it('sin la lista de ejes, `comparar` da solo los ejes con casos en común, por identificador', () => {
+      const persona = new Map([
+        ['CA-004', { valor: 1, temaId: 'T02', ejeId: 'D02' }],
+        ['CA-001', { valor: -1, temaId: 'T01', ejeId: 'D01' }],
+      ]);
+      const valores = new Map([['ALFA', new Map([['CA-001', 0], ['CA-004', 0]])]]);
+      const c = comparar(persona, valores, ['ALFA'], new Map([['T01', 'B01'], ['T02', 'B02']]), new Map(), { semilla: 1, remuestreos: 0, nivel: 0.9 });
+      expect(c.candidaturas[0]!.coberturaPorEje).toEqual([
+        { ejeId: 'D01', casos: 1, conRespaldo: 1 },
+        { ejeId: 'D02', casos: 1, conRespaldo: 1 },
+      ]);
+    });
+  });
+
   describe('identidad de declaraciones (C-204): la misma cita de la misma fuente bajo dos enunciados', () => {
     const op = { canales: CANALES_DECLARADO, soloValidadas: false };
     const conCita = (lista: typeof posiciones.posiciones, cambios: Record<string, { fuenteId?: string; cita: string; valor?: number }>, candidatura: string) =>

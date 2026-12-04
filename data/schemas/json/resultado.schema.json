@@ -240,6 +240,36 @@
                     "minimum": 0,
                     "maximum": 9007199254740991
                   },
+                  "coberturaPorEje": {
+                    "description": "CC-006: por cada eje comparable, en el orden del archivo de ejes y con ceros, los casos en común y cuántos tienen respaldo distinto. Un eje cuenta en ejesComparables si conRespaldo llega al mínimo. Opcional: los resultados anteriores al motor 0.5.0 no lo traen.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "ejeId": {
+                          "type": "string",
+                          "pattern": "^D\\d{2}$",
+                          "description": "Eje del codebook: D01…D11."
+                        },
+                        "casos": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "conRespaldo": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "ejeId",
+                        "casos",
+                        "conRespaldo"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
                   "porTema": {
                     "type": "array",
                     "items": {

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { decisionesDe } from '../../core/src/posicion.ts';
+import { decisionesDe } from '../../core/src/index.ts';
 import { comprobarIntegridad } from '../../data/schemas/integridad.ts';
 import { escapar as h } from '../../design/sistema/componentes.mjs';
 

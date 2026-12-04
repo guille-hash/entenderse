@@ -1,15 +1,8 @@
 import { tiraContinua } from '../../design/sistema/componentes.mjs';
-import { FIRMEZA_SIN_MARGEN, MAXIMO_EJES_DEFINE, MINIMO_RESPUESTAS_EJE, type InformeRedactado } from './contrato';
+import { FIRMEZA_SIN_MARGEN, MAXIMO_EJES_DEFINE, MINIMO_RESPUESTAS_EJE, type FirmezaEje, type InformeRedactado } from './contrato';
 import { editorial, escapar, marcado, rotulo, rotulosHtml, textoEditorial, type Idioma } from './idiomas';
 import { distanciaDelPolo, escalaEje, porcentajes, type lecturasDelMapa } from './mapa';
 
-// Adaptador de CC-005 hasta que entre el #99. Sin el juicio del motor se muestra solo la regla.
-type FirmezaEje = {
-  ejeId: string; decisiones: number; agrupadas: boolean;
-  medida: 'margen' | 'distancia'; segun: 'mapa' | 'decisiones';
-  valor: number | null; intervalo: [number, number] | null;
-  juicio: 'sin-posicion' | 'pocas-decisiones' | 'centro-mapa' | 'cambia-de-lado' | 'centro-decisiones' | 'define' | 'firme-fuera';
-};
 type EjeLeido = ReturnType<typeof lecturasDelMapa>[number];
 
 function explicarEje(j: FirmezaEje, eje: EjeLeido, idioma: Idioma) {
@@ -45,9 +38,9 @@ function explicarEje(j: FirmezaEje, eje: EjeLeido, idioma: Idioma) {
   return { fila, nota };
 }
 
-export function explicarFirmeza(informe: InformeRedactado & { firmeza?: FirmezaEje[] }, mapa: EjeLeido[], idioma: Idioma) {
+export function explicarFirmeza(informe: InformeRedactado, mapa: EjeLeido[], idioma: Idioma) {
   const notas = new Map<string, string>();
-  const juicios = new Map(informe.firmeza?.map(j => [j.ejeId, j]));
+  const juicios = new Map(informe.firmeza.map(j => [j.ejeId, j]));
   const filas = mapa.map(e => {
     const juicio = juicios.get(e.id);
     if (!juicio || (juicio.juicio === 'sin-posicion' && juicio.decisiones === 0)) return '';
