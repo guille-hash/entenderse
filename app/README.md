@@ -22,6 +22,16 @@ Desde X-235, la cabecera y el nombre del archivo indican la versión y el orden.
 
 El ensayo de Playwright usa la biblioteca del ejemplo y una pareja ficticia creada a partir del caso de la plaza. Se prueba el foco al volver al índice, el cambio de tema, las variantes con y sin nombre, la inversión del eje y una diferencia de valor con el mismo texto. Para repetir las [12 capturas](../tests/e2e/capturas/X-235/), ejecuta `npm run test:e2e:app -- --capturas-parejas` tras compilar. Se conservan las [capturas anteriores](../tests/e2e/capturas/X-234/).
 
+### Leer el exprés por eje
+
+En el visor local, abre **Revisar el exprés por eje** y elige un eje. Verás su definición, las dos etiquetas del mapa y las preguntas del recorrido corto. Puedes abrir las preguntas juntas, con sus opciones, variantes y enunciados. **Volver al exprés** devuelve el foco a ese eje. También puedes ir directamente a uno añadiendo, por ejemplo, `#expres-D06` a la dirección del archivo. [Qué revela esta lectura de Seguridad y libertades](../coord/revisiones/2026-12-04-expres-seguridad-codex.md).
+
+X-248 incluye cada caso marcado como exprés solo en su eje principal. El recuento usa las decisiones del banco completo, igual que el informe. Una misma decisión puede tener varias escenas. La cifra describe las preguntas disponibles y no garantiza ni firmeza ni respaldo para la comparación. Se conserva el sorteo de opciones de la vista por parejas. El código de orden y el eje determinan cómo se colocan los dos polos, sin consultar los signos. No hay un punto personal.
+
+El 4 de diciembre, con `a1b1e93` y orden `01a2b3c4`, se cotejaron los diez ejes, las 20 preguntas y las 80 opciones en ambos temas a 360 y 1.366 px y a 320 px con colores forzados y letra doble. Cada eje tiene dos decisiones distintas. El HTML completo ocupa 307.166 bytes, frente a los 240.058 de la vista anterior. La web no carga ese archivo. El navegador estaba sin conexión y con JavaScript desactivado. Con cuatro códigos de orden, invertir los polos, los signos y el orden de las opciones conservó todo el HTML.
+
+Las [capturas de X-248](../tests/e2e/capturas/X-248/) usan solo el pueblo ficticio. Para repetir las doce vistas nuevas, ejecutar `npm run test:e2e:app -- --capturas-expres` tras compilar. Las cuatro vistas anteriores del índice corresponden a `4f19272`.
+
 ## Probar la biblioteca
 
 Desde la raíz, `npm run app:build` valida los ejemplos con C-101, comprueba los rótulos con C-108 y compila en `app/dist/`. `npm run app:preview` sirve el resultado en la dirección local indicada en la terminal, con la misma política de seguridad que el archivo `_headers`.

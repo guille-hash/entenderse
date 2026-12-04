@@ -31,9 +31,13 @@ function parejas(casos, semilla) {
   return pares;
 }
 
-function opciones(c) {
-  return `<h3>${h(c.pregunta)}</h3><ul class="lista-opciones" role="list">${c.opciones.map(o =>
+function listaOpciones(c) {
+  return `<ul class="lista-opciones" role="list">${c.opciones.map(o =>
     `<li><strong>${h(o.texto)}</strong><p>${h(o.razon)} ${h(o.precio)}</p></li>`).join('')}</ul>`;
+}
+
+function opciones(c) {
+  return `<h3>${h(c.pregunta)}</h3>${listaOpciones(c)}`;
 }
 
 // El motor decide cómo agrupar. Aquí solo separamos las parejas que se pueden leer
@@ -140,6 +144,45 @@ function interpretacion({escenas, comunes}, ejes, enunciados) {
     ${enlaces.length ? `<ul role="list">${enlaces.join('')}</ul>` : '<p>Sin enunciados vinculados.</p>'}</details>`;
 }
 
+// Reutiliza el sorteo de cada pareja y la decisión del banco completo, incluso si
+// la marca está en un hermano que queda fuera del exprés. No simula respuestas.
+function revisarExpres(pares, claves, ejes, situaciones, enunciados, semilla) {
+  const escenas = pares.flatMap(p => p.escenas).filter(c => c.expres);
+  if (!escenas.length) return {fichas:'', indice:''};
+  const enlaces = [], fichas = [];
+  for (const id of new Set(pares.map(p => p.eje))) {
+    const eje = ejes.get(id);
+    const casos = escenas.filter(c => c.ejeId === id);
+    const n = new Set(casos.map(c => claves.get(c.id))).size;
+    const cuenta = casos.length + ' casos · ' + (n === 1 ? '1 decisión' : n + ' decisiones');
+    const destino = 'expres-' + h(id);
+    enlaces.push(`<li><a href="#${destino}" id="leer-${destino}">
+      <small>${h(id)}</small><b>${h(eje.nombre)}</b><span>${cuenta}</span></a></li>`);
+    // El orden de las etiquetas depende de la semilla y de sus textos, nunca del signo.
+    const etiquetas = [eje.polos.menos2.etiqueta, eje.polos.mas2.etiqueta].sort();
+    if (createHash('sha256').update(semilla + id).digest()[0] % 2) etiquetas.reverse();
+    const volver = `<a href="#leer-${destino}">Volver al exprés</a>`;
+    const preguntas = casos.map(c => `<details class="pregunta-expres" data-procedencia="${h(c.procedencia.codificacion)}">
+      <summary><small>${h(c.id)}</small> ${h(c.pregunta)}</summary>
+      <p class="escena">${h(c.escena)}</p>${listaOpciones(c)}${variantes(c, situaciones)}
+      ${interpretacion({escenas:[c]}, ejes, enunciados)}</details>`).join('');
+    fichas.push(`<article class="par eje-expres" id="${destino}" tabindex="-1" aria-labelledby="titulo-${destino}">
+      <nav>${volver}<small>${h(id)} · Exprés</small></nav>
+      <h1 id="titulo-${destino}">${h(eje.nombre)}</h1>
+      <p>${h(eje.definicion)}</p>
+      <h2>Polos del mapa</h2>
+      <ul class="polos-expres" role="list">${etiquetas.map(t => `<li>${h(t)}</li>`).join('')}</ul>
+      <h2>${cuenta}</h2>
+      <p>¿Describen los polos lo que se decide aquí? Abre cada pregunta para leer las opciones.</p>
+      ${n < casos.length ? '<p>Al valorar la firmeza, el informe cuenta una sola vez cada decisión repetida.</p>' : ''}
+      <div class="dos">${preguntas}</div><nav>${volver}</nav>
+    </article>`);
+  }
+  return {fichas:fichas.join(''), indice:`<details id="expres"><summary>Revisar el exprés por eje</summary>
+    <p>Cada caso aparece en su eje principal. El recuento de decisiones sigue la regla del informe.</p>
+    <ul role="list">${enlaces.join('')}</ul></details>`};
+}
+
 export function visorParejas(banco, semilla) {
   semilla = semilla?.toLowerCase();
   if (!/^[0-9a-f]{8}$/.test(semilla)) throw new Error('El código de orden debe tener ocho caracteres del 0 al 9 o de la a a la f.');
@@ -148,10 +191,12 @@ export function visorParejas(banco, semilla) {
   const ejes = new Map(banco.ejes.map(e => [e.id, e]));
   const problemas = comprobarIntegridad({casos: {casos}});
   if (problemas.length) throw new Error(problemas.join('\n'));
-  const grupos = compararDecisiones(pares, ejes, decisionesDe(casos));
+  const claves = decisionesDe(casos);
+  const grupos = compararDecisiones(pares, ejes, claves);
   const enunciados = new Map(banco.enunciados.map(e => [e.id, e]));
   const temas = new Map(banco.temas.map(t => [t.id, t.nombre]));
   const situaciones = new Map(banco.situaciones?.map(s => [s.id, s.texto]));
+  const expres = revisarExpres(pares, claves, ejes, situaciones, enunciados, semilla);
   const nombres = p => h([...new Set(p.escenas.map(c => temas.get(c.temaId) ?? c.temaId))].join(' · '));
   const aviso = sha ? 'Borrador · ' + h(fecha) + ' · ' + h(sha.slice(0, 12)) : 'Datos de ejemplo inventados';
   const secciones = [...new Set(pares.map(p => p.eje))].map(id => `<section>
@@ -182,10 +227,10 @@ export function visorParejas(banco, semilla) {
     <label class="tema">Tema<select id="tema"><option>Sistema</option><option value="claro">Claro</option><option value="oscuro">Oscuro</option></select></label></div></header>
     <main class="limite"><div class="aviso"><p class="codigo">${aviso}<br>Orden de las opciones · ${semilla}</p>
       <p>Solo para revisión. ${avisoIA}</p></div>
-    ${fichas.join('')}
+    ${fichas.join('')}${expres.fichas}
     <section id="indice" tabindex="-1" aria-labelledby="titulo"><h1 id="titulo">Dos escenas por pareja</h1>
       <p>Lee las dos escenas y comprueba después qué polo se asigna a cada opción. Este archivo no recoge respuestas.</p>
       <p>${casos.length} casos · ${casos.filter(c => c.expres).length} en el recorrido exprés</p>
       <p>En ${pares.filter(p => p.comunes).length} de ${pares.length} parejas, la pregunta, las opciones y sus valores coinciden. Se muestran una sola vez.</p>
-      ${grupos.indice}${secciones.join('')}</section></main><template>${licencias}</template></body></html>`;
+      ${expres.indice}${grupos.indice}${secciones.join('')}</section></main><template>${licencias}</template></body></html>`;
 }
