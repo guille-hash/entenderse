@@ -60,6 +60,15 @@ export function comprobarIntegridad(c: Conjunto): string[] {
   if (c.textos) unicos(c.textos.textos.map((t) => t.id), 'Texto');
   if (c.terminosVetados) unicos(c.terminosVetados.terminos.map((t) => t.id), 'Término vetado');
   const citas = (lista: { fuenteId: string }[], donde: string) => lista.forEach((x) => existe(fuentes, x.fuenteId, 'la fuente', donde));
+  // Mismo documento (C-204): apunta a una fuente que existe, que no es ella misma y que representa su documento (sin cadenas).
+  const porIdFuente = new Map((c.fuentes?.fuentes ?? []).map((f) => [f.id, f]));
+  for (const f of c.fuentes?.fuentes ?? []) {
+    if (f.documento === undefined) continue;
+    const doc = porIdFuente.get(f.documento);
+    if (!doc) problemas.push(`Fuente ${f.id}: no existe el documento ${f.documento}`);
+    else if (doc.id === f.id) problemas.push(`Fuente ${f.id}: su documento es ella misma (se omite el campo)`);
+    else if (doc.documento !== undefined) problemas.push(`Fuente ${f.id}: su documento ${doc.id} remite a su vez a ${doc.documento}`);
+  }
 
   for (const t of c.ejes?.temas ?? []) {
     existe(bloques, t.bloqueId, 'el bloque', `Tema ${t.id}`);

@@ -474,6 +474,10 @@ export const Fuente = z.strictObject({
   url: UrlWeb.optional(),
   fechaConsulta: FechaISO,
   sha256: Sha256.optional(),
+  documento: IdFuente.optional().meta({
+    description:
+      'Fuente que representa el mismo documento cuando está registrado con varios id (otra dirección del mismo archivo, otra captura de la misma página u otra edición del mismo programa). Para la cita única, la misma cita literal en dos fuentes del mismo documento es una sola declaración (C-204). Si falta, la fuente es su propio documento.',
+  }),
 });
 
 export const ArchivoFuentes = z.strictObject({ meta: Meta, fuentes: z.array(Fuente).min(1) });
