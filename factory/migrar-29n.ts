@@ -658,7 +658,11 @@ export function migrar(entrada: Entrada): Salida {
   // Mismo documento con dos id (C-204, parte 4b): la cita única los une (spec/metodo.md §3.1).
   for (const [id, documento] of Object.entries(MISMO_DOCUMENTO)) {
     const f = fuentes.get(id);
-    if (f && fuentes.has(documento)) fuentes.set(id, { ...f, documento });
+    const doc = fuentes.has(documento);
+    if (!f && !doc) continue; // paquete sin ese documento (p. ej., el de las pruebas)
+    // Si el paquete trae solo una de las dos, la tabla está desfasada: mejor parar que dejar de unir sin avisar.
+    if (!f || !doc) throw new Error(`MISMO_DOCUMENTO: falta la fuente ${f ? documento : id} en el paquete; revisa la tabla (C-204).`);
+    fuentes.set(id, { ...f, documento });
   }
   const archivos: Record<string, unknown> = {
     'ejes.json': { meta: meta('ejes', FECHA_MANUAL, 'Ejes del codebook v1 del manual; C-201 los revisa (codebook v2).'), ejes, bloques, temas },
