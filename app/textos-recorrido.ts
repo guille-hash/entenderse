@@ -3,7 +3,21 @@ import type { Texto } from './src/contrato';
 import { TEXTOS_INFORME } from '../core/src/index.ts';
 import { palabras } from './src/indice-glosario.ts';
 
+// Propuestas de X-244 para C-208. Cada ficha del catálogo sustituye la propuesta del mismo ID.
+const consulta: Texto[] = [
+  { id: 'ficha.elegir', tipo: 'boton', es: 'Consultar por pregunta' },
+  { id: 'ficha.completa', tipo: 'boton', es: 'Ver la ficha completa' },
+  { id: 'ficha.limite', tipo: 'texto', es: 'Estos enunciados pueden dejar parte de la pregunta sin responder.' },
+  { id: 'ficha.a-favor', tipo: 'texto', es: 'A favor, hacia «{polo}».' },
+  { id: 'ficha.en-contra', tipo: 'texto', es: 'En contra, hacia «{polo}».' },
+  { id: 'ficha.centro', tipo: 'texto', es: 'En el punto medio de la escala de acuerdo.' },
+  { id: 'ficha.excluido', tipo: 'texto', es: 'Este enunciado queda fuera del cálculo.' },
+  { id: 'ficha.sin-enunciados', tipo: 'texto', es: 'Esta pregunta no tiene enunciados vinculados.' },
+  { id: 'ficha.sin-votos', tipo: 'texto', es: 'No consta ninguna votación para esta pregunta.' },
+];
+
 const obligatorias = [
+  ...consulta.map(f => f.id),
   'datos.copia-temporal-ejemplo', 'datos.banco-ejemplo', 'metodo.titulo', 'metodo.probar',
   'metodo.apertura', 'metodo.turno', 'metodo.opciones', 'metodo.centro',
   'metodo.banda', 'metodo.sorteos', 'metodo.medias', 'metodo.limite',
@@ -67,6 +81,7 @@ export function leerTextosRecorrido(): Texto[] {
     const archivo: { textos: Texto[] } = JSON.parse(readFileSync(ruta, 'utf8'));
     return archivo.textos;
   });
+  for (const texto of consulta) if (!fichas.some(f => f.id === texto.id)) fichas.push(texto);
   // Propuesta de X-242 para C-208. El catálogo tiene preferencia en cuanto llegue.
   if (!fichas.some(f => f.id === 'cobertura.sin-orden')) fichas.push({
     id: 'cobertura.sin-orden', tipo: 'texto',

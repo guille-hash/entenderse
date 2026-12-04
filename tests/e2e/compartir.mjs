@@ -11,6 +11,7 @@ import { leerSesion } from './tarjeta.mjs';
 const carpeta = fileURLToPath(new URL('./capturas/X-305/', import.meta.url));
 const carpetaLectura = fileURLToPath(new URL('./capturas/X-310/', import.meta.url));
 const carpetaProcedencia = fileURLToPath(new URL('./capturas/X-225/', import.meta.url));
+const carpetaConsulta = fileURLToPath(new URL('./capturas/X-244/', import.meta.url));
 const prohibido = /\b(?:ALFA|BETA|GAMMA|DELTA)\b|Propuesta [A-Z]\b|coincidencia con tus respuestas|empate entre|mi texto privado/i;
 const opciones = (tamano, tema) => ({
   viewport: tamano === 'movil' ? {width: 360, height: 800} : {width: 1366, height: 900},
@@ -195,6 +196,33 @@ export async function probarFichaYPostal(navegador, origen, tamano, tema, captur
     await expect(pagina.locator('#titulo')).toHaveText('Ficha de Lista Beta');
     if (process.argv.includes('--capturas-titulos')) await capturarTitulo(pagina, tamano, tema, 'despues');
     const declaradas = pagina.getByRole('heading', {name: 'Posiciones declaradas'}).locator('..');
+    const elegir = pagina.locator('#elegir-fuente');
+    const pregunta = pagina.locator('#pregunta-fuente');
+    const foto = async (nombre, completa = false) => {
+      if (!process.argv.includes('--capturas-consulta')) return;
+      await mkdir(carpetaConsulta, {recursive:true});
+      await pagina.screenshot({path:join(carpetaConsulta, [nombre,tamano,tema].join('-') + '.jpg'),
+        fullPage:completa, quality:86, animations:'disabled'});
+    };
+    const historial = () => pagina.evaluate(() => [location.href, history.length, history.state, document.title]);
+    const consultar = async (grupo, caso, antes) => {
+      const previo = await historial();
+      const activar = control => tamano === 'movil' ? control.tap() : control.press('Enter');
+      await activar(elegir);
+      const control = pagina.locator(`[data-fuente-caso="${caso}"]`);
+      if (!await control.isVisible()) await activar(pagina.getByText(grupo, {exact:true}).first());
+      await comprobarReflujo(pagina);
+      if (antes && process.argv.includes('--capturas-consulta')) {
+        await pagina.locator('#titulo').evaluate(e => e.scrollIntoView({block:'start'}));
+        await foto('preguntas');
+      }
+      await activar(control);
+      await expect(control).toHaveAttribute('aria-current','true');
+      await expect(pregunta).toBeFocused();
+      await expect(pregunta).toBeInViewport();
+      await comprobarReflujo(pagina);
+      assert.deepEqual(await historial(), previo);
+    };
     await expect(declaradas.locator('li')).toHaveCount(9);
     await expect(declaradas.locator('time')).toHaveCount(9);
     await expect(declaradas.locator('li').first()).toContainText('Programa de ejemplo de la Lista Beta · p. 3');
@@ -210,12 +238,43 @@ export async function probarFichaYPostal(navegador, origen, tamano, tema, captur
       await captura(pagina, 'ficha', tamano, tema);
       await captura(pagina, 'votacion', tamano, tema, votos);
     }
+    await foto('despues');
+    await consultar('Sonido', 'CA-004', true);
+    await expect(pregunta).toHaveAccessibleDescription('Un grupo de vecinos quiere tocar música los viernes en la plaza.');
+    await expect(declaradas.locator('.evidencia p')).toHaveText([
+      'Programa · A favor, hacia «Plazas tranquilas».', 'Programa · A favor, hacia «Plazas con música».']);
+    await expect(declaradas.locator('time')).toHaveCount(2);
+    await expect(votos.locator('time')).toHaveAttribute('datetime', '2026-12-01');
+    await expect(votos).not.toContainText('hacia «');
+    await foto('dos-polos', true);
+    await consultar('Sonido', 'CA-005');
+    await expect(declaradas.locator('li')).toHaveCount(1);
+    await expect(declaradas).toContainText('En contra, hacia «Plazas tranquilas».');
+    await expect(votos).toContainText('No consta ninguna votación para esta pregunta.');
+    await pagina.getByRole('button',{name:'Ver la ficha completa'}).press('Space');
+    await expect(elegir).toBeFocused();
+    await expect(declaradas.locator('time')).toHaveCount(9);
+    await expect(votos).toContainText('Actas de ejemplo del pleno · pleno 3');
     await pagina.goBack();
     await expect(pagina.locator('#abrir-ficha-D')).toBeFocused();
     await abrir('C', 'DELTA');
     await expect(declaradas.getByText('Sin posición documentada.', {exact: true})).toHaveCount(7);
     await expect(declaradas.locator('time')).toHaveCount(2);
     await expect(votos).toContainText('El ejemplo no recoge votaciones');
+    await consultar('Horarios', 'CA-001');
+    await expect(declaradas.locator('li')).toHaveCount(2);
+    await expect(declaradas.locator('time')).toHaveCount(1);
+    await expect(declaradas.locator('li').last()).toContainText('Sin posición documentada.');
+    await foto('una-fuente', true);
+    if (tamano === 'movil') {
+      const ventana = pagina.viewportSize();
+      await pagina.setViewportSize({width:320, height:600});
+      await pagina.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+      await consultar('Horarios','CA-002');
+      await expect(declaradas.locator('.evidencia')).toHaveCount(0);
+      await pagina.evaluate(() => { document.documentElement.style.fontSize = ''; });
+      await pagina.setViewportSize(ventana);
+    }
     await pagina.getByRole('link', {name: 'Volver a la comparación'}).first().click();
     await expect(pagina.locator('#abrir-ficha-C')).toBeFocused();
     await expect(pagina.locator('.fuentes-propuesta')).toHaveCount(2);

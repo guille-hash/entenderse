@@ -281,6 +281,14 @@ async function probarCopia(navegador, origen, catalogo) {
     await expect(pagina).toHaveTitle('Fuentes · Entenderse');
     await expect(pagina.locator('head title')).toHaveAttribute('lang', 'es');
     await expect(pagina.locator('.evidencia').first().locator('small').last()).toHaveText(procedencia);
+    await pagina.locator('#elegir-fuente').press('Enter');
+    await pagina.locator('.preguntas-ficha details summary').first().press('Enter');
+    await pagina.locator('[data-fuente-caso=CA-001]').press('Enter');
+    await expect(pagina.locator('.evidencia').first().locator('[lang=eu] [lang=es]')).toHaveText('Abrir tarde');
+    await pagina.locator('#idioma').selectOption('es');
+    await expect(pagina.locator('#idioma')).toBeFocused();
+    await expect(pagina.locator('#pregunta-fuente')).toHaveText('¿Qué horario propondrías?');
+    await expect(pagina.locator('.evidencia')).toHaveCount(2);
     await comprobarReflujo(pagina);
     await pagina.goto(origen + '/?lang=eu#tarjeta-ejemplo');
     await expect(pagina.locator('#guardar-postal')).toHaveText(catalogo.guardarImagen.eu);
@@ -344,7 +352,7 @@ export async function probarCatalogoParcial(navegador) {
     const recorrido = leerTextosRecorrido().map(t => t.id === 'situacion.titulo' ? {...t, eu: 'Zure egoera', contexto: nota}
       : t.id === 'informe.respaldo' ? {...t, eu: 'Zertan oinarritzen da?'}
       : t.id === 'glosario.margen' ? {...t, eu: alargar(t.es) + ' <b> &'}
-      : /^(llegada|vacio)\./.test(t.id) ? {...t, eu: alargar(t.es)} : t);
+      : /^(llegada|vacio|ficha)\./.test(t.id) ? {...t, eu: alargar(t.es)} : t);
     for (const nombre of ['recorrido', 'informe', 'glosario']) {
       const archivo = id => id.startsWith('glosario.') ? 'glosario' : id.startsWith('informe.') ? 'informe' : 'recorrido';
       const fichas = recorrido.filter(t => archivo(t.id) === nombre);

@@ -588,6 +588,22 @@ Al copiar un enlace, los metadatos del HTML inicial identifican el pueblo de eje
 
 Tras compilar, `npm run test:e2e:app -- --capturas-postal` regenera las vistas de móvil y escritorio en claro y oscuro y los dos PNG de ejemplo. La opción `--portada-social` regenera la imagen genérica desde la portada local. [Capturas de X-305](../tests/e2e/capturas/X-305/) · [Pruebas de archivos, fuentes y privacidad](../tests/e2e/compartir.mjs)
 
+### Consultar las fuentes de una pregunta
+
+Tras revelar una propuesta y abrir su ficha, «Consultar por pregunta» permite elegir un eje y una escena. X-244 presenta las nueve preguntas comparables del pueblo en el mismo orden para todas las listas. Se muestran las escenas originales, sin los datos de situación ni las respuestas personales. Al cambiar de idioma se conserva la pregunta. Al salir de la ficha se olvida. Ni la dirección, ni el título ni el registro guardan la elección.
+
+Se leen **todos los enunciados vinculados**. En cada declaración con valor se indica el sentido del acuerdo en el eje de la pregunta, incluso si es secundario. Se conservan el valor, el margen, la fuente, la fecha y el estado de validación. La ficha no calcula una coincidencia ni atribuye una opción a la lista. Los votos se consultan aparte. Un enunciado excluido conserva su fuente y avisa de la exclusión. Una postura desconocida queda sin polo.
+
+- En el ejemplo resuelto, abre la propuesta D y elige Sonido y la escena de los viernes. La Lista Beta tiene dos acuerdos de +1 que apuntan a polos distintos. La votación que figura debajo se refiere al silencio en las plazas. Con Chrome sin conexión y a 360 × 800, el historial empieza a 1.498 px del inicio de la página. Antes había que recorrer las nueve declaraciones hasta los 2.850 px.
+- En la propuesta C, elige Horarios y la primera escena de la biblioteca. La Lista Delta tiene una fuente sobre abrir temprano, pero falta una postura sobre abrir de noche. «Ver la ficha completa» recupera también los enunciados ajenos a la pregunta.
+
+| Pantalla | Antes | Ficha completa | Por pregunta |
+| --- | --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-244/antes-movil-claro.jpg) | [Claro](../tests/e2e/capturas/X-244/despues-movil-claro.jpg) | [Elegir](../tests/e2e/capturas/X-244/preguntas-movil-claro.jpg) · [Dos polos](../tests/e2e/capturas/X-244/dos-polos-movil-oscuro.jpg) · [Una fuente](../tests/e2e/capturas/X-244/una-fuente-movil-claro.jpg) |
+| Escritorio | [Oscuro](../tests/e2e/capturas/X-244/antes-escritorio-oscuro.jpg) | [Oscuro](../tests/e2e/capturas/X-244/despues-escritorio-oscuro.jpg) | [Elegir](../tests/e2e/capturas/X-244/preguntas-escritorio-oscuro.jpg) · [Dos polos](../tests/e2e/capturas/X-244/dos-polos-escritorio-claro.jpg) · [Una fuente](../tests/e2e/capturas/X-244/una-fuente-escritorio-oscuro.jpg) |
+
+Tras compilar, `npm run test:e2e:app -- --capturas-consulta` reproduce 16 de las [20 vistas](../tests/e2e/capturas/X-244/). Las cuatro anteriores corresponden a `73f1ca7`. [El ensayo de X-205](../coord/revisiones/2026-12-04-anclas-parciales-codex.md) mide cuántas posturas del borrador se apoyan en un solo enunciado. La aplicación sigue usando únicamente el pueblo inventado.
+
 ### Leer la imagen en el móvil
 
 Al ajustar la imagen a 320 px de ancho, la fecha pasa de 8 a 16 px y la posición y el margen pasan de 8,9 a 16 px. Cada polo se lee junto a su extremo de la tira. La altura del PNG se adapta al texto. [Antes en móvil](../tests/e2e/capturas/X-308/antes-movil-claro.png) · [Ahora en claro](../tests/e2e/capturas/X-308/despues-movil-claro.png) · [Ahora en oscuro](../tests/e2e/capturas/X-308/despues-movil-oscuro.png)
