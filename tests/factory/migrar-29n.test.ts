@@ -2,7 +2,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import type { Posicion } from '../../data/schemas/contrato.ts';
 import {
+  anotarParafrasis,
   aplicarRevision,
   aprobacionDe,
   ARCHIVO_FIABILIDAD,
@@ -507,5 +509,28 @@ describe('migración del 29-N', () => {
     // Las anclas son texto corrido: solo el alcance «todo».
     expect(() => comprobarPolos(archivos('Más peso de la ley', 'Un ancla tradicional.'), vetados)).not.toThrow();
     expect(() => comprobarPolos(archivos('Más peso de la ley', 'Una bandera inventada.'), vetados)).toThrow('D05.menos2.ancla (TV-900)');
+  });
+});
+
+describe('paráfrasis revisadas (C-204, parte 5)', () => {
+  const pos = (candidaturaId: string, enunciadoId: string, valor: number | null = 1, canal: 'sintesis' | 'votos' = 'sintesis') =>
+    ({ candidaturaId, enunciadoId, canal, ...(canal === 'votos' ? { legislatura: 'XV' } : {}), valor, margen: valor === null ? null : 1, confianza: valor === null ? 'sin-evidencia' : 'media', cita: { fuenteId: 'F-1' }, procedencia: { codificacion: 'ia', validacion: { estado: 'pendiente' } } }) as Posicion;
+  const todos = new Set(['E1', 'E2', 'E3', 'E4']);
+
+  it('une las parejas encadenadas en un grupo y numera por candidatura y enunciado menor, sin depender del orden de la tabla', () => {
+    const tabla = [['B', 'E3', 'E4'], ['A', 'E2', 'E3'], ['A', 'E1', 'E2']] as const;
+    for (const t of [tabla, [...tabla].reverse()]) {
+      const lista = [pos('A', 'E1'), pos('A', 'E2'), pos('A', 'E3'), pos('B', 'E3'), pos('B', 'E4'), pos('A', 'E1', 1, 'votos')];
+      anotarParafrasis(lista, todos, t);
+      expect(lista.map((p) => p.declaracion)).toEqual(['DEC-0001', 'DEC-0001', 'DEC-0001', 'DEC-0002', 'DEC-0002', undefined]);
+    }
+  });
+
+  it('para si la tabla está desfasada y omite lo que el paquete no trae', () => {
+    expect(() => anotarParafrasis([pos('A', 'E1'), pos('A', 'E2', null)], todos, [['A', 'E1', 'E2']])).toThrow(/A no tiene posición declarada con valor en E2/);
+    const lista = [pos('A', 'E1')];
+    anotarParafrasis(lista, todos, [['C', 'E1', 'E2']]);
+    anotarParafrasis(lista, new Set(['E1']), [['A', 'E1', 'E2']]);
+    expect(lista[0]!.declaracion).toBeUndefined();
   });
 });

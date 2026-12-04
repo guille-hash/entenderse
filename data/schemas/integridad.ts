@@ -17,6 +17,8 @@ import type {
   ArchivoTextos,
 } from './contrato.ts';
 import { firmaDecision } from '../../core/src/posicion.ts';
+import { declaracionesDe, documentosDeFuentes } from '../../core/src/comparacion.ts';
+import { CANALES_DECLARADO } from '../../core/src/motor.ts';
 
 export interface Conjunto {
   ejes?: ArchivoEjes;
@@ -101,31 +103,51 @@ export function comprobarIntegridad(c: Conjunto): string[] {
     existe(enunciados, p.enunciadoId, 'el enunciado', donde);
     if (p.cita) existe(fuentes, p.cita.fuenteId, 'la fuente', donde);
   }
-  // Paráfrasis (C-204, motor 0.9.0): una declaración compartida une al menos dos enunciados de la candidatura y no
-  // empuja en sentidos opuestos en un mismo eje. Si lo hiciera, la media de sus anclas la anularía en el caso: la fábrica
-  // separa las dos posiciones o deja una sin proyectar, con revisión humana.
-  const porDeclaracion = new Map<string, { enunciadoId: string; valor: number }[]>();
-  for (const p of c.posiciones?.posiciones ?? []) {
-    if (p.declaracion === undefined || p.valor === null) continue;
-    const k = `${p.candidaturaId}/${p.declaracion}`;
-    porDeclaracion.set(k, [...(porDeclaracion.get(k) ?? []), { enunciadoId: p.enunciadoId, valor: p.valor }]);
+  // Declaraciones (C-204, motor 0.9.0). Se comprueban sobre las posiciones que el motor usa en lo declarado (la elegida
+  // de cada candidatura y enunciado con CANALES_DECLARADO; las rechazadas no cuentan) y con la misma unión que el motor:
+  // misma cita literal del mismo documento y mismo código `declaracion`, encadenadas (`declaracionesDe`).
+  // 1. Un código une al menos dos enunciados de la candidatura y está en la posición elegida (si no, el motor lo ignora).
+  // 2. Ninguna declaración empuja en sentidos opuestos en un mismo eje: la media de sus anclas la anularía en el caso. La
+  //    fábrica separa entonces las posiciones o deja una sin proyectar, con revisión humana.
+  const todas = c.posiciones?.posiciones ?? [];
+  const elegidas = new Map<string, (typeof todas)[number]>();
+  for (const p of todas) {
+    const i = CANALES_DECLARADO.indexOf(p.canal);
+    if (p.valor === null || i === -1 || p.procedencia.validacion.estado === 'rechazada') continue;
+    const k = `${p.candidaturaId}\u0000${p.enunciadoId}`;
+    const previa = elegidas.get(k);
+    if (!previa || i < CANALES_DECLARADO.indexOf(previa.canal)) elegidas.set(k, p);
   }
-  for (const [k, lista] of porDeclaracion) {
-    if (new Set(lista.map((x) => x.enunciadoId)).size < 2) {
-      problemas.push(`Declaración ${k}: la lleva un solo enunciado (se omite el campo)`);
-      continue;
+  const porCodigo = new Map<string, Set<string>>();
+  for (const p of todas) {
+    if (p.declaracion === undefined) continue;
+    const k = `${p.candidaturaId}/${p.declaracion}`;
+    porCodigo.set(k, (porCodigo.get(k) ?? new Set()).add(p.enunciadoId));
+    if (elegidas.get(`${p.candidaturaId}\u0000${p.enunciadoId}`) !== p)
+      problemas.push(`Declaración ${k}: está en la posición ${p.candidaturaId}/${p.enunciadoId}/${p.canal}, que el motor no usa en lo declarado`);
+  }
+  for (const [k, e] of porCodigo) if (e.size < 2) problemas.push(`Declaración ${k}: la lleva un solo enunciado (se omite el campo)`);
+  if (c.enunciados) {
+    const porEnunciadoId = new Map(c.enunciados.enunciados.map((e) => [e.id, e]));
+    const documentoDe = c.fuentes ? documentosDeFuentes(c.fuentes.fuentes) : undefined;
+    const grupo = declaracionesDe(elegidas.values(), documentoDe);
+    const miembros = new Map<string, (typeof todas)[number][]>();
+    for (const [k, p] of elegidas) miembros.set(grupo.get(k) as string, [...(miembros.get(grupo.get(k) as string) ?? []), p]);
+    for (const lista of miembros.values()) {
+      if (lista.length < 2) continue;
+      const empujes = new Map<string, number[]>();
+      for (const p of lista) {
+        const e = porEnunciadoId.get(p.enunciadoId);
+        // Un enunciado no apto no es ancla (CC-001): no puede anular a los demás en ningún caso.
+        if (!e || e.aptoProyeccion === false) continue;
+        const ejesDe: [string, number][] = [[e.ejeId, e.direccion]];
+        if (e.ejeSecundario) ejesDe.push([e.ejeSecundario.ejeId, e.ejeSecundario.direccion]);
+        for (const [eje, dir] of ejesDe) if (dir * (p.valor as number) !== 0) empujes.set(eje, [...(empujes.get(eje) ?? []), dir * (p.valor as number)]);
+      }
+      const nombre = `${lista[0]!.candidaturaId} (${lista.map((p) => p.enunciadoId).sort().join(', ')})`;
+      for (const [eje, v] of empujes)
+        if (v.some((a) => a > 0) && v.some((a) => a < 0)) problemas.push(`Declaración ${nombre}: empuja en sentidos opuestos en el eje ${eje}`);
     }
-    if (!c.enunciados) continue;
-    const empujes = new Map<string, number[]>();
-    for (const x of lista) {
-      const e = c.enunciados.enunciados.find((y) => y.id === x.enunciadoId);
-      if (!e) continue;
-      const ejesDe: [string, number][] = [[e.ejeId, e.direccion]];
-      if (e.ejeSecundario) ejesDe.push([e.ejeSecundario.ejeId, e.ejeSecundario.direccion]);
-      for (const [eje, dir] of ejesDe) if (dir * x.valor !== 0) empujes.set(eje, [...(empujes.get(eje) ?? []), dir * x.valor]);
-    }
-    for (const [eje, v] of empujes)
-      if (v.some((a) => a > 0) && v.some((a) => a < 0)) problemas.push(`Declaración ${k}: empuja en sentidos opuestos en el eje ${eje}`);
   }
 
   const expresPorEje = new Map<string, number>();
