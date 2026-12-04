@@ -256,6 +256,28 @@ export interface Par {
   ejeId: string;
   persona: number;
   candidatura: number;
+  /**
+   * Peso del caso en las medias (C-204, motor 0.10.0; `pesosPorDeclaracion`): menor que 1 si su valor se apoya en una
+   * declaración que respalda también otros casos de la base común. Si falta, 1.
+   */
+  peso?: number;
+}
+
+/**
+ * Peso de cada caso de la base común según sus declaraciones (C-204, motor 0.10.0): cada caso reparte su unidad a partes
+ * iguales entre las declaraciones que respaldan su valor, y cada declaración divide su parte entre todos los casos que
+ * respalda. Así una declaración aporta como mucho el peso de un caso, la respalde una escena o varias; un caso cuyas
+ * declaraciones no respaldan ningún otro pesa 1, y sin declaraciones compartidas todas las cifras quedan como antes.
+ * Un caso sin respaldos pesa 1. No depende del orden de los casos ni de las etiquetas.
+ */
+export function pesosPorDeclaracion(respaldos: readonly (readonly string[])[]): number[] {
+  const casosDe = new Map<string, number>();
+  for (const r of respaldos) for (const d of new Set(r)) casosDe.set(d, (casosDe.get(d) ?? 0) + 1);
+  return respaldos.map((r) => {
+    const propias = [...new Set(r)];
+    if (propias.length === 0) return 1;
+    return propias.reduce((s, d) => s + 1 / (casosDe.get(d) as number), 0) / propias.length;
+  });
 }
 
 /** Peso de cada tema: la importancia de su bloque, repartida entre los temas del bloque presentes. */
@@ -287,8 +309,9 @@ export function distanciaPrincipal(
   for (let i = 0; i < n; i += 1) {
     const p = pares[indices ? (indices[i] as number) : i] as Par;
     const t = porTema.get(p.temaId) ?? { suma: 0, n: 0 };
-    t.suma += Math.abs(p.persona - p.candidatura);
-    t.n += 1;
+    const w = p.peso ?? 1;
+    t.suma += w * Math.abs(p.persona - p.candidatura);
+    t.n += w;
     porTema.set(p.temaId, t);
   }
   const pesos = pesosDeTemas(new Set(porTema.keys()), bloqueDe, importancia);
@@ -304,14 +327,15 @@ export function distanciaPrincipal(
 
 export const aCoincidencia = (distancia: number) => 100 * (1 - distancia / ESCALA);
 
-/** Distancia euclídea media por ejes (raíz de la media de los cuadrados de las diferencias de medias por eje). */
+/** Distancia euclídea media por ejes (raíz de la media de los cuadrados de las diferencias de medias por eje, con el peso de cada caso). */
 export function distanciaEuclidea(pares: readonly Par[]): number {
   const porEje = new Map<string, { p: number; c: number; n: number }>();
   for (const x of pares) {
     const e = porEje.get(x.ejeId) ?? { p: 0, c: 0, n: 0 };
-    e.p += x.persona;
-    e.c += x.candidatura;
-    e.n += 1;
+    const w = x.peso ?? 1;
+    e.p += w * x.persona;
+    e.c += w * x.candidatura;
+    e.n += w;
     porEje.set(x.ejeId, e);
   }
   let suma = 0;
@@ -319,9 +343,16 @@ export function distanciaEuclidea(pares: readonly Par[]): number {
   return Math.sqrt(suma / porEje.size);
 }
 
-/** Porcentaje simple de acuerdos: casos del mismo lado (diferencia de un punto o menos). */
+/** Porcentaje simple de acuerdos: peso de los casos del mismo lado (diferencia de un punto o menos) sobre el peso total. */
 export function porcentajeAcuerdos(pares: readonly Par[]): number {
-  return (100 * pares.filter((x) => Math.abs(x.persona - x.candidatura) <= UMBRAL_ACUERDO + TOLERANCIA).length) / pares.length;
+  let acuerdo = 0;
+  let total = 0;
+  for (const x of pares) {
+    const w = x.peso ?? 1;
+    total += w;
+    if (Math.abs(x.persona - x.candidatura) <= UMBRAL_ACUERDO + TOLERANCIA) acuerdo += w;
+  }
+  return (100 * acuerdo) / total;
 }
 
 /** Puesto con empates compartidos (1, 2, 2, 4): `mejor` dice si un valor es mejor que otro. */
@@ -425,6 +456,13 @@ export function comparar(
       const c = suyos.get(casoId);
       if (c !== undefined) lista.push({ casoId, temaId: p.temaId, ejeId: p.ejeId, persona: p.valor, candidatura: c });
     }
+    // Una declaración que respalda varios casos pesa, en total, como un caso (C-204, motor 0.10.0).
+    if (respaldos) {
+      const pesos = pesosPorDeclaracion(lista.map((x) => respaldos.get(id)?.get(x.casoId) ?? []));
+      lista.forEach((x, i) => {
+        x.peso = pesos[i] as number;
+      });
+    }
     pares.set(id, lista);
     // Cobertura por eje: casos en común o, con respaldos, casos con un enunciado distinto cada uno (CC-002).
     const porEje = new Map<string, (readonly string[])[]>();
@@ -443,16 +481,18 @@ export function comparar(
     const ejesComparables = coberturaPorEje.filter((e) => e.conRespaldo >= MINIMO_CASOS_POR_EJE).length;
     const apta = ejesComparables >= MINIMO_EJES_COMPARABLES;
 
-    const porTemaMapa = new Map<string, { suma: number; n: number }>();
+    const porTemaMapa = new Map<string, { suma: number; n: number; casos: number }>();
     for (const x of lista) {
-      const t = porTemaMapa.get(x.temaId) ?? { suma: 0, n: 0 };
-      t.suma += Math.abs(x.persona - x.candidatura);
-      t.n += 1;
+      const t = porTemaMapa.get(x.temaId) ?? { suma: 0, n: 0, casos: 0 };
+      const w = x.peso ?? 1;
+      t.suma += w * Math.abs(x.persona - x.candidatura);
+      t.n += w;
+      t.casos += 1;
       porTemaMapa.set(x.temaId, t);
     }
     const porTema = [...porTemaMapa.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([temaId, { suma, n }]) => ({ temaId, coincidencia: aCoincidencia(suma / n), casos: n }));
+      .map(([temaId, { suma, n, casos }]) => ({ temaId, coincidencia: aCoincidencia(suma / n), casos }));
 
     if (!apta) {
       resultados.push({ candidaturaId: id, apta, coincidencia: null, intervalo: null, casosComunes: lista.length, ejesComparables, coberturaPorEje, porTema, puestos: null });

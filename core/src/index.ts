@@ -34,6 +34,7 @@ export {
   UMBRAL_ACUERDO,
   UMBRAL_SEPARACION,
   casosConRespaldoDistinto,
+  pesosPorDeclaracion,
   numeroRomano,
   type Canal,
 } from './comparacion.ts';
