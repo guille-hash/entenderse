@@ -11,6 +11,8 @@ import { leerSesion } from './tarjeta.mjs';
 const carpeta = fileURLToPath(new URL('./capturas/X-305/', import.meta.url));
 const carpetaLectura = fileURLToPath(new URL('./capturas/X-310/', import.meta.url));
 const carpetaProcedencia = fileURLToPath(new URL('./capturas/X-225/', import.meta.url));
+const carpetaConsulta = fileURLToPath(new URL('./capturas/X-244/', import.meta.url));
+const carpetaTexto = fileURLToPath(new URL('./capturas/X-315/', import.meta.url));
 const prohibido = /\b(?:ALFA|BETA|GAMMA|DELTA)\b|Propuesta [A-Z]\b|coincidencia con tus respuestas|empate entre|mi texto privado/i;
 const opciones = (tamano, tema) => ({
   viewport: tamano === 'movil' ? {width: 360, height: 800} : {width: 1366, height: 900},
@@ -48,9 +50,11 @@ export async function capturarEntrada(navegador, origen, tamano, tema, etapa, pr
     await pagina.goto(origen + '/#comparacion-ejemplo');
     const propuesta = pagina.getByRole('article', {name: 'Propuesta D'});
     await propuesta.getByRole('button').click();
-    await propuesta.locator('summary').press('Enter');
-    await expect(propuesta.locator('details')).toHaveJSProperty('open', true);
-    const inicio = procedencia ? propuesta.locator('details li').nth(2) : propuesta.locator('summary');
+    const fuente = propuesta.locator('.fuentes-propuesta > summary');
+    await fuente.press('Enter');
+    await expect(propuesta.locator('.fuentes-propuesta')).toHaveJSProperty('open', true);
+    if (procedencia) await propuesta.locator('[data-eje-fuentes] summary').first().press('Enter');
+    const inicio = procedencia ? propuesta.locator('details li').nth(2) : fuente;
     await inicio.evaluate(n => n.scrollIntoView({block: 'start'}));
     await captura(pagina, etapa + '-fuentes', tamano, tema, pagina, procedencia ? carpetaProcedencia : carpeta);
   } finally { await pagina.close(); }
@@ -84,6 +88,26 @@ async function descargar(pagina) {
   assert.equal(png.readUInt32BE(16), 1080);
   assert.ok(png.readUInt32BE(20) > 630);
   return png;
+}
+
+export async function comprobarTarjetaTxt(pagina, tacto = false) {
+  const boton = pagina.locator('#guardar-postal-texto');
+  const [descarga] = await Promise.all([pagina.waitForEvent('download'), tacto ? boton.tap() : boton.press('Space')]);
+  assert.equal(descarga.suggestedFilename(), 'entenderse-perfil.txt');
+  const texto = new TextDecoder('utf-8', {fatal:true}).decode(await readFile(await descarga.path()));
+  const tarjeta = pagina.locator('.postal');
+  const sinEspacios = s => s.replace(/\s/gu, '');
+  const esperado = await tarjeta.evaluate(n => {
+    const copia = n.cloneNode(true);
+    for (const dd of copia.querySelectorAll('dd')) dd.textContent = '(' + dd.textContent + ')';
+    return copia.textContent;
+  });
+  assert.equal(sinEspacios(texto), sinEspacios(esperado), 'El TXT debe reproducir solo la tarjeta visible');
+  assert.doesNotMatch(texto, prohibido);
+  assert.equal(texto.trim().split('\n\n').length, 3 + await tarjeta.locator('.eje-postal').count());
+  if (!tacto) await expect(boton).toBeFocused();
+  await expect(pagina.locator('#error-postal')).toBeEmpty();
+  return texto;
 }
 
 // Mide lo que se dibuja en la descarga, incluyendo la transformación del lienzo y cualquier compresión de la letra.
@@ -182,7 +206,13 @@ export async function probarFichaYPostal(navegador, origen, tamano, tema, captur
     const abrir = async (letra, sigla) => {
       const propuesta = pagina.getByRole('article', {name: 'Propuesta ' + letra});
       await propuesta.getByRole('button').click();
-      await propuesta.locator('summary').press('Enter');
+      await propuesta.locator('.fuentes-propuesta > summary').press('Enter');
+      const grupos = propuesta.locator('[data-eje-fuentes]');
+      await expect(grupos).toHaveCount(3);
+      for (const grupo of await grupos.all()) {
+        await grupo.locator('summary').press('Enter');
+        await expect(grupo.locator(':scope > ul, :scope > p')).toBeVisible();
+      }
       const estados = await propuesta.locator('details li > small:last-child').allTextContents();
       const enlace = propuesta.getByRole('link', {name: 'Abrir la ficha de ' + sigla});
       await enlace.focus();
@@ -195,6 +225,33 @@ export async function probarFichaYPostal(navegador, origen, tamano, tema, captur
     await expect(pagina.locator('#titulo')).toHaveText('Ficha de Lista Beta');
     if (process.argv.includes('--capturas-titulos')) await capturarTitulo(pagina, tamano, tema, 'despues');
     const declaradas = pagina.getByRole('heading', {name: 'Posiciones declaradas'}).locator('..');
+    const elegir = pagina.locator('#elegir-fuente');
+    const pregunta = pagina.locator('#pregunta-fuente');
+    const foto = async (nombre, completa = false) => {
+      if (!process.argv.includes('--capturas-consulta')) return;
+      await mkdir(carpetaConsulta, {recursive:true});
+      await pagina.screenshot({path:join(carpetaConsulta, [nombre,tamano,tema].join('-') + '.jpg'),
+        fullPage:completa, quality:86, animations:'disabled'});
+    };
+    const historial = () => pagina.evaluate(() => [location.href, history.length, history.state, document.title]);
+    const consultar = async (grupo, caso, antes) => {
+      const previo = await historial();
+      const activar = control => tamano === 'movil' ? control.tap() : control.press('Enter');
+      await activar(elegir);
+      const control = pagina.locator(`[data-fuente-caso="${caso}"]`);
+      if (!await control.isVisible()) await activar(pagina.getByText(grupo, {exact:true}).first());
+      await comprobarReflujo(pagina);
+      if (antes && process.argv.includes('--capturas-consulta')) {
+        await pagina.locator('#titulo').evaluate(e => e.scrollIntoView({block:'start'}));
+        await foto('preguntas');
+      }
+      await activar(control);
+      await expect(control).toHaveAttribute('aria-current','true');
+      await expect(pregunta).toBeFocused();
+      await expect(pregunta).toBeInViewport();
+      await comprobarReflujo(pagina);
+      assert.deepEqual(await historial(), previo);
+    };
     await expect(declaradas.locator('li')).toHaveCount(9);
     await expect(declaradas.locator('time')).toHaveCount(9);
     await expect(declaradas.locator('li').first()).toContainText('Programa de ejemplo de la Lista Beta · p. 3');
@@ -210,12 +267,87 @@ export async function probarFichaYPostal(navegador, origen, tamano, tema, captur
       await captura(pagina, 'ficha', tamano, tema);
       await captura(pagina, 'votacion', tamano, tema, votos);
     }
+    await foto('despues');
+    await consultar('Sonido', 'CA-004', true);
+    await expect(pagina.locator('[data-otra-ficha]')).toHaveCount(0);
+    await expect(pregunta).toHaveAccessibleDescription('Un grupo de vecinos quiere tocar música los viernes en la plaza.');
+    await expect(declaradas.locator('.evidencia p')).toHaveText([
+      'Programa · A favor, hacia «Plazas tranquilas».', 'Programa · A favor, hacia «Plazas con música».']);
+    await expect(declaradas.locator('time')).toHaveCount(2);
+    await expect(votos.locator('time')).toHaveAttribute('datetime', '2026-12-01');
+    await expect(votos).not.toContainText('hacia «');
+    await foto('dos-polos', true);
+    await consultar('Sonido', 'CA-005');
+    await expect(declaradas.locator('li')).toHaveCount(1);
+    await expect(declaradas).toContainText('En contra, hacia «Plazas tranquilas».');
+    await expect(votos).toContainText('No consta ninguna votación para esta pregunta.');
+    await pagina.getByRole('button',{name:'Ver la ficha completa'}).press('Space');
+    await expect(elegir).toBeFocused();
+    await expect(declaradas.locator('time')).toHaveCount(9);
+    await expect(votos).toContainText('Actas de ejemplo del pleno · pleno 3');
     await pagina.goBack();
     await expect(pagina.locator('#abrir-ficha-D')).toBeFocused();
     await abrir('C', 'DELTA');
     await expect(declaradas.getByText('Sin posición documentada.', {exact: true})).toHaveCount(7);
     await expect(declaradas.locator('time')).toHaveCount(2);
     await expect(votos).toContainText('El ejemplo no recoge votaciones');
+    await consultar('Horarios', 'CA-001');
+    await expect(declaradas.locator('li')).toHaveCount(2);
+    await expect(declaradas.locator('time')).toHaveCount(1);
+    await expect(declaradas.locator('li').last()).toContainText('Sin posición documentada.');
+    await foto('una-fuente', true);
+    const contraste = async nombre => {
+      if (!process.argv.includes('--capturas-contraste')) return;
+      const carpeta = fileURLToPath(new URL('./capturas/X-245/', import.meta.url));
+      await mkdir(carpeta, {recursive:true});
+      await pagina.screenshot({path:join(carpeta, [nombre,tamano,tema].join('-') + '.jpg'),
+        fullPage:true, quality:86, animations:'disabled'});
+    };
+    const previa = await historial();
+    const elegirOtra = pagina.locator('.otras-fichas summary');
+    await elegirOtra.press('Enter');
+    await expect(pagina.locator('[data-otra-ficha]')).toHaveText(['Fuentes de BETA']);
+    await contraste('elegir');
+    const otra = pagina.locator('[data-otra-ficha="BETA"]');
+    if (tamano === 'movil') await otra.tap();
+    else await otra.press('Enter');
+    await expect(pregunta).toBeFocused();
+    await expect(pregunta).toHaveAccessibleDescription(/^Fuentes de DELTA y BETA /);
+    await expect(declaradas.locator('dt')).toHaveText(['DELTA','BETA','DELTA','BETA']);
+    await expect(declaradas.locator('time')).toHaveCount(3);
+    await expect(declaradas.locator('dd').nth(2)).toHaveText('Sin posición documentada.');
+    const [primera, segunda] = await declaradas.locator('dl').first().locator('div:has(> dt)').evaluateAll(
+      tarjetas => tarjetas.map(t => t.getBoundingClientRect().toJSON()));
+    assert.ok(Math.abs(primera.width - segunda.width) < 1);
+    assert.ok(tamano === 'movil' ? primera.bottom < segunda.top
+      : primera.right < segunda.left && primera.top === segunda.top && primera.height === segunda.height);
+    assert.doesNotMatch(await pagina.locator('main').evaluate(e => e.outerHTML), /ALFA|GAMMA|%/);
+    await comprobarReflujo(pagina);
+    await contraste('horarios');
+    await consultar('Sonido','CA-004');
+    await expect(votos.locator('dt')).toHaveText(['DELTA','BETA']);
+    await expect(votos.locator('dd').first()).toHaveText('Sin votación documentada.');
+    await expect(votos.locator('dd').last()).toContainText('Actas de ejemplo del pleno');
+    await expect(declaradas).not.toContainText('Actas de ejemplo');
+    await contraste('sonido');
+    assert.deepEqual(await historial(), previa);
+    await pagina.locator('#idioma').selectOption('eu');
+    await expect(pagina.locator('#titulo')).toHaveText('Fuentes de DELTA y BETA');
+    await expect(votos.locator('time')).toHaveCount(1);
+    await pagina.locator('#idioma').selectOption('es');
+    await pagina.getByRole('button',{name:'Ver solo la ficha de DELTA'}).press('Space');
+    await expect(pregunta).toBeFocused();
+    await expect(pagina.locator('[data-fuente-caso="CA-004"]')).toHaveAttribute('aria-current','true');
+    await expect(votos.locator('time')).toHaveCount(0);
+    if (tamano === 'movil') {
+      const ventana = pagina.viewportSize();
+      await pagina.setViewportSize({width:320, height:600});
+      await pagina.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+      await consultar('Horarios','CA-002');
+      await expect(declaradas.locator('.evidencia')).toHaveCount(0);
+      await pagina.evaluate(() => { document.documentElement.style.fontSize = ''; });
+      await pagina.setViewportSize(ventana);
+    }
     await pagina.getByRole('link', {name: 'Volver a la comparación'}).first().click();
     await expect(pagina.locator('#abrir-ficha-C')).toBeFocused();
     await expect(pagina.locator('.fuentes-propuesta')).toHaveCount(2);
@@ -228,6 +360,20 @@ export async function probarFichaYPostal(navegador, origen, tamano, tema, captur
     await expect(postal.locator('.puentes-postal li')).toHaveText(['Biblioteca, en 1 caso.', 'Plazas, en 2 casos.', 'Parques, en 2 casos.']);
     assert.doesNotMatch(await postal.evaluate(n => n.outerHTML), prohibido);
     assert.doesNotMatch(await postal.ariaSnapshot(), prohibido);
+    await expect(pagina.locator('#guardar-postal-texto')).toHaveAccessibleName('Guardar texto TXT');
+    await expect(pagina.getByRole('group', {name: 'Tarjeta para compartir'})).toHaveAccessibleDescription(/sin contraseña, aunque borres tus respuestas/);
+    const antesTexto = await historial();
+    if (process.argv.includes('--capturas-tarjeta-texto')) {
+      await pagina.mouse.move(0, 0);
+      await pagina.evaluate(() => scrollTo(0, 0));
+      await captura(pagina, 'despues', tamano, tema, pagina, carpetaTexto);
+    }
+    const texto = await comprobarTarjetaTxt(pagina, tamano === 'movil');
+    assert.match(texto, /Sonido\nPlazas con música \(0\s*%\)\nPlazas tranquilas \(100\s*%\)\nPosición 41,7/);
+    assert.deepEqual(await historial(), antesTexto);
+    if (process.argv.includes('--capturas-tarjeta-texto') && tamano === 'movil' && tema === 'claro') {
+      await writeFile(join(carpetaTexto, 'ejemplo.txt'), texto);
+    }
     if (capturar) {
       await captura(pagina, 'guardar', tamano, tema);
       await captura(pagina, 'tarjeta', tamano, tema, postal);
@@ -259,6 +405,7 @@ export async function probarPrivacidadPostal(navegador, origen) {
     await pagina.getByRole('link', {name: 'Ver la tarjeta para compartir'}).click();
     await expect(pagina.getByText(/hacen falta al menos dos respuestas/)).toBeVisible();
     await expect(pagina.locator('#guardar-postal')).toHaveCount(0);
+    await expect(pagina.locator('#guardar-postal-texto')).toHaveCount(0);
     const sesion = await leerSesion(pagina);
     sesion.registro.respuestas = structuredClone(registroEjemplo.respuestas);
     sesion.registro.importancias = registroEjemplo.importancias;
@@ -267,6 +414,7 @@ export async function probarPrivacidadPostal(navegador, origen) {
     await expect(pagina.locator('#nombre-postal')).toHaveText('Mi mapa del pueblo');
     await comprobarReflujo(pagina);
     const original = await descargar(pagina);
+    const texto = await comprobarTarjetaTxt(pagina);
     const lectura = await pagina.evaluate(() => window.textosDelPng.join(' ').replace(/\s+/gu, ' '));
     assert.match(lectura, /Pueblo ficticio · Datos del 1 de diciembre de 2026/);
     assert.match(lectura, /Puentes.*Biblioteca, en 1 caso.*Parques, en 2 casos/);
@@ -279,6 +427,20 @@ export async function probarPrivacidadPostal(navegador, origen) {
     await pagina.reload();
     await expect(pagina.locator('#nombre-postal')).toHaveText('Mi mapa del pueblo');
     assert.ok(original.equals(await descargar(pagina)), 'La permutación de las letras y las palabras privadas conservan el PNG entero');
+    assert.equal(await comprobarTarjetaTxt(pagina), texto);
+
+    // El texto funciona sin Canvas. Un fallo al crear el archivo avisa sin repetir datos del perfil.
+    await pagina.evaluate(() => {
+      window.contextoPostal = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = () => null;
+      const crear = URL.createObjectURL;
+      URL.createObjectURL = () => { URL.createObjectURL = crear; throw new Error('Fallo de prueba'); };
+    });
+    await pagina.locator('#guardar-postal-texto').press('Enter');
+    await expect(pagina.locator('#error-postal')).toHaveText('No se ha podido guardar el texto. Puedes volver a intentarlo.');
+    await comprobarReflujo(pagina);
+    assert.equal(await comprobarTarjetaTxt(pagina), texto);
+    await pagina.evaluate(() => { HTMLCanvasElement.prototype.getContext = window.contextoPostal; });
 
     // Recuperación tras un fallo del codificador sin salir de la vista.
     await pagina.evaluate(() => {
@@ -296,10 +458,12 @@ export async function probarPrivacidadPostal(navegador, origen) {
     await expect(pagina.locator('.eje-postal circle')).toHaveCount(1);
     await expect(pagina.locator('.puentes-postal p')).toContainText('aún no hay puentes');
     assert.ok(!original.equals(await descargar(pagina)));
+    assert.notEqual(await comprobarTarjetaTxt(pagina), texto);
     sesion.registro.respuestas = [];
     await guardarSesionDePrueba(pagina, sesion);
     await pagina.evaluate(() => dispatchEvent(new Event('focus')));
     await expect(pagina.locator('#guardar-postal')).toHaveCount(0);
+    await expect(pagina.locator('#guardar-postal-texto')).toHaveCount(0);
     await expect(pagina.locator('#titulo')).toBeFocused();
     await comprobarReflujo(pagina);
   } finally { await pagina.close(); }

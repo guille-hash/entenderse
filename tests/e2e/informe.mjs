@@ -97,7 +97,7 @@ export async function probarInforme(navegador, origen, tamano, tema, etapa) {
     await expect(p.locator('.propuesta h2')).toHaveCount(4);
     const propuestas = await p.locator('.propuesta h2').allInnerTexts();
     await p.locator('#ver-todas').click();
-    await expect(p.locator('.identidad summary')).toHaveCount(4);
+    await expect(p.locator('.fuentes-propuesta > summary')).toHaveCount(4);
     await leer.click();
     await imprimir.press('Enter');
     assert.equal(await p.evaluate(() => window.impreso), true);

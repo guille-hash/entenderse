@@ -29,6 +29,7 @@ import { probarMetodo } from './metodo.mjs';
 import { probarCasosEje } from './casos-eje.mjs';
 import { probarCobertura } from './cobertura.mjs';
 import { probarLimites } from './limites-ejes.mjs';
+import { probarFuentesExcluidas } from './fuentes-excluidas.mjs';
 import { probarConexionTemporal, probarLlegada, probarPausa } from './llegada.mjs';
 import { probarExtremos, probarPlanoEjemplo, probarPlanoPersonal } from './mapa.mjs';
 import { probarMapaAmplio } from './mapa-amplio.mjs';
@@ -37,7 +38,7 @@ import { comprobarVigilancia, probarRecorridoSinIA } from './recorrido.mjs';
 import { capturarAvisoRegistro, probarFechasRegistro, probarRegistroAnterior } from './registro.mjs';
 import { probarSituacionGuardada } from './situacion.mjs';
 import { probarSelectorTurno, probarTurnosEntrePestanas, probarTurnoDuranteNavegacion } from './elegir-turno.mjs';
-import { probarArchivosInvalidos, probarBorradoEntrePestanas, probarCopias, probarCopiaTemporal } from './tus-datos.mjs';
+import { probarArchivosInvalidos, probarBorradoEntrePestanas, probarConfirmacionTrasBorrado, probarCopias, probarCopiaTemporal, probarSegundoBorrado } from './tus-datos.mjs';
 import { probarDosPestanas, probarFalloDeGuardado, probarRespuestaLibre, probarSaltoSinSubmitter, probarVersionYOrden } from './tarjeta.mjs';
 
 const capturar = process.argv.includes('--capturas');
@@ -303,6 +304,7 @@ try {
         : process.argv.includes('--capturas-catalogo') ? 'catalogo'
         : process.argv.includes('--capturas-opciones') ? 'opciones' : undefined);
       await probarCopias(navegador, origen, tamano, tema, process.argv.includes('--capturas-datos'));
+      await probarSegundoBorrado(navegador, origen, tamano, tema, process.argv.includes('--capturas-segundo-borrado') ? 'despues' : undefined);
       await probarBancoLocal(navegador, origen, tamano, tema, process.argv.includes('--capturas-banco'));
       const capturarPostal = process.argv.includes('--capturas-postal');
       await probarFichaYPostal(navegador, origen, tamano, tema, capturarPostal, process.argv.includes('--capturas-lectura-png'));
@@ -341,6 +343,7 @@ try {
   await comprobarPorcentajes(navegador, origen, process.argv.includes('--capturas-idiomas') ? 'despues' : undefined);
   await probarCatalogoParcial(navegador);
   await probarFirmeza(navegador, process.argv.includes('--capturas-firmeza') ? 'despues' : undefined);
+  await probarFuentesExcluidas(navegador, process.argv.includes('--capturas-excluidas') ? 'despues' : undefined);
   await probarLimites(navegador, process.argv.includes('--capturas-limites'), undefined,
     process.argv.includes('--capturas-cita') ? 'despues' : undefined);
   await probarAlcance(navegador, origen, process.argv.includes('--capturas-alcance') ? 'despues' : undefined,
@@ -355,6 +358,7 @@ try {
   await probarPesosEntrePestanas(navegador, origen);
   await probarArchivosInvalidos(navegador, origen);
   await probarBorradoEntrePestanas(navegador, origen);
+  await probarConfirmacionTrasBorrado(navegador, origen);
   await probarCopiaTemporal(navegador, origen);
   await probarTurnoDuranteNavegacion(navegador, origen);
   await probarMapaEntrePestanas(navegador, origen);
@@ -367,7 +371,8 @@ try {
   await probarLecturaAmpliada(navegador, origen);
   await probarReflujoIntermedio(navegador, origen, process.argv.includes('--capturas-reflujo') ? 'despues' : undefined);
   await probarProgreso(navegador, origen, process.argv.includes('--capturas-progreso') ? 'despues' : undefined);
-  await probarParejas(navegador, process.argv.includes('--capturas-parejas'), process.argv.includes('--capturas-grupos'));
+  await probarParejas(navegador, process.argv.includes('--capturas-parejas'),
+    process.argv.includes('--capturas-grupos'), process.argv.includes('--capturas-expres'));
   await probarOpcionLarga(navegador, origen, process.argv.includes('--capturas-opcion-larga') ? 'despues' : undefined);
   if (process.argv.includes('--capturas-lectura')) await capturarLecturaAmpliada(navegador, origen);
   if (process.argv.includes('--capturas-pestanas')) await capturarMapaEntrePestanas(navegador, origen);

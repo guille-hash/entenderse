@@ -22,6 +22,16 @@ Desde X-235, la cabecera y el nombre del archivo indican la versión y el orden.
 
 El ensayo de Playwright usa la biblioteca del ejemplo y una pareja ficticia creada a partir del caso de la plaza. Se prueba el foco al volver al índice, el cambio de tema, las variantes con y sin nombre, la inversión del eje y una diferencia de valor con el mismo texto. Para repetir las [12 capturas](../tests/e2e/capturas/X-235/), ejecuta `npm run test:e2e:app -- --capturas-parejas` tras compilar. Se conservan las [capturas anteriores](../tests/e2e/capturas/X-234/).
 
+### Leer el exprés por eje
+
+En el visor local, abre **Revisar el exprés por eje** y elige un eje. Verás su definición, las dos etiquetas del mapa y las preguntas del recorrido corto. Puedes abrir las preguntas juntas, con sus opciones, variantes y enunciados. **Volver al exprés** devuelve el foco a ese eje. También puedes ir directamente a uno añadiendo, por ejemplo, `#expres-D06` a la dirección del archivo. [Qué revela esta lectura de Seguridad y libertades](../coord/revisiones/2026-12-04-expres-seguridad-codex.md).
+
+X-248 incluye cada caso marcado como exprés solo en su eje principal. El recuento usa las decisiones del banco completo, igual que el informe. Una misma decisión puede tener varias escenas. La cifra describe las preguntas disponibles y no garantiza ni firmeza ni respaldo para la comparación. Se conserva el sorteo de opciones de la vista por parejas. El código de orden y el eje determinan cómo se colocan los dos polos, sin consultar los signos. No hay un punto personal.
+
+El 4 de diciembre, con `a1b1e93` y orden `01a2b3c4`, se cotejaron los diez ejes, las 20 preguntas y las 80 opciones en ambos temas a 360 y 1.366 px y a 320 px con colores forzados y letra doble. Cada eje tiene dos decisiones distintas. El HTML completo ocupa 307.166 bytes, frente a los 240.058 de la vista anterior. La web no carga ese archivo. El navegador estaba sin conexión y con JavaScript desactivado. Con cuatro códigos de orden, invertir los polos, los signos y el orden de las opciones conservó todo el HTML.
+
+Las [capturas de X-248](../tests/e2e/capturas/X-248/) usan solo el pueblo ficticio. Para repetir las doce vistas nuevas, ejecutar `npm run test:e2e:app -- --capturas-expres` tras compilar. Las cuatro vistas anteriores del índice corresponden a `4f19272`.
+
 ## Probar la biblioteca
 
 Desde la raíz, `npm run app:build` valida los ejemplos con C-101, comprueba los rótulos con C-108 y compila en `app/dist/`. `npm run app:preview` sirve el resultado en la dirección local indicada en la terminal, con la misma política de seguridad que el archivo `_headers`.
@@ -140,11 +150,11 @@ Para repetir las [16 capturas](../tests/e2e/capturas/X-206/), compila la web y e
 
 El formato `entenderse-pueblo-v1` admite el banco ficticio actual y archivos de hasta 1 MiB. La copia sin cifrar es JSON legible. En el archivo cifrado, la cabecera de formato termina en LF. Le siguen 16 bytes de sal, 12 de vector de inicialización y el JSON cifrado con su etiqueta de autenticación de 16 bytes. WebCrypto genera la sal y el vector de nuevo en cada descarga, deriva una clave no extraíble de 256 bits con PBKDF2-HMAC-SHA-256 (600 000 iteraciones) y usa AES-GCM con la cabecera como datos autenticados. Un fallo al cifrar detiene la descarga. La contraseña y la marca interna de sustitución del registro quedan fuera del archivo. Referencias consultadas el 3 de diciembre de 2026 para [el coste de la derivación](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#pbkdf2) y [los parámetros de AES-GCM](https://developer.mozilla.org/en-US/docs/Web/API/AesGcmParams).
 
-Antes de abrir una copia se valida el registro con el esquema del contrato, las versiones de los casos, sus opciones y el sorteo. El diálogo avisa de la sustitución. La transacción comprueba que el registro sigue siendo el que había al abrir el diálogo. Al borrar se vacía todo el almacén, incluidos los sorteos. El nuevo orden vive en memoria hasta la siguiente confirmación. Las pestañas con comunicación local descartan sus borradores. Una escritura pendiente sobre el registro anterior se descarta incluso sin ese canal. Las copias y las imágenes que hayas guardado fuera del navegador permanecen en tu dispositivo.
+Antes de abrir una copia se valida el registro con el esquema del contrato, las versiones de los casos, sus opciones y el sorteo. El diálogo avisa de la sustitución. La transacción comprueba que el registro sigue siendo el que había al abrir el diálogo. Al borrar se vacía todo el almacén, incluidos los sorteos. El nuevo orden vive en memoria hasta la siguiente confirmación. Las pestañas con comunicación local descartan sus borradores. Si la transacción detecta un cambio de registro, se descarta la escritura pendiente incluso sin ese canal. Los archivos que hayas guardado fuera del navegador permanecen en tu dispositivo.
 
 La [prueba de Chrome](../tests/e2e/tus-datos.mjs) abre ambas copias sin red. Comprueba un byte alterado, otra contraseña, un fallo del cifrado, quince archivos inválidos, escrituras interrumpidas y cero registros tras borrar, consultar el mapa y recargar. Las pruebas incluyen una escritura concurrente, cancelación con el teclado y letra doble a 320 px. En cinco cargas en frío a 360 px con 150 ms de latencia, 1,6 Mbit/s y CPU ×4, abrir el diálogo de borrado llevó de 1054 a 1090 ms (mediana 1072 ms). Para repetir las capturas de la pantalla y los diálogos tras compilar, ejecuta `npm run test:e2e:app -- --capturas-datos`.
 
-Se pueden descargar también versiones anteriores del banco y de los casos, tanto legibles como cifradas. Antes de descargar se avisa si esta versión de la web no puede restaurar el archivo. Al importar se comprueban además los turnos, los bloques, las orientaciones de sorteo y los ID del banco actual. Una copia ajena o antigua deja intacto el registro que ya había. En el diálogo de una copia cifrada, el campo de la clave recibe el foco y permite confirmar con Intro. El borrado mantiene el foco inicial en «No, volver».
+Se pueden descargar también versiones anteriores del banco y de los casos, tanto legibles como cifradas. Antes de descargar se avisa si esta versión de la web no puede restaurar el archivo. Al importar se comprueban además los turnos, los bloques, las orientaciones de sorteo y los ID del banco actual. Una copia ajena o antigua deja intacto el registro que ya había. En el diálogo de una copia cifrada, el campo de la clave recibe el foco y permite confirmar con Intro. Al borrar, el foco inicial está en «No, volver». Si hay que desplazarse para leer el aviso completo, empieza en el título y Tab lleva a «No, volver».
 
 Playwright prueba el banco 0.0.9 y una versión distinta de una respuesta. Comprueba que el archivo legible conserva el registro y el orden. Node descifra por separado el archivo antiguo y compara sus bytes con el legible. Tras compilar, `npm run test:e2e:app -- --capturas-antiguas` guarda ocho vistas. [Aviso al descargar](../tests/e2e/capturas/X-207/copia-antigua-movil-oscuro.jpg) · [Foco al importar](../tests/e2e/capturas/X-207/clave-con-foco-escritorio-claro.jpg)
 
@@ -155,6 +165,22 @@ Playwright prueba el banco 0.0.9 y una versión distinta de una respuesta. Compr
 | Tus datos | [Ver](../tests/e2e/capturas/X-207/datos-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/datos-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/datos-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/datos-escritorio-oscuro.jpg) |
 | Abrir una copia cifrada | [Ver](../tests/e2e/capturas/X-207/confirmar-copia-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-copia-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-copia-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-copia-escritorio-oscuro.jpg) |
 | Borrar todo | [Ver](../tests/e2e/capturas/X-207/confirmar-borrado-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-borrado-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-borrado-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-207/confirmar-borrado-escritorio-oscuro.jpg) |
+
+### Repetir el borrado con otras pestañas abiertas
+
+**Si tienes abiertas más pestañas de Entenderse, ciérralas antes de borrar.** Cuando llega el aviso local de «Borrar todo», la pestaña descarta borradores, claves y siglas reveladas aunque falle la lectura del almacén. El aviso recibe el foco. Si el almacén ya estaba vacío, la sesión anterior también caduca. La web lo recuerda solo en memoria, sin añadir ninguna marca al almacén, al historial ni a las copias. Solo se anuncia un borrado confirmado.
+
+**Límite.** Una pestaña sin comunicación local o que reciba el aviso tarde podría guardar una respuesta pendiente. Tras dos borrados seguidos sin escribir nada, una lectura solo ve el almacén vacío. No permite distinguir los dos momentos. La recomendación del diálogo sirve también para las pestañas suspendidas.
+
+**X-247 · 4 de diciembre.** En [la prueba](../tests/e2e/tus-datos.mjs), tres pestañas sin conexión repiten el borrado con dos sorteos idénticos. En la versión anterior, liberar un guardado pendiente volvía a grabar el texto libre. Ahora quedan cero registros, se retira la contraseña de la tercera pestaña y se puede confirmar una respuesta nueva. En la otra prueba, la escritura terminó antes del borrado y se demora su confirmación. El texto tampoco reaparece en pantalla, incluso con la lectura local bloqueada. A 320 px y con letra doble se comprueban el título, el primer Tab, Escape y la ausencia de desplazamiento horizontal.
+
+Tras compilar, `npm run test:e2e:app -- --capturas-segundo-borrado` guarda el diálogo y el estado de la pregunta tras recibir el aviso. La frase de la prueba es inventada.
+
+| Vista | Móvil claro | Móvil oscuro | Escritorio claro | Escritorio oscuro |
+| --- | --- | --- | --- | --- |
+| Antes, texto pendiente | [Ver](../tests/e2e/capturas/X-247/antes-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-247/antes-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-247/antes-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-247/antes-escritorio-oscuro.jpg) |
+| Al confirmar | [Ver](../tests/e2e/capturas/X-247/confirmar-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-247/confirmar-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-247/confirmar-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-247/confirmar-escritorio-oscuro.jpg) |
+| Tras el aviso | [Ver](../tests/e2e/capturas/X-247/despues-movil-claro.jpg) | [Ver](../tests/e2e/capturas/X-247/despues-movil-oscuro.jpg) | [Ver](../tests/e2e/capturas/X-247/despues-escritorio-claro.jpg) | [Ver](../tests/e2e/capturas/X-247/despues-escritorio-oscuro.jpg) |
 
 ### Si aparece un registro de otro banco
 
@@ -535,6 +561,20 @@ En el ejemplo, **3 de 4** propuestas tienen porcentaje. El texto que explica a c
 
 Tras compilar, ejecuta `npm run test:e2e:app -- --capturas-alcance`. Para probar cero, uno y cuatro porcentajes, [Playwright](../tests/e2e/alcance.mjs) compila tres variantes temporales con posiciones ficticias. Comprueba un catálogo con solo el texto singular traducido, la impresión tras revelar las siglas y el registro antes y después. La [comparación personal](../tests/e2e/cobertura.mjs) pasa de cero a tres porcentajes sin recargar. El catálogo de C-208 aporta también los 17 textos del método y los dos avisos sobre la copia temporal y el banco. Si falta cualquiera, la compilación se detiene.
 
+### Ver el empate o lo que falta en la primera pantalla
+
+En X-243 el aviso aparece bajo el título. Se puede continuar desde ahí o consultar «Cómo leer esta comparación» antes de cualquier sigla. Sin fichas o con una sola, la explicación de pantalla y papel conserva el aviso sobre el voto y omite las referencias al orden y al sorteo. La web usa el texto de la portada del catálogo. Con dos o más fichas rige X-242.
+
+En Chrome a 360 × 800, letra estándar, ambos temas y desde el inicio de la página, medimos el borde inferior del aviso, incluidos los enlaces y controles. En los tres ejemplos el aviso completo queda a la vista.
+
+| Estado del pueblo | Antes | Ahora |
+| --- | ---: | ---: |
+| Empate en el ejemplo resuelto | [1.057 px](../tests/e2e/capturas/X-243/antes-empate-movil-oscuro.jpg) | [479 px](../tests/e2e/capturas/X-243/despues-empate-movil-oscuro.jpg) |
+| Una duda | [817 px](../tests/e2e/capturas/X-243/antes-duda-movil-claro.jpg) | [530 px](../tests/e2e/capturas/X-243/despues-duda-movil-claro.jpg) |
+| Una opción y una duda | [962 px](../tests/e2e/capturas/X-243/antes-limite-movil-claro.jpg) | [555 px](../tests/e2e/capturas/X-243/despues-limite-movil-claro.jpg) |
+
+Tras compilar, `npm run test:e2e:app -- --capturas-apertura` reproduce las 12 vistas posteriores del [conjunto de 24](../tests/e2e/capturas/X-243/). Se comprueban el orden de lectura accesible, la vuelta a las respuestas y la actualización con el método abierto y el foco en su título. Con letra doble a 320 px se comprueba el reflujo. En ese tamaño puede hacer falta desplazarse para leer todo el aviso.
+
 ### Qué significa el orden de las propuestas
 
 X-242 explica desde el principio que **con menos de dos porcentajes el orden no indica cercanía**. La letra sigue siendo la del sorteo personal. Las propuestas sin porcentaje siguen en orden de letra. Si todas tienen porcentaje desaparece la frase sobre las que no lo tienen. El motor conserva el orden, el margen y la decisión sobre el empate.
@@ -564,7 +604,7 @@ Playwright abre un registro ficticio con A, B y C ya asignadas. Antes, dos sorte
 
 ### Fuentes y tarjeta para compartir
 
-Al desplegar «Fuentes» bajo la sigla, cada posición declarada muestra quién la codificó y el estado de su revisión. La ficha completa usa los mismos rótulos. En la Lista Beta del pueblo aparecen tres posiciones validadas y seis pendientes. Playwright comprueba también una posición de codificación humana corregida en una copia de prueba. Tras compilar, `npm run test:e2e:app -- --capturas-procedencia` regenera las cuatro capturas del desplegable. [Antes y después](../tests/e2e/capturas/X-225/)
+En «Fuentes», al abrir un eje, cada posición declarada muestra quién la codificó y el estado de su revisión. La ficha completa usa los mismos rótulos. En la Lista Beta del pueblo aparecen tres posiciones validadas y seis pendientes. Playwright comprueba también una posición de codificación humana corregida en una copia de prueba. Tras compilar, `npm run test:e2e:app -- --capturas-procedencia` regenera las cuatro capturas del desplegable. [Antes y después](../tests/e2e/capturas/X-225/)
 
 Al revelar una sigla, «Fuentes» permite abrir su ficha completa. Cada enunciado muestra la posición declarada, el margen, la fuente con su localizador y fecha, y el estado de validación. En la Lista Delta se leen dos posiciones y siete huecos de documentación. La ficha de la Lista Beta incluye, en el historial de votaciones, el acta ficticia del pleno de la legislatura XVI. Al volver se recupera el foco en el enlace de esa lista. Una visita nueva a la dirección de la ficha empieza a ciegas. [Ficha en móvil](../tests/e2e/capturas/X-305/ficha-movil-claro.jpg) · [Votación en escritorio](../tests/e2e/capturas/X-305/votacion-escritorio-oscuro.jpg)
 
@@ -573,6 +613,78 @@ Desde el mapa o la comparación se puede guardar una imagen PNG de 1080 píxeles
 Al copiar un enlace, los metadatos del HTML inicial identifican el pueblo de ejemplo y su portada genérica de 1200 × 630 píxeles. La compilación de Pages usa el origen de `CF_PAGES_URL`. Para generar una copia con la dirección de un despliegue privado ya asignado, se puede indicar `ENTENDERSE_URL_VISTA_PREVIA` al compilar. La compilación local ordinaria resuelve la imagen junto al documento. [Imagen genérica del enlace](public/vista-previa.png)
 
 Tras compilar, `npm run test:e2e:app -- --capturas-postal` regenera las vistas de móvil y escritorio en claro y oscuro y los dos PNG de ejemplo. La opción `--portada-social` regenera la imagen genérica desde la portada local. [Capturas de X-305](../tests/e2e/capturas/X-305/) · [Pruebas de archivos, fuentes y privacidad](../tests/e2e/compartir.mjs)
+
+### Guardar la tarjeta en texto
+
+Desde el mapa o la comparación, abre **Ver la tarjeta para compartir** y pulsa **Guardar texto TXT**. El [ejemplo en texto](../tests/e2e/capturas/X-315/ejemplo.txt) se puede leer con un lector de pantalla o ampliar en un editor. Cada polo lleva al lado su extremo de la escala. Los ejes que aún no tienen posición lo indican sin dar cifras. Al final aparecen los puentes y la fecha.
+
+X-315 usa los mismos campos de la tarjeta visible para guardar la imagen y el texto. La descarga no incluye las palabras libres de la persona, la comparación ni las siglas. **Ambos archivos se guardan sin contraseña y permanecen en tu dispositivo aunque borres las respuestas de la web.** Para poder recuperar las respuestas usa la copia de «Tus datos».
+
+| Vista | Antes | Con los dos formatos |
+| --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-315/antes-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-315/antes-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-315/despues-movil-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-315/despues-movil-oscuro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-315/antes-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-315/antes-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-315/despues-escritorio-claro.jpg) · [Oscuro](../tests/e2e/capturas/X-315/despues-escritorio-oscuro.jpg) |
+
+Tras compilar, `npm run test:e2e:app -- --capturas-tarjeta-texto` actualiza las cuatro vistas y el TXT del pueblo. Las anteriores corresponden a `6f30fdd`. La [prueba](../tests/e2e/compartir.mjs) compara la descarga completa en UTF-8 con los campos visibles, también con el perfil incompleto y al cambiar los datos. Prueba tacto y teclado, el aviso de un fallo y el reintento sin Canvas. La [prueba de idiomas](../tests/e2e/idiomas.mjs) contrasta los porcentajes de un catálogo ampliado de prueba. El TXT carece de marcas de idioma y de encabezados navegables. La versión web conserva ambas.
+
+### Consultar fuentes por eje sin salir de la comparación
+
+En el ejemplo resuelto, revela la propuesta D y abre «Fuentes de BETA». Con X-246 puedes ir directamente a Horarios, Sonido o Jardines. El índice es el mismo para todas las listas, incluso si falta una postura. En la C, abre Jardines para ver ese aviso. Al actualizar las respuestas en otra pestaña, si el control enfocado estaba a la vista, sigue visible aunque cambie el orden de las propuestas.
+
+Los enunciados se agrupan por su **eje principal**. Cada eje se abre por separado y conserva las fuentes, fechas y marcas de revisión. Para buscar en todos los textos a la vez o consultar las votaciones, abre la ficha completa. La elección de ejes vive solo en la página.
+
+| Vista | Antes | Índice | Primer eje abierto |
+| --- | --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-246/antes-movil-claro.jpg) | [Claro](../tests/e2e/capturas/X-246/indice-movil-claro.jpg) | [Oscuro](../tests/e2e/capturas/X-246/horarios-movil-oscuro.jpg) |
+| Escritorio | [Oscuro](../tests/e2e/capturas/X-246/antes-escritorio-oscuro.jpg) | [Oscuro](../tests/e2e/capturas/X-246/indice-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-246/horarios-escritorio-claro.jpg) |
+
+Tras compilar, `npm run test:e2e:app -- --capturas-indice-fuentes` regenera ocho de las [doce vistas](../tests/e2e/capturas/X-246/). Las anteriores corresponden a `06f8c1a`. [Mediciones con 13 propuestas y 936 declaraciones inventadas](../coord/revisiones/2026-12-04-fuentes-por-eje-codex.md).
+
+### Qué queda fuera del cálculo
+
+Al abrir un eje en las fuentes de una propuesta revelada, cada cifra de acuerdo aparece con su margen. Si el método excluye un enunciado, se lee el aviso antes de la cifra, tanto aquí como en la ficha completa y al consultar una pregunta. La votación conserva su apartado. Si el eje es personal o está en pruebas, el resumen aclara que sus preguntas quedan fuera del porcentaje. Este aviso se refiere al eje abierto. Un enunciado puede estar vinculado a otro eje.
+
+El pueblo habitual tiene nueve enunciados y ninguno excluido. La [prueba de X-249](../tests/e2e/fuentes-excluidas.mjs) excluye uno sobre el silencio en las plazas y añade una declaración sobre Fiestas en una copia temporal. Al contrastar dos listas, el aviso es común y se conserva el margen propio de cada declaración. La pregunta mantiene la otra fuente que sí puede usarse. En los datos españoles de `8821308`, [el recuento](../coord/revisiones/coste-y-plazo-codex.mjs) da 156 declaraciones con valor sobre 36 enunciados excluidos entre las trece listas de referencia. Incluye las pendientes de validación. La web sigue sin cargar esos datos.
+
+| Vista del ejemplo | Antes | Con aviso y margen | Eje personal |
+| --- | --- | --- | --- |
+| Móvil | [Oscuro](../tests/e2e/capturas/X-249/antes-movil-oscuro.jpg) | [Oscuro](../tests/e2e/capturas/X-249/despues-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-249/personal-movil-claro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-249/antes-escritorio-claro.jpg) | [Claro](../tests/e2e/capturas/X-249/despues-escritorio-claro.jpg) | [Oscuro](../tests/e2e/capturas/X-249/personal-escritorio-oscuro.jpg) |
+
+Tras compilar, `npm run test:e2e:app -- --capturas-excluidas` regenera las ocho vistas nuevas. Las cuatro anteriores se tomaron en `beb655e` con la misma copia ficticia. La prueba usa teclado y toque sin conexión y comprueba el reflujo con colores forzados y letra doble a 320 px.
+
+### Consultar las fuentes de una pregunta
+
+Tras revelar una propuesta y abrir su ficha, «Consultar por pregunta» permite elegir un eje y una escena. X-244 presenta las nueve preguntas comparables del pueblo en el mismo orden para todas las listas. Se muestran las escenas originales, sin los datos de situación ni las respuestas personales. Al cambiar de idioma se conserva la pregunta. Al salir de la ficha se olvida. Ni la dirección, ni el título ni el registro guardan la elección.
+
+Se leen **todos los enunciados vinculados**. En cada declaración con valor se indica el sentido del acuerdo en el eje de la pregunta, incluso si es secundario. Se conservan el valor, el margen, la fuente, la fecha y el estado de validación. La ficha no calcula una coincidencia ni atribuye una opción a la lista. Los votos se consultan aparte. Un enunciado excluido conserva su fuente y avisa de la exclusión. Una postura desconocida queda sin polo.
+
+- En el ejemplo resuelto, abre la propuesta D y elige Sonido y la escena de los viernes. La Lista Beta tiene dos acuerdos de +1 que apuntan a polos distintos. La votación que figura debajo se refiere al silencio en las plazas. Con Chrome sin conexión y a 360 × 800, el historial empieza a 1.498 px del inicio de la página. Antes había que recorrer las nueve declaraciones hasta los 2.850 px.
+- En la propuesta C, elige Horarios y la primera escena de la biblioteca. La Lista Delta tiene una fuente sobre abrir temprano, pero falta una postura sobre abrir de noche. «Ver la ficha completa» recupera también los enunciados ajenos a la pregunta.
+
+| Pantalla | Antes | Ficha completa | Por pregunta |
+| --- | --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-244/antes-movil-claro.jpg) | [Claro](../tests/e2e/capturas/X-244/despues-movil-claro.jpg) | [Elegir](../tests/e2e/capturas/X-244/preguntas-movil-claro.jpg) · [Dos polos](../tests/e2e/capturas/X-244/dos-polos-movil-oscuro.jpg) · [Una fuente](../tests/e2e/capturas/X-244/una-fuente-movil-claro.jpg) |
+| Escritorio | [Oscuro](../tests/e2e/capturas/X-244/antes-escritorio-oscuro.jpg) | [Oscuro](../tests/e2e/capturas/X-244/despues-escritorio-oscuro.jpg) | [Elegir](../tests/e2e/capturas/X-244/preguntas-escritorio-oscuro.jpg) · [Dos polos](../tests/e2e/capturas/X-244/dos-polos-escritorio-claro.jpg) · [Una fuente](../tests/e2e/capturas/X-244/una-fuente-escritorio-oscuro.jpg) |
+
+Tras compilar, `npm run test:e2e:app -- --capturas-consulta` reproduce 16 de las [20 vistas](../tests/e2e/capturas/X-244/). Las cuatro anteriores corresponden a `73f1ca7`. [El ensayo de X-205](../coord/revisiones/2026-12-04-anclas-parciales-codex.md) mide cuántas posturas del borrador se apoyan en un solo enunciado. La aplicación sigue usando únicamente el pueblo inventado.
+
+### Contrastar dos fichas reveladas
+
+En la comparación de ejemplo, revela C y D. Abre la ficha de C, elige Horarios y la primera pregunta de la biblioteca. En **Contrastar con otra ficha revelada** elige las fuentes de BETA. Sobre abrir antes de las ocho hay dos posturas distintas. Sobre abrir de noche solo hay una. Cambia a Sonido y elige la plaza los viernes para consultar una votación por separado.
+
+X-245 agrupa las fuentes por enunciado y canal. Muestra las dos propuestas que elijas, incluso sin porcentaje. Conserva los márgenes, las fechas y el estado de validación. Una postura o una votación que falta queda identificada en su propia ficha. No se asigna ninguna opción a la lista ni se estima una afinidad entre las dos.
+
+- El selector solo aparece al consultar una pregunta con enunciados y al haber revelado otra propuesta. Las alternativas siguen el orden de las letras sorteadas. Ninguna se preselecciona. Se lee primero la ficha de origen.
+- El contraste se conserva al elegir otra pregunta o idioma. Puedes volver a la ficha individual en la misma pregunta. Al salir se olvida la selección. La dirección conserva solo la letra de entrada y el título de la pestaña sigue siendo «Fuentes». Ni el registro ni la tarjeta para compartir reciben la consulta.
+- El foco vuelve a la pregunta, cuya descripción accesible incluye las dos siglas y la escena. El ancho disponible determina si las fichas se leen en dos columnas iguales o una debajo de otra.
+
+| Pantalla | Antes, una sola lista | Elegir la segunda | Contraste |
+| --- | --- | --- | --- |
+| Móvil | [Biblioteca](../tests/e2e/capturas/X-244/una-fuente-movil-claro.jpg) | [Oscuro](../tests/e2e/capturas/X-245/elegir-movil-oscuro.jpg) | [Biblioteca](../tests/e2e/capturas/X-245/horarios-movil-claro.jpg) · [Plaza](../tests/e2e/capturas/X-245/sonido-movil-oscuro.jpg) |
+| Escritorio | [Biblioteca](../tests/e2e/capturas/X-244/una-fuente-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-245/elegir-escritorio-claro.jpg) | [Biblioteca](../tests/e2e/capturas/X-245/horarios-escritorio-oscuro.jpg) · [Plaza](../tests/e2e/capturas/X-245/sonido-escritorio-claro.jpg) |
+
+Tras compilar, `npm run test:e2e:app -- --capturas-contraste` reproduce las [12 vistas](../tests/e2e/capturas/X-245/). Playwright comprueba el orden, las dimensiones, el foco, la ausencia de envíos y el borrado desde otra pestaña. `npm test -- app/ficha-candidatura.test.mjs` comprueba las 108 combinaciones de pregunta y pareja ordenada al intercambiar identidades y polos. Solo se usan los datos ficticios del pueblo.
 
 ### Leer la imagen en el móvil
 

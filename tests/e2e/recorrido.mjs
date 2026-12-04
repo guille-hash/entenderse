@@ -131,13 +131,13 @@ export async function probarRecorridoSinIA(navegador, origen, tamano, tema, capt
     await captura('comparacion');
     const letra = sesion.registro.ciegas.letras.BETA;
     await boton('Ver la sigla Propuesta ' + letra);
-    await activar(p.locator('#ficha-' + letra + ' summary'));
+    await activar(p.locator('#sigla-' + letra));
     await enlace('Abrir la ficha de BETA');
     await expect(p.locator('h1')).toHaveText('Ficha de Lista Beta');
     await expect(p).toHaveTitle('Fuentes · Entenderse');
     await activar(p.getByRole('link', {name: 'Volver a la comparación', exact: true}).first());
     await boton('Ver todas las siglas');
-    await expect(p.locator('.identidad summary')).toHaveCount(4);
+    await expect(p.locator('.fuentes-propuesta > summary')).toHaveCount(4);
     await enlace('Ver la tarjeta para compartir');
     await expect(p.locator('.postal')).not.toContainText(palabras);
     const [imagen] = await Promise.all([p.waitForEvent('download'), boton('Guardar imagen PNG')]);

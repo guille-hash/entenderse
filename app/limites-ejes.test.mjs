@@ -43,6 +43,18 @@ it('lee resultados anteriores a CC-006 con los totales y sin inventar ejes ni ca
   expect(papel).not.toContain('limites-ejes');
 });
 
+it('sin tarjetas o con una sola conserva el aviso sobre el voto sin anunciar un orden', () => {
+  const banco = {...datosDelPueblo, referencia:['BETA']};
+  for (const respuestas of [[], registro.respuestas]) {
+    const r = {...registro, respuestas};
+    const resultado = perfil(r, banco);
+    const html = comparacionImpresa(resultado, r, false, 'es');
+    expect(html.match(/<article /g) ?? []).toHaveLength(respuestas.length ? 1 : 0);
+    expect(html).toContain('ni te dice a quién votar');
+    expect(html).not.toMatch(/por orden de letra|de más a menos coincidencia|menos de dos/i);
+  }
+});
+
 it('solo distingue las dos cifras si los casos llegan al mínimo pero los respaldos no', () => {
   const resultado = perfil(registro, datosDelPueblo);
   // Dos ejes con pocos casos separados por otro con tres casos y dos respaldos.
