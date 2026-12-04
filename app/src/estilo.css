@@ -227,17 +227,29 @@ button { cursor: pointer; }
 .propuestas:not(:has(details[open])) { grid-auto-rows: 1fr; }
 .propuesta { display: flex; flex-direction: column; min-width: 0; gap: .55rem;
   padding: clamp(1rem, 2.5vw, 2rem); border: 1px solid var(--trazo); border-radius: var(--radio-opcion); }
+.lectura-propuesta { display: flex; flex-direction: column; gap: .55rem; }
 .propuesta h2 { font-size: var(--tipo-subtitulo); font-weight: var(--peso-titulo); letter-spacing: -.035em; }
-.propuesta > ul, .fuentes-propuesta ul { list-style: none; padding: 0; }
+.propuesta ul { list-style: none; padding: 0; }
 .propuesta li { padding-block: .35rem; border-block-start: 1px solid var(--divisor); }
 .limites-ejes { margin: 0; border-inline-start: 2px solid var(--trazo); padding-inline-start: .75em; }
 .limites-ejes dt { font-weight: var(--peso-accion); }
 .limites-ejes dd { margin: 0; font-variant-numeric: tabular-nums; }
 .limites-ejes div + div { margin-top: .35em; }
 .identidad { padding-block-start: .55rem; margin-block-start: auto; }
+/* La lista de fuentes puede crecer sin empujar hasta el pie el control de la tarjeta contigua. */
+.propuestas:has(details[open]) .identidad { margin-block-start: 0; }
+@supports (grid-template-rows: subgrid) {
+  .comparacion .propuestas:has(details[open]) { grid-auto-rows: 1fr auto; }
+  .comparacion .propuestas:has(details[open]) .propuesta {
+    display: grid; grid-template-rows: subgrid; grid-row: span 2; grid-template-columns: minmax(0, 1fr); }
+}
 .identidad .discreto { padding-inline: 0; }
 .fuentes-propuesta summary { font-weight: var(--peso-accion); }
 .fuentes-propuesta small { display: block; font-size: var(--tipo-nota); }
+.fuentes-propuesta [role="group"] > p { margin-block: .7rem .4rem; color: var(--tinta-secundaria); }
+.fuentes-propuesta details { border-block-start: 1px solid var(--divisor); }
+.fuentes-propuesta details :is(ul, p) { overflow-wrap: anywhere; }
+.fuentes-propuesta details > :is(ul, p) { margin: 0 0 .65rem 1rem; }
 .apartado-comparacion { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
   gap: var(--espacio-5); border-block-start: 1px solid var(--trazo); padding-block: var(--espacio-5); }
 .apartado-comparacion h2 { font-size: var(--tipo-subtitulo); line-height: 1.08; letter-spacing: -.035em; }

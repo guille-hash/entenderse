@@ -5,6 +5,7 @@ import { delBanco, editorial, escapar, fecha, marcado, rotulo, rotulosHtml, type
 
 const fuentes = new Map(fuentesEjemplo.fuentes.map(f => [f.id, f]));
 const enunciados = new Map(datosDelPueblo.enunciados.enunciados.map(e => [e.id, e]));
+const conEnunciados = new Set(datosDelPueblo.enunciados.enunciados.map(e => e.ejeId));
 
 export function rutaDeFicha(ruta: string) {
   const partes = /^ficha(-ejemplo)?-([A-Z])$/.exec(ruta);
@@ -42,12 +43,32 @@ function procedencia(p: Posicion, idioma: Idioma) {
 export function fichaDeFuentes(id: string, letra: string, idioma: Idioma, ejemplo: boolean) {
   const t = rotulosHtml(idioma);
   const campos = { sigla: sigla(id) };
-  const declaradas = evidencias(id).filter(p => CANALES_DECLARADO.includes(p.canal) && p.valor !== null);
+  // El mismo índice para todas las listas. Cada enunciado aparece solo bajo su eje principal.
+  const indice = ejes.ejes.filter(e => conEnunciados.has(e.id)).map(e => {
+    const clave = letra + '-' + escapar(e.id);
+    return `<details id="fuentes-${clave}" data-eje-fuentes="${escapar(e.id)}">
+      <summary id="leer-${clave}" aria-describedby="sigla-${letra}">${marcado(delBanco(e.nombre))}</summary>
+    </details>`;
+  }).join('');
   return `<details class="fuentes-propuesta" id="ficha-${letra}"><summary id="sigla-${letra}" aria-describedby="propuesta-${letra}">
     ${t('fuentesPropuesta', campos)}</summary>
     <a class="enlace" id="abrir-ficha-${letra}" href="#ficha${ejemplo ? '-ejemplo' : ''}-${letra}">${t('leerFicha', campos)}</a>
-    <ul>${declaradas.map(p => `<li><p>${escapar(enunciados.get(p.enunciadoId)!.texto)}</p><small>${acuerdo(p, idioma)}</small>${referencia(p, idioma)}
-      ${procedencia(p, idioma)}</li>`).join('')}</ul></details>`;
+    <div data-lista="${escapar(id)}" role="group" aria-labelledby="declaradas-${letra}">
+      <p id="declaradas-${letra}">${t('loDeclarado')}</p>${indice || t('sinPosicionDocumentada')}
+    </div></details>`;
+}
+
+// Revelar las siglas no requiere construir las listas de citas ocultas.
+export function mostrarDeclaraciones(grupo: HTMLDetailsElement, idioma: Idioma) {
+  const eje = grupo.dataset.ejeFuentes;
+  if (!eje || !grupo.open || grupo.childElementCount > 1) return;
+  const id = grupo.parentElement!.dataset.lista!;
+  const declaradas = evidencias(id).filter(p => CANALES_DECLARADO.includes(p.canal) && p.valor !== null
+    && enunciados.get(p.enunciadoId)!.ejeId === eje);
+  const filas = declaradas.map(p => `<li><p>${escapar(enunciados.get(p.enunciadoId)!.texto)}</p>
+    <small>${acuerdo(p, idioma)}</small>${referencia(p, idioma)}${procedencia(p, idioma)}</li>`).join('');
+  grupo.insertAdjacentHTML('beforeend', filas ? `<ul role="list">${filas}</ul>`
+    : `<p>${marcado(rotulo('sinPosicionDocumentada', idioma))}</p>`);
 }
 
 // Las mismas escenas base para todas las propuestas, sin consultar el registro ni sus variantes.

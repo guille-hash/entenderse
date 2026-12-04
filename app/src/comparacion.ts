@@ -127,10 +127,10 @@ function presentarComparacion(resultado: Resultado, registro: Registro, ejemplo:
         posibles.has(candidaturaId) ? 'cobertura.respuestas' : 'cobertura.posiciones', idioma)}</p>`;
     const accion = !visibles ? '' : visibles.has(candidaturaId) ? fichaDeFuentes(candidaturaId, letra, idioma, ejemplo)
       : `<button id="ver-${letra}" class="enlace discreto" type="button" data-revelar="${letra}" aria-labelledby="ver-${letra} propuesta-${letra}">${en('comparacion.ver-sigla').botones.verSigla}</button>`;
+    const contenido = `<${h} id="propuesta-${letra}">${titulo}</${h}>${lectura}${ejesInsuficientes(propuesta, idioma)}
+      ${lineas(c => c.tarjetas[i]!.lineas).map(texto => `<p>${texto}</p>`).join('')}${temas.length ? lista(temas) : ''}`;
     return `<article class="propuesta" aria-labelledby="propuesta-${letra}">
-      <${h} id="propuesta-${letra}">${titulo}</${h}>${lectura}${ejesInsuficientes(propuesta, idioma)}
-      ${lineas(c => c.tarjetas[i]!.lineas).map(texto => `<p>${texto}</p>`).join('')}${temas.length ? lista(temas) : ''}
-      ${accion ? `<div class="identidad">${accion}</div>` : ''}</article>`;
+      ${accion ? `<div class="lectura-propuesta">${contenido}</div><div class="identidad">${accion}</div>` : contenido}</article>`;
   });
   const titulo = ejemplo ? t('comparacionEjemplo') : en('comparacion.titulo').titulo;
   const alcance = base.alcance ? `<p class="alcance">${en('comparacion.alcance').alcance}</p>` : '';

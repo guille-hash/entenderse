@@ -219,7 +219,7 @@ export async function probarLimites(navegador, capturas = false, pdf, etapa) {
   await conDatos(datos, origen => comprobarAnexoLargo(navegador,origen,pdf));
 }
 
-async function conDatos(datos, probar) {
+export async function conDatos(datos, probar) {
   const outDir = await mkdtemp(join(raiz,'.prueba-idiomas-limites-'));
   const config = {configFile:join(raiz,'app/vite.config.mjs'), build:{outDir}, logLevel:'error'};
   let servidor;

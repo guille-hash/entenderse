@@ -273,8 +273,15 @@ async function probarCopia(navegador, origen, catalogo) {
     await expect(sinPorcentaje).toContainText('Ejes con ese mínimo: 0 de 3.');
     await comprobarReflujo(pagina);
     await primera.locator('button').click();
-    await primera.locator('summary').press('Enter');
+    await primera.locator('.fuentes-propuesta > summary').press('Enter');
+    await primera.locator('[data-eje-fuentes=D01] summary').press('Enter');
     const procedencia = catalogo.codificadaPersona.eu + ' · ' + catalogo.corregidaPosicion.eu;
+    await expect(primera.locator('details li').first().locator('small').last()).toHaveText(procedencia);
+    await pagina.locator('#idioma').selectOption('es');
+    await expect(pagina.locator('#idioma')).toBeFocused();
+    await expect(primera.locator('details li').first()).toBeVisible();
+    await expect(primera.locator('details li').first().locator('small').last()).not.toHaveText(procedencia);
+    await pagina.locator('#idioma').selectOption('eu');
     await expect(primera.locator('details li').first().locator('small').last()).toHaveText(procedencia);
     await primera.locator('details > a').click();
     await expect(pagina.locator('h1 [lang="eu"] [lang="es"]')).toHaveText('Lista Beta');

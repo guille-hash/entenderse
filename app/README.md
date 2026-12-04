@@ -578,7 +578,7 @@ Playwright abre un registro ficticio con A, B y C ya asignadas. Antes, dos sorte
 
 ### Fuentes y tarjeta para compartir
 
-Al desplegar «Fuentes» bajo la sigla, cada posición declarada muestra quién la codificó y el estado de su revisión. La ficha completa usa los mismos rótulos. En la Lista Beta del pueblo aparecen tres posiciones validadas y seis pendientes. Playwright comprueba también una posición de codificación humana corregida en una copia de prueba. Tras compilar, `npm run test:e2e:app -- --capturas-procedencia` regenera las cuatro capturas del desplegable. [Antes y después](../tests/e2e/capturas/X-225/)
+En «Fuentes», al abrir un eje, cada posición declarada muestra quién la codificó y el estado de su revisión. La ficha completa usa los mismos rótulos. En la Lista Beta del pueblo aparecen tres posiciones validadas y seis pendientes. Playwright comprueba también una posición de codificación humana corregida en una copia de prueba. Tras compilar, `npm run test:e2e:app -- --capturas-procedencia` regenera las cuatro capturas del desplegable. [Antes y después](../tests/e2e/capturas/X-225/)
 
 Al revelar una sigla, «Fuentes» permite abrir su ficha completa. Cada enunciado muestra la posición declarada, el margen, la fuente con su localizador y fecha, y el estado de validación. En la Lista Delta se leen dos posiciones y siete huecos de documentación. La ficha de la Lista Beta incluye, en el historial de votaciones, el acta ficticia del pleno de la legislatura XVI. Al volver se recupera el foco en el enlace de esa lista. Una visita nueva a la dirección de la ficha empieza a ciegas. [Ficha en móvil](../tests/e2e/capturas/X-305/ficha-movil-claro.jpg) · [Votación en escritorio](../tests/e2e/capturas/X-305/votacion-escritorio-oscuro.jpg)
 
@@ -587,6 +587,19 @@ Desde el mapa o la comparación se puede guardar una imagen PNG de 1080 píxeles
 Al copiar un enlace, los metadatos del HTML inicial identifican el pueblo de ejemplo y su portada genérica de 1200 × 630 píxeles. La compilación de Pages usa el origen de `CF_PAGES_URL`. Para generar una copia con la dirección de un despliegue privado ya asignado, se puede indicar `ENTENDERSE_URL_VISTA_PREVIA` al compilar. La compilación local ordinaria resuelve la imagen junto al documento. [Imagen genérica del enlace](public/vista-previa.png)
 
 Tras compilar, `npm run test:e2e:app -- --capturas-postal` regenera las vistas de móvil y escritorio en claro y oscuro y los dos PNG de ejemplo. La opción `--portada-social` regenera la imagen genérica desde la portada local. [Capturas de X-305](../tests/e2e/capturas/X-305/) · [Pruebas de archivos, fuentes y privacidad](../tests/e2e/compartir.mjs)
+
+### Consultar fuentes por eje sin salir de la comparación
+
+En el ejemplo resuelto, revela la propuesta D y abre «Fuentes de BETA». Con X-246 puedes ir directamente a Horarios, Sonido o Jardines. El índice es el mismo para todas las listas, incluso si falta una postura. En la C, abre Jardines para ver ese aviso. Al actualizar las respuestas en otra pestaña, si el control enfocado estaba a la vista, sigue visible aunque cambie el orden de las propuestas.
+
+Los enunciados se agrupan por su **eje principal**. Cada eje se abre por separado y conserva las fuentes, fechas y marcas de revisión. Para buscar en todos los textos a la vez o consultar las votaciones, abre la ficha completa. La elección de ejes vive solo en la página.
+
+| Vista | Antes | Índice | Primer eje abierto |
+| --- | --- | --- | --- |
+| Móvil | [Claro](../tests/e2e/capturas/X-246/antes-movil-claro.jpg) | [Claro](../tests/e2e/capturas/X-246/indice-movil-claro.jpg) | [Oscuro](../tests/e2e/capturas/X-246/horarios-movil-oscuro.jpg) |
+| Escritorio | [Oscuro](../tests/e2e/capturas/X-246/antes-escritorio-oscuro.jpg) | [Oscuro](../tests/e2e/capturas/X-246/indice-escritorio-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-246/horarios-escritorio-claro.jpg) |
+
+Tras compilar, `npm run test:e2e:app -- --capturas-indice-fuentes` regenera ocho de las [doce vistas](../tests/e2e/capturas/X-246/). Las anteriores corresponden a `06f8c1a`. [Mediciones con 13 propuestas y 936 declaraciones inventadas](../coord/revisiones/2026-12-04-fuentes-por-eje-codex.md).
 
 ### Consultar las fuentes de una pregunta
 

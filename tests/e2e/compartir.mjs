@@ -49,9 +49,11 @@ export async function capturarEntrada(navegador, origen, tamano, tema, etapa, pr
     await pagina.goto(origen + '/#comparacion-ejemplo');
     const propuesta = pagina.getByRole('article', {name: 'Propuesta D'});
     await propuesta.getByRole('button').click();
-    await propuesta.locator('summary').press('Enter');
-    await expect(propuesta.locator('details')).toHaveJSProperty('open', true);
-    const inicio = procedencia ? propuesta.locator('details li').nth(2) : propuesta.locator('summary');
+    const fuente = propuesta.locator('.fuentes-propuesta > summary');
+    await fuente.press('Enter');
+    await expect(propuesta.locator('.fuentes-propuesta')).toHaveJSProperty('open', true);
+    if (procedencia) await propuesta.locator('[data-eje-fuentes] summary').first().press('Enter');
+    const inicio = procedencia ? propuesta.locator('details li').nth(2) : fuente;
     await inicio.evaluate(n => n.scrollIntoView({block: 'start'}));
     await captura(pagina, etapa + '-fuentes', tamano, tema, pagina, procedencia ? carpetaProcedencia : carpeta);
   } finally { await pagina.close(); }
@@ -183,7 +185,13 @@ export async function probarFichaYPostal(navegador, origen, tamano, tema, captur
     const abrir = async (letra, sigla) => {
       const propuesta = pagina.getByRole('article', {name: 'Propuesta ' + letra});
       await propuesta.getByRole('button').click();
-      await propuesta.locator('summary').press('Enter');
+      await propuesta.locator('.fuentes-propuesta > summary').press('Enter');
+      const grupos = propuesta.locator('[data-eje-fuentes]');
+      await expect(grupos).toHaveCount(3);
+      for (const grupo of await grupos.all()) {
+        await grupo.locator('summary').press('Enter');
+        await expect(grupo.locator(':scope > ul, :scope > p')).toBeVisible();
+      }
       const estados = await propuesta.locator('details li > small:last-child').allTextContents();
       const enlace = propuesta.getByRole('link', {name: 'Abrir la ficha de ' + sigla});
       await enlace.focus();

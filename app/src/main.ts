@@ -8,7 +8,7 @@ import { comparacion, revelar } from './comparacion';
 import { consultar } from './consultas';
 import type { Respuesta } from './contrato';
 import { anotarRespuesta, muestra, porRuta, prepararSesion, respuestaAntigua, respuestaDelCaso, siguientePendiente, type Guardar, type SesionCasos } from './datos';
-import { consultaAbierta, consultarFuentes, fichaCandidatura, rutaDeFicha, type Consulta } from './ficha-candidatura';
+import { consultaAbierta, consultarFuentes, fichaCandidatura, mostrarDeclaraciones, rutaDeFicha, type Consulta } from './ficha-candidatura';
 import { enlaceGlosario, enlaceMetodo, glosario } from './glosario';
 import { editorial, elegirIdioma, rotulo, rotulosHtml, textoEditorial } from './idiomas';
 import { importancia, prepararPesos, type EdicionPesos } from './importancia';
@@ -106,6 +106,26 @@ function actualizarTitulo(titular: HTMLElement, ruta: string) {
   document.title = titulo.texto + ' · ' + rotulo('marca', titulo.lang).texto;
 }
 
+// Al actualizar una comparación, la tarjeta que se estaba leyendo puede cambiar de puesto.
+function conservarLectura(actualizar: () => void) {
+  const zona = aplicacion.querySelector('main.comparacion');
+  if (!zona) return actualizar();
+  const foco = zona.contains(document.activeElement) ? document.activeElement : null;
+  const rect = foco?.getBoundingClientRect();
+  const aLaVista = rect && rect.bottom > 0 && rect.top < innerHeight;
+  const abiertos = [...zona.querySelectorAll('details[open]')].map(d => d.id);
+  actualizar();
+  for (const id of abiertos) {
+    const detalle = document.getElementById(id);
+    if (!(detalle instanceof HTMLDetailsElement)) continue;
+    detalle.open = true;
+    mostrarDeclaraciones(detalle, idioma);
+  }
+  if (foco?.id && !foco.isConnected) {
+    (document.getElementById(foco.id) ?? document.getElementById('titulo')!).focus({ preventScroll: !aLaVista });
+  }
+}
+
 function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?: BorradorTurno, pesos?: EdicionPesos) {
   const t = rotulosHtml(idioma);
   const ruta = location.hash.slice(1);
@@ -186,16 +206,7 @@ function pintar(enfocar = false, edicion?: Edicion, mostrarAviso = false, turno?
         if (foco?.id && !foco.isConnected) (document.getElementById(foco.id) ?? titular).focus({ preventScroll: true });
         return;
       }
-      if (hash !== 'comparacion') {
-        actualizarLecturas(aplicacion, vistaDeLectura(hash));
-        return;
-      }
-      const zona = aplicacion.querySelector<HTMLElement>('main.comparacion')!;
-      const foco = zona.contains(document.activeElement) ? document.activeElement : null;
-      const abiertos = [...zona.querySelectorAll('details[open]')].map(detalle => detalle.id);
-      actualizarLecturas(aplicacion, vistaDeLectura(hash));
-      for (const id of abiertos) document.getElementById(id)?.setAttribute('open', '');
-      if (foco?.id && !foco.isConnected) (document.getElementById(foco.id) ?? titular).focus({ preventScroll: true });
+      conservarLectura(() => actualizarLecturas(aplicacion, vistaDeLectura(hash)));
     };
     return;
   }
@@ -318,6 +329,10 @@ aplicacion.addEventListener('focusin', evento => {
   if (top < 8 || bottom > innerHeight - 8) inicio.scrollIntoView({ block: 'start' });
 });
 
+aplicacion.addEventListener('toggle', evento => {
+  if (evento.target instanceof HTMLDetailsElement) mostrarDeclaraciones(evento.target, idioma);
+}, true);
+
 aplicacion.addEventListener('click', evento => {
   consultar(evento, aplicacion, idioma);
   const boton = evento.target instanceof Element ? evento.target.closest('button') : null;
@@ -351,7 +366,7 @@ aplicacion.addEventListener('change', evento => {
     const nueva = new URL(location.href);
     nueva.searchParams.set('lang', idioma);
     history.replaceState(null, '', nueva);
-    pintar(false, leerEdicion?.(), revisar, editorTurno?.borrador(), editorPesos?.borrador());
+    conservarLectura(() => pintar(false, leerEdicion?.(), revisar, editorTurno?.borrador(), editorPesos?.borrador()));
     document.getElementById('idioma')!.focus();
   }
 });

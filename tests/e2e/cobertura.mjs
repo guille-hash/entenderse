@@ -132,7 +132,7 @@ export async function probarCobertura(navegador, origen, tamano, tema, etapa) {
     assert.doesNotMatch(await pagina.locator('main').innerHTML(), identidades);
     const letras = await tarjetas.locator('h2').allTextContents();
     await activar(pagina.locator('#ver-todas'));
-    await expect(tarjetas.locator('.identidad summary')).toHaveCount(4);
+    await expect(tarjetas.locator('.fuentes-propuesta > summary')).toHaveCount(4);
     await activar(pagina.locator('#abrir-informe'));
     await pagina.emulateMedia({media: 'print'});
     await expect(anexo.locator('.marca-punto')).toHaveCount(3);
