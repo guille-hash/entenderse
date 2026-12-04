@@ -67,6 +67,19 @@ function contar(casos, hay, regla) {
 }
 const presente = (id,eje,a) => posturas.get(id)?.has(eje+a);
 const escenas = listas => listas.filter(l=>l.length).length;
+// CC-006. Sin porcentajes, la ficha ya da dos totales y los casos de cada tema.
+// Comparar cuántas propuestas se distinguen por esos datos y por el texto de X-239.
+function patronesUnicos({candidaturas}, recorrido) {
+  if (candidaturas.some(c => c.apta || !c.coberturaPorEje)) return;
+  const unicos = detalle => {
+    const patrones = candidaturas.map(c => JSON.stringify([c.casosComunes, c.ejesComparables,
+      c.porTema.map(t => [t.temaId,t.casos]), c.coberturaPorEje.map(detalle)]));
+    return patrones.filter(p => patrones.indexOf(p) === patrones.lastIndexOf(p)).length;
+  };
+  const parcial = e => e.conRespaldo >= MINIMO_CASOS_POR_EJE ? null
+    : e.casos < MINIMO_CASOS_POR_EJE ? 'pocos' : [e.casos,e.conRespaldo];
+  console.log('Patrones únicos', recorrido, {base:unicos(() => null), conMotivos:unicos(parcial), completos:unicos(e => e)});
+}
 // Desde 0.4.0 varios enunciados pueden representar la misma declaración.
 // Comparar las etiquetas del motor con las anclas originales. La asignación
 // exhaustiva de arriba da un control independiente del emparejamiento del motor.
@@ -113,7 +126,12 @@ for (const omitir of [[],['AF038'],['AF008','A-D06-12'],['AF066']]) {
       {soloValidadas, remuestreos:0}).comparacion;
     const aptas = r => r?.candidaturas.filter(c=>c.apta).length ?? 0;
     const completa = comparar(casos.casos);
-    assert.equal(aptas(comparar(corto)), 0);
+    const breve = comparar(corto);
+    if (opcion === 0 && !omitir.length && completa && breve) {
+      patronesUnicos(breve, 'exprés');
+      patronesUnicos(completa, 'completo');
+    }
+    assert.equal(aptas(breve), 0);
     assert.deepEqual(comparar(ampliado), completa);
     assert.equal(aptas(completa), (conCitas ?? directo).at(-1));
     console.log({opcion,omitir,ampliado:ampliado.length, directo, distintos:sinRepetir, conCitas, validadas:aptas(comparar(casos.casos,true))});
