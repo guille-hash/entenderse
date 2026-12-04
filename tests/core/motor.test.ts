@@ -26,7 +26,7 @@ import {
   Resultado as EsquemaResultado,
   VERSION_CONTRATO,
 } from '../../data/schemas/contrato.ts';
-import { casosConRespaldoDistinto, comparar, documentosDeFuentes, ordenDecisiones, respaldosPorCaso, valoresPorCaso } from '../../core/src/comparacion.ts';
+import { casosConRespaldoDistinto, comparar, distanciaPrincipal, documentosDeFuentes, ordenDecisiones, pesosPorDeclaracion, porcentajeAcuerdos, respaldosPorCaso, valoresPorCaso } from '../../core/src/comparacion.ts';
 import { CANALES_DECLARADO } from '../../core/src/motor.ts';
 import { resultadoDeEjemplo } from '../../scripts/ejemplo-resultado.ts';
 
@@ -79,14 +79,17 @@ describe('motor: cálculos a mano', () => {
     expect([...v.get('DELTA')!.keys()].sort()).toEqual(['CA-001', 'CA-004']);
   });
 
-  it('coincidencia: distancia por tema ponderada por el bloque (Beta 70,83 %, Alfa 59,72 %, Gamma 38,19 %)', () => {
-    // Beta: T01 (2+0+1)/3 = 1, T02 (1+2+0)/3 = 1, T03 (3+1+2)/3 = 2. Pesos: T01 2; T02 y T03 0,5 (B02 se reparte).
-    // D = (2·1 + 0,5·1 + 0,5·2) / 3 = 7/6; coincidencia = 100·(1 − D/4).
-    expect(comparacionDe(res, 'BETA').coincidencia).toBeCloseTo(100 * (1 - 7 / 6 / 4), 9);
-    // Alfa: T01 5/3, T02 5/3, T03 4/3 → D = (2·5/3 + 0,5·5/3 + 0,5·4/3) / 3 = 14,5/9.
-    expect(comparacionDe(res, 'ALFA').coincidencia).toBeCloseTo(100 * (1 - 14.5 / 9 / 4), 9);
-    // Gamma: T01 8/3, T02 5,5/3, T03 7/3 → D = 22,25/9.
-    expect(comparacionDe(res, 'GAMMA').coincidencia).toBeCloseTo(100 * (1 - 22.25 / 9 / 4), 9);
+  it('coincidencia: distancia por tema ponderada por el bloque y por declaración (Beta 68,29 %, Alfa 64,35 %, Gamma 31,08 %)', () => {
+    // Peso de cada caso (C-204, motor 0.10.0): respaldos CA-001 {EN001,EN002}, CA-002 {EN002}, CA-003 {EN003} → ¾, ½, 1;
+    // CA-004 {EN004,EN005}, CA-005 {EN006}, CA-006 {EN005,EN006} → ¾, ½, ½; CA-007 {EN007,EN008}, CA-008 y CA-009
+    // {EN008,EN009} → ⅔, 5/12, 5/12 (EN008 respalda tres casos y EN009 dos). Pesos de tema: T01 2; T02 y T03 0,5.
+    // Beta: distancias T01 (2,0,1), T02 (1,2,0), T03 (3,1,2) → T01 2,5/2,25 = 10/9, T02 1,75/1,75 = 1, T03 3,25/1,5 = 13/6.
+    // D = (2·10/9 + 0,5·1 + 0,5·13/6) / 3 = 137/108; coincidencia = 100·(1 − D/4). Sin pesos era 7/6 (70,83 %).
+    expect(comparacionDe(res, 'BETA').coincidencia).toBeCloseTo(100 * (1 - 137 / 108 / 4), 9);
+    // Alfa: (1,3,1), (0,5,3,1,5), (1,3,0) → T01 13/9, T02 1,5, T03 23/18; D = 77/54 (sin pesos, 14,5/9: 59,72 %).
+    expect(comparacionDe(res, 'ALFA').coincidencia).toBeCloseTo(100 * (1 - 77 / 54 / 4), 9);
+    // Gamma: (3,1,4), (2,5,1,2), (4,0,3) → T01 3, T02 27/14, T03 47/18; D = 521/189 (sin pesos, 22,25/9: 38,19 %).
+    expect(comparacionDe(res, 'GAMMA').coincidencia).toBeCloseTo(100 * (1 - 521 / 189 / 4), 9);
   });
 
   it('cobertura mínima: Delta no llega a tres casos en tres ejes y no recibe porcentaje', () => {
@@ -95,9 +98,10 @@ describe('motor: cálculos a mano', () => {
   });
 
   it('contraste: euclídea por ejes y porcentaje de acuerdos; si el primero cambia, hay empate', () => {
-    expect(comparacionDe(res, 'BETA').puestos).toEqual({ principal: 1, euclidea: 1, acuerdos: 1 });
-    // Alfa y Beta coinciden del mismo lado en 5 de 9 casos: comparten el primer puesto de acuerdos.
-    expect(comparacionDe(res, 'ALFA').puestos).toEqual({ principal: 2, euclidea: 2, acuerdos: 1 });
+    // Con los pesos por declaración (C-204, motor 0.10.0), Alfa pasa a ser la primera en los dos métodos de contraste:
+    // euclídea por ejes 0,95 frente a 1,13 de Beta; acuerdos con peso 43/12 de 5,5 (65 %) frente a 19/6 (58 %).
+    expect(comparacionDe(res, 'BETA').puestos).toEqual({ principal: 1, euclidea: 2, acuerdos: 2 });
+    expect(comparacionDe(res, 'ALFA').puestos).toEqual({ principal: 2, euclidea: 1, acuerdos: 1 });
     expect(comparacionDe(res, 'GAMMA').puestos).toEqual({ principal: 3, euclidea: 3, acuerdos: 3 });
     expect(res.comparacion).toMatchObject({ empate: true, empatadas: ['ALFA', 'BETA'] });
   });
@@ -851,7 +855,68 @@ describe('motor: casos con respaldo distinto (CC-002, C-204)', () => {
   });
 });
 
+describe('peso de una declaración en varios casos (C-204, motor 0.10.0)', () => {
+  it('cada caso reparte su peso entre sus declaraciones y cada declaración lo divide entre sus casos', () => {
+    // Ejemplos de spec/metodo.md §3.2.
+    expect(pesosPorDeclaracion([['d'], ['d'], ['e']])).toEqual([0.5, 0.5, 1]);
+    expect(pesosPorDeclaracion([['a', 'd'], ['d']])).toEqual([0.75, 0.5]);
+    // Sin declaraciones compartidas, todos pesan 1; un caso sin respaldos, también.
+    expect(pesosPorDeclaracion([['a'], ['b', 'c'], []])).toEqual([1, 1, 1]);
+    // Una etiqueta repetida dentro de un caso cuenta una vez.
+    expect(pesosPorDeclaracion([['d', 'd'], ['d']])).toEqual([0.5, 0.5]);
+  });
+
+  it('ninguna declaración aporta más que un caso, y el reparto no depende del orden ni de las etiquetas', () => {
+    const azar = generador(204);
+    for (let prueba = 0; prueba < 200; prueba += 1) {
+      const etiquetas = ['a', 'b', 'c', 'd', 'e'];
+      const respaldos = Array.from({ length: 1 + Math.floor(azar() * 7) }, () => etiquetas.filter(() => azar() < 0.4));
+      const pesos = pesosPorDeclaracion(respaldos);
+      // El peso total no pasa del número de declaraciones distintas: cada una aporta como mucho un caso.
+      const distintas = new Set(respaldos.flat()).size + respaldos.filter((r) => r.length === 0).length;
+      expect(pesos.reduce((s, p) => s + p, 0)).toBeLessThanOrEqual(distintas + 1e-12);
+      for (const p of pesos) expect(p).toBeGreaterThan(0);
+      expect(pesos.every((p) => p <= 1)).toBe(true);
+      // Orden inverso y etiquetas cambiadas: los mismos pesos, en su caso.
+      const cambio = new Map(etiquetas.map((e, i) => [e, etiquetas[(i + 2) % etiquetas.length] as string]));
+      expect(pesosPorDeclaracion([...respaldos].reverse()).reverse()).toEqual(pesos);
+      expect(pesosPorDeclaracion(respaldos.map((r) => r.map((e) => cambio.get(e) as string)))).toEqual(pesos);
+    }
+  });
+
+  it('sin declaraciones compartidas la comparación es la misma que sin respaldos; con una compartida, cuenta una vez', () => {
+    const persona = new Map(
+      ['K1', 'K2', 'K3', 'K4'].map((id, i) => [id, { valor: [2, 2, -2, 0][i] as number, temaId: 'T1', ejeId: 'E1' }]),
+    );
+    const valores = new Map([['X', new Map([['K1', -2], ['K2', -2], ['K3', -2], ['K4', 0]])]]);
+    const bloque = new Map([['T1', 'B1']]);
+    const opciones = { semilla: 1, remuestreos: 0, nivel: 0.9 };
+    const distintos = new Map([['X', new Map([['K1', ['a']], ['K2', ['b']], ['K3', ['c']], ['K4', ['d']]])]]);
+    // Un solo eje: no hay porcentaje global (cobertura), pero sí la coincidencia del tema, con la misma media ponderada.
+    const tema = (c: ReturnType<typeof comparar>) => c.candidaturas[0]!.porTema[0]!.coincidencia;
+    const sin = comparar(persona, valores, ['X'], bloque, new Map(), opciones);
+    const con = comparar(persona, valores, ['X'], bloque, new Map(), opciones, distintos);
+    expect(tema(con)).toBe(tema(sin));
+    expect(distanciaPrincipal(con.pares.get('X')!, bloque, new Map())).toBe(distanciaPrincipal(sin.pares.get('X')!, bloque, new Map()));
+    // Distancias 4, 4, 0, 0: media 2 → 50 %. Si K1 y K2 se apoyan en la misma declaración, pesan ½ cada una:
+    // (½·4 + ½·4 + 0 + 0) / 3 = 4/3 → 66,67 %. La declaración compartida pesa como un caso, no como dos.
+    expect(tema(sin)).toBe(50);
+    const compartida = new Map([['X', new Map([['K1', ['a']], ['K2', ['a']], ['K3', ['c']], ['K4', ['d']]])]]);
+    const una = comparar(persona, valores, ['X'], bloque, new Map(), opciones, compartida);
+    expect(tema(una)).toBeCloseTo(100 * (1 - 4 / 3 / 4), 12);
+    expect(distanciaPrincipal(una.pares.get('X')!, bloque, new Map())).toBeCloseTo(4 / 3, 12);
+    expect(una.pares.get('X')!.map((p) => p.peso)).toEqual([0.5, 0.5, 1, 1]);
+    // El porcentaje de acuerdos también: acuerdos en K3 y K4 (peso 2) de un peso total de 3.
+    expect(porcentajeAcuerdos(una.pares.get('X')!)).toBeCloseTo(200 / 3, 12);
+    // Los recuentos siguen siendo de casos.
+    expect(una.candidaturas[0]!.casosComunes).toBe(4);
+    expect(una.candidaturas[0]!.porTema[0]!.casos).toBe(4);
+  });
+});
+
 describe('remuestreo por decisión (C-205, ensayo X-205 de Codex)', () => {
+  // Desde el motor 0.10.0 los pesos por declaración son fracciones: dos sumas iguales pueden diferir en el último bit.
+  const redondear = (x: number | null) => (x === null ? null : Math.round(x * 1e9) / 1e9);
   // Un hermano idéntico para cada caso comparable: misma pregunta y opciones, solo cambia el id.
   const comparablesIds = new Set(ejes.ejes.filter((e) => e.uso === 'comparable').map((e) => e.id));
   const simples = casos.casos.filter((c) => comparablesIds.has(c.ejeId)).map((c) => structuredClone(c));
@@ -891,7 +956,7 @@ describe('remuestreo por decisión (C-205, ensayo X-205 de Codex)', () => {
     for (const mascara of [0, 12, 85, 170, 255, 300, 511]) {
       const una = comparacion(mascara, false);
       const dos = comparacion(mascara, true);
-      const cifras = (c: typeof una) => c.candidaturas.map((x) => [x.candidaturaId, x.apta, x.coincidencia, x.intervalo, x.puestos]);
+      const cifras = (c: typeof una) => c.candidaturas.map((x) => [x.candidaturaId, x.apta, redondear(x.coincidencia), x.intervalo?.map(redondear) ?? null, x.puestos]);
       expect(cifras(dos)).toEqual(cifras(una));
       expect([dos.empate, dos.empatadas]).toEqual([una.empate, una.empatadas]);
     }
@@ -916,7 +981,7 @@ describe('remuestreo por decisión (C-205, ensayo X-205 de Codex)', () => {
       });
     const cifras = (mascara: number, lista: Caso[]) => {
       const c = calcular({ ejes, casos: banco, registro: respuestasDe(mascara, lista), candidaturas: datos }).comparacion!;
-      return [c.candidaturas.map((x) => [x.candidaturaId, x.apta, x.coincidencia, x.intervalo, x.puestos]), c.empate, c.empatadas];
+      return [c.candidaturas.map((x) => [x.candidaturaId, x.apta, redondear(x.coincidencia), x.intervalo?.map(redondear) ?? null, x.puestos]), c.empate, c.empatadas];
     };
     for (const mascara of [12, 56, 72, 255]) {
       const base = cifras(mascara, simples);
