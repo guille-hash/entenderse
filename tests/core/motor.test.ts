@@ -26,7 +26,7 @@ import {
   Resultado as EsquemaResultado,
   VERSION_CONTRATO,
 } from '../../data/schemas/contrato.ts';
-import { type Par, casosConRespaldoDistinto, comparar, distanciaEuclidea, distanciaPrincipal, documentosDeFuentes, ordenDecisiones, pesosPorDeclaracion, porcentajeAcuerdos, solapan, respaldosPorCaso, valoresPorCaso } from '../../core/src/comparacion.ts';
+import { type Par, casosConRespaldoDistinto, comparar, distanciaEuclidea, distanciaPrincipal, documentosDeFuentes, ordenDecisiones, pesosPorDeclaracion, pesosPorTema, porcentajeAcuerdos, solapan, respaldosPorCaso, valoresPorCaso } from '../../core/src/comparacion.ts';
 import { CANALES_DECLARADO } from '../../core/src/motor.ts';
 import { resultadoDeEjemplo } from '../../scripts/ejemplo-resultado.ts';
 
@@ -947,6 +947,12 @@ describe('peso de una declaración en varios casos (C-204, motor 0.10.0)', () =>
     expect(tema(una)).toBeCloseTo(100 * (1 - 4 / 3 / 4), 12);
     expect(distanciaPrincipal(una.pares.get('X')!, bloque, new Map())).toBeCloseTo(4 / 3, 12);
     expect(pesosPorDeclaracion(una.pares.get('X')!.map((p) => p.respaldos ?? []))).toEqual([0.5, 0.5, 1, 1]);
+    // Los pesos precalculados de la base completa (los del remuestreo) dan la misma distancia, también en una muestra.
+    const paresX = una.pares.get('X')!;
+    expect(pesosPorTema(paresX)).toEqual([0.5, 0.5, 1, 1]);
+    for (const indices of [undefined, [0, 0, 2], [1, 3, 3]]) {
+      expect(distanciaPrincipal(paresX, bloque, new Map(), indices, pesosPorTema(paresX))).toBe(distanciaPrincipal(paresX, bloque, new Map(), indices));
+    }
     // El porcentaje de acuerdos también: acuerdos en K3 y K4 (peso 2) de un peso total de 3.
     expect(porcentajeAcuerdos(una.pares.get('X')!)).toBeCloseTo(200 / 3, 12);
     // Los recuentos siguen siendo de casos.
