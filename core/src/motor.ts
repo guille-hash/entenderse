@@ -11,16 +11,17 @@ import type {
   ArchivoCasos,
   ArchivoEjes,
   ArchivoEnunciados,
+  ArchivoFuentes,
   ArchivoPosiciones,
   Caso,
   Registro,
   Respuesta,
   Resultado,
 } from '../../data/schemas/contrato.ts';
-import { comparar, respaldosPorCaso, UMBRAL_ACUERDO, UMBRAL_SEPARACION, valoresPorCaso, type Canal } from './comparacion.ts';
+import { comparar, documentosDeFuentes, respaldosPorCaso, UMBRAL_ACUERDO, UMBRAL_SEPARACION, valoresPorCaso, type Canal } from './comparacion.ts';
 import { aportes, decisionesDe, posiciones } from './posicion.ts';
 
-export const VERSION_MOTOR = '0.7.0' as const;
+export const VERSION_MOTOR = '0.8.0' as const;
 /** Versión del contrato de datos que espera el motor (data/schemas/contrato.ts). */
 export const VERSION_CONTRATO_MOTOR = '0.3.0' as const;
 /** Semilla fija del remuestreo: el día de las elecciones, 29-11-2026. */
@@ -36,6 +37,11 @@ export interface DatosCandidaturas {
   candidaturas: ArchivoCandidaturas;
   enunciados: ArchivoEnunciados;
   posiciones: ArchivoPosiciones;
+  /**
+   * Fuentes (C-204, motor 0.8.0): si se dan, la cita única une la misma cita literal de dos fuentes del mismo
+   * documento (`Fuente.documento`). Sin ellas, cada fuente es su propio documento.
+   */
+  fuentes?: ArchivoFuentes;
   /** Candidaturas de referencia (P-009); si falta, todas. */
   referencia?: readonly string[];
 }
@@ -81,7 +87,7 @@ export function contratoCompatible(contrato: string, delMotor: string = VERSION_
  * sus respuestas guardadas siguen valiendo mientras sus casos conserven la versión.
  */
 export function comprobarEvidencias(datos: DatosCandidaturas): void {
-  const archivos = [datos.candidaturas.meta, datos.enunciados.meta, datos.posiciones.meta];
+  const archivos = [datos.candidaturas.meta, datos.enunciados.meta, datos.posiciones.meta, ...(datos.fuentes ? [datos.fuentes.meta] : [])];
   const viejos = archivos.filter((m) => !contratoCompatible(m.contrato)).map((m) => `${m.tipo} (contrato ${m.contrato})`);
   if (viejos.length > 0) {
     throw new Error(`Evidencias de otro contrato: ${viejos.join(', ')}; el motor ${VERSION_MOTOR} espera el contrato ${VERSION_CONTRATO_MOTOR}. Regenera los datos con la fábrica.`);
@@ -154,6 +160,7 @@ export function calcular(entrada: EntradaMotor, opciones: OpcionesMotor = {}): R
     canales: opciones.canales ?? CANALES_DECLARADO,
     soloValidadas: opciones.soloValidadas ?? false,
     ...(opciones.legislaturas ? { legislaturas: opciones.legislaturas } : {}),
+    ...(datos.fuentes ? { documentoDe: documentosDeFuentes(datos.fuentes.fuentes) } : {}),
   };
   const valores = valoresPorCaso(entrada.casos.casos, datos.enunciados.enunciados, datos.posiciones.posiciones, opcionesValores);
   // Tres casos por eje con enunciados distintos: una sola declaración no cubre varias escenas (CC-002).

@@ -32,6 +32,17 @@ export interface OpcionesValores {
   soloValidadas: boolean;
   /** Si se da, solo cuentan los votos de estas legislaturas. */
   legislaturas?: readonly string[];
+  /**
+   * Documento de cada fuente que lo comparte con otra (`Fuente.documento`, motor 0.8.0): fuenteId → fuente que
+   * representa el documento. La misma cita literal en dos fuentes del mismo documento es una sola declaración. Las
+   * fuentes que no están son su propio documento.
+   */
+  documentoDe?: ReadonlyMap<string, string>;
+}
+
+/** Fuente → documento, a partir de las fuentes que declaran `documento` (C-204). */
+export function documentosDeFuentes(fuentes: readonly { id: string; documento?: string | undefined }[]): Map<string, string> {
+  return new Map(fuentes.filter((f) => f.documento !== undefined).map((f) => [f.id, f.documento as string]));
 }
 
 /**
@@ -131,14 +142,15 @@ function valoresRespaldados(
     const previa = elegida.get(clave);
     if (!previa || prioridad(p.canal) < prioridad(previa.canal)) elegida.set(clave, p);
   }
-  // Identidad de declaraciones (C-204; desde el motor 0.7.0, sin la puntuación del final): dos enunciados cuya posición elegida cita el mismo fragmento
-  // literal de la misma fuente son una sola declaración de la candidatura. Cuentan como un solo respaldo
+  // Identidad de declaraciones (C-204; desde el motor 0.7.0, sin la puntuación del final; desde el 0.8.0, por documento):
+  // dos enunciados cuya posición elegida cita el mismo fragmento literal del mismo documento son una sola declaración de la candidatura. Cuentan como un solo respaldo
   // (el enunciado de id menor la representa en todos los casos) y, dentro de un caso, pesan una vez.
   const declaracion = new Map<string, string>();
   const representante = new Map<string, string>();
   for (const p of elegida.values()) {
     const texto = normalizarCita(p.cita?.cita);
-    const d = texto ? `${p.candidaturaId}\u0000${p.cita!.fuenteId}\u0000${texto}` : `${p.candidaturaId}\u0000enunciado\u0000${p.enunciadoId}`;
+    const documento = texto ? (opciones.documentoDe?.get(p.cita!.fuenteId) ?? p.cita!.fuenteId) : '';
+    const d = texto ? `${p.candidaturaId}\u0000${documento}\u0000${texto}` : `${p.candidaturaId}\u0000enunciado\u0000${p.enunciadoId}`;
     declaracion.set(`${p.candidaturaId}\u0000${p.enunciadoId}`, d);
     const previo = representante.get(d);
     if (previo === undefined || p.enunciadoId < previo) representante.set(d, p.enunciadoId);

@@ -120,6 +120,12 @@
           "sha256": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$"
+          },
+          "documento": {
+            "description": "Fuente que representa el mismo documento cuando está registrado con varios id (otra dirección del mismo archivo, otra captura de la misma página u otra edición del mismo programa). Para la cita única, la misma cita literal en dos fuentes del mismo documento es una sola declaración (C-204). Si falta, la fuente es su propio documento.",
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$"
           }
         },
         "required": [
