@@ -20,7 +20,7 @@ import type {
 import { comparar, respaldosPorCaso, UMBRAL_ACUERDO, UMBRAL_SEPARACION, valoresPorCaso, type Canal } from './comparacion.ts';
 import { aportes, decisionesDe, posiciones } from './posicion.ts';
 
-export const VERSION_MOTOR = '0.6.0' as const;
+export const VERSION_MOTOR = '0.7.0' as const;
 /** Versión del contrato de datos que espera el motor (data/schemas/contrato.ts). */
 export const VERSION_CONTRATO_MOTOR = '0.3.0' as const;
 /** Semilla fija del remuestreo: el día de las elecciones, 29-11-2026. */
