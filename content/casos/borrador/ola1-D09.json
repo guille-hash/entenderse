@@ -77,7 +77,7 @@
       "version": 1,
       "temaId": "T15",
       "ejeId": "D09",
-      "escena": "Un padre lleva cada día a su hijo con asma al colegio por una avenida con mucho tráfico. Su ciudad aún no tiene zona de bajas emisiones y el ayuntamiento estudia crearla.",
+      "escena": "Un padre lleva cada día a su hijo con asma al colegio por una avenida con mucho tráfico. Su ciudad, mediana, no está obligada a tener zona de bajas emisiones y el ayuntamiento estudia crearla.",
       "pregunta": "¿Qué debería hacer el ayuntamiento?",
       "opciones": [
         {
@@ -205,7 +205,7 @@
       "version": 1,
       "temaId": "T10",
       "ejeId": "D09",
-      "escena": "Un pueblo de secano quiere poner una planta solar comunitaria en un terreno municipal para pagar menos luz. Los permisos pueden tardar años.",
+      "escena": "Un pueblo de secano quiere poner una planta solar comunitaria en un terreno municipal para pagar menos luz. Los permisos pueden tardar.",
       "pregunta": "¿A qué ritmo deberían autorizarse los proyectos de energía renovable?",
       "opciones": [
         {
@@ -261,7 +261,7 @@
       },
       "hermanoId": "CA-051",
       "porQueMide": "Enfrenta adelantar la ampliación de las renovables (A-D09-05 de acuerdo, +2) con frenar los grandes proyectos hasta planificar dónde van (muy en contra, −2, su argumento en contra). La b mantiene el ritmo y acelera solo lo pequeño y comunitario; la c acelera todo con plazos máximos sin rebajar el control. Pregunta por el ritmo de todos los proyectos, no solo el del pueblo, para que A-D09-05 responda. Sin AF101, que trata de dónde y no de cuándo. Otra decisión que la del hermano.",
-      "riesgoSesgo": "El pueblo empuja hacia +2: la planta comunitaria es simpática. La planificación y la red van como razón fuerte de la a y los riesgos de correr (red saturada, mala ubicación) como precios de c y d. «Como ahora» no dice cuánto tarda hoy un permiso: la escena solo dice que «pueden tardar años» [no verificado]."
+      "riesgoSesgo": "El pueblo empuja hacia +2: la planta comunitaria es simpática. La planificación y la red van como razón fuerte de la a y los riesgos de correr (red saturada, mala ubicación) como precios de c y d. «Como ahora» no dice cuánto tarda hoy un permiso: la escena solo dice que «pueden tardar», porque no hay dato oficial de plazos reales (premisas, §13)."
     },
     {
       "id": "CA-053",
