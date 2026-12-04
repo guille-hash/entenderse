@@ -1,10 +1,10 @@
 {
   "meta": {
     "tipo": "textos",
-    "version": "0.1.1",
+    "version": "0.2.0",
     "contrato": "0.3.0",
     "fecha": "2026-12-03",
-    "generadoPor": "glosario de lectura fácil de C-208, redactado por Claude; pendiente de revisión humana",
+    "generadoPor": "glosario de lectura fácil de C-208, redactado por Claude, con los rótulos termino.* y guia.* que propuso Codex (X-306, C-208 parte 8); pendiente de revisión humana",
     "datosDeEjemplo": false
   },
   "textos": [
@@ -90,6 +90,121 @@
       "id": "glosario.pendiente-de-validacion",
       "tipo": "glosario",
       "es": "Un dato que todavía no ha revisado una persona distinta de quien lo preparó. Se marca así hasta esa revisión, y al lado se dice quién lo preparó: una persona o una IA."
+    },
+    {
+      "id": "termino.caso",
+      "tipo": "titulo",
+      "es": "Caso"
+    },
+    {
+      "id": "termino.eje",
+      "tipo": "titulo",
+      "es": "Eje"
+    },
+    {
+      "id": "termino.polo",
+      "tipo": "titulo",
+      "es": "Polo"
+    },
+    {
+      "id": "termino.posicion",
+      "tipo": "titulo",
+      "es": "Posición"
+    },
+    {
+      "id": "termino.margen",
+      "tipo": "titulo",
+      "es": "Margen de incertidumbre"
+    },
+    {
+      "id": "termino.comparacion-a-ciegas",
+      "tipo": "titulo",
+      "es": "Comparación a ciegas"
+    },
+    {
+      "id": "termino.coincidencia",
+      "tipo": "titulo",
+      "es": "Coincidencia"
+    },
+    {
+      "id": "termino.cobertura",
+      "tipo": "titulo",
+      "es": "Cobertura"
+    },
+    {
+      "id": "termino.empate",
+      "tipo": "titulo",
+      "es": "Empate"
+    },
+    {
+      "id": "termino.criterio-propio",
+      "tipo": "titulo",
+      "es": "Criterio propio"
+    },
+    {
+      "id": "termino.puente",
+      "tipo": "titulo",
+      "es": "Puente"
+    },
+    {
+      "id": "termino.enunciado",
+      "tipo": "titulo",
+      "es": "Enunciado"
+    },
+    {
+      "id": "termino.posicion-declarada",
+      "tipo": "titulo",
+      "es": "Posición declarada"
+    },
+    {
+      "id": "termino.votacion",
+      "tipo": "titulo",
+      "es": "Votación"
+    },
+    {
+      "id": "termino.legislatura",
+      "tipo": "titulo",
+      "es": "Legislatura"
+    },
+    {
+      "id": "termino.pendiente-de-validacion",
+      "tipo": "titulo",
+      "es": "Pendiente de validación"
+    },
+    {
+      "id": "guia.titulo",
+      "tipo": "titulo",
+      "es": "Glosario"
+    },
+    {
+      "id": "guia.mapa",
+      "tipo": "titulo",
+      "es": "Casos y mapa"
+    },
+    {
+      "id": "guia.comparacion",
+      "tipo": "titulo",
+      "es": "Comparación"
+    },
+    {
+      "id": "guia.fuentes",
+      "tipo": "titulo",
+      "es": "Fuentes"
+    },
+    {
+      "id": "guia.cerrar",
+      "tipo": "boton",
+      "es": "Cerrar"
+    },
+    {
+      "id": "guia.cobertura",
+      "tipo": "boton",
+      "es": "¿Cuándo se muestra un porcentaje?"
+    },
+    {
+      "id": "guia.validacion",
+      "tipo": "boton",
+      "es": "¿Qué significa «pendiente de validación»?"
     }
   ]
 }
