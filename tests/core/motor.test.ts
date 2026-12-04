@@ -24,7 +24,7 @@ import {
   Resultado as EsquemaResultado,
   VERSION_CONTRATO,
 } from '../../data/schemas/contrato.ts';
-import { casosConRespaldoDistinto, comparar, respaldosPorCaso, valoresPorCaso } from '../../core/src/comparacion.ts';
+import { casosConRespaldoDistinto, comparar, ordenDecisiones, respaldosPorCaso, valoresPorCaso } from '../../core/src/comparacion.ts';
 import { CANALES_DECLARADO } from '../../core/src/motor.ts';
 import { resultadoDeEjemplo } from '../../scripts/ejemplo-resultado.ts';
 
@@ -687,4 +687,126 @@ describe('motor: casos con respaldo distinto (CC-002, C-204)', () => {
       expect(b).toEqual(a);
     });
   });
+});
+
+describe('remuestreo por decisión (C-205, ensayo X-205 de Codex)', () => {
+  // Un hermano idéntico para cada caso comparable: misma pregunta y opciones, solo cambia el id.
+  const comparablesIds = new Set(ejes.ejes.filter((e) => e.uso === 'comparable').map((e) => e.id));
+  const simples = casos.casos.filter((c) => comparablesIds.has(c.ejeId)).map((c) => structuredClone(c));
+  const gemelos: Caso[] = simples.map((c) => {
+    const id = c.id.replace('CA-0', 'CA-1');
+    const { variantes: _v, ...resto } = c;
+    return { ...resto, id, hermanoId: c.id, expres: false, opciones: c.opciones.map((o) => ({ ...o, id: o.id.replace(c.id, id) })) };
+  });
+  for (const c of simples) {
+    delete (c as { variantes?: unknown }).variantes;
+    c.hermanoId = c.id.replace('CA-0', 'CA-1');
+  }
+  const otros = casos.casos.filter((c) => !comparablesIds.has(c.ejeId));
+  const banco = ArchivoCasos.parse({ ...casos, casos: [...otros, ...simples, ...gemelos] });
+  const responder = (mascara: number, doble: boolean): Registro =>
+    EsquemaRegistro.parse({
+      ...registroEjemplo,
+      situaciones: [],
+      importancias: {},
+      respuestas: (doble ? [...simples, ...gemelos] : simples).map((c, i) => ({
+        tipo: 'opcion',
+        casoId: c.id,
+        casoVersion: c.version,
+        opcionId: c.opciones.find((o) => o.valor.principal === ((mascara >> (i % simples.length)) & 1 ? 2 : -2))!.id,
+      })),
+    });
+  const comparacion = (mascara: number, doble: boolean) =>
+    calcular({ ejes, casos: banco, registro: responder(mascara, doble), candidaturas: datos }).comparacion!;
+
+  it('el banco de prueba es válido y cada pareja es una sola decisión', () => {
+    expect(simples).toHaveLength(9);
+    expect(comprobarIntegridad({ ejes, casos: banco, ...datos })).toEqual([]);
+  });
+
+  it('responder dos veces lo mismo no cambia porcentajes, márgenes ni empates', () => {
+    // El perfil 12 perdía el empate por margen al duplicar sus respuestas con el sorteo por caso (motor 0.5.0).
+    for (const mascara of [0, 12, 85, 170, 255, 300, 511]) {
+      const una = comparacion(mascara, false);
+      const dos = comparacion(mascara, true);
+      const cifras = (c: typeof una) => c.candidaturas.map((x) => [x.candidaturaId, x.apta, x.coincidencia, x.intervalo, x.puestos]);
+      expect(cifras(dos)).toEqual(cifras(una));
+      expect([dos.empate, dos.empatadas]).toEqual([una.empate, una.empatadas]);
+    }
+  });
+
+  it('contestar la otra escena de una decisión, sola o con su pareja, no cambia cifras ni empates (revisión de Codex del #114)', () => {
+    // Codex: perfil 56 contestando CA-104 en vez de CA-004 empataba ALFA y BETA; completar las parejas lo deshacía.
+    const respuestasDe = (mascara: number, lista: Caso[]): Registro =>
+      EsquemaRegistro.parse({
+        ...registroEjemplo,
+        situaciones: [],
+        importancias: {},
+        respuestas: lista.map((c) => {
+          const i = simples.findIndex((x) => x.id === c.id || x.hermanoId === c.id);
+          return {
+            tipo: 'opcion',
+            casoId: c.id,
+            casoVersion: c.version,
+            opcionId: c.opciones.find((o) => o.valor.principal === ((mascara >> i) & 1 ? 2 : -2))!.id,
+          };
+        }),
+      });
+    const cifras = (mascara: number, lista: Caso[]) => {
+      const c = calcular({ ejes, casos: banco, registro: respuestasDe(mascara, lista), candidaturas: datos }).comparacion!;
+      return [c.candidaturas.map((x) => [x.candidaturaId, x.apta, x.coincidencia, x.intervalo, x.puestos]), c.empate, c.empatadas];
+    };
+    for (const mascara of [12, 56, 72, 255]) {
+      const base = cifras(mascara, simples);
+      for (let k = 0; k < simples.length; k += 1) {
+        const sustituida = simples.map((c, i) => (i === k ? gemelos[i]! : c));
+        expect(cifras(mascara, sustituida)).toEqual(base);
+        // Con el hermano posterior respondido primero, completar las parejas tampoco cambia nada.
+        expect(cifras(mascara, [...sustituida, ...simples.filter((_, i) => i === k), ...gemelos.filter((_, i) => i !== k)])).toEqual(base);
+      }
+    }
+  });
+
+  it('el orden de cada decisión es su menor caso en todo el banco, no el caso respondido ni la marca', () => {
+    expect(ordenDecisiones(new Map([['CA-104', 'CA-004'], ['CA-004', 'CA-004'], ['CA-009', 'decision:D01:Z']]))).toEqual(
+      new Map([['CA-004', 'CA-004'], ['decision:D01:Z', 'CA-009']]),
+    );
+    expect(ordenDecisiones(undefined).size).toBe(0);
+  });
+
+  it('sin decisiones repetidas, el sorteo es el mismo que por caso (revisión independiente)', () => {
+    const entrada = { ejes, casos, registro: registroEjemplo, candidaturas: datos };
+    const sin = calcular(entrada).comparacion!.candidaturas;
+    expect(sin.some((c) => c.intervalo !== null)).toBe(true);
+    // Mismo resultado con un mapa en que cada caso es su propia decisión, llamando a comparar directamente.
+    const persona = new Map(simples.map((c, k) => [c.id, { valor: k % 3 === 0 ? 2 : -1, temaId: c.temaId, ejeId: c.ejeId }] as const));
+    const valores = new Map([['X', new Map([...persona.keys()].map((id, i) => [id, (i % 5) - 2]))]]);
+    const ejesTodos = new Set([...persona.values()].map((p) => p.ejeId));
+    const op = { semilla: 5, remuestreos: 200, nivel: 0.9 };
+    const r = comparar(persona, valores, ['X'], new Map(), new Map(), op, undefined, [...ejesTodos]);
+    const s = comparar(persona, valores, ['X'], new Map(), new Map(), op, undefined, [...ejesTodos], new Map([...persona.keys()].map((id) => [id, id])));
+    expect(r.candidaturas[0]!.intervalo).not.toBeNull();
+    expect(s.candidaturas).toEqual(r.candidaturas);
+  });
+
+  it('agrupa también por decisionId, sin depender del nombre de la marca', () => {
+    // Los gemelos cambian la pregunta: solo la marca CC-004 los une con su caso.
+    const marcar = (nombre: (i: number) => string) =>
+      ArchivoCasos.parse({
+        ...banco,
+        casos: [
+          ...otros,
+          ...simples.map((c, i) => ({ ...c, decisionId: nombre(i) })),
+          ...gemelos.map((c, i) => ({ ...c, pregunta: c.pregunta + ' En otra escena.', decisionId: nombre(i) })),
+        ],
+      });
+    const conMarca = (b: ReturnType<typeof marcar>, doble: boolean) =>
+      calcular({ ejes, casos: b, registro: responder(12, doble), candidaturas: datos }).comparacion!;
+    const a = marcar((i) => `R${i}`);
+    const z = marcar((i) => `Z${8 - i}`);
+    const cifras = (c: ReturnType<typeof conMarca>) => c.candidaturas.map((x) => [x.candidaturaId, x.coincidencia, x.intervalo, x.puestos]);
+    expect(cifras(conMarca(z, true))).toEqual(cifras(conMarca(a, true)));
+    expect(cifras(conMarca(a, true))).toEqual(cifras(conMarca(a, false)));
+  });
+
 });
