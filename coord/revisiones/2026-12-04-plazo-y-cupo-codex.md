@@ -54,6 +54,12 @@ Trece listas, las seis escenas contestadas, canal declarado con validaciones pen
 
 Sin AF098, una lista llega a tres por escena porque cuenta dos respaldos del taller separados entre hermanos. Sin AF035, ninguna tiene a la vez vivienda y taller. **Aunque apareciera una declaración sobre el plazo para cada lista**, con las otras dos parejas limitadas a AF098 y AF041 ninguna llegaría a tres respaldos. El [ensayo general](2026-12-04-cobertura-parafrasis-codex.md) ya da cero listas aptas en los tres ejes. No se modifica ningún mínimo ni se calcula una afinidad personal.
 
+## Conservar la pareja sin atribuir plazos
+
+El [comprobador del banco](https://github.com/guille-hash/entenderse/blob/8821308734d0aeb619b44ebb65c4d14a4b2fe94d/factory/banco.ts#L147-L158) exige un enunciado del eje que pueda servir de ancla. Se puede documentar uno específico sobre el plazo con los arts. 126 y 127 **sin asignarle ninguna postura**. La referencia al BOE sirve para explicar el supuesto de partida. No acredita la preferencia de ninguna lista.
+
+Lo ensayé en memoria sustituyendo AF038 en las dos escenas por un enunciado de prueba sobre reducir el tiempo previo exigido. El comprobador acepta los 60 casos, ninguna de las 13 listas recibe un valor en la pareja y las 16 combinaciones de respuestas conservan exactamente el mapa y sus márgenes. Esto solo verifica que se pueden dejar las posturas ausentes. Antes de añadir una, comprobar que la fuente precisa la condición y el grado de la opción. La aprobación humana del banco sigue pendiente.
+
 ## Reproducción y límites
 
 El [ensayo](plazo-y-cupo-codex.mjs) usa [D04](https://github.com/guille-hash/entenderse/blob/8821308734d0aeb619b44ebb65c4d14a4b2fe94d/content/casos/borrador/ola1-D04.json), los [datos de referencia](https://github.com/guille-hash/entenderse/tree/8821308734d0aeb619b44ebb65c4d14a4b2fe94d/data) y el motor 0.6.0 de `8821308`. Casos, enunciados, posiciones y listas coinciden con el [borrador #81](https://github.com/guille-hash/entenderse/pull/81) en `a1b1e93`. Ejecutar `node coord/revisiones/plazo-y-cupo-codex.mjs --resumenes` en una copia con el mismo motor. Cambiar las etiquetas de listas e invertir el orden de escenas y anclas conserva los 78 resultados. El control por palabras localiza 65 de 4.405 resúmenes. Puede omitir otros compromisos.
