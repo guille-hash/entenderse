@@ -14,6 +14,7 @@ export const TEXTOS_COMPARACION = [
   'comparacion.titulo',
   'comparacion.explicacion',
   'comparacion.alcance',
+  'comparacion.cita-unica',
   'comparacion.propuesta',
   'comparacion.coincidencia',
   'comparacion.coincidencia-sin-margen',
@@ -85,6 +86,11 @@ export interface ComparacionRedactada {
    * «la más cercana» parecería ordenar también las que no se pueden comparar. Nula si son todas o ninguna.
    */
   alcance: string | null;
+  /**
+   * La regla de la cita única, una sola vez antes de las tarjetas (propuesta de Codex en X-239): aparece si
+   * alguna propuesta no tiene porcentaje, también si no lo tiene ninguna. Nula si todas lo tienen.
+   */
+  citaUnica: string | null;
   empate: string | null;
   sinComparacion: string | null;
   botones: { verSigla: string; verTodas: string; aviso: string };
@@ -253,6 +259,7 @@ export function redactarComparacion(entrada: EntradaRedaccion): ComparacionRedac
   const empate = empatadas.length > 1 ? rellenar(t(causaDelEmpate(resultado)), { letras: lista(empatadas) }) : null;
   const aptas = tarjetas.filter((x) => x.apta).length;
   const alcance = aptas > 0 && aptas < tarjetas.length ? rellenar(t('comparacion.alcance'), { aptas, total: tarjetas.length }) : null;
+  const citaUnica = tarjetas.some((x) => !x.apta) ? t('comparacion.cita-unica') : null;
   const apartado = (
     titulo: (typeof TEXTOS_COMPARACION)[number],
     explicacion: (typeof TEXTOS_COMPARACION)[number],
@@ -270,6 +277,7 @@ export function redactarComparacion(entrada: EntradaRedaccion): ComparacionRedac
     explicacion: t('comparacion.explicacion'),
     tarjetas,
     alcance,
+    citaUnica,
     empate,
     sinComparacion: resultado.sinComparacion ? t(`sin-comparacion.${resultado.sinComparacion}` as const) : null,
     botones: { verSigla: t('comparacion.ver-sigla'), verTodas: t('comparacion.ver-todas'), aviso: t('comparacion.ver-aviso') },
