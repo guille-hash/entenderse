@@ -640,6 +640,19 @@ Los enunciados se agrupan por su **eje principal**. Cada eje se abre por separad
 
 Tras compilar, `npm run test:e2e:app -- --capturas-indice-fuentes` regenera ocho de las [doce vistas](../tests/e2e/capturas/X-246/). Las anteriores corresponden a `06f8c1a`. [Mediciones con 13 propuestas y 936 declaraciones inventadas](../coord/revisiones/2026-12-04-fuentes-por-eje-codex.md).
 
+### Qué queda fuera del cálculo
+
+Al abrir un eje en las fuentes de una propuesta revelada, cada cifra de acuerdo aparece con su margen. Si el método excluye un enunciado, se lee el aviso antes de la cifra, tanto aquí como en la ficha completa y al consultar una pregunta. La votación conserva su apartado. Si el eje es personal o está en pruebas, el resumen aclara que sus preguntas quedan fuera del porcentaje. Este aviso se refiere al eje abierto. Un enunciado puede estar vinculado a otro eje.
+
+El pueblo habitual tiene nueve enunciados y ninguno excluido. La [prueba de X-249](../tests/e2e/fuentes-excluidas.mjs) excluye uno sobre el silencio en las plazas y añade una declaración sobre Fiestas en una copia temporal. Al contrastar dos listas, el aviso es común y se conserva el margen propio de cada declaración. La pregunta mantiene la otra fuente que sí puede usarse. En los datos españoles de `8821308`, [el recuento](../coord/revisiones/coste-y-plazo-codex.mjs) da 156 declaraciones con valor sobre 36 enunciados excluidos entre las trece listas de referencia. Incluye las pendientes de validación. La web sigue sin cargar esos datos.
+
+| Vista del ejemplo | Antes | Con aviso y margen | Eje personal |
+| --- | --- | --- | --- |
+| Móvil | [Oscuro](../tests/e2e/capturas/X-249/antes-movil-oscuro.jpg) | [Oscuro](../tests/e2e/capturas/X-249/despues-movil-oscuro.jpg) | [Claro](../tests/e2e/capturas/X-249/personal-movil-claro.jpg) |
+| Escritorio | [Claro](../tests/e2e/capturas/X-249/antes-escritorio-claro.jpg) | [Claro](../tests/e2e/capturas/X-249/despues-escritorio-claro.jpg) | [Oscuro](../tests/e2e/capturas/X-249/personal-escritorio-oscuro.jpg) |
+
+Tras compilar, `npm run test:e2e:app -- --capturas-excluidas` regenera las ocho vistas nuevas. Las cuatro anteriores se tomaron en `beb655e` con la misma copia ficticia. La prueba usa teclado y toque sin conexión y comprueba el reflujo con colores forzados y letra doble a 320 px.
+
 ### Consultar las fuentes de una pregunta
 
 Tras revelar una propuesta y abrir su ficha, «Consultar por pregunta» permite elegir un eje y una escena. X-244 presenta las nueve preguntas comparables del pueblo en el mismo orden para todas las listas. Se muestran las escenas originales, sin los datos de situación ni las respuestas personales. Al cambiar de idioma se conserva la pregunta. Al salir de la ficha se olvida. Ni la dirección, ni el título ni el registro guardan la elección.

@@ -252,6 +252,8 @@ button { cursor: pointer; }
 .fuentes-propuesta details { border-block-start: 1px solid var(--divisor); }
 .fuentes-propuesta details :is(ul, p) { overflow-wrap: anywhere; }
 .fuentes-propuesta details > :is(ul, p) { margin: 0 0 .65rem 1rem; }
+.limite-fuente { padding-inline-start: .65rem; border-inline-start: 2px solid var(--trazo); font-weight: var(--peso-accion); }
+.fuentes-propuesta li .limite-fuente { margin-block: .35rem; font-size: var(--tipo-nota); }
 .apartado-comparacion { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
   gap: var(--espacio-5); border-block-start: 1px solid var(--trazo); padding-block: var(--espacio-5); }
 .apartado-comparacion h2 { font-size: var(--tipo-subtitulo); line-height: 1.08; letter-spacing: -.035em; }

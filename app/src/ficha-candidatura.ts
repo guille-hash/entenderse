@@ -33,6 +33,14 @@ function acuerdo(p: Posicion, idioma: Idioma) {
   return marcado(molde, { valor: { texto: numero.format(p.valor), lang: molde.lang } });
 }
 
+function margen(p: Posicion, idioma: Idioma) {
+  return p.margen === null ? '' : `<small>${marcado(rotulo('margenEnunciado', idioma), { margen: p.margen })}</small>`;
+}
+
+function exclusion(e: Enunciado, idioma: Idioma) {
+  return e.aptoProyeccion === false ? `<p class="limite-fuente">${editorial('ficha.excluido', idioma)}</p>` : '';
+}
+
 function procedencia(p: Posicion, idioma: Idioma) {
   const t = rotulosHtml(idioma);
   const estado = p.procedencia.validacion.estado;
@@ -65,10 +73,16 @@ export function mostrarDeclaraciones(grupo: HTMLDetailsElement, idioma: Idioma) 
   const id = grupo.parentElement!.dataset.lista!;
   const declaradas = evidencias(id).filter(p => CANALES_DECLARADO.includes(p.canal) && p.valor !== null
     && enunciados.get(p.enunciadoId)!.ejeId === eje);
-  const filas = declaradas.map(p => `<li><p>${escapar(enunciados.get(p.enunciadoId)!.texto)}</p>
-    <small>${acuerdo(p, idioma)}</small>${referencia(p, idioma)}${procedencia(p, idioma)}</li>`).join('');
-  grupo.insertAdjacentHTML('beforeend', filas ? `<ul role="list">${filas}</ul>`
-    : `<p>${marcado(rotulo('sinPosicionDocumentada', idioma))}</p>`);
+  const filas = declaradas.map(p => {
+    const e = enunciados.get(p.enunciadoId)!;
+    return `<li><p>${escapar(e.texto)}</p>${exclusion(e, idioma)}
+      <small>${acuerdo(p, idioma)}</small>${margen(p, idioma)}${referencia(p, idioma)}${procedencia(p, idioma)}</li>`;
+  }).join('');
+  // Un enunciado puede respaldar una pregunta de otro eje. El aviso se refiere al eje abierto.
+  const limite = ejes.ejes.find(e => e.id === eje)!.uso === 'comparable' ? ''
+    : `<p class="limite-fuente">${editorial('ficha.eje-personal', idioma)}</p>`;
+  const lista = filas ? `<ul role="list">${filas}</ul>` : `<p>${marcado(rotulo('sinPosicionDocumentada', idioma))}</p>`;
+  grupo.insertAdjacentHTML('beforeend', limite + lista);
 }
 
 // Las mismas escenas base para todas las propuestas, sin consultar el registro ni sus variantes.
@@ -139,7 +153,7 @@ function lectura(id: string, idioma: Idioma, otras: string[], caso?: Caso, par?:
     const lectura = eje ? sentido(p, enunciados.get(p.enunciadoId)!, eje, idioma) : '';
     return `<div class="evidencia"><p>${canal} · ${lectura || acuerdo(p, idioma)}</p>
       ${lectura ? `<small>${acuerdo(p, idioma)}</small>` : ''}
-      ${p.margen === null ? '' : `<small>${t('margenEnunciado', { margen: p.margen })}</small>`}
+      ${margen(p, idioma)}
       ${p.cita?.cita ? `<blockquote>${escapar(p.cita.cita)}</blockquote>` : ''}${referencia(p, idioma)}
       ${procedencia(p, idioma)}</div>`;
   };
@@ -154,7 +168,7 @@ function lectura(id: string, idioma: Idioma, otras: string[], caso?: Caso, par?:
       return par ? `<div><dt>${marcado(sigla(lista))}</dt><dd>${datos}</dd></div>` : datos;
     }).join('');
     return `<li><h3>${escapar(enunciado.texto)}</h3>
-      ${!votos && enunciado.aptoProyeccion === false ? `<p>${editorial('ficha.excluido', idioma)}</p>` : ''}
+      ${exclusion(enunciado, idioma)}
       ${par ? `<dl class="dos-fuentes">${fuentes}</dl>` : fuentes}</li>`;
   }
   const declaradas = [...claves].map(clave => fila(clave, false)).join('');
