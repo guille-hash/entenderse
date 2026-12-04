@@ -34,6 +34,17 @@ export interface OpcionesValores {
   legislaturas?: readonly string[];
 }
 
+/**
+ * Forma comparable de una cita literal (C-204, motor 0.7.0): Unicode NFC, espacios colapsados y
+ * recortados y sin la puntuación ni los espacios del final (punto, comillas de cierre, puntos
+ * suspensivos…). Dos citas que solo difieren en eso son el mismo fragmento (auditoría de paráfrasis del
+ * 4-dic). Si no queda texto, cuenta como sin cita.
+ */
+export function normalizarCita(cita: string | undefined): string | undefined {
+  const texto = cita?.normalize('NFC').replace(/\s+/gu, ' ').trim().replace(/[\s\p{P}]+$/u, '');
+  return texto ? texto : undefined;
+}
+
 /** Número de una legislatura en romanos (XV → 15); 0 si falta o no es válido. */
 export function numeroRomano(romano: string | undefined): number {
   if (!romano || !/^[IVXLC]+$/.test(romano)) return 0;
@@ -120,13 +131,13 @@ function valoresRespaldados(
     const previa = elegida.get(clave);
     if (!previa || prioridad(p.canal) < prioridad(previa.canal)) elegida.set(clave, p);
   }
-  // Identidad de declaraciones (C-204): dos enunciados cuya posición elegida cita el mismo fragmento
+  // Identidad de declaraciones (C-204; desde el motor 0.7.0, sin la puntuación del final): dos enunciados cuya posición elegida cita el mismo fragmento
   // literal de la misma fuente son una sola declaración de la candidatura. Cuentan como un solo respaldo
   // (el enunciado de id menor la representa en todos los casos) y, dentro de un caso, pesan una vez.
   const declaracion = new Map<string, string>();
   const representante = new Map<string, string>();
   for (const p of elegida.values()) {
-    const texto = p.cita?.cita?.normalize('NFC').replace(/\s+/gu, ' ').trim();
+    const texto = normalizarCita(p.cita?.cita);
     const d = texto ? `${p.candidaturaId}\u0000${p.cita!.fuenteId}\u0000${texto}` : `${p.candidaturaId}\u0000enunciado\u0000${p.enunciadoId}`;
     declaracion.set(`${p.candidaturaId}\u0000${p.enunciadoId}`, d);
     const previo = representante.get(d);
