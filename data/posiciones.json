@@ -1700,7 +1700,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0001"
     },
     {
       "candidaturaId": "BNG",
@@ -1954,7 +1955,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0002"
     },
     {
       "candidaturaId": "BNG",
@@ -2669,7 +2671,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0001"
     },
     {
       "candidaturaId": "BNG",
@@ -2899,7 +2902,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0002"
     },
     {
       "candidaturaId": "BNG",
@@ -4630,7 +4634,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0003"
     },
     {
       "candidaturaId": "COMPROMÍS-FV",
@@ -5668,7 +5673,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0003"
     },
     {
       "candidaturaId": "COMPROMÍS-FV",
@@ -8843,7 +8849,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0004"
     },
     {
       "candidaturaId": "EH",
@@ -9696,7 +9703,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0004"
     },
     {
       "candidaturaId": "EH",
@@ -10731,7 +10739,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0005"
     },
     {
       "candidaturaId": "ERC",
@@ -10848,7 +10857,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0006"
     },
     {
       "candidaturaId": "ERC",
@@ -10871,7 +10881,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0007"
     },
     {
       "candidaturaId": "ERC",
@@ -11540,7 +11551,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0005"
     },
     {
       "candidaturaId": "ERC",
@@ -11586,7 +11598,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0005"
     },
     {
       "candidaturaId": "ERC",
@@ -11793,7 +11806,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0007"
     },
     {
       "candidaturaId": "ERC",
@@ -11816,7 +11830,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0006"
     },
     {
       "candidaturaId": "ERC",
@@ -13203,7 +13218,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0008"
     },
     {
       "candidaturaId": "FA",
@@ -14584,7 +14600,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0008"
     },
     {
       "candidaturaId": "FA",
@@ -15158,7 +15175,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0009"
     },
     {
       "candidaturaId": "GBAI",
@@ -15273,7 +15291,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0009"
     },
     {
       "candidaturaId": "GBAI",
@@ -15572,7 +15591,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0010"
     },
     {
       "candidaturaId": "JUNTS",
@@ -16323,7 +16343,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0010"
     },
     {
       "candidaturaId": "JUNTS",
@@ -16919,7 +16940,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0011"
     },
     {
       "candidaturaId": "PNV",
@@ -17082,7 +17104,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0012"
     },
     {
       "candidaturaId": "PNV",
@@ -17105,7 +17128,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0012"
     },
     {
       "candidaturaId": "PNV",
@@ -17128,7 +17152,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0013"
     },
     {
       "candidaturaId": "PNV",
@@ -17543,7 +17568,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0011"
     },
     {
       "candidaturaId": "PNV",
@@ -17703,7 +17729,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0012"
     },
     {
       "candidaturaId": "PNV",
@@ -17726,7 +17753,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0013"
     },
     {
       "candidaturaId": "PNV",
@@ -18624,7 +18652,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0014"
     },
     {
       "candidaturaId": "PODEMOS",
@@ -19712,7 +19741,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0014"
     },
     {
       "candidaturaId": "PODEMOS",
@@ -21114,7 +21144,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0015"
     },
     {
       "candidaturaId": "PP",
@@ -21923,7 +21954,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0015"
     },
     {
       "candidaturaId": "PP",
@@ -22198,7 +22230,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0016"
     },
     {
       "candidaturaId": "PP",
@@ -22313,7 +22346,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0016"
     },
     {
       "candidaturaId": "PP",
@@ -25510,7 +25544,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0017"
     },
     {
       "candidaturaId": "UPN-PP",
@@ -25533,7 +25568,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0018"
     },
     {
       "candidaturaId": "UPN-PP",
@@ -25579,7 +25615,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0017"
     },
     {
       "candidaturaId": "UPN-PP",
@@ -25693,7 +25730,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0018"
     },
     {
       "candidaturaId": "UPN-PP",
@@ -25716,7 +25754,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0018"
     },
     {
       "candidaturaId": "VOX",
@@ -25946,7 +25985,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0019"
     },
     {
       "candidaturaId": "VOX",
@@ -26062,7 +26102,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0020"
     },
     {
       "candidaturaId": "VOX",
@@ -26179,7 +26220,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0021"
     },
     {
       "candidaturaId": "VOX",
@@ -26550,7 +26592,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0021"
     },
     {
       "candidaturaId": "VOX",
@@ -26757,7 +26800,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0020"
     },
     {
       "candidaturaId": "VOX",
@@ -27400,7 +27444,8 @@
         "validacion": {
           "estado": "pendiente"
         }
-      }
+      },
+      "declaracion": "DEC-0019"
     },
     {
       "candidaturaId": "VOX",

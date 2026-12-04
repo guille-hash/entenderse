@@ -777,12 +777,45 @@ describe('motor: casos con respaldo distinto (CC-002, C-204)', () => {
       expect(comprobarIntegridad({ enunciados, posiciones: { ...posiciones, posiciones: sola } })).toContain('Declaración ALFA/DEC-0004: la lleva un solo enunciado (se omite el campo)');
       // EN008 y EN009 tienen la misma dirección: valores de signo contrario empujan en sentidos opuestos en D03.
       const opuesta = conDeclaracion(posiciones.posiciones, { EN008: { declaracion: 'DEC-0005' }, EN009: { declaracion: 'DEC-0005', valor: 1 } }, 'ALFA');
-      expect(comprobarIntegridad({ enunciados, posiciones: { ...posiciones, posiciones: opuesta } })).toContain('Declaración ALFA/DEC-0005: empuja en sentidos opuestos en el eje D03');
+      expect(comprobarIntegridad({ enunciados, posiciones: { ...posiciones, posiciones: opuesta } })).toContain('Declaración ALFA (EN008, EN009): empuja en sentidos opuestos en el eje D03');
       // EN007 tiene la dirección contraria: el mismo valor en EN007 y EN008 también empuja en sentidos opuestos; valores contrarios, no.
       const mismoValor = conDeclaracion(posiciones.posiciones, { EN007: { declaracion: 'DEC-0006', valor: -1 }, EN008: { declaracion: 'DEC-0006' } }, 'ALFA');
-      expect(comprobarIntegridad({ enunciados, posiciones: { ...posiciones, posiciones: mismoValor } }).join()).toMatch(/DEC-0006: empuja en sentidos opuestos/);
+      expect(comprobarIntegridad({ enunciados, posiciones: { ...posiciones, posiciones: mismoValor } }).join()).toMatch(/ALFA \(EN007, EN008\): empuja en sentidos opuestos/);
       const coherente = conDeclaracion(posiciones.posiciones, { EN007: { declaracion: 'DEC-0006' }, EN008: { declaracion: 'DEC-0006' } }, 'ALFA');
       expect(comprobarIntegridad({ enunciados, posiciones: { ...posiciones, posiciones: coherente } })).toEqual([]);
+      // Un enunciado no apto no es ancla: no cuenta para los signos.
+      const noApto = { ...enunciados, enunciados: enunciados.enunciados.map((e) => (e.id === 'EN009' ? { ...e, aptoProyeccion: false } : e)) };
+      expect(comprobarIntegridad({ enunciados: noApto, posiciones: { ...posiciones, posiciones: opuesta } })).toEqual([]);
+    });
+
+    it('la integridad usa la misma unión que el motor: una cadena de declaración y cita literal con signos opuestos se rechaza (revisión independiente)', () => {
+      // EN007 y EN008 comparten DEC-0010 (aportes −1 y −1); EN008 y EN009 la cita literal, con EN009 a +1 (aporte +1).
+      const cadena = conDeclaracion(posiciones.posiciones, { EN007: { declaracion: 'DEC-0010', cita: 'Otra.' }, EN008: { declaracion: 'DEC-0010', cita: 'Frase.' }, EN009: { cita: 'Frase.', valor: 1 } }, 'ALFA');
+      expect(comprobarIntegridad({ enunciados, posiciones: { ...posiciones, posiciones: cadena } })).toContain('Declaración ALFA (EN007, EN008, EN009): empuja en sentidos opuestos en el eje D03');
+      // Solo la cita literal, sin código, también: la regla vale para toda declaración.
+      const literal = conDeclaracion(posiciones.posiciones, { EN008: { cita: 'Frase.' }, EN009: { cita: 'Frase.', valor: 1 } }, 'ALFA');
+      expect(comprobarIntegridad({ enunciados, posiciones: { ...posiciones, posiciones: literal } })).toContain('Declaración ALFA (EN008, EN009): empuja en sentidos opuestos en el eje D03');
+      // Con un eje secundario, los signos opuestos solo en ese eje también se rechazan.
+      const conSecundario = { ...enunciados, enunciados: enunciados.enunciados.map((e) => (e.id === 'EN009' ? { ...e, ejeId: 'D01', ejeSecundario: { ejeId: 'D03', direccion: 1 as const, peso: 0.5 } } : e)) };
+      expect(comprobarIntegridad({ enunciados: conSecundario, posiciones: { ...posiciones, posiciones: literal } }).join()).toMatch(/\(EN008, EN009\): empuja en sentidos opuestos en el eje D03/);
+    });
+
+    it('la declaración tiene que estar en la posición que el motor usa en lo declarado (revisión independiente)', () => {
+      const base = posiciones.posiciones.find((p) => p.candidaturaId === 'ALFA' && p.enunciadoId === 'EN008')!;
+      // Otra posición de ALFA/EN008 en «declaraciones», que pierde frente a «programa»: el motor no la usa.
+      const lista = [
+        ...conDeclaracion(posiciones.posiciones, { EN009: { declaracion: 'DEC-0011' } }, 'ALFA'),
+        { ...base, canal: 'declaraciones' as const, declaracion: 'DEC-0011' },
+      ];
+      expect(comprobarIntegridad({ enunciados, posiciones: { ...posiciones, posiciones: lista } })).toContain(
+        'Declaración ALFA/DEC-0011: está en la posición ALFA/EN008/declaraciones, que el motor no usa en lo declarado',
+      );
+      expect(respaldosPorCaso(casos.casos, enunciados.enunciados, lista, op).get('ALFA')!.get('CA-008')).toEqual(['EN008', 'EN009']);
+    });
+
+    it('un aporte 0 no empuja: diluye la media, pero no se rechaza', () => {
+      const cero = conDeclaracion(posiciones.posiciones, { EN008: { declaracion: 'DEC-0012' }, EN009: { declaracion: 'DEC-0012', valor: 0 } }, 'ALFA');
+      expect(comprobarIntegridad({ enunciados, posiciones: { ...posiciones, posiciones: cero } })).toEqual([]);
     });
 
     it('el contrato solo admite la declaración en posiciones declaradas con valor y con la forma DEC-####', () => {
@@ -793,12 +826,27 @@ describe('motor: casos con respaldo distinto (CC-002, C-204)', () => {
       expect(Posicion.safeParse({ ...base, canal: 'votos', legislatura: 'XV', declaracion: 'DEC-0007' }).success).toBe(false);
     });
 
-    it('intercambio de etiquetas: invertir direcciones y valores conserva respaldos e integridad', () => {
-      const lista = conDeclaracion(posiciones.posiciones, { EN008: { declaracion: 'DEC-0008', cita: 'Una.' }, EN009: { declaracion: 'DEC-0008', cita: 'Otra.' } }, 'ALFA');
+    it('intercambio de etiquetas: invertir solo las direcciones o solo los valores no cambia respaldos ni avisos', () => {
       const inv = { ...enunciados, enunciados: enunciados.enunciados.map((e) => ({ ...e, direccion: (-e.direccion) as typeof e.direccion })) };
-      const listaInv = lista.map((p) => ({ ...p, valor: p.valor === null ? null : -p.valor }));
-      expect(respaldosPorCaso(casos.casos, inv.enunciados, listaInv, op).get('ALFA')).toEqual(respaldosPorCaso(casos.casos, enunciados.enunciados, lista, op).get('ALFA'));
-      expect(comprobarIntegridad({ enunciados: inv, posiciones: { ...posiciones, posiciones: listaInv } })).toEqual([]);
+      const negar = (l: typeof posiciones.posiciones) => l.map((p) => ({ ...p, valor: p.valor === null ? null : -p.valor }));
+      for (const [lista, esperado] of [
+        [conDeclaracion(posiciones.posiciones, { EN008: { declaracion: 'DEC-0008', cita: 'Una.' }, EN009: { declaracion: 'DEC-0008', cita: 'Otra.' } }, 'ALFA'), []],
+        [conDeclaracion(posiciones.posiciones, { EN008: { declaracion: 'DEC-0008' }, EN009: { declaracion: 'DEC-0008', valor: 1 } }, 'ALFA'), ['Declaración ALFA (EN008, EN009): empuja en sentidos opuestos en el eje D03']],
+      ] as const) {
+        const directo = respaldosPorCaso(casos.casos, enunciados.enunciados, lista, op).get('ALFA');
+        expect(respaldosPorCaso(casos.casos, inv.enunciados, lista, op).get('ALFA')).toEqual(directo);
+        expect(respaldosPorCaso(casos.casos, enunciados.enunciados, negar(lista), op).get('ALFA')).toEqual(directo);
+        expect(comprobarIntegridad({ enunciados, posiciones: { ...posiciones, posiciones: lista } })).toEqual(esperado);
+        expect(comprobarIntegridad({ enunciados: inv, posiciones: { ...posiciones, posiciones: lista } })).toEqual(esperado);
+        expect(comprobarIntegridad({ enunciados, posiciones: { ...posiciones, posiciones: negar(lista) } })).toEqual(esperado);
+      }
+    });
+
+    it('una paráfrasis pesa una vez en el valor del caso: media de la declaración y luego media de declaraciones', () => {
+      const tres = { ...casos, casos: casos.casos.map((c) => (c.id === 'CA-008' ? { ...c, anclas: ['EN007', 'EN008', 'EN009'] } : c)) };
+      // Beta: EN007 aporta (−1)·(−1) = 1; EN008 y EN009 comparten DEC-0013 con citas distintas y aportan 1 y 2.
+      const lista = conDeclaracion(posiciones.posiciones, { EN008: { declaracion: 'DEC-0013', cita: 'Una.' }, EN009: { declaracion: 'DEC-0013', cita: 'Otra.', valor: 2 } }, 'BETA');
+      expect(valoresPorCaso(tres.casos, enunciados.enunciados, lista, op).get('BETA')!.get('CA-008')).toBeCloseTo((1 + (1 + 2) / 2) / 2, 12);
     });
   });
 });
