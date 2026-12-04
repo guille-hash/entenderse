@@ -688,3 +688,54 @@ describe('motor: casos con respaldo distinto (CC-002, C-204)', () => {
     });
   });
 });
+
+describe('remuestreo por decisión (C-205, ensayo X-205 de Codex)', () => {
+  // Un hermano idéntico para cada caso comparable: misma pregunta y opciones, solo cambia el id.
+  const comparablesIds = new Set(ejes.ejes.filter((e) => e.uso === 'comparable').map((e) => e.id));
+  const simples = casos.casos.filter((c) => comparablesIds.has(c.ejeId)).map((c) => structuredClone(c));
+  const gemelos: Caso[] = simples.map((c) => {
+    const id = c.id.replace('CA-0', 'CA-1');
+    const { variantes: _v, ...resto } = c;
+    return { ...resto, id, hermanoId: c.id, expres: false, opciones: c.opciones.map((o) => ({ ...o, id: o.id.replace(c.id, id) })) };
+  });
+  for (const c of simples) {
+    delete (c as { variantes?: unknown }).variantes;
+    c.hermanoId = c.id.replace('CA-0', 'CA-1');
+  }
+  const otros = casos.casos.filter((c) => !comparablesIds.has(c.ejeId));
+  const banco = ArchivoCasos.parse({ ...casos, casos: [...otros, ...simples, ...gemelos] });
+  const responder = (mascara: number, doble: boolean): Registro =>
+    EsquemaRegistro.parse({
+      ...registroEjemplo,
+      situaciones: [],
+      importancias: {},
+      respuestas: (doble ? [...simples, ...gemelos] : simples).map((c, i) => ({
+        tipo: 'opcion',
+        casoId: c.id,
+        casoVersion: c.version,
+        opcionId: c.opciones.find((o) => o.valor.principal === ((mascara >> (i % simples.length)) & 1 ? 2 : -2))!.id,
+      })),
+    });
+  const comparacion = (mascara: number, doble: boolean) =>
+    calcular({ ejes, casos: banco, registro: responder(mascara, doble), candidaturas: datos }).comparacion!;
+
+  it('el banco de prueba es válido y cada pareja es una sola decisión', () => {
+    expect(simples).toHaveLength(9);
+    expect(comprobarIntegridad({ ejes, casos: banco, ...datos })).toEqual([]);
+  });
+
+  it('responder dos veces lo mismo no cambia porcentajes, márgenes ni empates', () => {
+    // El perfil 12 perdía el empate por margen al duplicar sus respuestas con el sorteo por caso (motor 0.5.0).
+    for (const mascara of [0, 12, 85, 170, 255, 300, 511]) {
+      const una = comparacion(mascara, false);
+      const dos = comparacion(mascara, true);
+      const cifras = (c: typeof una) => c.candidaturas.map((x) => [x.candidaturaId, x.apta, x.coincidencia, x.intervalo, x.puestos]);
+      expect(cifras(dos)).toEqual(cifras(una));
+      expect([dos.empate, dos.empatadas]).toEqual([una.empate, una.empatadas]);
+    }
+  });
+
+  // Sin decisiones repetidas el sorteo es el mismo que por caso: lo comprueba la prueba de data/ejemplo/resultado.json,
+  // que no cambia con el motor 0.6.0.
+
+});
