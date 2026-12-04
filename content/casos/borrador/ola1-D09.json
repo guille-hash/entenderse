@@ -291,9 +291,9 @@
         },
         {
           "id": "CA-053-c",
-          "texto": "Con impuesto solo donde el tren tarda un tiempo parecido.",
-          "razon": "Paga lo que contamina donde hay otra forma de ir.",
-          "precio": "Aunque quien vuela esas rutas por trabajo pagará más igualmente.",
+          "texto": "Con impuesto en todos, y ayudas al billete donde no hay tren.",
+          "razon": "Paga lo que contamina, sin dejar aislado a quien solo puede volar.",
+          "precio": "Aunque las ayudas salen de lo recaudado, y habrá más vuelos que sin ellas.",
           "valor": {
             "principal": 1
           }
@@ -323,8 +323,8 @@
         }
       },
       "hermanoId": "CA-054",
-      "porQueMide": "Enfrenta gravar el queroseno de todos los vuelos nacionales (AF107 muy a favor, +2) con no gravarlo (muy en contra, −2). La c lo grava solo donde hay tren razonable (algo a favor); la b no lo grava y abarata el tren (algo en contra). Mismas opciones que CA-054: cuentan como una sola decisión. Para C-209: AF107 no habla de rutas con tren equivalente; algo a favor no documenta por sí solo la c.",
-      "riesgoSesgo": "El billete barato empuja hacia +2: el precio para quien no tiene otra forma de viajar va como razón fuerte de la a y como precio de la d. Sin islas ni destinos concretos. Premisa: que hoy el queroseno de los vuelos nacionales no pague el impuesto de hidrocarburos no se afirma en ninguna opción, ni si España puede gravarlo sola o por rutas [no verificado]."
+      "porQueMide": "Enfrenta gravar el queroseno de todos los vuelos nacionales (AF107 muy a favor, +2) con no gravarlo (muy en contra, −2). La c lo grava en todos y ayuda al billete donde no hay tren (algo a favor); la b no lo grava y abarata el tren (algo en contra): cada una es su extremo con una concesión al otro lado. Mismas opciones que CA-054: cuentan como una sola decisión. Para C-209: AF107 no habla de ayudas; algo a favor no documenta por sí solo la c.",
+      "riesgoSesgo": "El billete barato empuja hacia +2: el precio para quien no tiene otra forma de viajar es razón de la a y precio de la d. La b le sirve a ella; en CA-054 la c le sirve a él: se compensa entre hermanos. Premisas en fuentes/investigacion/2026-12-03-premisas-legales-rejilla-ola1.md §13. La c se reescribió el 4-dic: el impuesto se devenga a la salida del depósito fiscal, no según el destino (Ley 38/1992, art. 7.1.a), y ninguna norma leída prevé un tipo por ruta. Que las ayudas al billete donde no hay tren sean posibles es inferencia [no verificado]."
     },
     {
       "id": "CA-054",
@@ -354,9 +354,9 @@
         },
         {
           "id": "CA-054-c",
-          "texto": "Con impuesto solo donde el tren tarda un tiempo parecido.",
-          "razon": "Paga lo que contamina donde hay otra forma de ir.",
-          "precio": "Aunque quien vuela esas rutas por trabajo pagará más igualmente.",
+          "texto": "Con impuesto en todos, y ayudas al billete donde no hay tren.",
+          "razon": "Paga lo que contamina, sin dejar aislado a quien solo puede volar.",
+          "precio": "Aunque las ayudas salen de lo recaudado, y habrá más vuelos que sin ellas.",
           "valor": {
             "principal": 1
           }
@@ -387,7 +387,7 @@
       },
       "hermanoId": "CA-053",
       "porQueMide": "Mismas pregunta, opciones y ancla que CA-053, a propósito: una sola decisión, vista desde quien tiene tren y desde quien no. AF107 muy a favor, +2; muy en contra, −2.",
-      "riesgoSesgo": "El viaje por trabajo empuja hacia −2: que quien contamina pague y el tren gane terreno va como razón fuerte de la d. La c le afecta poco (no tiene tren rápido): no se dice para no inclinarla. Mientras el motor cuente escenas y no decisiones (C-205, CC-002), responder igual en los dos hermanos pesa doble."
+      "riesgoSesgo": "El viaje por trabajo empuja hacia −2: que quien contamina pague y el tren gane terreno va como razón fuerte de la d. La c (desde el 4-dic) ayuda donde no hay tren y puede alcanzar a este hombre, que no lo tiene rápido: puede atraerle. Se compensa entre hermanos, porque en CA-053, con tren, la b es la que le sirve a la protagonista. Mientras el motor cuente escenas y no decisiones (C-205, CC-002), responder igual en los dos hermanos pesa doble."
     }
   ]
 }
