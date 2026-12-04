@@ -518,7 +518,7 @@ En esa compilación, la propuesta C combina ambos motivos. X-240 agrupa Horarios
 
 En los dos ejemplos de la prueba, las cuatro fichas tienen el mismo tamaño y caben en la tercera página del informe A4. La prueba mide el anexo en la superficie útil de la hoja (178 × 266 mm). [Antes, página 3](../tests/e2e/capturas/X-240/antes-a4-3.png) y [página 4](../tests/e2e/capturas/X-240/antes-a4-4.png) · [Después, las cuatro juntas](../tests/e2e/capturas/X-240/despues-a4-3.png). Con más propuestas o textos distintos, la paginación puede cambiar.
 
-Con los moldes del [#113](https://github.com/guille-hash/entenderse/pull/113), X-241 explica una sola vez, antes de las fichas, cómo se cuentan las citas en cada eje. El motor omite la explicación si todas tienen porcentaje o si no hay fichas. La compilación aparta las dos copias literales en castellano mientras sigan en el catálogo. Con el catálogo anterior se conserva la explicación en sus lugares originales. Tras compilar, `npm run test:e2e:app -- --capturas-cita` guarda ocho vistas con el catálogo instalado. [Antes](../tests/e2e/capturas/X-241/antes-ficha-movil-claro.jpg) · [Regla común](../tests/e2e/capturas/X-241/despues-inicio-movil-oscuro.jpg) · [Ficha](../tests/e2e/capturas/X-241/despues-ficha-movil-claro.jpg) · [Dos versiones, pantalla y papel](../tests/e2e/capturas/X-241/).
+Con los moldes del [#113](https://github.com/guille-hash/entenderse/pull/113), X-241 explica una sola vez, antes de las fichas, cómo se cuentan las citas en cada eje. El motor omite la explicación si todas tienen porcentaje o si no hay fichas. La compilación aparta las dos copias literales en castellano mientras sigan en el catálogo. Tras compilar, `npm run test:e2e:app -- --capturas-cita` guarda ocho vistas con el catálogo instalado. [Antes](../tests/e2e/capturas/X-241/antes-ficha-movil-claro.jpg) · [Regla común](../tests/e2e/capturas/X-241/despues-inicio-movil-oscuro.jpg) · [Ficha](../tests/e2e/capturas/X-241/despues-ficha-movil-claro.jpg) · [Dos versiones, pantalla y papel](../tests/e2e/capturas/X-241/).
 
 Si hay más de cuatro fichas y ninguna tiene porcentaje, el anexo coloca «Cómo leer esta comparación» junto al aviso inicial. La prueba añade nueve propuestas ficticias a una compilación temporal y tres motivos de prueba a la ficha G para medir la altura. Las trece fichas siguen enteras y del mismo tamaño. En Chrome, con las mismas letras y márgenes, el informe A4 pasa de siete a seis páginas. [Antes](../tests/e2e/capturas/X-241/antes-trece-a4-3.png) · [Después](../tests/e2e/capturas/X-241/despues-trece-a4-3.png). Repetir con el banco definitivo.
 
@@ -533,7 +533,28 @@ En el ejemplo, **3 de 4** propuestas tienen porcentaje. El texto que explica a c
 | Tres de cuatro con empate | [Móvil](../tests/e2e/capturas/X-232/antes-varias-movil-oscuro.jpg) | [Móvil](../tests/e2e/capturas/X-232/despues-varias-movil-oscuro.jpg) · [Escritorio](../tests/e2e/capturas/X-232/despues-varias-escritorio-claro.jpg) | [Tarjetas](../tests/e2e/capturas/X-232/papel-3-3.png) · [Lecturas](../tests/e2e/capturas/X-232/papel-3-4.png) |
 | Una de cuatro | [Criterio propio](../tests/e2e/capturas/X-232/antes-criterio-movil-claro.jpg) | [Criterio propio](../tests/e2e/capturas/X-232/despues-criterio-movil-claro.jpg) · [Escritorio](../tests/e2e/capturas/X-232/despues-una-escritorio-oscuro.jpg) | [Tarjetas](../tests/e2e/capturas/X-232/papel-1-3.png) · [Lecturas](../tests/e2e/capturas/X-232/papel-1-4.png) |
 
-Tras compilar, ejecuta `npm run test:e2e:app -- --capturas-alcance`. Para probar uno y cuatro porcentajes, [Playwright](../tests/e2e/alcance.mjs) compila dos variantes temporales con posiciones ficticias. Comprueba un catálogo con solo el texto singular traducido, la impresión tras revelar las siglas y el registro antes y después. La [comparación personal](../tests/e2e/cobertura.mjs) pasa de cero a tres porcentajes sin recargar. El catálogo de C-208 aporta también los 17 textos del método y los dos avisos sobre la copia temporal y el banco. Si falta cualquiera, la compilación se detiene.
+Tras compilar, ejecuta `npm run test:e2e:app -- --capturas-alcance`. Para probar cero, uno y cuatro porcentajes, [Playwright](../tests/e2e/alcance.mjs) compila tres variantes temporales con posiciones ficticias. Comprueba un catálogo con solo el texto singular traducido, la impresión tras revelar las siglas y el registro antes y después. La [comparación personal](../tests/e2e/cobertura.mjs) pasa de cero a tres porcentajes sin recargar. El catálogo de C-208 aporta también los 17 textos del método y los dos avisos sobre la copia temporal y el banco. Si falta cualquiera, la compilación se detiene.
+
+### Qué significa el orden de las propuestas
+
+X-242 explica desde el principio que **con menos de dos porcentajes el orden no indica cercanía**. La letra sigue siendo la del sorteo personal. Las propuestas sin porcentaje siguen en orden de letra. Si todas tienen porcentaje desaparece la frase sobre las que no lo tienen. El motor conserva el orden, el margen y la decisión sobre el empate.
+
+| Pueblo ficticio | Antes | Ahora | Papel |
+| --- | --- | --- | --- |
+| Ninguna propuesta con porcentaje | [Móvil](../tests/e2e/capturas/X-242/antes-0-movil-claro.jpg) | [Móvil](../tests/e2e/capturas/X-242/despues-0-movil-claro.jpg) | [Antes](../tests/e2e/capturas/X-242/antes-0-a4-3.png) · [Ahora](../tests/e2e/capturas/X-242/despues-0-a4-3.png) |
+| Una sola con porcentaje | [Escritorio](../tests/e2e/capturas/X-242/antes-1-escritorio-oscuro.jpg) | [Escritorio](../tests/e2e/capturas/X-242/despues-1-escritorio-oscuro.jpg) | [Antes](../tests/e2e/capturas/X-242/antes-1-a4-3.png) · [Ahora](../tests/e2e/capturas/X-242/despues-1-a4-3.png) |
+
+Tras compilar, `npm run test:e2e:app -- --capturas-orden` guarda las ocho vistas actuales. La prueba retira una postura ficticia en las compilaciones temporales. Comprueba el texto antes de revelar, en el anexo tras revelar y al volver a la comparación sin conexión. [X-239](../tests/e2e/limites-ejes.mjs) prueba dos porcentajes. El [rótulo propuesto](../coord/BUZON-codex.md) se toma del catálogo de C-208 cuando exista.
+
+**Medición de las alturas en A4 · 4 de diciembre.** Ensayo de maquetación con las [13 listas y el borrador de casos del #81](https://github.com/guille-hash/entenderse/tree/a1b1e9369dcb002ab31b11d9150e6cffe6d6df0b), motor 0.5.0. Primera opción de cada caso, letras sorteadas con la semilla 911. Ni con las 20 respuestas del exprés ni con las 60 del completo hay porcentajes. Sin activar el banco, se pasó el resultado a `comparacionImpresa` con los nombres de los ejes y temas del borrador y ninguna propuesta con cobertura posible. Se sustituyó solo el anexo del pueblo en una pestaña sin conexión.
+
+| Alturas en Chrome a 178 mm de ancho útil | Exprés | Completo |
+| --- | ---: | ---: |
+| Iguales para todas las fichas | 403 px | 467 px |
+| Automáticas por fila | 301–403 px | 325–467 px |
+| Páginas de anexo en cualquiera de los dos diseños | 4 | 4 |
+
+En ambos diseños caben 2, 4, 4 y 3 fichas enteras por página. Se mantiene la misma altura para todas, como pide el brief. En el diseño anterior la última cifra del recuento de ejes saltaba a otra línea en las 26 fichas. Con `text-wrap: balance` solo para los párrafos impresos, las 26 conservan las cifras juntas. Repetir la medición con otras fuentes, traducciones y el banco definitivo. Las capturas publicadas son solo del pueblo.
 
 ### Letra de una propuesta nueva
 

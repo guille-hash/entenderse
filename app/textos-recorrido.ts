@@ -45,7 +45,7 @@ const obligatorias = [
   'informe.leer', 'informe.ejemplo', 'informe.impresion', 'informe.incluir-citas',
   'informe.respaldo', 'informe.sin-citas', 'informe.impresion-ejemplo', 'informe.fuentes-ejemplo',
   'llegada.privacidad-ejemplo', 'llegada.queda-minuto', 'llegada.quedan-minutos',
-  'cobertura.pocos-casos', 'cobertura.pocos-respaldos',
+  'cobertura.pocos-casos', 'cobertura.pocos-respaldos', 'cobertura.sin-orden',
 ];
 
 export function reunirTextosRecorrido(fichas: Texto[]): Texto[] {
@@ -62,11 +62,17 @@ export function reunirTextosRecorrido(fichas: Texto[]): Texto[] {
 }
 
 export function leerTextosRecorrido(): Texto[] {
-  return reunirTextosRecorrido(['recorrido', 'informe', 'glosario'].flatMap(nombre => {
+  const fichas = ['recorrido', 'informe', 'glosario'].flatMap(nombre => {
     const ruta = new URL(`../content/textos/${nombre}.json`, import.meta.url);
     const archivo: { textos: Texto[] } = JSON.parse(readFileSync(ruta, 'utf8'));
     return archivo.textos;
-  }));
+  });
+  // Propuesta de X-242 para C-208. El catálogo tiene preferencia en cuanto llegue.
+  if (!fichas.some(f => f.id === 'cobertura.sin-orden')) fichas.push({
+    id: 'cobertura.sin-orden', tipo: 'texto',
+    es: 'Con menos de dos porcentajes, el orden no indica cercanía con tus respuestas. Cada candidatura de referencia tiene una letra fija, sorteada para ti. Las propuestas sin porcentaje van por orden de letra. No es una recomendación de voto.',
+  });
+  return reunirTextosRecorrido(fichas);
 }
 
 export function sinNotas(fichas: Texto[]): Texto[] {

@@ -17,7 +17,7 @@ const raiz = fileURLToPath(new URL('../../', import.meta.url));
 const carpeta = join(raiz, 'tests/e2e/capturas/X-239');
 const mezclados = join(raiz, 'tests/e2e/capturas/X-240');
 const cita = join(raiz, 'tests/e2e/capturas/X-241');
-const regla = moldes.textos.find(f => f.id === 'comparacion.cita-unica')?.es;
+const regla = moldes.textos.find(f => f.id === 'comparacion.cita-unica').es;
 const siglas = /ALFA|BETA|GAMMA|DELTA|F-000\d|EN00\d|Cita de prueba|\{\w+\}/;
 
 // A4 con los márgenes de @page informe. Las cuatro fichas del pueblo, con y sin
@@ -84,7 +84,6 @@ async function comprobarAnexoLargo(navegador, origen, pdf) {
 }
 
 async function comprobarRegla(zona) {
-  if (!regla) return; // Antes del #113 el catálogo solo incluye la regla en los moldes.
   await expect(zona.locator('.cita-unica [lang="es"]')).toHaveText(regla);
   const texto = await zona.innerText();
   assert.equal(texto.match(/una misma cita/gi)?.length, 1);
@@ -136,6 +135,7 @@ async function probar(navegador, origen, tamano, tema, capturas, pdf, etapa) {
     await expect(limites.locator('dt')).toHaveText(['Jardines']);
     await expect(limites.locator('dd')).toHaveText(['3 casos en común, solo 2 con respaldo distinto.']);
     await expect(p.locator('.limites-ejes')).toHaveCount(2);
+    await expect(p.locator('.entradilla')).toContainText('de más a menos coincidencia');
     assert.doesNotMatch(await p.locator('main').innerHTML(), siglas);
     assert.doesNotMatch(await b.innerText(), /%/);
     await foto('respaldos');
@@ -146,6 +146,7 @@ async function probar(navegador, origen, tamano, tema, capturas, pdf, etapa) {
     await p.emulateMedia({media:'print'});
     const impreso = p.locator('.anexo .propuesta[aria-labelledby="propuesta-B"] .limites-ejes');
     await expect(impreso).toBeVisible();
+    await expect(p.locator('.comparacion-impresa h2 + p')).toContainText('de más a menos coincidencia');
     assert.equal(await impreso.innerText(), web);
     assert.equal(await p.locator('.anexo .propuesta[aria-labelledby="propuesta-C"] .limites-ejes').innerText(), causas);
     assert.doesNotMatch(await p.locator('.anexo').innerHTML(), siglas);
