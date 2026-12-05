@@ -12,6 +12,7 @@
   - **Paráfrasis de los casos** leídas del borrador actual (I-1); se clasifica por caso cuando los hermanos no comparten pregunta (CA-037/038, CA-045/046 y CA-047/048).
   - **Avisos en sus filas:** submuestra y no respuesta del 3506 (I-2); el 3582 pregunta por decretos aprobados (I-3); «en estos momentos» de la P4_2 (M-1). Fuera la mención del 3307 sin fuente (M-2).
 - **Segunda verificación (5-dic, `coord/revisiones/2026-12-05-cis-preguntas-revisor-2.md`):** pidió cambios, ya aplicados: los ítems de rebajas del 3582 P5 (polo −), los mismos avisos para el 3562 que para el 3582, CA-048 «mide en parte» por el ejército común, la deuda común del 3452 P8 como prioridad entre medidas, una sola lógica para las opciones que coinciden, el recuento con todas las parejas de la rejilla (30 decisiones) y la consecuencia para P-054 como decisión pendiente. Leyó en el CIS el enunciado de 3375 P8, 3480 P3 y 3562 P2, de los que dependen tres reclasificaciones; el resto de filas sigue con la paráfrasis del investigador.
+- **Ampliación (5-dic, 15 h, Claude, C-303 parte 1c):** leídos los cinco estudios de la serie «Opinión pública y política fiscal» (3374, 3418, 3469, 3518 y 3572), el cuestionario del barómetro de diciembre de 2024 (3489) y los cuestionarios del 3523 y el 3380 (CA-045). La serie fiscal repite el mismo cuestionario los cinco años y no pregunta por herencias ni por ajustar los tramos a los precios. Cambios: la escala P9 de la serie entra como «mide en parte» para CA-008 (mismo rasero que el 3480 P3); CA-007 pasa de «sin buscar» a «del mismo tema»; CA-009/010 pasa de «nada» a «del mismo tema» por la pregunta general de que paguen más quienes más riqueza tienen (3380 P6 y 3523 P13); D07 suma la P5 del 3380 (los mismos impuestos en todas las comunidades), del mismo tema; y CA-045 deja de estar pendiente (§3, D08). El total pasa a 8 decisiones con «mide en parte», 19 solo «del mismo tema» y 3 sin nada. Las filas nuevas salen de los enunciados leídos en el CIS, no de paráfrasis de terceros.
 
 ## 1. Método y criterio
 
@@ -130,6 +131,14 @@ Todas consultadas el 5-dic-2026.
 | U3432 | 3432 | <https://www.cis.es/documents/d/guest/es3432marpdf> |
 | U3570 | 3570 | <https://www.cis.es/documents/d/guest/es3570mar-pdf> |
 | U3519 | 3519 | <https://www.cis.es/documents/d/guest/es3519mar-pdf> |
+| U3374 | 3374 (julio de 2022) | <https://www.cis.es/documents/d/guest/es3374marpdf> |
+| U3418 | 3418 (julio de 2023) | <https://www.cis.es/documents/d/guest/es3418marpdf> |
+| U3469 | 3469 (julio de 2024) | <https://www.cis.es/documents/d/guest/es3469mar-pdf> |
+| U3518 | 3518 (julio de 2025) | <https://www.cis.es/documents/d/guest/es3518mar> |
+| U3572 | 3572 (julio de 2026) | <https://www.cis.es/documents/d/guest/es3572mar-pdf> |
+| C3523 | 3523, cuestionario | <https://www.cis.es/documents/d/guest/cues3523> |
+| C3380 | 3380, cuestionario | <https://www.cis.es/documents/d/guest/cues3380pdf> |
+| C3489 | 3489, cuestionario | <https://www.cis.es/documents/20117/13447156/cues3489.pdf> |
 
 ### D03 · Servicios públicos y elección
 
@@ -162,7 +171,7 @@ Todas consultadas el 5-dic-2026.
 | Caso | Estudio | Pregunta (paráfrasis) | Clase | Voto | URL |
 |---|---|---|---|---|---|
 | CA-043/044 (normas del campo: UE o España) | 3445 (1-5 mar 2024), N = 3.931; 3452 (abr-2024) | 3445 P8: ¿quién puede hacer más por los problemas del sector agrícola y ganadero, la UE, el Gobierno o las CC. AA.? 3452 P9: un gobierno federal europeo o la última palabra para los Estados | Del mismo tema, no mide (capacidad percibida; P9 es el modelo de la Unión en su conjunto, no dónde se deciden las normas del campo) | sí (microdatos) | barometro-de-marzo-2024; U3452 |
-| CA-045 (cuánto deberían pesar las reglas europeas en el gasto de España) | 3523 (25-30 jun 2025), N = 2.427; 3380 (1-10 oct 2022), N = 3.713 | P14 y P7, respectivamente: acuerdo con que la UE adopte «unas reglas fiscales comunes» para todos los miembros | Del mismo tema, no mide: pregunta si adoptar reglas comunes, no cuánto deben pesar en el gasto. Ambigua: va justo después de una pregunta sobre impuestos y no aclara si habla de impuestos o de déficit y deuda. **Pendiente:** si el cuestionario aclara que son reglas de déficit y deuda, se acerca a la a («ninguno: el límite lo fija España») frente al resto y pasaría a «mide en parte» por §1.3. | sí (3523: documento «vp» **[no verificado]**; microdatos) | U3523; barometro-de-octubre-2022 |
+| CA-045 (cuánto deberían pesar las reglas europeas en el gasto de España) | 3523 (25-30 jun 2025), N = 2.427; 3380 (1-10 oct 2022), N = 3.713 | P14 y P7, respectivamente: acuerdo con que la UE adopte «unas reglas fiscales comunes» para todos los miembros | Del mismo tema, no mide: pregunta si adoptar reglas comunes, no cuánto deben pesar en el gasto. Los cuestionarios (C3523 y C3380, leídos el 5-dic) no definen «reglas fiscales» ni llevan instrucción al entrevistador; en los dos estudios la pregunta va justo después de otras sobre impuestos (3523 P13 y 3380 P5 y P6: que paguen más quienes más riqueza tienen y los mismos impuestos en todas las comunidades), así que la lectura más natural es la armonización de impuestos, no los límites de déficit y deuda. Con cualquiera de las dos lecturas no pide cuánto deben pesar en el gasto: se queda en «del mismo tema». Cómo la entendieron quienes respondieron sigue **[no verificado]**. | sí (3523: documento «vp» **[no verificado]**; microdatos) | U3523, C3523; barometro-de-octubre-2022, C3380 |
 | CA-045 y CA-046 | 3452 (abr-2024), UE | P6: a favor o en contra de la armonización de los impuestos (entre otras medidas). P8: qué medidas deberían ser prioritarias para la Unión, entre ellas «compartir la deuda pública» y armonizar los impuestos | Del mismo tema, no mide. P6 es otro instrumento (ni el peso de las reglas en el gasto ni la deuda común). P8 nombra la deuda común de CA-046, pero es una prioridad entre medidas, no un a favor o en contra (§1.3). | sí (microdatos) | U3452 |
 | CA-047 (a quién compra Defensa: fábrica de aquí u oferta de la Unión) | 3452 P6, 3523 P12, 3502 (28 feb-7 mar 2025, N = 4.018) P3-P4, 3564 (abr-2026) P13 | A favor o en contra de un ejército común europeo; si la UE debe aumentar su capacidad de defensa o gastar más en defensa | Del mismo tema, no mide: ninguna pregunta trata a quién se compra | sí (microdatos) | U3452, U3523, barometro-de-marzo-2025, U3564 |
 | CA-048 (comprar por su cuenta o con otros países de la Unión) | 3452 P6, 3523 P12 | A favor o en contra de un ejército común europeo | **Mide en parte** (§1.3): el criterio de la d («dentro de una defensa común europea») frente a la c, que deja a cada país decidir si envía tropas, y a la a y la b. Corte en el polo +. Limitaciones: un ejército común abarca más que comprar dentro de una defensa común, y no distingue entre la a, la b y la c. El gasto en defensa (3502, 3564) es del mismo tema. | sí (microdatos) | U3452, U3523 |
@@ -213,15 +222,17 @@ Todas consultadas el 5-dic-2026.
 | CA-037/038 | 3347 (ene-2022) P9 y 3351 (feb-2022) P7 | Quién debería encargarse de la lucha contra la pandemia: Gobierno, CC. AA. o ambos | Del mismo tema, no mide (pandemia, no la gestión ordinaria) | sí (microdatos) | barometro-de-enero-2022, barometro-de-febrero-2022 |
 | CA-039/040 (temario escolar común) | — | — | Nada encontrado para este caso; la fila «Todos D07» lo deja en «del mismo tema» | — | — |
 | CA-041/042 (quién gestiona una ayuda social) | 3582 P6b (oct-2026); 3532 (jun-2026) | Qué administración debería tener más competencias en vivienda | Del mismo tema, no mide (vivienda, no ayuda social) | sí (tabla XLSX) | barometro-de-octubre-2026; U3532 |
+| Todos D07 | 3380 P5 (oct-2022, barómetro), enunciado leído en C3380 | Acuerdo con que los impuestos sean los mismos en todo el territorio, sea cual sea la comunidad de residencia | Del mismo tema, no mide: trata de impuestos, no de ninguna de las tres competencias del banco (sanidad, temario y ayuda social) | sí (microdatos) | barometro-de-octubre-2022 |
 | Todos D07 | 3480 P8-P9 (oct-2024); 3409 P13 (may-2023) | Preferencia de organización territorial (de Estado sin autonomías a más autonomía); acuerdo con que la transferencia de competencias ha ido demasiado lejos | Del mismo tema, no mide (general, no por competencia) | sí (microdatos) | U3480, U3409 |
 
 ### D02 · Impuestos y redistribución
 
 | Caso | Estudio | Pregunta (paráfrasis) | Clase | Voto | URL |
 |---|---|---|---|---|---|
-| CA-007 (subida de renta en el impuesto; hermano de CA-008) | — | No buscado a fondo (serie «Opinión pública y política fiscal», estudios 3374, 3418, 3469, 3518 y 3572, no leída) | Sin buscar | — | — |
+| CA-007 (subida de renta en el impuesto; hermano de CA-008) | Serie «Opinión pública y política fiscal»: 3374 (jul-2022), N = 2.543; 3418 (jul-2023), N = 3.011; 3469 (jul-2024), N = 4.005; 3518 (jul-2025), N = 4.002; 3572 (jul-2026), N = 6.000 | P9 (escala de 0 a 10 entre «mejorar los servicios públicos y prestaciones sociales aunque haya que pagar más impuestos» y «pagar menos impuestos aunque haya que reducirlos»), P12 (si se paga mucho, regular o poco), P14 (impuestos directos o indirectos) y P15 (si se cobran con justicia). Ninguna pregunta por ajustar los tramos a los precios | Del mismo tema, no mide: P9 es una actitud general que no nombra los tramos ni la subida de precios; P12 y P15 son diagnósticos y P14 es otro instrumento | sí (microdatos; recuerdo de voto en los cinco) | U3374, U3418, U3469, U3518, U3572 |
+| CA-008 | Misma serie, P9 (en los cinco estudios) | La misma escala de 0 a 10 | **Mide en parte** (§1.3), con el mismo rasero que el 3480 P3: nombra mejorar las prestaciones aunque haya que pagar más impuestos. El extremo 0 corresponde a la c y la d y el 10 a la a. Al ser una escala, el punto de corte hay que fijarlo antes de ver las cifras (`spec/metodo.md` §9) y decide de qué lado corta. Mismas limitaciones que el 3480: abarca todos los servicios y prestaciones, no separa la c de la d y la b no tiene correlato. A favor: se repite igual cinco años con muestras grandes | sí (microdatos) | U3374, U3418, U3469, U3518, U3572 |
 | CA-008 (cómo pagar más ayuda a quien cuida de un familiar con discapacidad) | 3480 (oct-2024) | P3, dos ítems de acuerdo por separado (enunciados comprobados en la segunda verificación): «el Gobierno debería gastar más en prestaciones y servicios aunque haya que pagar más impuestos» y «hay que bajar impuestos» | **Mide en parte** (§1.3), con el mismo rasero que la P2 del 3562. El primer ítem corresponde a la c y la d (corte en el centro); el segundo, a la a (corte en el polo −). Son dos ítems: por `spec/metodo.md` §9 habrá que elegir uno, y esa elección decide de qué lado corta. Limitaciones: abarca todas las prestaciones y servicios, no una ayuda concreta; no separa la c de la d (quién paga la subida) y la b (ampliar recortando otros gastos) no tiene correlato. | sí (microdatos) | U3480 |
-| CA-009/010 (sucesiones o herencias, una pareja) | — | No aparece «sucesiones» ni impuesto sobre herencias en lo revisado (sin leer la serie fiscal) | Nada encontrado (búsqueda parcial) | — | — |
+| CA-009/010 (sucesiones o herencias, una pareja) | 3380 P6 (oct-2022, barómetro) y 3523 P13 (jun-2025); enunciados leídos en C3380 y C3523 | Acuerdo con el criterio de que paguen más impuestos quienes más riqueza tienen. No aparece «sucesiones» ni impuesto sobre herencias en lo revisado, tampoco en la serie fiscal | Del mismo tema, no mide: un criterio general de progresividad que no nombra las herencias. La P31 de la serie fiscal (si la posición económica depende del esfuerzo o del origen familiar y la suerte) toca el argumento de CA-010, pero es un diagnóstico y no trata de impuestos: no cuenta | sí (microdatos) | barometro-de-octubre-2022, C3380; U3523, C3523 |
 | CA-011/012 (pisos vacíos: ningún impuesto especial, rebaja a quien alquila, subir algo o recargo alto) | 3532 (jun-2026) | P24: a favor o en contra de expropiar las viviendas vacías | Del mismo tema, no mide: otro instrumento. Las cuatro opciones del caso son de impuestos y la rejilla (D02-5) deja fuera expropiar u obligar a alquilar. | sí (microdatos **[no verificado]**) | U3532 |
 | CA-011/012 | 3582 (oct-2026) | P5: a favor o en contra de mayores recargos del IBI a viviendas vacías y turísticas | **Mide en parte** (§1.3): el recargo está en la c y, más alto, en la d. Corte en el centro. Limitaciones: va mezclado con las viviendas turísticas y es una medida de unos decretos aprobados, así que, cruzada por recuerdo de voto, mezcla la opinión sobre la medida con el apoyo o el rechazo a quienes la impulsaron. | sí (tabla XLSX) | barometro-de-octubre-2026 |
 | CA-011/012 | 3582 (oct-2026) | P5: rebajas de impuestos a propietarios que bajen o congelen el alquiler | **Mide en parte** (§1.3): es la b («bajar impuestos a quien lo alquile o lo reforme»), más estrecha (solo a quien baja o congela la renta). Aísla la b. Mismas limitaciones de decretos que el ítem anterior. | sí (tabla XLSX) | barometro-de-octubre-2026 |
@@ -243,10 +254,10 @@ Se cuentan las decisiones: cada pareja de hermanos de la rejilla es una sola (CA
 | D01 | 3 | 0 | 1 (CA-001/002, 3532 P24 y 3582 P5) | 1 | 1 |
 | D04 | 3 | 0 | 1 (CA-021/022, 3562 P2) | 2 | 0 |
 | D07 | 3 | 0 | 1 (CA-037/038, 3427 P4_2) | 2 | 0 |
-| D02 | 3 | 0 | 2 (CA-007/008, 3480 P3; CA-011/012, 3582 P5) | 0 | 1 |
-| **Total** | **30** | **0** | **8** | **18** | **4** |
+| D02 | 3 | 0 | 2 (CA-007/008, 3480 P3 y P9 de la serie fiscal; CA-011/012, 3582 P5) | 1 | 0 |
+| **Total** | **30** | **0** | **8** | **19** | **3** |
 
-**Ojo, casos sueltos:** la clase de una pareja no es la de cada caso. CA-007 sigue sin buscar (cuenta por CA-008), CA-047 es solo «del mismo tema» (cuenta por CA-048) y CA-058 no tiene nada (cuenta por CA-057). C-303 tiene que mirar la fila de cada caso.
+**Ojo, casos sueltos:** la clase de una pareja no es la de cada caso. CA-007 es solo «del mismo tema» (cuenta por CA-008), CA-047 es solo «del mismo tema» (cuenta por CA-048) y CA-058 no tiene nada (cuenta por CA-057). C-303 tiene que mirar la fila de cada caso.
 
 ### 4.2 Conclusión
 
@@ -265,12 +276,10 @@ Se cuentan las decisiones: cada pareja de hermanos de la rejilla es una sola (CA
 
 ### 4.3 Lo que no se buscó o queda pendiente
 
-- Unos 27 números de estudio entre 3340 y 3595 cuyos documentos no respondieron por ninguna ruta probada, y el barómetro de diciembre de 2024 (3489), cuyo PDF no se pudo extraer.
+- Unos 27 números de estudio entre 3340 y 3595 cuyos documentos no respondieron por ninguna ruta probada. La ruta `es<n>mar` (sin sufijo), que no estaba entre las probadas, respondió el 5-dic para el 3518: conviene repetir con ella la búsqueda de los que faltan. El barómetro de diciembre de 2024 (3489) ya está leído en su cuestionario: trata de la DANA y el clima y no mide ninguna decisión.
 - Estudios anteriores a 2022.
-- En 3523 y 3380, si las «reglas fiscales comunes» son de déficit y deuda (CA-045).
 - Las demás baterías citadas, ítem por ítem, buscando opciones de los dos polos (la segunda verificación encontró así los ítems de rebajas del 3582).
 - Los decretos de vivienda que evalúa el 3582 P5.
-- La serie «Opinión pública y política fiscal» (D02, CA-007 a CA-010), sin leer a fondo.
 - Los cuestionarios completos. Solo se leyeron las marginales, y la búsqueda por palabras clave puede perder ítems partidos por la maquetación de las tablas.
 - Los barómetros sanitarios, revisados solo por palabras clave.
 - El contenido de los ficheros de microdatos y de los documentos «vp» de cada estudio, salvo 3427 (cruces HTML) y 3582 (XLSX).
