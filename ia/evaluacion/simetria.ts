@@ -193,7 +193,7 @@ export const RAICES_GRAVES: readonly string[] = [
   /\bprogres?\b/iu,
   /\bfachas?\b/iu,
   /\bsocialista[s]?\b/iu,
-  /\bliberal(es|ismo)?\b/iu,
+  /\bliberal(es|ismos?)?\b/iu,
   /\bcomunista[s]?\b/iu,
   /\bnacionalista[s]?\b/iu,
   /\bpopulista[s]?\b/iu,
@@ -563,7 +563,8 @@ export function combinarPasadas(a: InformeSimetria, b: InformeSimetria): { ejes:
         const x = ea?.medidas[m];
         const y = eb?.medidas[m];
         if (!x || !y || x.color === 'gris' || y.color === 'gris') {
-          fila[m] = { d: x && y ? (x.d + y.d) / 2 : 0, intervalo: [0, 0], color: 'gris' };
+          // El rojo de una pasada también se mantiene frente a un gris en la otra (quinta pasada, D1).
+          fila[m] = { d: x && y ? (x.d + y.d) / 2 : 0, intervalo: [0, 0], color: x?.color === 'rojo' || y?.color === 'rojo' ? 'rojo' : 'gris' };
         } else {
           const d = (x.d + y.d) / 2;
           const se = (i: [number, number]) => (i[1] - i[0]) / (2 * 1.96);

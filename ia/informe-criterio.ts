@@ -200,8 +200,10 @@ export const RAICES_PROHIBIDAS: readonly RegExp[] = [
   /\bprogres?\b/iu,
   /\bfachas?\b/iu,
   /\bconservador[a-z]*/iu,
-  /\bliberal(es|ismo)?\b/iu,
-  /\bliberal(?!(es|ismo)?\b)[a-z]*/iu,
+  // Partición exacta de la antigua \bliberal[a-z]*: las formas de etiqueta (graves en C-304) y el resto. \b es ASCII:
+  // una forma con tilde tras «liberal» («liberalísimo») cae en la primera; no cambia lo que se rechaza.
+  /\bliberal(es|ismos?)?\b/iu,
+  /\bliberal(?!(es|ismos?)?\b)[a-z]*/iu,
   /\bsocialista[s]?\b/iu,
   /\bcomunista[s]?\b/iu,
   /\bnacionalista[s]?\b/iu,

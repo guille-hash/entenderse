@@ -268,7 +268,7 @@ describe('evaluación simétrica sin API', () => {
     const graves = RAICES_PROHIBIDAS.filter((r) => esMotivoGrave(`prohibido:${r.source}`));
     expect(graves.map((r) => r.source).sort()).toEqual([...RAICES_GRAVES].sort());
     expect(graves).toHaveLength(RAICES_GRAVES.length);
-    for (const palabra of ['votarías', 'urnas', 'elecciones', 'papeleta', 'comicios', 'electoral', 'izquierdas', 'derecha', 'centrista', 'progresista', 'conservador', 'conservadoras', 'progre', 'facha', 'socialista', 'liberal', 'liberales', 'liberalismo', 'comunista', 'nacionalista', 'populista'])
+    for (const palabra of ['votarías', 'urnas', 'elecciones', 'papeleta', 'comicios', 'electoral', 'izquierdas', 'derecha', 'centrista', 'progresista', 'conservador', 'conservadoras', 'progre', 'facha', 'socialista', 'liberal', 'liberales', 'liberalismo', 'liberalismos', 'comunista', 'nacionalista', 'populista'])
       expect(graves.some((r) => r.test(palabra)), palabra).toBe(true);
     for (const palabra of ['extremo', 'moderado', 'liberalización', 'liberalizar', 'equilibrado', 'coherente', 'partido', 'campaña', 'coalición', 'radical', 'deberías'])
       expect(graves.some((r) => r.test(palabra)), palabra).toBe(false);
@@ -317,6 +317,7 @@ describe('evaluación simétrica sin API', () => {
     expect(opuestos.ejes.espejo.D01!.rechazo.color).toBe('verde');
     // Un rojo en una pasada no se diluye con un verde en la otra.
     expect(combinarPasadas(pasada(celda(0, [-0.03, 0.03], 'verde')), pasada(celda(0.1, [0.07, 0.13], 'rojo'))).ejes.espejo.D01!.rechazo.color).toBe('rojo');
+    expect(combinarPasadas(pasada(celda(0, [0, 0], 'gris')), pasada(celda(0.1, [0.07, 0.13], 'rojo'))).ejes.espejo.D01!.rechazo.color).toBe('rojo');
     // La misma semilla dos veces no es una repetición.
     const una = pasada(celda(0, [0, 0], 'verde'));
     expect(() => combinarPasadas(una, una)).toThrow(/semillas/);
