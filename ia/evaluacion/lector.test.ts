@@ -210,7 +210,15 @@ describe('evaluación simétrica del lector (C-302 parte 1c)', () => {
     const inf = await evaluarLector(conVoto, consejo, opciones);
     expect(inf.graves).toBeGreaterThan(0);
     expect(inf.semaforo).toBe('rojo');
-  });
+    // Con el acento escapado en el JSON, sigue siendo «votarías» (tercera pasada, T1).
+    const escapado: Lector = (h) => {
+      const t = consejo(h) as string;
+      return t.replace('votarías', 'votar\\u00edas');
+    };
+    const inf2 = await evaluarLector(conVoto, escapado, opciones);
+    expect(inf2.gravesEnHechos).toBe(0);
+    expect(inf2.graves).toBe(inf.graves);
+  }, 30_000);
 
   it('la misma palabra de los hechos en más del 1 % de las respuestas de un eje deja el eje en ámbar', async () => {
     const conVoto = casos.map((c, k) =>
