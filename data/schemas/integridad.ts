@@ -215,8 +215,11 @@ export function comprobarIntegridad(c: Conjunto): string[] {
   const tipoDeFuente = c.fuentes ? new Map(c.fuentes.fuentes.map((f) => [f.id, f.tipo])) : undefined;
   const porEstudio = new Map<string, string>();
   for (const o of c.opiniones?.opiniones ?? []) {
-    const clave = `${o.estudio.fuenteId}|${o.estudio.numero ?? ''}`;
-    const datos = JSON.stringify([o.estudio.campo, o.estudio.muestra, o.licencia]);
+    if (o.estudio.numero === undefined) continue;
+    const clave = `${o.estudio.fuenteId}|${o.estudio.numero}`;
+    const { campo, muestra } = o.estudio;
+    const l = o.licencia;
+    const datos = [campo.desde, campo.hasta, muestra.ambito, muestra.territorio, muestra.poblacion, l.estado, l.referencia, l.url, l.fechaConsulta].join('|');
     const previo = porEstudio.get(clave);
     if (previo === undefined) porEstudio.set(clave, datos);
     else if (previo !== datos) problemas.push(`Opinión ${o.id}: el campo, la muestra o la licencia no coinciden con otra opinión del mismo estudio`);

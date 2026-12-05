@@ -133,3 +133,31 @@ Fecha: 5-dic-2026. `npx vitest run tests/datos`: 36 pruebas en verde.
 ### Veredicto de la segunda pasada
 
 **Pide cambios**, solo por 1.3: la indicación de registrar NS/NC = 0 cuando el estudio no lo publica obliga a inventar un dato y rompe en silencio la simetría del denominador. Corregido eso (el mensaje, la descripción y `contrato-datos.md`; la prueba sigue valiendo), y a ser posible también el ejemplo de 3.3, se puede fusionar con menores.
+
+## Tercera pasada (commit `b773a8f`)
+
+Fecha: 5-dic-2026. `npx vitest run tests/datos`: 37 pruebas en verde.
+
+- **1.3 cerrado.** Si el estudio no publica «no sabe», la opinión no se registra salvo que se recalcule con microdatos. Lo dicen el mensaje, la descripción y `contrato-datos.md`, y §9.6 fija el total del grupo como denominador. Ya no se inventa ningún 0.
+- **Menores de la segunda pasada, atendidos:**
+  - territorio obligatorio fuera del ámbito estatal;
+  - un grupo del estudio por candidatura;
+  - hermanos recíprocos;
+  - coherencia de campo, muestra y licencia dentro de un estudio (1.6);
+  - una opinión por caso, con la regla escrita antes de mirar cifras (2.5, §9.8);
+  - validación a ciegas de `mide` y `sentido` (2.7, §9.9);
+  - el electorado bajo el umbral cambia entre preguntas (3.4);
+  - `tipoGrupo` con tipo, elección y `mixto` (3.5);
+  - orden del cuestionario en `categorias`;
+  - OP-0001 mide ahora la decisión de CA-001: temprano, media mañana o tarde, con el sentido alineado con −2/+2 (3.3).
+
+  Queda 1.7 (fechas de campo contra la consulta), que el coordinador deja a propósito para cuando haya datos reales.
+- **Menores nuevos, no bloquean:**
+  - `mixto` solo se excluye en el esquema y en `contrato-datos.md`; §9.4 de `spec/metodo.md` no lo nombra, y conviene añadir «`mixto` no entra nunca».
+  - La comprobación de un mismo estudio usa `JSON.stringify`, que depende del orden de las claves, y agrupa por `fuenteId` más `numero ?? ''`. Dos estudios distintos de la misma fuente sin `numero` se tratarían como uno y darían un falso aviso. Basta con exigir `numero` cuando una fuente tiene varias opiniones, o comparar campo a campo.
+  - §9.8 no dice qué fecha del campo cuenta como «más reciente» (`hasta`, previsiblemente).
+  - La prueba de «un solo grupo» busca el texto del mensaje de Zod (`>=2|2 items`), que puede cambiar al actualizar Zod; es mejor comprobar la ruta del error (`grupos`).
+
+### Veredicto de la tercera pasada
+
+**Se puede fusionar con menores.** Los importantes están cerrados y los cuatro menores nuevos pueden ir en este PR o en el siguiente.
