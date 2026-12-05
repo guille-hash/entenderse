@@ -3,7 +3,13 @@
 - **Fecha:** 5 de diciembre de 2026.
 - **Tarea:** C-303 parte 1 («Lo que creemos del otro»: qué preguntas del CIS sirven de referencia por electorado).
 - **Encargo:** buscar, para cada decisión del banco (CA-001 a CA-060), preguntas de estudios del CIS de 2022 a 2026 que midan la misma decisión. Prioridad: D03, D05, D06, D08, D09 y D10; luego D01, D04 y D07; por último D02.
-- **Autoría:** subagente investigador. Este informe no lo ha revisado nadie todavía.
+- **Autoría:** subagente investigador.
+- **Verificación independiente (5-dic, `coord/revisiones/2026-12-05-cis-preguntas-revisor.md`): pide cambios, y sus correcciones mandan sobre las tablas de abajo.**
+  - **Ninguna pregunta mide del todo una decisión del banco.** La P4_2 del 3427 es binaria y solo separa una opción de CA-037; la B27 del 3506 pregunta cómo se reparte la baja una pareja, no cómo la diseña la ley. Las dos pasan a «mide en parte».
+  - **CA-011/012 no tiene opción de expropiar:** la pregunta del 3532 sobre expropiar viviendas vacías es solo «del mismo tema».
+  - **El criterio se aplicó de forma asimétrica:** preguntas del 3562 (D04, prioridad en las listas) y del 3375 (D09, limitar días) coinciden con una opción de su caso igual que las de vivienda, y quedaron como «no mide». Con el mismo criterio para todas, son «mide en parte».
+  - Las descripciones de CA-045/046 y CA-047/048 no coinciden con el borrador actual; la P5 del 3582 pregunta por medidas de unos decretos concretos, lo que mezcla la opinión con el apoyo al Gobierno; para el 3532 no hay ficha comprobada [no verificado].
+  - Comprobados: números, fechas y muestras de 3506, 3427, 3532 y 3582; cruce por recuerdo de voto publicado en 3427 y 3582; aviso legal y CC BY 4.0 de las fichas.
 
 ## 1. Método y criterio
 
