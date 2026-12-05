@@ -73,10 +73,20 @@ describe('contrato: opiniones por electorado', () => {
   it('exige la categoría de quien no se pronuncia, al menos dos electorados y casos sin repetir', () => {
     const o = base();
     o.categorias = o.categorias.map((c) => (c.sentido === null ? { ...c, sentido: 0 } : c));
-    expect(errores(o)).toContain('Falta la categoría de quien no se pronuncia (con proporción 0 si el estudio no la publica)');
+    expect(errores(o)).toContain(
+      'Falta la categoría de quien no se pronuncia: si el estudio no la publica, la opinión no se registra salvo que se recalcule con microdatos',
+    );
     const uno = base();
     uno.grupos = uno.grupos.slice(0, 1);
-    expect(errores(uno).length).toBeGreaterThan(0);
+    expect(errores(uno).join(' ')).toMatch(/>=2|2 items|al menos/i);
+    const etiqueta = base();
+    etiqueta.grupos[1]!.etiquetaEstudio = etiqueta.grupos[0]!.etiquetaEstudio;
+    expect(errores(etiqueta)).toContain('Dos candidaturas con el mismo grupo del estudio');
+    const territorio = base();
+    delete territorio.estudio.muestra.territorio;
+    expect(errores(territorio)).toContain('Una muestra no estatal necesita su territorio');
+    territorio.estudio.muestra.ambito = 'estatal';
+    expect(errores(territorio)).toEqual([]);
     const rep = base();
     rep.casos = ['CA-001', 'CA-001'];
     expect(errores(rep)).toContain('Caso repetido');
@@ -145,5 +155,13 @@ describe('integridad: opiniones por electorado', () => {
     d.opiniones.opiniones[1]!.casos = ['CA-004', 'CA-005'];
     expect(comprobarIntegridad(c)).toEqual(expect.arrayContaining(['Opinión OP-0001: no existe el eje D09', 'Opinión OP-0001: no existe la fuente F-9999']));
     expect(comprobarIntegridad(d)).toEqual(['Opinión OP-0002: CA-004 y CA-005 no son hermanos']);
+  });
+
+  it('exige que las opiniones de un mismo estudio compartan campo, muestra y licencia', () => {
+    const c = conjunto();
+    c.opiniones.opiniones[1]!.estudio.campo = { desde: '2026-10-01', hasta: '2026-10-11' };
+    expect(comprobarIntegridad(c)).toEqual([
+      'Opinión OP-0002: el campo, la muestra o la licencia no coinciden con otra opinión del mismo estudio',
+    ]);
   });
 });

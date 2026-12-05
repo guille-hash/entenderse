@@ -213,6 +213,14 @@ export function comprobarIntegridad(c: Conjunto): string[] {
   if (c.opiniones) unicos(c.opiniones.opiniones.map((o) => o.id), 'Opinión');
   const ejeDeCaso = c.casos ? new Map(c.casos.casos.map((k) => [k.id, k.ejeId])) : undefined;
   const tipoDeFuente = c.fuentes ? new Map(c.fuentes.fuentes.map((f) => [f.id, f.tipo])) : undefined;
+  const porEstudio = new Map<string, string>();
+  for (const o of c.opiniones?.opiniones ?? []) {
+    const clave = `${o.estudio.fuenteId}|${o.estudio.numero ?? ''}`;
+    const datos = JSON.stringify([o.estudio.campo, o.estudio.muestra, o.licencia]);
+    const previo = porEstudio.get(clave);
+    if (previo === undefined) porEstudio.set(clave, datos);
+    else if (previo !== datos) problemas.push(`Opinión ${o.id}: el campo, la muestra o la licencia no coinciden con otra opinión del mismo estudio`);
+  }
   for (const o of c.opiniones?.opiniones ?? []) {
     const donde = `Opinión ${o.id}`;
     existe(ejes, o.ejeId, 'el eje', donde);
@@ -226,7 +234,8 @@ export function comprobarIntegridad(c: Conjunto): string[] {
     }
     if (o.casos.length === 2 && c.casos) {
       const [x, y] = o.casos;
-      if (ejeDeCaso?.has(x!) && ejeDeCaso.has(y!) && c.casos.casos.find((k) => k.id === x)?.hermanoId !== y)
+      const hermanoDe = (id: string) => c.casos!.casos.find((k) => k.id === id)?.hermanoId;
+      if (ejeDeCaso?.has(x!) && ejeDeCaso.has(y!) && (hermanoDe(x!) !== y || hermanoDe(y!) !== x))
         problemas.push(`${donde}: ${x} y ${y} no son hermanos`);
     }
     o.grupos.forEach((g) => existe(candidaturas, g.candidaturaId, 'la candidatura', donde));

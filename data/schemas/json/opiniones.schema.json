@@ -157,7 +157,7 @@
                     "description": "Ámbito territorial de la muestra. No se mezclan ámbitos en un ejercicio."
                   },
                   "territorio": {
-                    "description": "Comunidad o municipio si el ámbito no es estatal.",
+                    "description": "Comunidad o municipio: obligatorio si el ámbito no es estatal.",
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 120,
@@ -221,13 +221,31 @@
             "additionalProperties": false
           },
           "tipoGrupo": {
-            "type": "string",
-            "enum": [
-              "recuerdo-2023",
-              "intencion-2026",
-              "simpatia-2026"
+            "type": "object",
+            "properties": {
+              "tipo": {
+                "type": "string",
+                "enum": [
+                  "recuerdo",
+                  "intencion",
+                  "simpatia",
+                  "mixto"
+                ],
+                "description": "mixto: el estudio junta recuerdo e intención; se registra para no perder el dato, pero no entra en el ejercicio."
+              },
+              "eleccion": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "description": "Elección a la que se refiere el recuerdo, la intención o la simpatía."
+              }
+            },
+            "required": [
+              "tipo",
+              "eleccion"
             ],
-            "description": "Cómo se forman los electorados. No se mezclan tipos en una misma opinión ni en un mismo ejercicio."
+            "additionalProperties": false,
+            "description": "Cómo se forman los electorados. No se mezclan tipos ni elecciones en un mismo ejercicio."
           },
           "variableGrupo": {
             "type": "string",
@@ -286,7 +304,8 @@
                 "sentido"
               ],
               "additionalProperties": false
-            }
+            },
+            "description": "Las respuestas en el orden del cuestionario."
           },
           "grupos": {
             "minItems": 2,

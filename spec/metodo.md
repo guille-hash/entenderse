@@ -333,3 +333,5 @@ Reglas fijadas antes de enseñar ninguna cifra; el formato de los datos está en
 5. **Margen visible:** cada cifra va con su margen al 95 %, calculado con el tamaño efectivo si la distribución está ponderada; solo se señala como error de la persona una diferencia mayor que ese margen.
 6. **Simetría:** la misma pregunta, el mismo resumen (proporción hacia cada polo, en medio y sin pronunciarse, sobre el total de entrevistados del grupo) y el mismo molde de texto para todos los electorados; la corrección se enseña en todas las direcciones.
 7. **Licencia:** solo se publican cifras de estudios con licencia `abierta-con-cita` o `con-permiso` (C-112).
+8. **Una opinión por caso:** si varias preguntas `decision` miden el mismo caso, se usa la de campo más reciente en que llegan todos los electorados del ejercicio; a igual fecha, la de mayor base mínima. La regla no mira las cifras.
+9. **Validación a ciegas:** `mide` y el `sentido` de cada respuesta los valida una persona sin ver las proporciones ni las candidaturas, como las posiciones (P-022).

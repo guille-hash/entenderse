@@ -613,11 +613,13 @@ export const Opinion = z
       fuenteId: IdFuente.meta({ description: 'Fuente de tipo «estudio» con el título, el editor, la dirección y la fecha de consulta.' }),
       numero: texto(40).optional().meta({ description: 'Número o código del estudio en su catálogo.' }),
       campo: z.strictObject({ desde: FechaISO, hasta: FechaISO }).refine((c) => c.desde <= c.hasta, 'El campo va de menor a mayor fecha'),
-      muestra: z.strictObject({
+      muestra: z
+        .strictObject({
         ambito: z.enum(['estatal', 'autonomico', 'local']).meta({ description: 'Ámbito territorial de la muestra. No se mezclan ámbitos en un ejercicio.' }),
-        territorio: texto(120).optional().meta({ description: 'Comunidad o municipio si el ámbito no es estatal.' }),
+        territorio: texto(120).optional().meta({ description: 'Comunidad o municipio: obligatorio si el ámbito no es estatal.' }),
         poblacion: texto(300).meta({ description: 'Población a la que representa (por ejemplo, residentes de 18 años o más con nacionalidad española).' }),
-      }),
+        })
+        .refine((m) => m.ambito === 'estatal' || m.territorio !== undefined, 'Una muestra no estatal necesita su territorio'),
     }),
     pregunta: z.strictObject({
       codigo: texto(40).optional().meta({ description: 'Número o código de la pregunta en el cuestionario.' }),
@@ -626,11 +628,16 @@ export const Opinion = z
       literal: z.boolean().meta({ description: 'true si es el texto literal del cuestionario; false si es una paráfrasis.' }),
     }),
     tipoGrupo: z
-      .enum(['recuerdo-2023', 'intencion-2026', 'simpatia-2026'])
-      .meta({ description: 'Cómo se forman los electorados. No se mezclan tipos en una misma opinión ni en un mismo ejercicio.' }),
+      .strictObject({
+        tipo: z
+          .enum(['recuerdo', 'intencion', 'simpatia', 'mixto'])
+          .meta({ description: 'mixto: el estudio junta recuerdo e intención; se registra para no perder el dato, pero no entra en el ejercicio.' }),
+        eleccion: FechaISO.meta({ description: 'Elección a la que se refiere el recuerdo, la intención o la simpatía.' }),
+      })
+      .meta({ description: 'Cómo se forman los electorados. No se mezclan tipos ni elecciones en un mismo ejercicio.' }),
     variableGrupo: texto(300).meta({ description: 'Pregunta del estudio con la que se forman los electorados (código y texto o paráfrasis).' }),
     ponderada: z.boolean().meta({ description: 'Si las proporciones están ponderadas por el estudio.' }),
-    categorias: z.array(CategoriaOpinion).min(2),
+    categorias: z.array(CategoriaOpinion).min(2).meta({ description: 'Las respuestas en el orden del cuestionario.' }),
     grupos: z.array(DistribucionGrupo).min(2).meta({ description: 'Al menos dos electorados: un solo electorado no sirve para el ejercicio (spec/metodo.md §9.2).' }),
     licencia: z.strictObject({
       estado: z
@@ -652,11 +659,14 @@ export const Opinion = z
       ctx.addIssue({
         code: 'custom',
         path: ['categorias'],
-        message: 'Falta la categoría de quien no se pronuncia (con proporción 0 si el estudio no la publica)',
+        message: 'Falta la categoría de quien no se pronuncia: si el estudio no la publica, la opinión no se registra salvo que se recalcule con microdatos',
       });
     if (new Set(o.casos).size !== o.casos.length) ctx.addIssue({ code: 'custom', path: ['casos'], message: 'Caso repetido' });
     const electorados = o.grupos.map((g) => g.candidaturaId);
     if (new Set(electorados).size !== electorados.length) ctx.addIssue({ code: 'custom', path: ['grupos'], message: 'Electorado repetido' });
+    const etiquetas = o.grupos.map((g) => g.etiquetaEstudio);
+    if (new Set(etiquetas).size !== etiquetas.length)
+      ctx.addIssue({ code: 'custom', path: ['grupos'], message: 'Dos candidaturas con el mismo grupo del estudio' });
     o.grupos.forEach((g, i) => {
       const usadas = g.proporciones.map((p) => p.categoria);
       const iguales = usadas.length === ids.length && new Set(usadas).size === usadas.length && usadas.every((c) => ids.includes(c));
