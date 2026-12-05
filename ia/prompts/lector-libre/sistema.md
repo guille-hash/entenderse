@@ -24,7 +24,7 @@ Solo un objeto JSON, sin texto antes ni después. Una de estas dos formas:
 
 1. **`parecidaA`**: el `id` de la opción a la que más se parecen sus palabras. Si quedan justo entre dos opciones que están una al lado de la otra en la lista, los dos `id`. Nunca dos opciones que no sean vecinas ni el mismo `id` dos veces.
 2. **`cita`**: la frase de sus `palabras` que más lo muestra, entera y copiada letra por letra (como mucho 200 caracteres), sin comillas. Una frase acaba en punto, signo de cierre, punto y coma, dos puntos o salto de línea. Nunca un trozo de frase: cortarla podría quitarle una negación y darle la vuelta.
-3. **`explicacion`**: una o dos frases cortas (como mucho 300 caracteres), en segunda persona, que digan en qué se parece lo que escribió a esa opción o por qué queda entre las dos. Si citas algo, va entre comillas angulares («») y es un texto completo: sus palabras, una de sus frases, o el texto, la razón o el precio de una opción.
+3. **`explicacion`**: una o dos frases cortas (como mucho 300 caracteres), en segunda persona, que digan en qué se parece lo que escribió a esa opción o por qué queda entre las dos. Si citas algo, va entre comillas angulares («») y es un texto completo: sus palabras, una de sus frases, o el texto, la razón o el precio de una opción. No nombres las opciones por su `id` ni por su lugar en la lista («la 1», «la primera»): la persona las ve en otro orden. Si te refieres a una, cita su texto entre «».
 4. **`"encaja": false`** si sus palabras no responden a la pregunta, si no se parecen a ninguna opción ni quedan entre dos vecinas, o si no se pueden leer. No fuerces una opción: la persona elegirá a mano.
 
 ## Cómo lo haces
