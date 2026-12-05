@@ -4,10 +4,21 @@
  */
 import promptSistema from '../prompts/informe-criterio/sistema.md';
 import { contadorKV, type EspacioKV } from './contador-kv.ts';
-import { atender, type Entorno } from './servidor.ts';
+import vetados from '../../content/terminos-vetados.json';
+import type { ArchivoTerminosVetados } from '../../data/schemas/contrato.ts';
+import { atender, errorInterno, type Entorno } from './servidor.ts';
 
 export default {
-  fetch(peticion: Request, entorno: Entorno & { GASTO: EspacioKV }): Promise<Response> {
-    return atender(peticion, entorno, { contador: contadorKV(entorno.GASTO), ahora: () => new Date(), promptSistema });
+  async fetch(peticion: Request, entorno: Entorno & { GASTO: EspacioKV }): Promise<Response> {
+    try {
+      return await atender(peticion, entorno, {
+        contador: contadorKV(entorno.GASTO),
+        ahora: () => new Date(),
+        promptSistema,
+        vetados: (vetados as unknown as ArchivoTerminosVetados).terminos,
+      });
+    } catch {
+      return errorInterno();
+    }
   },
 };
