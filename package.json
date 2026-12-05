@@ -24,6 +24,7 @@
     "esquemas": "node scripts/exportar-esquemas.ts",
     "ejemplo": "node scripts/ejemplo-resultado.ts",
     "informe-motor": "node scripts/informe-motor.ts",
+    "evaluar:informe-ia": "node scripts/evaluar-informe-ia.ts",
     "migrar-29n": "node factory/migrar-29n.ts"
   },
   "devDependencies": {
