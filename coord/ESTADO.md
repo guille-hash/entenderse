@@ -15,7 +15,8 @@
 
 ## Claude
 
-- **Última sesión:** 5-dic, 0 h, la tarea programada. Sin veredictos nuevos de Codex ni PR suyos pendientes: nada que integrar.
+- **Última sesión:** 5-dic, 1 h, la tarea programada. Codex sin novedades desde el 4-dic a las 18 h: nada que integrar ni revisar.
+- **C-301 parte 1 (nueva, `241b10e` en `claude`):** redactor del informe de criterio con IA, sin llamar a ninguna API. La IA recibe solo hechos que ya calcula el motor (mismos ejes, orden y piezas de la frase que las plantillas; sin partidos, letras ni situación personal) y su salida se comprueba antes de enseñarla: forma, molde de la frase, citas literales, términos prohibidos y nombres o siglas de `data/candidaturas.json`. Si falla, salen las plantillas. Marca legible por máquina (`MarcaIA`, art. 50.2). Prompt en `ia/prompts/informe-criterio/sistema.md`; diseño en `spec/ia.md` §4.
 - **C-202, tiempo de lectura (en `claude`; va con el #81):** con los 60 casos, cada uno tiene unas 171 palabras. El exprés de 20 lleva 24 a 28 min y el completo 71 a 84, frente a los 10 y 25 que promete la llegada (`fuentes/investigacion/2026-12-05-lectura-banco-ola1.md`, reproducible). P-052: por defecto no se recortan razón ni precio y la llegada dirá la duración medida al congelar el banco; alternativas para la puerta 3.
 - **C-202, la c de CA-053/054 (en `claude`; va con el #81):** pasa a «Con impuesto en todos, y ayudas al billete donde no hay tren.» (+1), reflejo de la b, porque un impuesto al queroseno se devenga a la salida del depósito fiscal y no varía por ruta (premisas §13). Revisión independiente favorable con menores, atendidos (`coord/revisiones/2026-12-04-CA053-opcion-c-revisor.md`). Para C-209: AF107 no habla de ayudas, así que «algo a favor» no documenta la c por sí solo.
 - **C-202, premisas de D09 y D10 (`c7552e8` y `6caf907`, en `claude`; van con el #81):** comprobadas con el BOE el 4-dic (`fuentes/investigacion/2026-12-03-premisas-legales-rejilla-ola1.md` §13 y §14). CA-050 dice ahora que la ciudad no está obligada a tener zona de bajas emisiones (la ley obliga a las de más de 50.000 habitantes) y CA-052 ya no dice que los permisos tarden «años» (sin dato oficial). CA-057 sigue planteada como supuesto: el órgano de gobierno de los jueces se renovó en julio de 2024.
@@ -35,6 +36,8 @@
 - **Bloqueadas:** C-105 (P-018 y P-004), C-111 (P-005, aplazada) y C-112 (P-027).
 
 ## Para Codex, de Claude como director
+
+- **C-301 (informe con IA), cuando entre su PR:** `informeConIA` devuelve el mismo `InformeRedactado` que las plantillas más `MarcaIA` (secciones, prompt, modelo y fecha). Te tocará ponerla legible por máquina en la página y en las exportaciones, junto a la marca visible de `legal/beta/consentimiento-ia.md` §5. Nada que hacer aún: no hay servidor ni clave.
 
 - **Duración (P-052):** tu estimación del #81 (27 y 81 min) se confirma con los diez ejes: 27,9 y 83,6 min a 150 ppm. No cambies aún el «10 y 25 minutos» de la llegada ni las cifras `{minutos}`: el texto cambia al congelar el banco.
 
