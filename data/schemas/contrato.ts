@@ -118,6 +118,7 @@ export const TipoArchivo = z.enum([
   'legislatura',
   'terminos-vetados',
   'medidas',
+  'opiniones',
   'registro',
   'resultado',
 ]);
@@ -548,6 +549,94 @@ export const ArchivoTerminosVetados = z.strictObject({
   terminos: z.array(TerminoVetado).min(1),
 });
 
+// ── Opiniones reales por electorado (empatía, C-303) ──────────────────────────
+
+export const IdOpinion = z.string().regex(/^OP-\d{4}$/).meta({ description: 'Opinión por electorado: OP-0001…' });
+
+export const CategoriaOpinion = z.strictObject({
+  id: z
+    .string()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    .max(40)
+    .meta({ description: 'Código de la respuesta, en minúsculas con guiones.' }),
+  etiqueta: texto(300).meta({ description: 'La respuesta tal como la ofrece el estudio, o su paráfrasis.' }),
+  sentido: z
+    .union([z.literal(-1), z.literal(0), z.literal(1), z.null()])
+    .meta({
+      description:
+        'Hacia qué polo del eje de los casos empuja esta respuesta: −1 hacia −2, +1 hacia +2, 0 en medio; null si no se pronuncia (no sabe, no contesta). Es una convención interna y nunca se muestra.',
+    }),
+});
+
+export const DistribucionGrupo = z.strictObject({
+  candidaturaId: IdCandidatura.meta({ description: 'Electorado: quienes recuerdan haber votado, o tienen intención o simpatía, por esta candidatura.' }),
+  baseSinPonderar: entero(1).meta({ description: 'Personas entrevistadas del grupo, sin ponderar.' }),
+  baseEfectiva: z.number().positive().optional().meta({ description: 'Tamaño efectivo (Kish) si la distribución está ponderada.' }),
+  proporciones: z
+    .array(z.strictObject({ categoria: z.string().max(40), proporcion: z.number().min(0).max(1) }))
+    .min(2)
+    .meta({ description: 'Una proporción por categoría, de 0 a 1; suman 1 salvo redondeo.' }),
+});
+
+export const Opinion = z
+  .strictObject({
+    id: IdOpinion,
+    ejeId: IdEje,
+    casos: z.array(IdCaso).min(1).meta({ description: 'Casos del banco cuya decisión mide la pregunta (un caso y su hermano).' }),
+    mide: z
+      .enum(['decision', 'mismo-tema'])
+      .meta({
+        description:
+          'decision: quien responde a la pregunta toma en lo esencial la misma decisión que el caso; mismo-tema: solo comparte el tema. Solo las de decision entran en «Lo que creemos del otro» (spec/metodo.md §9).',
+      }),
+    estudio: z.strictObject({
+      fuenteId: IdFuente.meta({ description: 'Fuente de tipo «estudio» con el título, el editor, la dirección y la fecha de consulta.' }),
+      numero: texto(40).optional().meta({ description: 'Número o código del estudio en su catálogo.' }),
+      campo: z.strictObject({ desde: FechaISO, hasta: FechaISO }).refine((c) => c.desde <= c.hasta, 'El campo va de menor a mayor fecha'),
+    }),
+    pregunta: z.strictObject({
+      codigo: texto(40).optional().meta({ description: 'Número o código de la pregunta en el cuestionario.' }),
+      texto: texto(1000),
+      literal: z.boolean().meta({ description: 'true si es el texto literal del cuestionario; false si es una paráfrasis.' }),
+    }),
+    tipoGrupo: z
+      .enum(['recuerdo-2023', 'intencion-2026', 'simpatia-2026'])
+      .meta({ description: 'Cómo se forman los electorados. No se mezclan tipos en una misma opinión ni en un mismo ejercicio.' }),
+    ponderada: z.boolean().meta({ description: 'Si las proporciones están ponderadas por el estudio.' }),
+    categorias: z.array(CategoriaOpinion).min(2),
+    grupos: z.array(DistribucionGrupo).min(1),
+    licencia: z.strictObject({
+      estado: z
+        .enum(['abierta-con-cita', 'con-permiso', 'pendiente'])
+        .meta({ description: 'pendiente: no se publica ninguna cifra (C-112).' }),
+      referencia: texto(500).meta({ description: 'Condiciones de reutilización o permiso, con su fuente.' }),
+    }),
+    procedencia: Procedencia,
+  })
+  .superRefine((o, ctx) => {
+    const ids = o.categorias.map((c) => c.id);
+    if (new Set(ids).size !== ids.length) ctx.addIssue({ code: 'custom', path: ['categorias'], message: 'Categoría repetida' });
+    const sentidos = new Set(o.categorias.map((c) => c.sentido));
+    if (!sentidos.has(-1) || !sentidos.has(1))
+      ctx.addIssue({ code: 'custom', path: ['categorias'], message: 'La pregunta necesita respuestas hacia los dos polos' });
+    const electorados = o.grupos.map((g) => g.candidaturaId);
+    if (new Set(electorados).size !== electorados.length) ctx.addIssue({ code: 'custom', path: ['grupos'], message: 'Electorado repetido' });
+    o.grupos.forEach((g, i) => {
+      const usadas = g.proporciones.map((p) => p.categoria);
+      const iguales = usadas.length === ids.length && new Set(usadas).size === usadas.length && usadas.every((c) => ids.includes(c));
+      if (!iguales)
+        ctx.addIssue({ code: 'custom', path: ['grupos', i, 'proporciones'], message: 'Una proporción por cada categoría de la pregunta, sin repetir' });
+      const suma = g.proporciones.reduce((s, p) => s + p.proporcion, 0);
+      if (Math.abs(suma - 1) > 0.02)
+        ctx.addIssue({ code: 'custom', path: ['grupos', i, 'proporciones'], message: `Las proporciones suman ${suma.toFixed(3)}, no 1` });
+      if (g.baseEfectiva !== undefined && g.baseEfectiva > g.baseSinPonderar)
+        ctx.addIssue({ code: 'custom', path: ['grupos', i, 'baseEfectiva'], message: 'El tamaño efectivo no supera la base sin ponderar' });
+    });
+  })
+  .meta({ description: 'Lo que responde cada electorado a una pregunta de un estudio que mide la decisión de unos casos del banco (spec/metodo.md §9).' });
+
+export const ArchivoOpiniones = z.strictObject({ meta: Meta, opiniones: z.array(Opinion) });
+
 // ── Registro de esquemas ──────────────────────────────────────────────────────
 
 /** Esquema de cada archivo según `meta.tipo`. */
@@ -564,6 +653,7 @@ export const ESQUEMA_POR_TIPO = {
   legislatura: ArchivoLegislatura,
   'terminos-vetados': ArchivoTerminosVetados,
   medidas: ArchivoMedidas,
+  opiniones: ArchivoOpiniones,
   registro: Registro,
   resultado: Resultado,
 } as const satisfies Record<z.infer<typeof TipoArchivo>, z.ZodType>;
@@ -607,3 +697,7 @@ export type Medida = z.infer<typeof Medida>;
 export type ArchivoMedidas = z.infer<typeof ArchivoMedidas>;
 export type TerminoVetado = z.infer<typeof TerminoVetado>;
 export type ArchivoTerminosVetados = z.infer<typeof ArchivoTerminosVetados>;
+export type CategoriaOpinion = z.infer<typeof CategoriaOpinion>;
+export type DistribucionGrupo = z.infer<typeof DistribucionGrupo>;
+export type Opinion = z.infer<typeof Opinion>;
+export type ArchivoOpiniones = z.infer<typeof ArchivoOpiniones>;

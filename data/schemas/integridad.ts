@@ -11,6 +11,7 @@ import type {
   ArchivoFuentes,
   ArchivoLegislatura,
   ArchivoMedidas,
+  ArchivoOpiniones,
   ArchivoPosiciones,
   ArchivoSituaciones,
   ArchivoTerminosVetados,
@@ -30,6 +31,7 @@ export interface Conjunto {
   legislatura?: ArchivoLegislatura;
   terminosVetados?: ArchivoTerminosVetados;
   medidas?: ArchivoMedidas;
+  opiniones?: ArchivoOpiniones;
 }
 
 /** Mínimo de casos exprés por eje (spec/producto-v2.md §6.1). */
@@ -149,6 +151,23 @@ export function comprobarIntegridad(c: Conjunto): string[] {
     existe(candidaturas, m.candidaturaId, 'la candidatura', `Medida ${m.id}`);
     existe(temas, m.temaId, 'el tema', `Medida ${m.id}`);
     existe(fuentes, m.cita.fuenteId, 'la fuente', `Medida ${m.id}`);
+  }
+
+  if (c.opiniones) unicos(c.opiniones.opiniones.map((o) => o.id), 'Opinión');
+  const ejeDeCaso = c.casos ? new Map(c.casos.casos.map((k) => [k.id, k.ejeId])) : undefined;
+  const tipoDeFuente = c.fuentes ? new Map(c.fuentes.fuentes.map((f) => [f.id, f.tipo])) : undefined;
+  for (const o of c.opiniones?.opiniones ?? []) {
+    const donde = `Opinión ${o.id}`;
+    existe(ejes, o.ejeId, 'el eje', donde);
+    existe(fuentes, o.estudio.fuenteId, 'la fuente', donde);
+    const tipo = tipoDeFuente?.get(o.estudio.fuenteId);
+    if (tipo !== undefined && tipo !== 'estudio') problemas.push(`${donde}: la fuente ${o.estudio.fuenteId} no es un estudio`);
+    for (const id of o.casos) {
+      if (!ejeDeCaso) continue;
+      if (!ejeDeCaso.has(id)) problemas.push(`${donde}: no existe el caso ${id}`);
+      else if (ejeDeCaso.get(id) !== o.ejeId) problemas.push(`${donde}: el caso ${id} es de otro eje`);
+    }
+    o.grupos.forEach((g) => existe(candidaturas, g.candidaturaId, 'la candidatura', donde));
   }
 
   for (const t of c.terminosVetados?.terminos ?? []) t.candidaturas.forEach((id) => existe(candidaturas, id, 'la candidatura', `Término ${t.id}`));

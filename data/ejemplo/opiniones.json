@@ -1,0 +1,308 @@
+{
+  "meta": {
+    "tipo": "opiniones",
+    "version": "0.1.0",
+    "contrato": "0.3.0",
+    "fecha": "2026-12-05",
+    "generadoPor": "a mano (datos de ejemplo de C-303)",
+    "datosDeEjemplo": true,
+    "aviso": "Datos de ejemplo inventados: no se parecen a ninguna candidatura ni a ningún estudio real."
+  },
+  "opiniones": [
+    {
+      "id": "OP-0001",
+      "ejeId": "D01",
+      "casos": [
+        "CA-001",
+        "CA-002"
+      ],
+      "mide": "decision",
+      "estudio": {
+        "fuenteId": "F-0007",
+        "numero": "E-01",
+        "campo": {
+          "desde": "2026-10-01",
+          "hasta": "2026-10-10"
+        }
+      },
+      "pregunta": {
+        "codigo": "P4",
+        "texto": "¿Debería el ayuntamiento fijar un horario común para todos los turnos?",
+        "literal": true
+      },
+      "tipoGrupo": "recuerdo-2023",
+      "ponderada": true,
+      "categorias": [
+        {
+          "id": "de-acuerdo",
+          "etiqueta": "De acuerdo",
+          "sentido": 1
+        },
+        {
+          "id": "en-medio",
+          "etiqueta": "Ni de acuerdo ni en desacuerdo",
+          "sentido": 0
+        },
+        {
+          "id": "en-desacuerdo",
+          "etiqueta": "En desacuerdo",
+          "sentido": -1
+        },
+        {
+          "id": "no-contesta",
+          "etiqueta": "No sabe o no contesta",
+          "sentido": null
+        }
+      ],
+      "grupos": [
+        {
+          "candidaturaId": "ALFA",
+          "baseSinPonderar": 412,
+          "baseEfectiva": 350,
+          "proporciones": [
+            {
+              "categoria": "de-acuerdo",
+              "proporcion": 0.52
+            },
+            {
+              "categoria": "en-medio",
+              "proporcion": 0.18
+            },
+            {
+              "categoria": "en-desacuerdo",
+              "proporcion": 0.22
+            },
+            {
+              "categoria": "no-contesta",
+              "proporcion": 0.08
+            }
+          ]
+        },
+        {
+          "candidaturaId": "BETA",
+          "baseSinPonderar": 388,
+          "baseEfectiva": 331,
+          "proporciones": [
+            {
+              "categoria": "de-acuerdo",
+              "proporcion": 0.24
+            },
+            {
+              "categoria": "en-medio",
+              "proporcion": 0.2
+            },
+            {
+              "categoria": "en-desacuerdo",
+              "proporcion": 0.49
+            },
+            {
+              "categoria": "no-contesta",
+              "proporcion": 0.07
+            }
+          ]
+        },
+        {
+          "candidaturaId": "GAMMA",
+          "baseSinPonderar": 151,
+          "baseEfectiva": 128,
+          "proporciones": [
+            {
+              "categoria": "de-acuerdo",
+              "proporcion": 0.38
+            },
+            {
+              "categoria": "en-medio",
+              "proporcion": 0.25
+            },
+            {
+              "categoria": "en-desacuerdo",
+              "proporcion": 0.3
+            },
+            {
+              "categoria": "no-contesta",
+              "proporcion": 0.07
+            }
+          ]
+        },
+        {
+          "candidaturaId": "DELTA",
+          "baseSinPonderar": 97,
+          "baseEfectiva": 84,
+          "proporciones": [
+            {
+              "categoria": "de-acuerdo",
+              "proporcion": 0.3
+            },
+            {
+              "categoria": "en-medio",
+              "proporcion": 0.22
+            },
+            {
+              "categoria": "en-desacuerdo",
+              "proporcion": 0.4
+            },
+            {
+              "categoria": "no-contesta",
+              "proporcion": 0.08
+            }
+          ]
+        }
+      ],
+      "licencia": {
+        "estado": "abierta-con-cita",
+        "referencia": "Datos inventados para el pueblo de ejemplo."
+      },
+      "procedencia": {
+        "codificacion": "humana",
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    },
+    {
+      "id": "OP-0002",
+      "ejeId": "D02",
+      "casos": [
+        "CA-004"
+      ],
+      "mide": "mismo-tema",
+      "estudio": {
+        "fuenteId": "F-0007",
+        "numero": "E-01",
+        "campo": {
+          "desde": "2026-10-01",
+          "hasta": "2026-10-10"
+        }
+      },
+      "pregunta": {
+        "codigo": "P7",
+        "texto": "Grado de acuerdo con subir la tasa de basuras para ampliar la recogida.",
+        "literal": false
+      },
+      "tipoGrupo": "recuerdo-2023",
+      "ponderada": false,
+      "categorias": [
+        {
+          "id": "de-acuerdo",
+          "etiqueta": "De acuerdo",
+          "sentido": 1
+        },
+        {
+          "id": "en-medio",
+          "etiqueta": "Ni de acuerdo ni en desacuerdo",
+          "sentido": 0
+        },
+        {
+          "id": "en-desacuerdo",
+          "etiqueta": "En desacuerdo",
+          "sentido": -1
+        },
+        {
+          "id": "no-contesta",
+          "etiqueta": "No sabe o no contesta",
+          "sentido": null
+        }
+      ],
+      "grupos": [
+        {
+          "candidaturaId": "ALFA",
+          "baseSinPonderar": 412,
+          "proporciones": [
+            {
+              "categoria": "de-acuerdo",
+              "proporcion": 0.3
+            },
+            {
+              "categoria": "en-medio",
+              "proporcion": 0.2
+            },
+            {
+              "categoria": "en-desacuerdo",
+              "proporcion": 0.45
+            },
+            {
+              "categoria": "no-contesta",
+              "proporcion": 0.05
+            }
+          ]
+        },
+        {
+          "candidaturaId": "BETA",
+          "baseSinPonderar": 388,
+          "proporciones": [
+            {
+              "categoria": "de-acuerdo",
+              "proporcion": 0.47
+            },
+            {
+              "categoria": "en-medio",
+              "proporcion": 0.2
+            },
+            {
+              "categoria": "en-desacuerdo",
+              "proporcion": 0.28
+            },
+            {
+              "categoria": "no-contesta",
+              "proporcion": 0.05
+            }
+          ]
+        },
+        {
+          "candidaturaId": "GAMMA",
+          "baseSinPonderar": 151,
+          "proporciones": [
+            {
+              "categoria": "de-acuerdo",
+              "proporcion": 0.35
+            },
+            {
+              "categoria": "en-medio",
+              "proporcion": 0.3
+            },
+            {
+              "categoria": "en-desacuerdo",
+              "proporcion": 0.3
+            },
+            {
+              "categoria": "no-contesta",
+              "proporcion": 0.05
+            }
+          ]
+        },
+        {
+          "candidaturaId": "DELTA",
+          "baseSinPonderar": 97,
+          "proporciones": [
+            {
+              "categoria": "de-acuerdo",
+              "proporcion": 0.4
+            },
+            {
+              "categoria": "en-medio",
+              "proporcion": 0.2
+            },
+            {
+              "categoria": "en-desacuerdo",
+              "proporcion": 0.35
+            },
+            {
+              "categoria": "no-contesta",
+              "proporcion": 0.05
+            }
+          ]
+        }
+      ],
+      "licencia": {
+        "estado": "abierta-con-cita",
+        "referencia": "Datos inventados para el pueblo de ejemplo."
+      },
+      "procedencia": {
+        "codificacion": "humana",
+        "validacion": {
+          "estado": "pendiente"
+        }
+      }
+    }
+  ]
+}

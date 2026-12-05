@@ -70,6 +70,7 @@ const CLAVE: Partial<Record<keyof typeof ESQUEMA_POR_TIPO, keyof Conjunto>> = {
   legislatura: 'legislatura',
   'terminos-vetados': 'terminosVetados',
   medidas: 'medidas',
+  opiniones: 'opiniones',
 };
 
 /** Junta los archivos validados en un conjunto; los casos y los textos de varios archivos se suman. */
