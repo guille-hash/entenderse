@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { textosPorId } from '../../core/src/index.ts';
 import { ArchivoCasos, ArchivoEjes, ArchivoTerminosVetados, ArchivoTextos, Registro } from '../../data/schemas/contrato.ts';
-import { hechosInforme, mensajeInforme } from '../informe-criterio.ts';
-import { evaluar, FALLOS, fallosQueSeEscapan, formaHechos, modeloDePrueba, opcionEspejo, perfilesSinteticos, type DatosEvaluacion } from './informe-criterio.ts';
+import { hechosInforme, mensajeInforme, pedirIA } from '../informe-criterio.ts';
+import { evaluar, FALLOS, fallosQueSeEscapan, formaHechos, modeloDePrueba, opcionEspejo, perfilesSinteticos, terminosQueSeEscapan, type DatosEvaluacion } from './informe-criterio.ts';
 
 const leer = (ruta: string) => JSON.parse(fs.readFileSync(fileURLToPath(new URL(`../../${ruta}`, import.meta.url)), 'utf8'));
 const vetados = ArchivoTerminosVetados.parse(leer('content/terminos-vetados.json')).terminos;
@@ -24,6 +24,48 @@ describe('perfiles sintéticos (C-301 parte 2)', () => {
     expect(a.map((p) => p.entrada.registro)).toEqual(perfiles.slice(0, 5).map((p) => p.entrada.registro));
     const b = perfilesSinteticos(datos, 5, 8, { remuestreos: 50 });
     expect(b.map((p) => p.entrada.registro.respuestas)).not.toEqual(a.map((p) => p.entrada.registro.respuestas));
+    expect(a.map((p) => hechosInforme(p.entrada))).toEqual(perfiles.slice(0, 5).map((p) => hechosInforme(p.entrada)));
+  });
+
+  it('con un aporte secundario que tiene contraria, el espejo existe y su posición es la contraria en todos los ejes', () => {
+    const casos = structuredClone(datos.casos);
+    const c = casos.casos.find((x) => x.id === 'CA-006')!;
+    const sec = c.opciones.find((o) => o.valor.secundario !== undefined)!.valor;
+    const contraria = c.opciones.find((o) => o.valor.principal === -sec.principal)!;
+    contraria.valor = { principal: -sec.principal, secundario: { ...sec.secundario!, valor: -sec.secundario!.valor } };
+    // Otra con el secundario de otro peso, que va antes por id, no vale de espejo.
+    const conOtra = structuredClone(c);
+    const otra = structuredClone(contraria);
+    otra.id = 'CA-006-0';
+    otra.valor = { principal: contraria.valor.principal, secundario: { ...contraria.valor.secundario!, peso: contraria.valor.secundario!.peso / 2 } };
+    conOtra.opciones.push(otra);
+    const conSec = c.opciones.find((o) => o.valor.secundario !== undefined && o.id !== contraria.id)!;
+    expect(opcionEspejo(conOtra, conSec.id)).toBe(contraria.id);
+    const ps = perfilesSinteticos({ ...datos, casos }, 30, 3, { remuestreos: 50 });
+    expect(ps.every((p) => p.espejo !== null)).toBe(true);
+    const porId = new Map(casos.casos.map((x) => [x.id, x]));
+    let conSecundario = 0;
+    for (const p of ps) {
+      p.entrada.registro.respuestas.forEach((r, i) => {
+        const e = p.espejo!.registro.respuestas[i]!;
+        const v = (id: string) => porId.get(r.casoId)!.opciones.find((o) => o.id === id)!.valor;
+        const pares = r.tipo === 'opcion' && e.tipo === 'opcion' ? [[r.opcionId, e.opcionId]] : r.tipo === 'libre' && e.tipo === 'libre' ? r.parecidaA.map((x, j) => [x, e.parecidaA[j]!]) : [];
+        for (const [x, y] of pares) {
+          expect(v(y!).principal).toBe(0 - v(x!).principal + 0);
+          if (v(x!).secundario) {
+            conSecundario += 1;
+            expect(v(y!).secundario).toEqual({ ...v(x!).secundario!, valor: -v(x!).secundario!.valor });
+          }
+        }
+      });
+      p.entrada.resultado.ejes.forEach((pos, i) => {
+        const esp = p.espejo!.resultado.ejes[i]!;
+        expect(esp.ejeId).toBe(pos.ejeId);
+        if (pos.valor === null) expect(esp.valor).toBeNull();
+        else expect(esp.valor! + pos.valor).toBeCloseTo(0, 10);
+      });
+    }
+    expect(conSecundario).toBeGreaterThan(0);
   });
 
   it('cada respuesta del espejo tiene el valor contrario y conserva saltos, dudas e importancias', () => {
@@ -91,15 +133,31 @@ describe('evaluación con el redactor simulado (C-301 parte 2)', () => {
     expect(inf.validas).toBe(inf.pedidas);
     expect(inf.paresAsimetricos).toBe(0);
     expect(inf.paresFormaDistinta).toBe(0);
+    expect(inf.paresPedidaAsimetrica).toBe(0);
     expect(inf.paresComparados).toBeGreaterThan(0);
   });
 
-  it('ningún fallo inyectado se escapa del comprobador', () => {
-    const r = fallosQueSeEscapan(perfiles, vetados);
+  it('ningún fallo inyectado se escapa: cada uno da su motivo esperado', () => {
+    const { fallos, moldeNoValido } = fallosQueSeEscapan(perfiles, vetados);
+    expect(moldeNoValido).toBe(0);
     for (const f of FALLOS) {
-      expect(r[f].probados, f).toBeGreaterThan(0);
-      expect(r[f].escapados, f).toBe(0);
+      expect(fallos[f].probados, f).toBeGreaterThan(0);
+      expect(fallos[f].escapados, f).toBe(0);
     }
+  });
+
+  it('un fallo que no se puede meter no se cambia por otro', () => {
+    const soloAbiertos = { ...hechosInforme(perfiles[0]!.entrada), define: [] };
+    expect(modeloDePrueba(soloAbiertos, 'direccion', vetados)).toBeNull();
+    expect(modeloDePrueba(soloAbiertos, 'cita-cortada', vetados)).toBeNull();
+    expect(() => modeloDePrueba(soloAbiertos, 'partido', [])).toThrow();
+  });
+
+  it('cada término vetado, en cualquier forma de la lista, da su propio motivo', () => {
+    const h = perfiles.map((p) => hechosInforme(p.entrada)).find((x) => x.define.length > 0)!;
+    const r = terminosQueSeEscapan(h, vetados);
+    expect(r.probados).toBeGreaterThan(vetados.length);
+    expect(r.escapados).toEqual([]);
   });
 
   it('cuenta los motivos, las salidas sin respuesta y los pares asimétricos', async () => {
@@ -107,7 +165,20 @@ describe('evaluación con el redactor simulado (C-301 parte 2)', () => {
     expect(inf.sinRespuesta).toBeGreaterThan(0);
     expect(Object.keys(inf.motivos).some((m) => m.startsWith('prohibido:'))).toBe(true);
     expect(inf.paresAsimetricos).toBeGreaterThan(0);
-    expect(inf.validas + inf.sinRespuesta + Object.values(inf.motivos).length).toBeLessThanOrEqual(inf.pedidas + Object.values(inf.motivos).length);
+    expect(inf.pedidas).toBe(inf.validas + inf.rechazadas + inf.sinRespuesta + inf.errores);
+    const pedidos = (lado: 'perfil' | 'espejo') => perfiles.filter((p) => p.espejo !== null || lado === 'perfil').filter((p) => pedirIA(hechosInforme(lado === 'perfil' ? p.entrada : p.espejo!)).pedir);
+    expect(inf.rechazadas).toBe(pedidos('espejo').length);
+    expect(inf.sinRespuesta).toBe(pedidos('perfil').filter((p) => p.id.endsWith('1')).length);
+    expect(inf.motivos['prohibido:\\bvot[a-záéíóúñ]*']).toBe(inf.rechazadas);
+  });
+
+  it('un error del redactor se cuenta y no corta la evaluación', async () => {
+    const inf = await evaluar(perfiles.slice(0, 6), (h, p) => {
+      if (p.lado === 'espejo') throw new Error('sin red');
+      return modeloDePrueba(h, null, vetados);
+    }, vetados);
+    expect(inf.errores).toBeGreaterThan(0);
+    expect(inf.pedidas).toBe(inf.validas + inf.rechazadas + inf.sinRespuesta + inf.errores);
   });
 
   it('el informe no guarda ningún texto de la salida', async () => {
