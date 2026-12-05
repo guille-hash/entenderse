@@ -114,7 +114,12 @@ describe('comprobación de la salida del lector (C-302)', () => {
       ['Eso no lo aceptaría nunca; cerrar las escuelas del barrio.', 'cerrar las escuelas del barrio'],
       ['Subir los impuestos… jamás.', 'Subir los impuestos'],
       ['No lo haría, p. ej. subir los impuestos a todos.', 'subir los impuestos a todos'],
+      // Cuarta pasada, hallazgo 16.
+      ['No lo haría, p. ej. Subir los impuestos a todos.', 'Subir los impuestos a todos'],
+      ['Ni lo uno ni lo otro, etc. Subir los impuestos nunca.', 'Subir los impuestos nunca'],
+      ['Subir los impuestos... Jamás.', 'Subir los impuestos'],
     ];
+    expect(frasesDe('¡Hola!! Adiós? Sí.')).toEqual(['Hola', 'Adiós', 'Sí']);
     for (const [palabras, cita] of casosNegacion) expect(comprobarLector(buena(['1'], { cita }), conPalabras(prep, palabras)), palabras).toEqual({ valida: false, motivos: ['cita:inventada'] });
   });
 
@@ -138,7 +143,7 @@ describe('comprobación de la salida del lector (C-302)', () => {
     for (const e of ['Se parece a la opción 1.', 'Queda entre la 1 y la 2.', 'Se parece a la primera opción.', 'Es la última de la lista.', 'Se parece al número 3.', 'Queda entre la primera y la segunda.', 'Se parece a la opción uno.', 'Se parece a la #1.', 'Se parece a la opción (1).', 'Es la de más arriba.'])
       expect(comprobarLector(buena(['1'], { explicacion: e }), prep), e).toEqual({ valida: false, motivos: ['explicacion:numero'] });
     // Cifras corrientes que no nombran una opción (tercera pasada, hallazgo 14).
-    for (const e of ['Pides probar en 1 o 2 barrios antes.', 'Pides esperar entre 2 y 3 años.', 'Hablas de abrir a las 8 de la tarde.'])
+    for (const e of ['Pides probar en 1 o 2 barrios antes.', 'Pides esperar entre 2 y 3 años.', 'Hablas de abrir a las 8 de la tarde.', 'Pides dar el primer paso con cuidado.', 'Es la primera vez que lo planteas así.', 'Quieres que se decida más arriba.'])
       expect(comprobarLector(buena(['1'], { explicacion: e }), prep), e).toMatchObject({ valida: true });
   });
 
