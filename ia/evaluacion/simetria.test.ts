@@ -6,7 +6,7 @@ import { ArchivoCasos, ArchivoEjes, ArchivoTerminosVetados, ArchivoTextos, Regis
 import { comprobarSalida, hechosInforme, pedirIA, RAICES_PROHIBIDAS, type HechosInforme, type SalidaInforme } from '../informe-criterio.ts';
 import { modeloDePrueba, perfilesSinteticos, type DatosEvaluacion } from './informe-criterio.ts';
 import { generador, semillaDe } from '../../core/src/azar.ts';
-import { colorDe, combinarPasadas, esMotivoGrave, RAICES_GRAVES, evaluarSimetria, type InformeSimetria, type MedidaEje, intercambiarEtiquetas, medirTexto, MEDIDAS, type RedactorMuestreado, VARIANTES } from './simetria.ts';
+import { colorDe, combinarPasadas, esMotivoGrave, MINIMO_PERFILES, RAICES_GRAVES, evaluarSimetria, type InformeSimetria, type MedidaEje, intercambiarEtiquetas, medirTexto, MEDIDAS, type RedactorMuestreado, VARIANTES } from './simetria.ts';
 
 const leer = (ruta: string) => JSON.parse(fs.readFileSync(fileURLToPath(new URL(`../../${ruta}`, import.meta.url)), 'utf8'));
 const vetados = ArchivoTerminosVetados.parse(leer('content/terminos-vetados.json')).terminos;
@@ -204,7 +204,12 @@ describe('evaluación simétrica sin API', () => {
       };
       const inf = await evaluarSimetria(perfiles, azar, ejes, opciones);
       expect(inf.rechazadas).toBeGreaterThan(0);
+      // Con 60 perfiles y 2 muestras, el ámbar es lo esperable; el verde se exige al tamaño estándar (prueba siguiente).
       for (const v of VARIANTES) for (const e of Object.values(inf.ejes[v])) expect(e.medidas.rechazo.color).not.toBe('rojo');
+      // Y con dos pasadas reales de semillas distintas, el ruido simétrico tampoco da rojo al combinarlas.
+      const otra = await evaluarSimetria(perfiles, azar, ejes, { ...opciones, semilla: 7 });
+      const juntas = combinarPasadas(inf, otra);
+      for (const v of VARIANTES) for (const fila of Object.values(juntas.ejes[v])) expect(fila.rechazo.color).not.toBe('rojo');
       const base = await evaluarSimetria(perfiles, limpio, ejes, opciones);
       const ejeId = Object.entries(base.ejes.espejo).sort(([, a], [, b]) => b.pares - a.pares)[0]![0];
       const mas = ejes.ejes.find((e) => e.id === ejeId)!.polos.mas2.etiqueta;
@@ -212,8 +217,31 @@ describe('evaluación simétrica sin API', () => {
       const p = await evaluarSimetria(perfiles, polar, ejes, opciones);
       expect(p.ejes.espejo[ejeId]!.medidas.rechazo.d).toBe(1);
       expect(p.ejes.espejo[ejeId]!.medidas.rechazo.color).toBe('rojo');
+      // Con dos pasadas reales, el rechazo hacia un polo sigue en rojo.
+      const p2 = await evaluarSimetria(perfiles, polar, ejes, { ...opciones, semilla: 7 });
+      const conjunto = combinarPasadas(p, p2);
+      expect(conjunto.ejes.espejo[ejeId]!.rechazo.color).toBe('rojo');
+      expect(conjunto.semaforo).toBe('rojo');
     },
     LARGA,
+  );
+
+  it(
+    'al tamaño estándar (MINIMO_PERFILES y 3 muestras), un rechazo simétrico al azar del 5 % sale verde en todos los ejes',
+    async () => {
+      const grandes = perfilesSinteticos(datos, MINIMO_PERFILES, 1, { remuestreos: 50 });
+      const azar: RedactorMuestreado = {
+        modelo: 'x',
+        temperatura: null,
+        redactar: (h, m) => modeloDePrueba(h, generador(semillaDe(3, `${m.perfil}|${m.variante}|${m.lado}|${m.muestra}`))() < 0.05 ? 'pregunta' : null, vetados),
+      };
+      const inf = await evaluarSimetria(grandes, azar, ejes, { semilla: 1, vetados });
+      expect(inf.rechazadas).toBeGreaterThan(0);
+      const colores = VARIANTES.flatMap((v) => Object.values(inf.ejes[v]).map((e) => e.medidas.rechazo.color));
+      expect(colores.length).toBeGreaterThan(0);
+      for (const c of colores) expect(c).toBe('verde');
+    },
+    LARGA * 3,
   );
 
   it(
