@@ -187,14 +187,14 @@ describe('comprobación de la salida de la IA (C-301)', () => {
 // El banco en borrador va con el PR #81: sin él (en `main`), esta prueba se salta.
 const dirBorrador = fileURLToPath(new URL('../content/casos/borrador/', import.meta.url));
 describe.skipIf(!fs.existsSync(dirBorrador))('con el banco en borrador (C-202)', () => {
-  const ejesReales = ArchivoEjes.parse(leer('data/ejes.json'));
-  const dir = dirBorrador;
-  const banco = fs
-    .readdirSync(dir)
-    .filter((f) => f.endsWith('.json'))
-    .flatMap((f) => (JSON.parse(fs.readFileSync(dir + f, 'utf8')) as ArchivoCasos).casos);
 
   it('una salida con el mismo molde vale para cada opción de cada caso, en los dos lados del eje', () => {
+    const ejesReales = ArchivoEjes.parse(leer('data/ejes.json'));
+    const dir = dirBorrador;
+    const banco = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith('.json'))
+      .flatMap((f) => (JSON.parse(fs.readFileSync(dir + f, 'utf8')) as ArchivoCasos).casos);
     const rechazos: string[] = [];
     for (const c of banco) {
       const eje = ejesReales.ejes.find((e) => e.id === c.ejeId)!;
