@@ -109,7 +109,7 @@
         {
           "id": "CA-032-d",
           "texto": "Que tenga prohibidas las pelotas de goma en las protestas.",
-          "razon": "Nadie debería perder un ojo por estar en una protesta.",
+          "razon": "Así nadie pierde un ojo por una pelota de goma en una protesta.",
           "precio": "Aunque la policía tendrá que acercarse más a quien la ataca.",
           "valor": {
             "principal": 2
@@ -145,7 +145,7 @@
         {
           "id": "CA-033-a",
           "texto": "Mantenerla y llevarla a más delitos graves.",
-          "razon": "En los crímenes más graves, la pena debe durar mientras dure el riesgo.",
+          "razon": "Para los crímenes más graves, la pena dura mientras dure el riesgo.",
           "precio": "Aunque más personas pasarán décadas dentro sin saber si saldrán algún día.",
           "valor": {
             "principal": -2
@@ -153,9 +153,9 @@
         },
         {
           "id": "CA-033-b",
-          "texto": "Mantenerla como hoy, revisable solo tras muchos años.",
+          "texto": "Mantenerla como hoy, sin adelantar la revisión.",
           "razon": "La salida existe, pero tras un tiempo que respeta el daño causado.",
-          "precio": "Aunque tantos años sin saber si saldrá le quitan motivos para cambiar.",
+          "precio": "Aunque no saber durante años si saldrá le quita motivos para cambiar.",
           "valor": {
             "principal": -1
           }
@@ -163,7 +163,7 @@
         {
           "id": "CA-033-c",
           "texto": "Mantenerla, pero con revisiones antes y más a menudo.",
-          "razon": "Quien ya ha cambiado no tiene que esperar tanto para demostrarlo.",
+          "razon": "Quien ya ha cambiado puede demostrarlo antes.",
           "precio": "Aunque la familia de la víctima revive el caso en cada revisión.",
           "valor": {
             "principal": 1
@@ -208,7 +208,7 @@
         {
           "id": "CA-034-a",
           "texto": "Mantenerla y llevarla a más delitos graves.",
-          "razon": "En los crímenes más graves, la pena debe durar mientras dure el riesgo.",
+          "razon": "Para los crímenes más graves, la pena dura mientras dure el riesgo.",
           "precio": "Aunque más personas pasarán décadas dentro sin saber si saldrán algún día.",
           "valor": {
             "principal": -2
@@ -216,9 +216,9 @@
         },
         {
           "id": "CA-034-b",
-          "texto": "Mantenerla como hoy, revisable solo tras muchos años.",
+          "texto": "Mantenerla como hoy, sin adelantar la revisión.",
           "razon": "La salida existe, pero tras un tiempo que respeta el daño causado.",
-          "precio": "Aunque tantos años sin saber si saldrá le quitan motivos para cambiar.",
+          "precio": "Aunque no saber durante años si saldrá le quita motivos para cambiar.",
           "valor": {
             "principal": -1
           }
@@ -226,7 +226,7 @@
         {
           "id": "CA-034-c",
           "texto": "Mantenerla, pero con revisiones antes y más a menudo.",
-          "razon": "Quien ya ha cambiado no tiene que esperar tanto para demostrarlo.",
+          "razon": "Quien ya ha cambiado puede demostrarlo antes.",
           "precio": "Aunque la familia de la víctima revive el caso en cada revisión.",
           "valor": {
             "principal": 1
@@ -271,7 +271,7 @@
         {
           "id": "CA-035-a",
           "texto": "La policía, en 24 horas, si los ocupantes no muestran un título.",
-          "razon": "Recuperar la casa no debería depender de la agenda de un juzgado.",
+          "razon": "Recuperar la casa deja de depender de la agenda de un juzgado.",
           "precio": "Aunque se puede echar a alguien sin que un juez lo compruebe.",
           "valor": {
             "principal": -2
@@ -336,7 +336,7 @@
         {
           "id": "CA-036-a",
           "texto": "La policía, en 24 horas, si la familia no muestra un título.",
-          "razon": "Quien es dueño no debería quedarse sin lo suyo mientras espera a un juzgado.",
+          "razon": "Quien es dueño recupera lo suyo sin esperar a un juzgado.",
           "precio": "Aunque la familia puede quedarse en la calle sin que un juez lo vea.",
           "valor": {
             "principal": -2
@@ -346,7 +346,7 @@
           "id": "CA-036-b",
           "texto": "Un juez, en pocos días y antes de la sentencia, si no hay título.",
           "razon": "Un juez lo comprueba, pero el dueño no espera al juicio entero.",
-          "precio": "Aunque la familia apenas tiene tiempo de buscar otro sitio.",
+          "precio": "Aunque la familia tiene poco tiempo para buscar otro sitio.",
           "valor": {
             "principal": -1
           }

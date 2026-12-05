@@ -47,7 +47,7 @@
           "id": "CA-025-d",
           "texto": "Que pueda recibir la ayuda para morir con los requisitos y controles de hoy.",
           "razon": "Es esa persona quien decide sobre su final, con garantías médicas.",
-          "precio": "Aunque alguien que se siente una carga puede pedirlo sin quererlo del todo.",
+          "precio": "Aunque alguien que se siente una carga puede pedirlo sin estar seguro de quererlo.",
           "valor": {
             "principal": 2
           }
@@ -110,7 +110,7 @@
           "id": "CA-026-d",
           "texto": "Que pueda recibir la ayuda para morir con los requisitos y controles de hoy.",
           "razon": "Es esa persona quien decide sobre su final, con garantías médicas.",
-          "precio": "Aunque alguien que se siente una carga puede pedirlo sin quererlo del todo.",
+          "precio": "Aunque alguien que se siente una carga puede pedirlo sin estar seguro de quererlo.",
           "valor": {
             "principal": 2
           }

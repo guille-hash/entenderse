@@ -37,7 +37,7 @@
         {
           "id": "CA-001-c",
           "texto": "Las dos partes, pero con una subida máxima por ley también al renovar.",
-          "razon": "Evita saltos bruscos sin fijar el precio entero desde fuera.",
+          "razon": "Evita saltos grandes al renovar sin fijar el precio entero desde fuera.",
           "precio": "Aunque algunos propietarios pueden dejar de alquilar sus pisos.",
           "valor": {
             "principal": 1
@@ -101,7 +101,7 @@
         {
           "id": "CA-002-c",
           "texto": "Las dos partes, pero con una subida máxima por ley también al renovar.",
-          "razon": "Evita saltos bruscos sin fijar el precio entero desde fuera.",
+          "razon": "Evita saltos grandes al renovar sin fijar el precio entero desde fuera.",
           "precio": "Aunque algunos propietarios pueden dejar de alquilar sus pisos.",
           "valor": {
             "principal": 1

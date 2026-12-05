@@ -162,9 +162,9 @@
         },
         {
           "id": "CA-021-c",
-          "texto": "Sobre todo la necesidad, y un poco los años de residencia en España.",
+          "texto": "Sobre todo la necesidad, y en menor medida los años de residencia en España.",
           "razon": "Atiende antes a quien más lo necesita sin olvidar el arraigo.",
-          "precio": "Aunque llevar muchos años en España apenas da ventaja.",
+          "precio": "Aunque llevar años en España da poca ventaja.",
           "valor": {
             "principal": 1
           }
@@ -225,9 +225,9 @@
         },
         {
           "id": "CA-022-c",
-          "texto": "Sobre todo la necesidad, y un poco los años de residencia en España.",
+          "texto": "Sobre todo la necesidad, y en menor medida los años de residencia en España.",
           "razon": "Atiende antes a quien más lo necesita sin olvidar el arraigo.",
-          "precio": "Aunque llevar muchos años en España apenas da ventaja.",
+          "precio": "Aunque llevar años en España da poca ventaja.",
           "valor": {
             "principal": 1
           }

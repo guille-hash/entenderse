@@ -19,7 +19,7 @@
         {
           "id": "CA-037-a",
           "texto": "Que el Estado vuelva a gestionar la sanidad y lo decida para toda España.",
-          "razon": "Vivir en un sitio u otro no debería cambiar la atención que se recibe.",
+          "razon": "Así la atención sigue las mismas reglas, se viva donde se viva.",
           "precio": "Aunque se decidirá lejos de cada centro de salud y de quien lo conoce.",
           "valor": {
             "principal": -2
@@ -84,7 +84,7 @@
         {
           "id": "CA-038-a",
           "texto": "Que el Estado vuelva a gestionar la sanidad y lo decida para toda España.",
-          "razon": "Vivir en un sitio u otro no debería cambiar la atención que se recibe.",
+          "razon": "Así la atención sigue las mismas reglas, se viva donde se viva.",
           "precio": "Aunque se decidirá lejos de cada centro de salud y de quien lo conoce.",
           "valor": {
             "principal": -2
@@ -148,9 +148,9 @@
       "opciones": [
         {
           "id": "CA-039-a",
-          "texto": "Mucho más que ahora, fijado por el Estado para todos.",
+          "texto": "Casi todo el temario, fijado por el Estado para todos.",
           "razon": "Un niño que se muda sigue el curso sin perder el hilo.",
-          "precio": "Aunque cada comunidad apenas podrá adaptar lo que enseña.",
+          "precio": "Aunque cada comunidad tendrá poco margen para adaptar lo que enseña.",
           "valor": {
             "principal": -2
           }
@@ -214,7 +214,7 @@
           "id": "CA-040-a",
           "texto": "El Estado, con un temario común que ocupe casi todo el horario.",
           "razon": "Todos los alumnos aprenden lo mismo, vivan donde vivan.",
-          "precio": "Aunque el instituto apenas podrá enseñar lo de su entorno.",
+          "precio": "Aunque el instituto tendrá poco margen para enseñar lo de su entorno.",
           "valor": {
             "principal": -2
           }

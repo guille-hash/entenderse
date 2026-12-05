@@ -208,7 +208,7 @@
       "opciones": [
         {
           "id": "CA-058-a",
-          "texto": "Sí: quien nombra elige a quien crea más capaz, venga de donde venga.",
+          "texto": "Sí: quien nombra elige a quien crea más adecuado, venga de donde venga.",
           "razon": "Quien ya conoce el sector puede actuar rápido en una crisis.",
           "precio": "Aunque puede parecer que el organismo depende del Gobierno.",
           "valor": {
@@ -227,15 +227,15 @@
         {
           "id": "CA-058-c",
           "texto": "Solo tras un tiempo corto fuera del Gobierno, de uno o dos años.",
-          "razon": "Se aprovecha la experiencia sin pasar directamente de un lado al otro.",
-          "precio": "Aunque se pierde a gente preparada justo cuando mejor conoce el sector.",
+          "razon": "Se aprovecha la experiencia y se deja una pausa entre un lado y el otro.",
+          "precio": "Aunque el organismo pierde candidatos justo cuando mejor conocen el sector.",
           "valor": {
             "principal": 1
           }
         },
         {
           "id": "CA-058-d",
-          "texto": "No, hasta que pasen muchos años desde que dejó el cargo.",
+          "texto": "No, hasta que pasen al menos cinco años desde que dejó el cargo.",
           "razon": "Un tiempo largo fuera del Gobierno ayuda a mantener la independencia.",
           "precio": "Aunque habrá menos personas con experiencia para elegir.",
           "valor": {
@@ -300,7 +300,7 @@
           "id": "CA-059-d",
           "texto": "El Congreso por una mayoría amplia que obligue a pactar con la oposición.",
           "razon": "Quien dirige la fiscalía no depende de un solo Gobierno.",
-          "precio": "Aunque sin acuerdo el puesto puede quedar bloqueado mucho tiempo.",
+          "precio": "Aunque sin acuerdo el puesto puede quedar bloqueado durante años.",
           "valor": {
             "principal": 2
           }
@@ -363,7 +363,7 @@
           "id": "CA-060-d",
           "texto": "El Congreso por una mayoría amplia que obligue a pactar con la oposición.",
           "razon": "Quien dirige la fiscalía no depende de un solo Gobierno.",
-          "precio": "Aunque sin acuerdo el puesto puede quedar bloqueado mucho tiempo.",
+          "precio": "Aunque sin acuerdo el puesto puede quedar bloqueado durante años.",
           "valor": {
             "principal": 2
           }

@@ -46,7 +46,7 @@
         {
           "id": "CA-013-d",
           "texto": "Que la sanidad pública opere siempre con sus propios medios.",
-          "razon": "Lo que paga todo el mundo debe gestionarse sin buscar beneficio.",
+          "razon": "Así lo que paga todo el mundo se gestiona sin buscar beneficio.",
           "precio": "Aunque él seguirá esperando mientras no haya más medios.",
           "valor": {
             "principal": 2
@@ -174,7 +174,7 @@
         {
           "id": "CA-015-d",
           "texto": "Reducir poco a poco los conciertos y pasar ese dinero a la pública.",
-          "razon": "Una escuela pública fuerte da a todos las mismas oportunidades.",
+          "razon": "Una escuela pública con medios suficientes da a todos las mismas oportunidades.",
           "precio": "Aunque algunas familias perderán el colegio que eligieron.",
           "valor": {
             "principal": 2
@@ -232,7 +232,7 @@
           "id": "CA-016-c",
           "texto": "A dar prioridad a la escuela pública del pueblo, sin quitar conciertos.",
           "razon": "Compite con un proyecto mejor, sin quitar nada a nadie.",
-          "precio": "Aunque puede que las familias que se fueron no vuelvan.",
+          "precio": "Aunque las familias que se fueron pueden no volver.",
           "valor": {
             "principal": 1
           }
@@ -240,7 +240,7 @@
         {
           "id": "CA-016-d",
           "texto": "A la escuela pública, reduciendo poco a poco los conciertos.",
-          "razon": "Una escuela pública fuerte da a todos las mismas oportunidades.",
+          "razon": "Una escuela pública con medios suficientes da a todos las mismas oportunidades.",
           "precio": "Aunque algunas familias perderán el colegio que eligieron.",
           "valor": {
             "principal": 2
@@ -306,7 +306,7 @@
         {
           "id": "CA-017-d",
           "texto": "Solo en residencias públicas, gestionadas por la administración.",
-          "razon": "Los cuidados que paga todo el mundo debe darlos la administración directamente.",
+          "razon": "Los cuidados que paga todo el mundo los da la propia administración.",
           "precio": "Aunque las plazas tardarán años en llegar.",
           "valor": {
             "principal": 2
@@ -370,7 +370,7 @@
         {
           "id": "CA-018-d",
           "texto": "Solo en residencias públicas, gestionadas por la administración.",
-          "razon": "Los cuidados que paga todo el mundo debe darlos la administración directamente.",
+          "razon": "Los cuidados que paga todo el mundo los da la propia administración.",
           "precio": "Aunque las plazas tardarán años en llegar.",
           "valor": {
             "principal": 2

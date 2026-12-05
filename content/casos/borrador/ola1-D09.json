@@ -19,7 +19,7 @@
         {
           "id": "CA-049-a",
           "texto": "No limitar el acceso y dar ayudas para cambiar de vehículo.",
-          "razon": "Quien no puede pagar otra furgoneta no debería perder su trabajo.",
+          "razon": "Quien no puede pagar otra furgoneta conserva su trabajo.",
           "precio": "Aunque el aire del centro podría mejorar poco.",
           "valor": {
             "principal": -2
@@ -83,8 +83,8 @@
         {
           "id": "CA-050-a",
           "texto": "No restringir los coches antiguos y ayudar a cambiarlos a quien quiera.",
-          "razon": "Muchas familias no pueden cambiar de coche y necesitan moverse igual.",
-          "precio": "Aunque el aire de esa avenida apenas mejorará.",
+          "razon": "Una parte de las familias no puede cambiar de coche y necesita moverse igual.",
+          "precio": "Aunque el aire de esa avenida mejorará poco.",
           "valor": {
             "principal": -2
           }
@@ -92,7 +92,7 @@
         {
           "id": "CA-050-b",
           "texto": "Limitarlos solo los días de más contaminación, avisando antes a los vecinos.",
-          "razon": "Se protege a los más vulnerables en los peores días sin prohibir siempre.",
+          "razon": "Se protege a niños y mayores los días de más contaminación sin prohibir siempre.",
           "precio": "Aunque la mayoría de los días el aire seguirá igual.",
           "valor": {
             "principal": -1
@@ -230,7 +230,7 @@
           "id": "CA-052-c",
           "texto": "Más rápido para todos, con plazos máximos y el mismo control ambiental.",
           "razon": "Se gana tiempo sin rebajar lo que se exige a cada proyecto.",
-          "precio": "Aunque con tantos proyectos a la vez la red puede no dar abasto.",
+          "precio": "Aunque si se juntan los proyectos, la red puede no dar abasto.",
           "valor": {
             "principal": 1
           }
@@ -239,7 +239,7 @@
           "id": "CA-052-d",
           "texto": "Lo más rápido posible, con trámites abreviados para cualquier renovable.",
           "razon": "Cada año de espera es más emisión y más energía importada.",
-          "precio": "Aunque correr sin planificar puede llenar el campo de plantas mal ubicadas.",
+          "precio": "Aunque correr sin planificar puede llenar el campo de plantas donde estorban a otros usos.",
           "valor": {
             "principal": 2
           }
@@ -275,7 +275,7 @@
           "id": "CA-053-a",
           "texto": "Sin ningún impuesto por el queroseno que consumen esos vuelos.",
           "razon": "Volar sigue al alcance de quien no tiene otra forma de viajar.",
-          "precio": "Aunque en muchas rutas el avión seguirá saliendo más barato que el tren.",
+          "precio": "Aunque en rutas como la suya el avión seguirá saliendo más barato que el tren.",
           "valor": {
             "principal": -2
           }
@@ -338,7 +338,7 @@
           "id": "CA-054-a",
           "texto": "Sin ningún impuesto por el queroseno que consumen esos vuelos.",
           "razon": "Volar sigue al alcance de quien no tiene otra forma de viajar.",
-          "precio": "Aunque en muchas rutas el avión seguirá saliendo más barato que el tren.",
+          "precio": "Aunque en rutas como la suya el avión seguirá saliendo más barato que el tren.",
           "valor": {
             "principal": -2
           }

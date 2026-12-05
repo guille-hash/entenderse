@@ -19,7 +19,7 @@
         {
           "id": "CA-007-a",
           "texto": "Ajustar los tramos y además bajar el impuesto a las rentas medias y bajas.",
-          "razon": "Nadie debería pagar más solo porque todo sube.",
+          "razon": "Así nadie paga más solo porque todo sube.",
           "precio": "Aunque habrá menos dinero para los servicios públicos.",
           "valor": {
             "principal": -2
@@ -28,7 +28,7 @@
         {
           "id": "CA-007-b",
           "texto": "Ajustar cada año los tramos a lo que suben los precios.",
-          "razon": "Así solo se paga una parte mayor si se gana más de verdad.",
+          "razon": "Así solo se paga una parte mayor si se gana más en términos reales.",
           "precio": "Aunque se recauda menos justo cuando los servicios cuestan más.",
           "valor": {
             "principal": -1
@@ -47,7 +47,7 @@
           "id": "CA-007-d",
           "texto": "Dejar los tramos como están y dedicar lo recaudado a servicios y ayudas.",
           "razon": "Los servicios también encarecen y esa recaudación los sostiene.",
-          "precio": "Aunque se paga más sin haber ganado más de verdad.",
+          "precio": "Aunque se paga más sin haber ganado más en términos reales.",
           "valor": {
             "principal": 2
           }
@@ -101,7 +101,7 @@
         {
           "id": "CA-008-c",
           "texto": "Ampliarla con una subida pequeña de impuestos repartida entre todos.",
-          "razon": "Atiende la necesidad sin cargar a nadie demasiado.",
+          "razon": "Atiende la necesidad con un esfuerzo pequeño de cada uno.",
           "precio": "Aunque todos pagarán algo más, también quien gana poco.",
           "valor": {
             "principal": 1
@@ -111,7 +111,7 @@
           "id": "CA-008-d",
           "texto": "Ampliarla subiendo impuestos, sobre todo a quien más gana.",
           "razon": "Cuidar a quien depende de otras personas es tarea de todos.",
-          "precio": "Aunque se pagarán más impuestos y algunos lo notarán mucho.",
+          "precio": "Aunque se pagarán más impuestos, y en las rentas altas la subida será grande.",
           "valor": {
             "principal": 2
           }
@@ -156,7 +156,7 @@
         {
           "id": "CA-009-b",
           "texto": "Que no pague si vale como una casa corriente; las grandes, sí.",
-          "razon": "Protege lo que una familia normal deja a sus hijos.",
+          "razon": "Protege lo que una familia media deja a sus hijos.",
           "precio": "Aunque se recauda menos para los servicios comunes.",
           "valor": {
             "principal": -1
@@ -164,7 +164,7 @@
         },
         {
           "id": "CA-009-c",
-          "texto": "Que pague poco si es modesta y bastante si es grande.",
+          "texto": "Que pague poco si es modesta y más si es grande.",
           "razon": "Todos aportan, pero sin ahogar a quien hereda poco.",
           "precio": "Aunque quien hereda una casa tendrá que buscar ese dinero.",
           "valor": {
@@ -220,8 +220,8 @@
         },
         {
           "id": "CA-010-b",
-          "texto": "Que paguen solo las grandes herencias, no un piso normal.",
-          "razon": "Un piso como el suyo no debería pagar; una fortuna, algo.",
+          "texto": "Que paguen solo las grandes herencias, no la de un piso familiar.",
+          "razon": "Lo que ahorra en su vida una familia media no tributa; una fortuna, sí.",
           "precio": "Aunque la diferencia entre los dos amigos seguirá igual.",
           "valor": {
             "principal": -1
@@ -238,7 +238,7 @@
         },
         {
           "id": "CA-010-d",
-          "texto": "Que grave bastante las herencias para igualar las oportunidades de partida.",
+          "texto": "Que las herencias paguen un impuesto alto para igualar las oportunidades de partida.",
           "razon": "Nadie elige en qué familia nace ni qué le dejan.",
           "precio": "Aunque los padres tendrán menos motivos para ahorrar para sus hijos.",
           "valor": {
@@ -295,7 +295,7 @@
         {
           "id": "CA-011-c",
           "texto": "Subir algo el impuesto a los pisos vacíos, con excepciones.",
-          "razon": "Empuja a alquilar sin cargar a quien tiene un motivo justificado.",
+          "razon": "Empuja a alquilar sin cargar a quien lo tiene vacío por una obra o una herencia.",
           "precio": "Aunque las excepciones son difíciles de comprobar.",
           "valor": {
             "principal": 1
@@ -303,7 +303,7 @@
         },
         {
           "id": "CA-011-d",
-          "texto": "Subir mucho el impuesto a los pisos vacíos, con pocas excepciones.",
+          "texto": "Poner un recargo alto a los pisos vacíos, con pocas excepciones.",
           "razon": "Un piso vacío donde falta alquiler es un coste para todos.",
           "precio": "Aunque algún dueño sin dinero tendrá que vender el piso.",
           "valor": {
@@ -359,7 +359,7 @@
         {
           "id": "CA-012-c",
           "texto": "Subir algo el impuesto a los pisos vacíos, con excepciones.",
-          "razon": "Empuja a alquilar sin cargar a quien tiene un motivo justificado.",
+          "razon": "Empuja a alquilar sin cargar a quien lo tiene vacío por una obra o una herencia.",
           "precio": "Aunque las excepciones son difíciles de comprobar.",
           "valor": {
             "principal": 1
@@ -367,7 +367,7 @@
         },
         {
           "id": "CA-012-d",
-          "texto": "Subir mucho el impuesto a los pisos vacíos, con pocas excepciones.",
+          "texto": "Poner un recargo alto a los pisos vacíos, con pocas excepciones.",
           "razon": "Un piso vacío donde falta alquiler es un coste para todos.",
           "precio": "Aunque algún dueño sin dinero tendrá que vender el piso.",
           "valor": {
