@@ -7,6 +7,7 @@ import { PROMPT_INFORME, type HechosInforme } from '../informe-criterio.ts';
 import { comprobarLector, prepararLector, PROMPT_LECTOR, type HechosLector } from '../lector-libre.ts';
 import {
   atender,
+  bytes,
   contadorEnMemoria,
   MAX_TOKENS,
   MAX_TOKENS_LECTOR,
@@ -170,6 +171,9 @@ describe('ruta del lector del texto libre en el servidor (C-302 parte 1b)', () =
     ['un término vetado de alcance «principal», como en la lista', async () => ({ req: peticion(cuerpo(hechos({ palabras: `${MARCA}. Me gusta lo que propone ${VETADO_PRINCIPAL.termino}.` }))) }), 422, 'vetado'],
     ['un término vetado en la pregunta', async () => ({ req: peticion(cuerpo(hechos({ pregunta: `¿Qué haría ${VETADO_TODO.termino}?` }))) }), 422, 'vetado'],
     ['un término vetado en una opción', async () => ({ req: peticion(cuerpo(conOpcion({ texto: `Lo que diga ${VETADO_TODO.termino}.` }))) }), 422, 'vetado'],
+    ['un término de alcance «principal» en la pregunta', async () => ({ req: peticion(cuerpo(hechos({ pregunta: `¿Harías lo que propone ${VETADO_PRINCIPAL.termino}?` }))) }), 422, 'vetado'],
+    ['un término de alcance «principal» en una razón', async () => ({ req: peticion(cuerpo(conOpcion({ razon: `Lo defiende ${VETADO_PRINCIPAL.termino}.` }))) }), 422, 'vetado'],
+    ['una opción de más de 300 caracteres', async () => ({ req: peticion(cuerpo(conOpcion({ texto: 'a'.repeat(301) }))) }), 400, 'entrada'],
     ['un término vetado en un precio', async () => ({ req: peticion(cuerpo(conOpcion({ precio: `Perder el apoyo de ${VETADO_TODO.termino}.` }))) }), 422, 'vetado'],
     ['sin el prompt del lector en el servidor', async () => ({ req: peticion(cuerpo()), extra: { promptLector: undefined } }), 503, 'configuracion'],
     ['prompt del lector sin la línea ---', async () => ({ req: peticion(cuerpo()), extra: { promptLector: 'sin separador' } }), 503, 'configuracion'],
@@ -225,7 +229,7 @@ describe('ruta del lector del texto libre en el servidor (C-302 parte 1b)', () =
     };
     await atender(peticion(cuerpo()), await entorno(), deps(contador, proveedor));
     const usuario = JSON.stringify(hechos());
-    expect(visto).toBe(reserva('claude-opus-5-5', textoSistema(PROMPT_LECTOR_MD).length + usuario.length, MAX_TOKENS_LECTOR));
+    expect(visto).toBe(reserva('claude-opus-5-5', bytes(textoSistema(PROMPT_LECTOR_MD)) + bytes(usuario), MAX_TOKENS_LECTOR));
     expect(contador.valores.get('d:2026-12-05')).toBe(0);
   });
 
@@ -251,5 +255,27 @@ describe('ruta del lector del texto libre en el servidor (C-302 parte 1b)', () =
     expect(((await r.json()) as { prompt: string }).prompt).toBe(PROMPT_INFORME);
     expect(llamadas[0]?.maxTokens).toBe(MAX_TOKENS);
     expect(llamadas[0]?.sistema).toBe(textoSistema(PROMPT_INFORME_MD));
+  });
+});
+
+// El banco en borrador va con el PR #81: sin él (en `main`), esta prueba se salta.
+const dirBorrador = aqui('../../content/casos/borrador/');
+describe.skipIf(!fs.existsSync(dirBorrador))('ruta del lector con el banco en borrador (C-202)', () => {
+  it('ninguna pregunta ni opción del banco se rechaza antes de llamar, en los dos sentidos', async () => {
+    const banco = fs
+      .readdirSync(dirBorrador)
+      .filter((f) => f.endsWith('.json'))
+      .flatMap((f) => ArchivoCasos.parse(JSON.parse(fs.readFileSync(dirBorrador + f, 'utf8'))).casos);
+    expect(banco.length).toBeGreaterThan(0);
+    const env = await entorno({ TOPE_DIARIO_USD: '100000', TOPE_MENSUAL_USD: '100000' });
+    const rechazos: string[] = [];
+    for (const c of banco) {
+      for (const invertir of [false, true]) {
+        const p = prepararLector(c, PALABRAS, 'es', invertir);
+        const r = await atender(peticion(cuerpo(p.hechos)), env, deps(contadorEnMemoria(), simulado({ ok: true, texto: '{"encaja":false}', uso: USO }).proveedor));
+        if (r.status !== 200) rechazos.push(`${c.id} ${invertir} ${r.status} ${await r.text()}`);
+      }
+    }
+    expect(rechazos).toEqual([]);
   });
 });

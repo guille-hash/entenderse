@@ -25,7 +25,7 @@
 import { z } from 'zod';
 import type { TerminoVetado } from '../../data/schemas/contrato.ts';
 import { buscar } from '../../factory/vetados.ts';
-import { PROMPT_INFORME, comprobarSalida, pedirIA, type HechosInforme } from '../informe-criterio.ts';
+import { PROMPT_INFORME, comprobarSalida, pedirIA, principal, type HechosInforme } from '../informe-criterio.ts';
 import { MAXIMO_PALABRAS, PROMPT_LECTOR, comprobarLector, mensajeLector, pedirLector, type HechosLector } from '../lector-libre.ts';
 
 // ── Entorno ──────────────────────────────────────────────────────────────────
@@ -133,14 +133,18 @@ export function coste(modelo: string, uso: Uso): number {
 }
 
 /**
- * Cota superior del coste de una petición: cada carácter de entrada cuenta como un token a precio de escritura
- * de caché (la más cara de las entradas) y la salida, entera. Un token tiene casi siempre más de un carácter.
+ * Cota superior del coste de una petición: cada byte UTF-8 de la entrada cuenta como un token a precio de escritura
+ * de caché (la más cara de las entradas) y la salida, entera. Un token ocupa al menos un byte; un carácter no
+ * siempre basta (revisión del lector, menor 3), así que se cuentan bytes.
  */
-export function reserva(modelo: string, caracteresEntrada: number, maxTokens = MAX_TOKENS): number {
+export function reserva(modelo: string, bytesEntrada: number, maxTokens = MAX_TOKENS): number {
   const p = PRECIOS[modelo];
   if (!p) throw new Error('modelo sin precio');
-  return Math.ceil(caracteresEntrada * Math.max(p.entrada, p.escrituraCache) + maxTokens * p.salida);
+  return Math.ceil(bytesEntrada * Math.max(p.entrada, p.escrituraCache) + maxTokens * p.salida);
 }
+
+/** Bytes UTF-8 de un texto, para la reserva. */
+export const bytes = (t: string) => new TextEncoder().encode(t).length;
 
 /** Periodos del contador, en UTC: `d:2026-12-05` y `m:2026-12`. */
 export function periodos(fecha: Date): { dia: string; mes: string } {
@@ -192,14 +196,15 @@ export const EsquemaPeticion = z.strictObject({
 
 /**
  * Los hechos del lector tal como los construye `prepararLector`: de 4 a 5 opciones (como `Caso.opciones`) con
- * alias «1», «2»… en orden, nunca ids reales; y las palabras ya recortadas. Mismos límites de texto que el informe.
+ * alias «1», «2»… en orden, nunca ids reales; y las palabras ya recortadas. Los textos, con los límites del contrato
+ * (`Caso.pregunta` y `Opcion`: 300 caracteres).
  */
 export const EsquemaHechosLector = z
   .strictObject({
     prompt: z.literal(PROMPT_LECTOR),
     lengua: z.enum(['es', 'ca', 'eu', 'gl']),
-    pregunta: texto(600),
-    opciones: z.array(z.strictObject({ id: z.string(), texto: texto(400), razon: texto(400), precio: texto(400) })).min(4).max(5),
+    pregunta: texto(300),
+    opciones: z.array(z.strictObject({ id: z.string(), texto: texto(300), razon: texto(300), precio: texto(300) })).min(4).max(5),
     palabras: texto(MAXIMO_PALABRAS),
   })
   .refine((h) => h.opciones.every((o, i) => o.id === String(i + 1)), { path: ['opciones'] })
@@ -413,7 +418,7 @@ export async function atender(peticion: Request, entorno: Entorno, deps: Depende
   }
   const p = ruta.esquema.safeParse(json);
   if (!p.success) return error('entrada', origen, entorno);
-  const { consentimiento, hechos } = p.data as { consentimiento: { version: string }; hechos: unknown };
+  const { consentimiento, hechos } = p.data;
   if (!entorno.VERSION_CONSENTIMIENTO || consentimiento.version !== entorno.VERSION_CONSENTIMIENTO) {
     return error('consentimiento', origen, entorno);
   }
@@ -438,7 +443,7 @@ export async function atender(peticion: Request, entorno: Entorno, deps: Depende
 
   // Tope: reserva el máximo antes de llamar y lo ajusta con el uso real. Las dos rutas comparten los contadores.
   const { dia, mes } = periodos(deps.ahora());
-  const reservado = reserva(modelo, sistema.length + usuario.length, ruta.maxTokens);
+  const reservado = reserva(modelo, bytes(sistema) + bytes(usuario), ruta.maxTokens);
   // Si el contador falla, no se llama: sin cuenta no hay tope.
   try {
     const [gastoDia, gastoMes] = await Promise.all([deps.contador.leer(dia), deps.contador.leer(mes)]);
@@ -472,26 +477,28 @@ export async function atender(peticion: Request, entorno: Entorno, deps: Depende
 // ── Rutas ────────────────────────────────────────────────────────────────────
 
 /** Lo que cambia de una ruta a otra; el resto (acceso, cuerpo, consentimiento, tope y registros) es común. */
-interface Ruta {
+interface Ruta<H> {
   /** Versión del prompt que se devuelve con el texto. */
   id: string;
-  esquema: z.ZodType;
+  esquema: z.ZodType<{ consentimiento: { version: string }; hechos: H }>;
   /** Motivo para no llamar, o null si se puede pedir. */
-  pedir(hechos: unknown, vetados: readonly TerminoVetado[]): Motivo | null;
+  pedir(hechos: H, vetados: readonly TerminoVetado[]): Motivo | null;
   prompt(deps: Dependencias): string | undefined;
-  usuario(hechos: unknown): string;
+  usuario(hechos: H): string;
   maxTokens: number;
-  valida(texto: string, hechos: unknown, vetados: readonly TerminoVetado[]): boolean;
+  valida(texto: string, hechos: H, vetados: readonly TerminoVetado[]): boolean;
 }
+
+/** Comprueba los tipos de cada ruta contra su esquema y la guarda en la tabla, que no distingue hechos. */
+const definir = <H,>(r: Ruta<H>) => r as unknown as Ruta<unknown>;
 
 const conVetado = (textos: string[], vetados: readonly TerminoVetado[]) => textos.some((t) => buscar(t, 'texto', 'hechos', vetados).length > 0);
 
-const RUTAS: Readonly<Record<string, Ruta>> = {
-  [RUTA]: {
+const RUTAS: Readonly<Record<string, Ruta<unknown>>> = {
+  [RUTA]: definir<HechosInforme>({
     id: PROMPT_INFORME,
     esquema: EsquemaPeticion,
-    pedir: (x, vetados) => {
-      const hechos = x as HechosInforme;
+    pedir: (hechos, vetados) => {
       if (!pedirIA(hechos).pedir) return 'sin-peticion';
       // Ningún nombre, sigla, líder, lema ni palabra bandera de alcance «todo» llega a la IA, tampoco en las
       // palabras que escribe la persona (spec/ia.md §4 y el consentimiento: la IA no ve partidos). El dispositivo ya
@@ -499,32 +506,33 @@ const RUTAS: Readonly<Record<string, Ruta>> = {
       return conVetado(textosDe(hechos), vetados) ? 'vetado' : null;
     },
     prompt: (deps) => deps.promptSistema,
-    usuario: (x) => mensajeUsuario(x as HechosInforme),
+    usuario: mensajeUsuario,
     maxTokens: MAX_TOKENS,
-    valida: (texto, x, vetados) => comprobarSalida(texto, x as HechosInforme, vetados).valida,
-  },
-  [RUTA_LECTOR]: {
+    valida: (texto, hechos, vetados) => comprobarSalida(texto, hechos, vetados).valida,
+  }),
+  [RUTA_LECTOR]: definir<HechosLector>({
     id: PROMPT_LECTOR,
     esquema: EsquemaPeticionLector,
-    pedir: (x, vetados) => {
-      const hechos = x as HechosLector;
+    pedir: (hechos, vetados) => {
       // Las mismas condiciones que el dispositivo (lengua, palabras, frase que quepa en la cita y términos vetados
       // en las palabras, también los de alcance «principal»), y ningún término vetado en la pregunta ni en las
-      // opciones, que la web toma del banco: así nadie usa la ruta para hablar de partidos con hechos inventados.
+      // opciones, tampoco de alcance «principal» (ninguno aparece en el banco en borrador; prueba).
+      // Las raíces prohibidas no se pueden aplicar aquí: el banco usa «votar», «votantes» o «candidatos» con su
+      // sentido corriente. Por eso, con una pregunta o unas opciones inventadas, la explicación puede citar entre «»
+      // una opción con esas palabras: solo se cierra fijando el banco en el Worker (spec/ia.md §5, condiciones).
       const pedir = pedirLector(hechos, vetados);
       if (!pedir.pedir) return pedir.motivo === 'vetado' ? 'vetado' : 'sin-peticion';
       const textos = [hechos.pregunta, ...hechos.opciones.flatMap((o) => [o.texto, o.razon, o.precio])];
+      const principales = vetados.filter((t) => t.alcance === 'principal');
+      if (textos.some((t) => principales.some((v) => principal(v).some((r) => r.test(t))))) return 'vetado';
       return conVetado(textos, vetados) ? 'vetado' : null;
     },
     prompt: (deps) => deps.promptLector,
-    usuario: (x) => mensajeLector(x as HechosLector),
+    usuario: mensajeLector,
     maxTokens: MAX_TOKENS_LECTOR,
     // Los ids reales se quedan en el dispositivo: aquí basta con los alias, que es lo que comprueba la forma.
-    valida: (texto, x, vetados) => {
-      const hechos = x as HechosLector;
-      return comprobarLector(texto, { hechos, ids: hechos.opciones.map((o) => o.id) }, vetados).valida;
-    },
-  },
+    valida: (texto, hechos, vetados) => comprobarLector(texto, { hechos, ids: hechos.opciones.map((o) => o.id) }, vetados).valida,
+  }),
 };
 
 /** Todos los textos de los hechos, para filtrarlos. */
