@@ -16,6 +16,8 @@ const datos: DatosEvaluacion = {
   versionDatos: '0.1.0',
   fechaDatos: '1-dic-2026',
 };
+/** Las pruebas que recorren todos los perfiles o toda la lista de vetados tardan varios segundos en la CI. */
+const LARGA = 60_000;
 const perfiles = perfilesSinteticos(datos, 40, 7, { remuestreos: 50 });
 
 describe('perfiles sintéticos (C-301 parte 2)', () => {
@@ -66,7 +68,7 @@ describe('perfiles sintéticos (C-301 parte 2)', () => {
       });
     }
     expect(conSecundario).toBeGreaterThan(0);
-  });
+  }, LARGA);
 
   it('cada respuesta del espejo tiene el valor contrario y conserva saltos, dudas e importancias', () => {
     const porId = new Map(datos.casos.casos.map((c) => [c.id, c]));
@@ -135,7 +137,7 @@ describe('evaluación con el redactor simulado (C-301 parte 2)', () => {
     expect(inf.paresFormaDistinta).toBe(0);
     expect(inf.paresPedidaAsimetrica).toBe(0);
     expect(inf.paresComparados).toBeGreaterThan(0);
-  });
+  }, LARGA);
 
   it('ningún fallo inyectado se escapa: cada uno da su motivo esperado', () => {
     const { fallos, moldeNoValido } = fallosQueSeEscapan(perfiles, vetados);
@@ -144,7 +146,7 @@ describe('evaluación con el redactor simulado (C-301 parte 2)', () => {
       expect(fallos[f].probados, f).toBeGreaterThan(0);
       expect(fallos[f].escapados, f).toBe(0);
     }
-  });
+  }, LARGA);
 
   it('un fallo que no se puede meter no se cambia por otro', () => {
     const soloAbiertos = { ...hechosInforme(perfiles[0]!.entrada), define: [] };
@@ -158,7 +160,7 @@ describe('evaluación con el redactor simulado (C-301 parte 2)', () => {
     const r = terminosQueSeEscapan(h, vetados);
     expect(r.probados).toBeGreaterThan(vetados.length);
     expect(r.escapados).toEqual([]);
-  });
+  }, LARGA);
 
   it('cuenta los motivos, las salidas sin respuesta y los pares asimétricos', async () => {
     const inf = await evaluar(perfiles, (h, p) => (p.lado === 'espejo' ? modeloDePrueba(h, 'voto', vetados) : p.id.endsWith('1') ? null : modeloDePrueba(h, null, vetados)), vetados);
@@ -170,7 +172,7 @@ describe('evaluación con el redactor simulado (C-301 parte 2)', () => {
     expect(inf.rechazadas).toBe(pedidos('espejo').length);
     expect(inf.sinRespuesta).toBe(pedidos('perfil').filter((p) => p.id.endsWith('1')).length);
     expect(inf.motivos['prohibido:\\bvot[a-záéíóúñ]*']).toBe(inf.rechazadas);
-  });
+  }, LARGA);
 
   it('un error del redactor se cuenta y no corta la evaluación', async () => {
     const inf = await evaluar(perfiles.slice(0, 6), (h, p) => {
