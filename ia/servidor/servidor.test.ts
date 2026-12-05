@@ -9,6 +9,7 @@ import {
   anthropic,
   atender,
   bedrock,
+  bytes,
   mensajeUsuario,
   usoDe,
   coste,
@@ -214,14 +215,14 @@ describe('servidor de la IA (C-305)', () => {
     let visto = 0;
     const proveedor: Proveedor = async (p) => {
       visto = await contador.leer('d:2026-12-05');
-      return { ok: true, texto: 'x', uso: { input_tokens: p.sistema.length + p.usuario.length, output_tokens: p.maxTokens } };
+      return { ok: true, texto: 'x', uso: { input_tokens: bytes(p.sistema) + bytes(p.usuario), output_tokens: p.maxTokens } };
     };
     await atender(peticion(cuerpoValido()), await entorno(), { contador, ahora: () => AHORA, promptSistema: PROMPT_MD, vetados: VETADOS, proveedor });
     expect(visto).toBeGreaterThan(0);
     expect(contador.valores.get('d:2026-12-05')).toBeLessThanOrEqual(visto);
   });
 
-  const reservado = () => reserva('claude-opus-5-5', textoSistema(PROMPT_MD).length + mensajeUsuario(hechos()).length);
+  const reservado = () => reserva('claude-opus-5-5', bytes(textoSistema(PROMPT_MD)) + bytes(mensajeUsuario(hechos())));
   const deps = (contador: ReturnType<typeof contadorEnMemoria>, proveedor: Proveedor) => ({ contador, ahora: () => AHORA, promptSistema: PROMPT_MD, vetados: VETADOS, proveedor });
 
   it('si la IA falla, solo devuelve la reserva ante un error HTTP y cuenta el uso que se facture', async () => {
