@@ -186,7 +186,7 @@ Panel público de medias y distribuciones de las opiniones y del contexto de qui
 | --- | --- | --- |
 | Redactor del informe de criterio | La salida del motor sobre la persona: casos, opciones elegidas, palabras confirmadas, posición, margen e importancias | Las cuatro secciones personales (§6.3), en JSON validado |
 | Redactor del informe de empatía | Los temas elegidos, la postura de la persona y los datos reales de esos temas (cifras con fuente) | Explicación de lo que vive, teme y valora quien piensa distinto, citando los datos |
-| Lector del texto libre | El caso, sus opciones con su valor y el texto de la persona, sin ninguna referencia a partidos | Propuesta de opción o punto intermedio con su cita; la persona confirma (F6) |
+| Lector del texto libre | La pregunta del caso, sus opciones en el orden de su escala (sin valores ni ids, con el sentido sorteado) y el texto de la persona, sin ninguna referencia a partidos | Propuesta de opción o punto intermedio con su cita; la persona confirma (F6) |
 
 - **Prohibido:** ver partidos, siglas, candidaturas, la comparación o las afinidades; aconsejar el voto (se niega de forma explícita); hablar como votante; inventar datos, voces o testimonios; intentar convencer; usar adjetivos valorativos sobre la persona.
 - **Modelo:** el más capaz disponible por API (hoy, Claude Opus 5.5), con la versión fijada en cada lanzamiento. Los prompts viven versionados en `ia/prompts/`, con sus pruebas.
