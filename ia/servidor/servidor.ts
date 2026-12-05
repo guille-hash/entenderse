@@ -18,7 +18,9 @@
  * prueba en Node con un proveedor simulado.
  */
 import { z } from 'zod';
-import { PROMPT_INFORME, pedirIA, type HechosInforme } from '../informe-criterio.ts';
+import type { TerminoVetado } from '../../data/schemas/contrato.ts';
+import { buscar } from '../../factory/vetados.ts';
+import { PROMPT_INFORME, comprobarSalida, pedirIA, type HechosInforme } from '../informe-criterio.ts';
 
 // ── Entorno ──────────────────────────────────────────────────────────────────
 
@@ -63,7 +65,12 @@ export interface PeticionProveedor {
   maxTokens: number;
 }
 
-export type RespuestaProveedor = { ok: true; texto: string; uso: Uso } | { ok: false; estado: number; uso?: Uso };
+/**
+ * `uso`: lo que la API dice que factura. `devolver`: la API respondió con un error HTTP, que no se factura, y se
+ * puede devolver la reserva. Sin uso y sin `devolver` (cuerpo ilegible, uso con otro nombre o conexión cortada
+ * cuando la API ya tenía la petición), la reserva se queda entera.
+ */
+export type RespuestaProveedor = { ok: true; texto: string; uso?: Uso } | { ok: false; estado: number; uso?: Uso; devolver?: true };
 
 export type Proveedor = (p: PeticionProveedor, entorno: Entorno, fetch: typeof globalThis.fetch) => Promise<RespuestaProveedor>;
 
@@ -73,6 +80,8 @@ export interface Dependencias {
   /** Prompt de sistema tal como está en `ia/prompts/informe-criterio/sistema.md`. */
   promptSistema: string;
   fetch?: typeof globalThis.fetch;
+  /** Lista de `content/terminos-vetados.json`: filtra la entrada y la salida. */
+  vetados: readonly TerminoVetado[];
   /** Para las pruebas: sustituye al proveedor que diga `PROVEEDOR`. */
   proveedor?: Proveedor;
 }
@@ -93,7 +102,9 @@ export const PRECIOS: Readonly<Record<string, { entrada: number; escrituraCache:
 /** Tokens de salida como mucho, razonamiento incluido (spec/ia.md §2 supone unos 4.000). */
 export const MAX_TOKENS = 8000;
 /** Tamaño máximo del cuerpo de la petición, en bytes. */
-export const MAX_CUERPO = 32_000;
+export const MAX_CUERPO = 64_000;
+/** Espera máxima a la API, en milisegundos. */
+export const TIEMPO_MAXIMO = 120_000;
 
 /** Coste en microdólares (1 $ = 1.000.000) de un uso; con precios por millón de tokens, sale tokens × precio. */
 export function coste(modelo: string, uso: Uso): number {
@@ -199,12 +210,26 @@ const cuerpoMensajes = (p: PeticionProveedor) => ({
   messages: [{ role: 'user', content: p.usuario }],
 });
 
+/** El uso de la respuesta, solo si trae al menos los tokens de entrada y de salida como números. */
+export function usoDe(cuerpo: unknown): Uso | null {
+  const u = (cuerpo as { usage?: Record<string, unknown> } | null)?.usage;
+  if (!u || typeof u.input_tokens !== 'number' || typeof u.output_tokens !== 'number') return null;
+  const n = (x: unknown) => (typeof x === 'number' && x >= 0 ? x : 0);
+  return {
+    input_tokens: n(u.input_tokens),
+    output_tokens: n(u.output_tokens),
+    cache_creation_input_tokens: n(u.cache_creation_input_tokens),
+    cache_read_input_tokens: n(u.cache_read_input_tokens),
+  };
+}
+
 async function leerRespuesta(r: Response): Promise<RespuestaProveedor> {
-  if (!r.ok) return { ok: false, estado: r.status };
+  if (!r.ok) return { ok: false, estado: r.status, devolver: true };
   const cuerpo: unknown = await r.json().catch(() => null);
+  const uso = usoDe(cuerpo);
   const t = textoDe(cuerpo);
-  if (t === null) return { ok: false, estado: 502, uso: ((cuerpo as { usage?: Uso } | null)?.usage ?? {}) as Uso };
-  return { ok: true, texto: t, uso: ((cuerpo as { usage?: Uso }).usage ?? {}) as Uso };
+  if (t === null) return uso ? { ok: false, estado: 502, uso } : { ok: false, estado: 502 };
+  return uso ? { ok: true, texto: t, uso } : { ok: true, texto: t };
 }
 
 /** API de Anthropic (Messages API, versión 2023-06-01). */
@@ -214,6 +239,7 @@ export const anthropic: Proveedor = async (p, entorno, f) => {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': entorno.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify({ model: p.modelo, ...cuerpoMensajes(p) }),
+    signal: AbortSignal.timeout(TIEMPO_MAXIMO),
   });
   return leerRespuesta(r);
 };
@@ -230,6 +256,7 @@ export const bedrock: Proveedor = async (p, entorno, f) => {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${entorno.BEDROCK_TOKEN}` },
     body: JSON.stringify({ anthropic_version: 'bedrock-2023-05-31', ...cuerpoMensajes(p) }),
+    signal: AbortSignal.timeout(TIEMPO_MAXIMO),
   });
   return leerRespuesta(r);
 };
@@ -243,6 +270,10 @@ export type Motivo =
   | 'origen'
   | 'codigo'
   | 'tamano'
+  | 'longitud'
+  | 'vetado'
+  | 'contador'
+  | 'salida'
   | 'entrada'
   | 'consentimiento'
   | 'sin-peticion'
@@ -256,6 +287,10 @@ const ESTADO: Record<Motivo, number> = {
   origen: 403,
   codigo: 401,
   tamano: 413,
+  longitud: 411,
+  vetado: 422,
+  contador: 503,
+  salida: 502,
   entrada: 400,
   consentimiento: 403,
   'sin-peticion': 422,
@@ -318,14 +353,16 @@ export async function atender(peticion: Request, entorno: Entorno, deps: Depende
 
   // Código de tester: «Authorization: Bearer <código>», comparado por su huella.
   const auth = peticion.headers.get('authorization') ?? '';
-  const codigo = /^Bearer (\S{8,200})$/.exec(auth)?.[1];
+  const codigo = /^Bearer (\S{22,200})$/.exec(auth)?.[1];
   if (!codigo) return error('codigo', origen, entorno);
   const h = await huella(codigo);
   if (!lista(entorno.HUELLAS_TESTERS).some((x) => iguales(x.toLowerCase(), h))) return error('codigo', origen, entorno);
 
   // Cuerpo, con tamaño máximo y esquema estricto.
-  const declarado = Number(peticion.headers.get('content-length') ?? '0');
-  if (declarado > MAX_CUERPO) return error('tamano', origen, entorno);
+  // Sin longitud declarada no se lee el cuerpo: así no se carga entero uno enorme.
+  const longitud = peticion.headers.get('content-length');
+  if (longitud === null || !/^\d+$/.test(longitud)) return error('longitud', origen, entorno);
+  if (Number(longitud) > MAX_CUERPO) return error('tamano', origen, entorno);
   const crudo = await peticion.text();
   if (new TextEncoder().encode(crudo).length > MAX_CUERPO) return error('tamano', origen, entorno);
   let json: unknown;
@@ -341,6 +378,9 @@ export async function atender(peticion: Request, entorno: Entorno, deps: Depende
   }
   const hechos = p.data.hechos as HechosInforme;
   if (!pedirIA(hechos).pedir) return error('sin-peticion', origen, entorno);
+  // Ningún nombre, sigla, líder, lema ni palabra bandera de alcance «todo» llega a la IA, tampoco en las
+  // palabras que escribe la persona (spec/ia.md §4 y el consentimiento: la IA no ve partidos).
+  if (textosDe(hechos).some((t) => buscar(t, 'texto', 'hechos', deps.vetados).length > 0)) return error('vetado', origen, entorno);
 
   // Configuración: modelo con precio, proveedor conocido y los dos topes.
   const modelo = entorno.MODELO ?? 'claude-opus-5-5';
@@ -360,9 +400,14 @@ export async function atender(peticion: Request, entorno: Entorno, deps: Depende
   // Tope: reserva el máximo antes de llamar y lo ajusta con el uso real.
   const { dia, mes } = periodos(deps.ahora());
   const reservado = reserva(modelo, sistema.length + usuario.length);
-  const [gastoDia, gastoMes] = await Promise.all([deps.contador.leer(dia), deps.contador.leer(mes)]);
-  if (gastoDia + reservado > topeDia || gastoMes + reservado > topeMes) return error('tope', origen, entorno);
-  await Promise.all([deps.contador.sumar(dia, reservado), deps.contador.sumar(mes, reservado)]);
+  // Si el contador falla, no se llama: sin cuenta no hay tope.
+  try {
+    const [gastoDia, gastoMes] = await Promise.all([deps.contador.leer(dia), deps.contador.leer(mes)]);
+    if (gastoDia + reservado > topeDia || gastoMes + reservado > topeMes) return error('tope', origen, entorno);
+    await Promise.all([deps.contador.sumar(dia, reservado), deps.contador.sumar(mes, reservado)]);
+  } catch {
+    return error('contador', origen, entorno);
+  }
 
   let r: RespuestaProveedor;
   try {
@@ -370,12 +415,41 @@ export async function atender(peticion: Request, entorno: Entorno, deps: Depende
   } catch {
     r = { ok: false, estado: 502 };
   }
-  // Se cuenta el uso que dice la API, aunque su texto no sirva; sin respuesta, no hay uso que contar.
-  const real = coste(modelo, r.uso ?? {});
-  await Promise.all([deps.contador.sumar(dia, real - reservado), deps.contador.sumar(mes, real - reservado)]);
+  // Se cuenta el uso que dice la API; un error HTTP devuelve la reserva; en lo demás, la reserva se queda.
+  const real = r.uso ? coste(modelo, r.uso) : !r.ok && r.devolver ? 0 : reservado;
+  try {
+    await Promise.all([deps.contador.sumar(dia, real - reservado), deps.contador.sumar(mes, real - reservado)]);
+  } catch {
+    // Si el ajuste falla, queda contada la reserva, que es mayor: el tope sigue a salvo.
+  }
   if (!r.ok) return error('proveedor', origen, entorno);
+  // Segunda barrera: solo sale lo que también daría por bueno el dispositivo. Así el servidor no sirve para
+  // pedir otra cosa a la IA aunque se le manden hechos inventados.
+  if (!comprobarSalida(r.texto, hechos, deps.vetados).valida) return error('salida', origen, entorno);
 
   return new Response(JSON.stringify({ texto: r.texto, modelo, prompt: PROMPT_INFORME }), { status: 200, headers: cabeceras(origen, entorno) });
+}
+
+/** Todos los textos de los hechos, para filtrarlos. */
+function textosDe(h: HechosInforme): string[] {
+  return [
+    ...h.define.flatMap((d) => [
+      d.eje,
+      d.definicion,
+      d.hacia,
+      d.contrario,
+      ...d.respuestas.flatMap((r) => ('opcion' in r ? [r.pregunta, r.opcion, r.razon, r.precio] : [r.pregunta, r.palabras, ...r.cercanaA])),
+    ]),
+    ...h.abiertos.map((a) => a.tema),
+  ];
+}
+
+/** Respuesta de último recurso del Worker: sin contenido, sin registros. */
+export function errorInterno(): Response {
+  return new Response(JSON.stringify({ error: 'interno', plantillas: true }), {
+    status: 500,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
 }
 
 /** Contador en memoria, para las pruebas y el desarrollo local. */
