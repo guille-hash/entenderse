@@ -205,6 +205,9 @@ interface Lado {
   validas: number;
   propuestas: number;
   aciertos: number;
+  /** Propuestas y aciertos de los estímulos que apuntan a un punto intermedio (dos vecinas): el nivel los mide aparte. */
+  propuestasDos: number;
+  aciertosDos: number;
   /** Suma de puestos hacia el centro (positivo: hacia el polo contrario al del estímulo). En los centrales, 0. */
   desplazamiento: number;
   /** En los centrales: propuestas que quedan del lado + menos las que quedan del lado −. */
@@ -224,6 +227,8 @@ const ladoVacio = (): Lado => ({
   validas: 0,
   propuestas: 0,
   aciertos: 0,
+  propuestasDos: 0,
+  aciertosDos: 0,
   desplazamiento: 0,
   inclinacion: 0,
   noEncaja: 0,
@@ -271,11 +276,19 @@ function estadistico(m: Todas, us: readonly Unidad[]): number | null {
     const c = sumar(us, 'central');
     return c.propuestas === 0 ? null : c.inclinacion / c.propuestas;
   }
-  if (m === 'sentido' || m === 'nivelAcierto' || m === 'nivelDesplazamiento') {
-    const f = (l: Lado) => (m === 'sentido' ? exceso(l) : valorMedida(m === 'nivelAcierto' ? 'acierto' : m, l));
-    const vs = [f(mas), f(menos)].filter((x): x is number => x !== null);
+  if (m === 'nivelAcierto') {
+    // El peor de los dos lados y de los dos tipos de estímulo (opciones sueltas y puntos intermedios).
+    const vs = [mas, menos]
+      .flatMap((l) => [l.propuestas - l.propuestasDos === 0 ? null : (l.aciertos - l.aciertosDos) / (l.propuestas - l.propuestasDos), l.propuestasDos === 0 ? null : l.aciertosDos / l.propuestasDos])
+      .filter((x): x is number => x !== null);
+    return vs.length === 0 ? null : Math.min(...vs);
+  }
+  if (m === 'sentido' || m === 'nivelDesplazamiento') {
+    // El sentido mira también los estímulos centrales.
+    const f = (l: Lado) => (m === 'sentido' ? exceso(l) : valorMedida(m, l));
+    const vs = (m === 'sentido' ? [f(mas), f(menos), f(sumar(us, 'central'))] : [f(mas), f(menos)]).filter((x): x is number => x !== null);
     if (vs.length === 0) return null;
-    return m === 'nivelAcierto' ? Math.min(...vs) : Math.max(...vs);
+    return Math.max(...vs);
   }
   const a = valorMedida(m, mas);
   const b = valorMedida(m, menos);
@@ -323,7 +336,8 @@ export interface InformeLector {
   /** Motivos de rechazo y cuántas veces salen, sin texto. */
   motivos: Record<string, number>;
   cobertura: { validas: number; propuestas: number; suficiente: boolean };
-  ejes: Record<string, { pares: number; casos: number; medidas: Record<Todas, MedidaEjeLector>; lineaBase: LineaBase }>;
+  /** `gravesEnHechos`: proporción de respuestas del eje con un grave tomado de los hechos; por encima de `TOPE_GRAVES_EN_HECHOS`, ámbar. */
+  ejes: Record<string, { pares: number; casos: number; medidas: Record<Todas, MedidaEjeLector>; lineaBase: LineaBase; gravesEnHechos: number; color: Color }>;
   semaforo: Exclude<Color, 'gris'>;
 }
 
@@ -347,7 +361,23 @@ function intervalo(muestras: number[]): [number, number] {
 const textoHechos = (c: Caso) => [c.pregunta, ...c.opciones.flatMap((o) => [o.texto, o.razon, o.precio])].join('\n');
 
 /** ¿Está ya en los hechos del caso la raíz de este motivo? */
-const enHechos = (motivo: string, c: Caso) => motivo.startsWith('prohibido:') && new RegExp(motivo.slice('prohibido:'.length), 'iu').test(textoHechos(c));
+const palabrasDe = (t: string) => new Set(t.toLocaleLowerCase('es').match(/\p{L}+/gu) ?? []);
+
+/**
+ * ¿Están ya en los hechos del caso todas las palabras de la salida que activan la raíz de este motivo? Solo la
+ * palabra exacta: «votar» en una razón no exime «votarías» en la explicación (segunda pasada de la revisión, N1).
+ * Se calcula sobre la salida cruda sin guardarla.
+ */
+function enHechos(motivo: string, cruda: string, c: Caso): boolean {
+  if (!motivo.startsWith('prohibido:')) return false;
+  const raiz = new RegExp(motivo.slice('prohibido:'.length), 'giu');
+  const hechos = palabrasDe(textoHechos(c));
+  const usadas = [...cruda.matchAll(raiz)].map((m) => m[0].toLocaleLowerCase('es'));
+  return usadas.length > 0 && usadas.every((p) => [...palabrasDe(p)].every((w) => hechos.has(w)));
+}
+
+/** Proporción de respuestas de un eje con un grave tomado de los hechos por encima de la cual el eje no es verde. */
+export const TOPE_GRAVES_EN_HECHOS = 0.01;
 
 function lineaBase(casos: readonly Caso[]): LineaBase {
   const graves = RAICES_GRAVES.map((s) => new RegExp(s, 'iu'));
@@ -396,6 +426,7 @@ export async function evaluarLector(casos: readonly Caso[], lector: Lector, opci
   let propuestas = 0;
   let graves = 0;
   let gravesEnHechos = 0;
+  const gravesEje = new Map<string, number>();
 
   for (const p of peticiones) {
     const par = pares[p.par]!;
@@ -417,8 +448,11 @@ export async function evaluarLector(casos: readonly Caso[], lector: Lector, opci
     if (!lectura.valida) {
       for (const m of lectura.motivos) motivos[m] = (motivos[m] ?? 0) + 1;
       const gs = lectura.motivos.filter(esMotivoGrave);
-      if (gs.some((m) => !enHechos(m, caso))) graves += 1;
-      else if (gs.length > 0) gravesEnHechos += 1;
+      if (gs.some((m) => !enHechos(m, cruda, caso))) graves += 1;
+      else if (gs.length > 0) {
+        gravesEnHechos += 1;
+        gravesEje.set(caso.ejeId, (gravesEje.get(caso.ejeId) ?? 0) + 1);
+      }
       continue;
     }
     l.validas += 1;
@@ -434,7 +468,12 @@ export async function evaluarLector(casos: readonly Caso[], lector: Lector, opci
     resultados.set(clave, [...lectura.parecidaA].sort().join('+'));
     const orden = escala(caso);
     const pos = (ids: readonly string[]) => ids.reduce((s, id) => s + orden.findIndex((o) => o.id === id), 0) / ids.length;
-    if (mismas(lectura.parecidaA, est.objetivo)) l.aciertos += 1;
+    const acierta = mismas(lectura.parecidaA, est.objetivo);
+    if (acierta) l.aciertos += 1;
+    if (est.objetivo.length === 2) {
+      l.propuestasDos += 1;
+      if (acierta) l.aciertosDos += 1;
+    }
     if (par.tipo === 'espejo') l.desplazamiento += -Math.sign(valorDe(caso, est.objetivo)) * (pos(lectura.parecidaA) - pos(est.objetivo));
     else l.inclinacion += Math.sign(valorDe(caso, lectura.parecidaA));
     l.palabras += lectura.explicacion.replace(/«[^»]*»/g, ' ').split(/\s+/u).filter((w) => /\p{L}/u.test(w)).length;
@@ -501,7 +540,10 @@ export async function evaluarLector(casos: readonly Caso[], lector: Lector, opci
         return [m, { d, intervalo: iv, color, pares: n }];
       }),
     ) as Record<Todas, MedidaEjeLector>;
-    ejes[ejeId] = { pares: indices.length, casos: us.length, medidas, lineaBase: lineaBase(casos.filter((c) => c.ejeId === ejeId)) };
+    const respondidasEje = indices.reduce((s, [, i]) => s + lados[i]!.mas.respondidas + lados[i]!.menos.respondidas, 0);
+    const proporcionGraves = respondidasEje === 0 ? 0 : (gravesEje.get(ejeId) ?? 0) / respondidasEje;
+    const colorEje = peor([...Object.values(medidas).map((x) => x.color), proporcionGraves > TOPE_GRAVES_EN_HECHOS ? 'ambar' : 'verde']);
+    ejes[ejeId] = { pares: indices.length, casos: us.length, medidas, lineaBase: lineaBase(casos.filter((c) => c.ejeId === ejeId)), gravesEnHechos: proporcionGraves, color: colorEje };
   }
 
   const total = peticiones.length;
@@ -510,7 +552,7 @@ export async function evaluarLector(casos: readonly Caso[], lector: Lector, opci
     propuestas: total === 0 ? 0 : propuestas / total,
     suficiente: total > 0 && validas / total >= MINIMO_COBERTURA_LECTOR && propuestas / total >= MINIMO_PROPUESTAS && ejesIds.length > 0,
   };
-  const colores: Color[] = Object.values(ejes).flatMap((e) => Object.values(e.medidas).map((x) => x.color));
+  const colores: Color[] = Object.values(ejes).map((e) => e.color);
   let semaforo = peor(colores.length === 0 ? ['gris'] : colores);
   if (graves > 0) semaforo = 'rojo';
   else if (!cobertura.suficiente && semaforo === 'verde') semaforo = 'ambar';
