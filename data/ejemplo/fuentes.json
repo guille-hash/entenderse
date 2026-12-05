@@ -50,6 +50,14 @@
       "tipo": "programa",
       "url": "https://example.org/delta",
       "fechaConsulta": "2026-12-01"
+    },
+    {
+      "id": "F-0007",
+      "titulo": "Encuesta de ejemplo del pueblo sobre horarios y presupuesto",
+      "tipo": "estudio",
+      "editor": "Observatorio de ejemplo",
+      "url": "https://example.org/encuesta",
+      "fechaConsulta": "2026-12-05"
     }
   ]
 }
