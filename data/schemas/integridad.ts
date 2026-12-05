@@ -224,6 +224,11 @@ export function comprobarIntegridad(c: Conjunto): string[] {
       if (!ejeDeCaso.has(id)) problemas.push(`${donde}: no existe el caso ${id}`);
       else if (ejeDeCaso.get(id) !== o.ejeId) problemas.push(`${donde}: el caso ${id} es de otro eje`);
     }
+    if (o.casos.length === 2 && c.casos) {
+      const [x, y] = o.casos;
+      if (ejeDeCaso?.has(x!) && ejeDeCaso.has(y!) && c.casos.casos.find((k) => k.id === x)?.hermanoId !== y)
+        problemas.push(`${donde}: ${x} y ${y} no son hermanos`);
+    }
     o.grupos.forEach((g) => existe(candidaturas, g.candidaturaId, 'la candidatura', donde));
   }
 

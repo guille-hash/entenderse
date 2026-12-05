@@ -327,8 +327,9 @@ Umbrales fijados el 5-dic-2026, **antes de medir con la API** (P-004), y ajustad
 Reglas fijadas antes de enseñar ninguna cifra; el formato de los datos está en `spec/contrato-datos.md` (`tipo: opiniones`). Las cifras por defecto siguen abiertas en P-054.
 
 1. **Solo preguntas que miden la decisión del caso** (`mide: decision`): quien responde a la pregunta toma en lo esencial la misma decisión que el caso. Una pregunta del mismo tema no basta, por la misma razón que la regla de enunciados compuestos (§3.1).
-2. **Mismo umbral para todos:** un electorado se enseña en una pregunta si su base sin ponderar llega al umbral (por defecto, 100 casos; P-054). Si un electorado no llega en un tema, ese tema no se usa para él y la página lo dice con la misma frase para todos los que quedan fuera. Nunca se rellena con otro estudio para un solo electorado.
-3. **Sin mezclar tipos de electorado:** recuerdo de voto, intención y simpatía no se mezclan en una pregunta ni en un ejercicio, y la página dice cuál se usa.
-4. **Margen visible:** cada cifra va con su margen al 95 %, calculado con el tamaño efectivo si la distribución está ponderada; solo se señala como error de la persona una diferencia mayor que ese margen.
-5. **Simetría:** la misma pregunta, el mismo resumen (proporción hacia cada polo, en medio y sin pronunciarse) y el mismo molde de texto para todos los electorados; la corrección se enseña en todas las direcciones.
-6. **Licencia:** solo se publican cifras de estudios con licencia `abierta-con-cita` o `con-permiso` (C-112).
+2. **Mismo umbral y mismos electorados en todos los temas:** el ejercicio fija un único conjunto de electorados, y un tema entra solo si **todos** ellos llegan al umbral de base sin ponderar en su pregunta (por defecto, 100 casos; P-054). Un tema en que alguno no llega sale del ejercicio para todo el mundo, de modo que ningún electorado recibe otros temas. Los electorados que no llegan en los temas elegidos quedan fuera, y la página lo dice con la misma frase para todos ellos. Nunca se rellena con otro estudio para un solo electorado.
+3. **Sin mezclar ámbitos:** una muestra autonómica o local no se compara con una estatal en el mismo ejercicio.
+4. **Sin mezclar tipos de electorado:** recuerdo de voto, intención y simpatía no se mezclan en una pregunta ni en un ejercicio, y la página dice cuál se usa.
+5. **Margen visible:** cada cifra va con su margen al 95 %, calculado con el tamaño efectivo si la distribución está ponderada; solo se señala como error de la persona una diferencia mayor que ese margen.
+6. **Simetría:** la misma pregunta, el mismo resumen (proporción hacia cada polo, en medio y sin pronunciarse, sobre el total de entrevistados del grupo) y el mismo molde de texto para todos los electorados; la corrección se enseña en todas las direcciones.
+7. **Licencia:** solo se publican cifras de estudios con licencia `abierta-con-cita` o `con-permiso` (C-112).

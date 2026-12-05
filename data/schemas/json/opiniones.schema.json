@@ -89,6 +89,7 @@
           },
           "casos": {
             "minItems": 1,
+            "maxItems": 2,
             "type": "array",
             "items": {
               "type": "string",
@@ -142,11 +143,45 @@
                   "hasta"
                 ],
                 "additionalProperties": false
+              },
+              "muestra": {
+                "type": "object",
+                "properties": {
+                  "ambito": {
+                    "type": "string",
+                    "enum": [
+                      "estatal",
+                      "autonomico",
+                      "local"
+                    ],
+                    "description": "Ámbito territorial de la muestra. No se mezclan ámbitos en un ejercicio."
+                  },
+                  "territorio": {
+                    "description": "Comunidad o municipio si el ámbito no es estatal.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                  },
+                  "poblacion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300,
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                    "description": "Población a la que representa (por ejemplo, residentes de 18 años o más con nacionalidad española)."
+                  }
+                },
+                "required": [
+                  "ambito",
+                  "poblacion"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
               "fuenteId",
-              "campo"
+              "campo",
+              "muestra"
             ],
             "additionalProperties": false
           },
@@ -166,6 +201,13 @@
                 "maxLength": 1000,
                 "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
               },
+              "escala": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                "description": "Tipo de respuesta: «dos opciones», «acuerdo de cinco puntos», «escala de 0 a 10 agrupada»…"
+              },
               "literal": {
                 "type": "boolean",
                 "description": "true si es el texto literal del cuestionario; false si es una paráfrasis."
@@ -173,6 +215,7 @@
             },
             "required": [
               "texto",
+              "escala",
               "literal"
             ],
             "additionalProperties": false
@@ -185,6 +228,13 @@
               "simpatia-2026"
             ],
             "description": "Cómo se forman los electorados. No se mezclan tipos en una misma opinión ni en un mismo ejercicio."
+          },
+          "variableGrupo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "Pregunta del estudio con la que se forman los electorados (código y texto o paráfrasis)."
           },
           "ponderada": {
             "type": "boolean",
@@ -239,7 +289,7 @@
             }
           },
           "grupos": {
-            "minItems": 1,
+            "minItems": 2,
             "type": "array",
             "items": {
               "type": "object",
@@ -250,14 +300,21 @@
                   "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
                   "description": "Electorado: quienes recuerdan haber votado, o tienen intención o simpatía, por esta candidatura."
                 },
+                "etiquetaEstudio": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                  "description": "Cómo nombra el estudio a este grupo (la categoría de su variable), para comprobar a mano la asignación a la candidatura, también en coaliciones."
+                },
                 "baseSinPonderar": {
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 9007199254740991,
-                  "description": "Personas entrevistadas del grupo, sin ponderar."
+                  "description": "Personas entrevistadas del grupo, sin ponderar: casos reales. Una base ponderada publicada no vale aquí; si el estudio solo publica esa, la opinión no se registra."
                 },
                 "baseEfectiva": {
-                  "description": "Tamaño efectivo (Kish) si la distribución está ponderada.",
+                  "description": "Tamaño efectivo (Kish): obligatorio si la distribución está ponderada y ausente si no lo está.",
                   "type": "number",
                   "exclusiveMinimum": 0
                 },
@@ -288,11 +345,13 @@
               },
               "required": [
                 "candidaturaId",
+                "etiquetaEstudio",
                 "baseSinPonderar",
                 "proporciones"
               ],
               "additionalProperties": false
-            }
+            },
+            "description": "Al menos dos electorados: un solo electorado no sirve para el ejercicio (spec/metodo.md §9.2)."
           },
           "licencia": {
             "type": "object",
@@ -311,12 +370,24 @@
                 "minLength": 1,
                 "maxLength": 500,
                 "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
-                "description": "Condiciones de reutilización o permiso, con su fuente."
+                "description": "Condiciones de reutilización o permiso."
+              },
+              "url": {
+                "description": "Dónde constan las condiciones o el permiso.",
+                "type": "string",
+                "format": "uri"
+              },
+              "fechaConsulta": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "description": "Fecha AAAA-MM-DD."
               }
             },
             "required": [
               "estado",
-              "referencia"
+              "referencia",
+              "fechaConsulta"
             ],
             "additionalProperties": false
           },
@@ -396,6 +467,7 @@
           "estudio",
           "pregunta",
           "tipoGrupo",
+          "variableGrupo",
           "ponderada",
           "categorias",
           "grupos",

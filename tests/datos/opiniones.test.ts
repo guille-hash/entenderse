@@ -61,6 +61,45 @@ describe('contrato: opiniones por electorado', () => {
     expect(errores(k)).toContain('El tamaño efectivo no supera la base sin ponderar');
   });
 
+  it('ata el tamaño efectivo a la ponderación', () => {
+    const sin = base();
+    delete sin.grupos[0]!.baseEfectiva;
+    expect(errores(sin)).toContain('Una distribución ponderada necesita el tamaño efectivo');
+    const no = base();
+    no.ponderada = false;
+    expect(errores(no)).toContain('Sin ponderar no hay tamaño efectivo distinto de la base');
+  });
+
+  it('exige la categoría de quien no se pronuncia, al menos dos electorados y casos sin repetir', () => {
+    const o = base();
+    o.categorias = o.categorias.map((c) => (c.sentido === null ? { ...c, sentido: 0 } : c));
+    expect(errores(o)).toContain('Falta la categoría de quien no se pronuncia (con proporción 0 si el estudio no la publica)');
+    const uno = base();
+    uno.grupos = uno.grupos.slice(0, 1);
+    expect(errores(uno).length).toBeGreaterThan(0);
+    const rep = base();
+    rep.casos = ['CA-001', 'CA-001'];
+    expect(errores(rep)).toContain('Caso repetido');
+    const tres = base();
+    tres.casos = ['CA-001', 'CA-002', 'CA-003'];
+    expect(errores(tres).length).toBeGreaterThan(0);
+  });
+
+  it('rechaza rangos y referencias imposibles', () => {
+    const campo = base();
+    campo.estudio.campo = { desde: '2026-10-10', hasta: '2026-10-01' };
+    expect(errores(campo)).toContain('El campo va de menor a mayor fecha');
+    const sentido = base() as unknown as { categorias: { sentido: unknown }[] };
+    sentido.categorias[0]!.sentido = 2;
+    expect(errores(sentido).length).toBeGreaterThan(0);
+    const fuera = base();
+    fuera.grupos[0]!.proporciones[0]!.proporcion = 1.2;
+    expect(errores(fuera).length).toBeGreaterThan(0);
+    const desconocida = base();
+    desconocida.grupos[0]!.proporciones[0]!.categoria = 'otra';
+    expect(errores(desconocida).join(' ')).toMatch(/Una proporción por cada categoría/);
+  });
+
   it('trata igual los dos sentidos: invertir los signos sigue validando', () => {
     const o = base();
     o.categorias = o.categorias.map((c) => ({ ...c, sentido: c.sentido === null ? null : ((-c.sentido || 0) as -1 | 0 | 1) }));
@@ -95,5 +134,16 @@ describe('integridad: opiniones por electorado', () => {
       'Opinión OP-0001: no existe el caso CA-999',
       'Opinión OP-0001: no existe la candidatura OMEGA',
     ]);
+  });
+
+  it('rechaza un eje o una fuente inexistentes y dos casos que no son hermanos', () => {
+    const c = conjunto();
+    const o = c.opiniones.opiniones[0]!;
+    o.ejeId = 'D09';
+    o.estudio.fuenteId = 'F-9999';
+    const d = conjunto();
+    d.opiniones.opiniones[1]!.casos = ['CA-004', 'CA-005'];
+    expect(comprobarIntegridad(c)).toEqual(expect.arrayContaining(['Opinión OP-0001: no existe el eje D09', 'Opinión OP-0001: no existe la fuente F-9999']));
+    expect(comprobarIntegridad(d)).toEqual(['Opinión OP-0002: CA-004 y CA-005 no son hermanos']);
   });
 });
