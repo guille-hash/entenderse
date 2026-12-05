@@ -1,0 +1,13 @@
+/**
+ * Entrada del Worker de Cloudflare (C-305). Solo une el entorno, el contador en KV y el prompt con `atender`.
+ * No está desplegado: hace falta la autorización de Guille, la clave (P-004) y el espacio KV (P-002).
+ */
+import promptSistema from '../prompts/informe-criterio/sistema.md';
+import { contadorKV, type EspacioKV } from './contador-kv.ts';
+import { atender, type Entorno } from './servidor.ts';
+
+export default {
+  fetch(peticion: Request, entorno: Entorno & { GASTO: EspacioKV }): Promise<Response> {
+    return atender(peticion, entorno, { contador: contadorKV(entorno.GASTO), ahora: () => new Date(), promptSistema });
+  },
+};
