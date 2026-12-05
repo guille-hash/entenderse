@@ -69,8 +69,17 @@ const redondear = (n: number) => Math.round(n * 100) / 100;
  * Los hechos del informe de una persona. Usa los juicios de firmeza y el orden de «Lo que te define» de
  * `redactarInforme`, para que la IA y las plantillas hablen de los mismos ejes. Los casos van con su texto
  * base: las variantes dependen de la situación personal, que no sale del dispositivo.
+ *
+ * `vetados`: la lista de `content/terminos-vetados.json`. Si las palabras de una respuesta libre llevan un término
+ * de alcance «todo» (un nombre, una sigla o una palabra bandera de cualquier lado), esa respuesta no se manda: la IA
+ * no ve partidos y el servidor rechazaría la petición entera (C-305, segunda pasada de la revisión). La respuesta
+ * sigue contando en el motor; solo deja de citarse. La regla es la misma para todos los lados.
  */
-export function hechosInforme(entrada: EntradaInforme, plantilla: InformeRedactado = redactarInforme(entrada)): HechosInforme {
+export function hechosInforme(
+  entrada: EntradaInforme,
+  plantilla: InformeRedactado = redactarInforme(entrada),
+  vetados: readonly TerminoVetado[] = [],
+): HechosInforme {
   const casos = new Map(entrada.casos.casos.map((c) => [c.id, c]));
   const ejePorId = new Map(entrada.ejes.ejes.map((e) => [e.id, e]));
   const temaPorId = new Map(entrada.ejes.temas.map((t) => [t.id, t]));
@@ -100,6 +109,7 @@ export function hechosInforme(entrada: EntradaInforme, plantilla: InformeRedacta
         if (!o) continue;
         x = { pregunta: caso.pregunta, opcion: sinPunto(o.texto), razon: sinPunto(o.razon), precio: sinPunto(o.precio) };
       } else if (r.tipo === 'libre') {
+        if (buscar(r.texto, 'texto', 'palabras', vetados).length > 0) continue;
         const cercanas = r.parecidaA.map((id) => caso.opciones.find((y) => y.id === id)).filter((o) => o !== undefined);
         x = { pregunta: caso.pregunta, palabras: r.texto, cercanaA: cercanas.map((o) => sinPunto(o.texto)) };
       } else continue;

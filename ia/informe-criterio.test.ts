@@ -82,6 +82,22 @@ describe('hechos del informe con IA (C-301)', () => {
     expect(conPalabras).not.toHaveProperty('opcion');
   });
 
+  it('no mandan unas palabras propias con un término vetado de alcance «todo», sea del lado que sea', () => {
+    const [c1, c2] = casosDe('D01');
+    const o = (c: typeof c1, signo: 1 | -1) => extremo(c!, signo);
+    const todos = vetados.filter((t) => t.alcance === 'todo' && t.tipo === 'bandera');
+    expect(todos.length).toBeGreaterThan(1);
+    for (const t of todos) {
+      const texto = `Lo diría con «${t.termino}» por medio`;
+      const libre: Respuestas[number] = { tipo: 'libre', casoId: c1!.id, casoVersion: 1, texto, parecidaA: [o(c1, -1)], propuestaIA: false, momento: '2026-12-01T10:00:00Z' };
+      const e = entrada([libre, r(c2!.id, o(c2, -1), 1)]);
+      const sin = hechosInforme(e).define.flatMap((d) => d.respuestas);
+      expect(sin.some((x) => 'palabras' in x && x.palabras === texto)).toBe(true);
+      const con = hechosInforme(e, undefined, vetados).define.flatMap((d) => d.respuestas);
+      expect(con.some((x) => 'palabras' in x), t.id).toBe(false);
+    }
+  });
+
   it('perfiles espejo dan hechos con la misma forma y los polos cambiados', () => {
     const a = hechosInforme(entrada([...firmeEn('D01', -1), ...firmeEn('D02', 1, 10)]));
     const b = hechosInforme(entrada([...firmeEn('D01', 1), ...firmeEn('D02', -1, 10)]));

@@ -147,7 +147,13 @@ describe('servidor de la IA (C-305)', () => {
     ['un campo de más (partido)', async () => ({ req: peticion(cuerpoValido({ ...hechos(), partido: 'X' })) }), 400, 'entrada'],
     ['otro prompt', async () => ({ req: peticion(cuerpoValido({ ...hechos(), prompt: 'informe-criterio/9.9.9' })) }), 400, 'entrada'],
     ['código corto', async () => ({ req: peticion(cuerpoValido(), { authorization: 'Bearer corto-12345' }) }), 401, 'codigo'],
-    ['sin longitud declarada', async () => ({ req: peticion(cuerpoValido(), { 'content-length': 'x' }) }), 411, 'longitud'],
+    ['longitud declarada que no es un número', async () => ({ req: peticion(cuerpoValido(), { 'content-length': 'x' }) }), 411, 'longitud'],
+    ['sin longitud declarada', async () => {
+      const req = peticion(cuerpoValido());
+      const h = new Headers(req.headers);
+      h.delete('content-length');
+      return { req: new Request(req.url, { method: 'POST', headers: h, body: JSON.stringify(cuerpoValido()) }) };
+    }, 411, 'longitud'],
     ['longitud declarada de más', async () => ({ req: peticion(cuerpoValido(), { 'content-length': String(MAX_CUERPO + 1) }) }), 413, 'tamano'],
     ['un término vetado en sus palabras', async () => {
       const h = hechos();
