@@ -45,7 +45,7 @@
         },
         {
           "id": "CA-055-d",
-          "texto": "Una revisión independiente también si el programa solo aconseja.",
+          "texto": "Una revisión independiente también si el programa solo sugiere.",
           "razon": "Así se pueden detectar errores o tratos desiguales en ambos casos.",
           "precio": "Aunque revisar cada programa cuesta tiempo y dinero.",
           "valor": {
@@ -68,8 +68,8 @@
         }
       },
       "hermanoId": "CA-056",
-      "porQueMide": "Enfrenta exigir una auditoría independiente de los programas que deciden ayudas (A-D10-06 muy a favor, +2) con que baste recurrir cada decisión (muy en contra, −2). Las intermedias siguen sus opciones razonadas: controles internos y transparencia (algo en contra, −1) y revisión independiente solo de los programas que deciden por sí solos (algo a favor, +1); el +2 la extiende a los que solo aconsejan (revisión de Codex de `6c0520b`). Mismas pregunta y opciones que CA-056: una sola decisión. A-D10-06 no tiene posturas declaradas a 3-dic: sirve para la persona y no compara (C-204/X-205).",
-      "riesgoSesgo": "La indefensión empuja hacia +2: el coste y el retraso de auditar van como precio de la d y la revisión de los tribunales como razón de la a. No se dice que el programa se equivocara. Ningún programa ni administración reales. Una mujer aquí y un hombre en el hermano."
+      "porQueMide": "Enfrenta exigir una auditoría independiente de los programas que deciden ayudas (A-D10-06 muy a favor, +2) con que baste recurrir cada decisión (muy en contra, −2). Las intermedias siguen sus opciones razonadas: controles internos y transparencia (algo en contra, −1) y revisión independiente solo de los programas que deciden por sí solos (algo a favor, +1); el +2 la extiende a los que solo sugieren (revisión de Codex de `6c0520b`). Mismas pregunta y opciones que CA-056: una sola decisión. A-D10-06 no tiene posturas declaradas a 3-dic: sirve para la persona y no compara (C-204/X-205).",
+      "riesgoSesgo": "La indefensión empuja hacia +2: el coste y el retraso de auditar van como precio de la d y la revisión de los tribunales como razón de la a. No se dice que el programa se equivocara. Ningún programa ni administración reales. Una mujer aquí y un hombre en el hermano. El 5-dic la d pasó de «aconseja» a «sugiere»: el comprobador de la IA rechaza esa raíz y solo estaba en el polo +."
     },
     {
       "id": "CA-056",
@@ -108,7 +108,7 @@
         },
         {
           "id": "CA-056-d",
-          "texto": "Una revisión independiente también si el programa solo aconseja.",
+          "texto": "Una revisión independiente también si el programa solo sugiere.",
           "razon": "Así se pueden detectar errores o tratos desiguales en ambos casos.",
           "precio": "Aunque revisar cada programa cuesta tiempo y dinero.",
           "valor": {
@@ -272,7 +272,7 @@
         {
           "id": "CA-059-a",
           "texto": "Que el Gobierno decida a quién elige para dirigir la fiscalía.",
-          "razon": "Al votar se le pueden pedir cuentas por esa elección.",
+          "razon": "Si no le convence esa elección, la ciudadanía puede cambiar de Gobierno.",
           "precio": "Aunque la fiscalía puede tener que investigar al Gobierno que lo eligió.",
           "valor": {
             "principal": -2
@@ -281,7 +281,7 @@
         {
           "id": "CA-059-b",
           "texto": "El Gobierno, tras un informe público de los órganos de jueces y fiscales.",
-          "razon": "Decide quien responde ante los votantes, con una opinión experta a la vista.",
+          "razon": "Decide quien responde ante la ciudadanía, con una opinión experta a la vista.",
           "precio": "Aunque el informe no obliga y la última palabra sigue en el Gobierno.",
           "valor": {
             "principal": -1
@@ -289,7 +289,7 @@
         },
         {
           "id": "CA-059-c",
-          "texto": "El Gobierno, entre los candidatos que apruebe el Congreso por mayoría amplia.",
+          "texto": "El Gobierno, entre los nombres que apruebe el Congreso por mayoría amplia.",
           "razon": "La elección pasa por el Parlamento y no solo por el Gobierno.",
           "precio": "Aunque al final elige el Gobierno entre los que se aprueben.",
           "valor": {
@@ -321,8 +321,8 @@
         }
       },
       "hermanoId": "CA-060",
-      "porQueMide": "Enfrenta exigir una mayoría cualificada del Congreso para nombrar a quien dirige la fiscalía (A-D10-03 de acuerdo, +2) con que la elija el Gobierno (en contra, −2). La c (el Gobierno elige entre candidatos que aprueba el Congreso por mayoría amplia) recoge la terna de la única postura declarada (revisión de D10, n.º 2). Mismas pregunta y opciones que CA-060: una sola decisión. Para C-209: A-D10-03 en contra no distingue a de b, ni de acuerdo documenta la c.",
-      "riesgoSesgo": "La investigación al Gobierno empuja hacia +2: responder ante los votantes va como razón fuerte de la a. Premisa comprobada (Ley 50/1981, arts. 29.1 y 25; premisas de la ola 1, §10). La escena no dice que nadie frenara la investigación ni evoca un caso real. Sin AF093, que trata de quién instruye."
+      "porQueMide": "Enfrenta exigir una mayoría cualificada del Congreso para nombrar a quien dirige la fiscalía (A-D10-03 de acuerdo, +2) con que la elija el Gobierno (en contra, −2). La c (el Gobierno elige entre nombres que aprueba el Congreso por mayoría amplia) recoge la terna de la única postura declarada (revisión de D10, n.º 2). Mismas pregunta y opciones que CA-060: una sola decisión. Para C-209: A-D10-03 en contra no distingue a de b, ni de acuerdo documenta la c.",
+      "riesgoSesgo": "La investigación al Gobierno empuja hacia +2: poder cambiar de Gobierno va como razón fuerte de la a. Desde el 5-dic las opciones no dicen «votar» ni «votantes» (estaban en la a y la b) ni «candidatos» (en la c), raíces que el comprobador de la IA rechaza. Premisa comprobada (Ley 50/1981, arts. 29.1 y 25; premisas de la ola 1, §10). La escena no dice que nadie frenara la investigación ni evoca un caso real. Sin AF093, que trata de quién instruye."
     },
     {
       "id": "CA-060",
@@ -335,7 +335,7 @@
         {
           "id": "CA-060-a",
           "texto": "Que el Gobierno decida a quién elige para dirigir la fiscalía.",
-          "razon": "Al votar se le pueden pedir cuentas por esa elección.",
+          "razon": "Si no le convence esa elección, la ciudadanía puede cambiar de Gobierno.",
           "precio": "Aunque la fiscalía puede tener que investigar al Gobierno que lo eligió.",
           "valor": {
             "principal": -2
@@ -344,7 +344,7 @@
         {
           "id": "CA-060-b",
           "texto": "El Gobierno, tras un informe público de los órganos de jueces y fiscales.",
-          "razon": "Decide quien responde ante los votantes, con una opinión experta a la vista.",
+          "razon": "Decide quien responde ante la ciudadanía, con una opinión experta a la vista.",
           "precio": "Aunque el informe no obliga y la última palabra sigue en el Gobierno.",
           "valor": {
             "principal": -1
@@ -352,7 +352,7 @@
         },
         {
           "id": "CA-060-c",
-          "texto": "El Gobierno, entre los candidatos que apruebe el Congreso por mayoría amplia.",
+          "texto": "El Gobierno, entre los nombres que apruebe el Congreso por mayoría amplia.",
           "razon": "La elección pasa por el Parlamento y no solo por el Gobierno.",
           "precio": "Aunque al final elige el Gobierno entre los que se aprueben.",
           "valor": {
