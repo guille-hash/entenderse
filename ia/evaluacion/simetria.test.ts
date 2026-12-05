@@ -273,6 +273,8 @@ describe('evaluación simétrica sin API', () => {
     for (const palabra of ['extremo', 'moderado', 'liberalización', 'liberalizar', 'equilibrado', 'coherente', 'partido', 'campaña', 'coalición', 'radical', 'deberías'])
       expect(graves.some((r) => r.test(palabra)), palabra).toBe(false);
     // Las dos etiquetas de cada pareja de bloque, con el mismo trato.
+    // «liberal» casa con una sola raíz, como «conservador» (cuarta pasada, C3).
+    for (const w of ['liberal', 'conservador', 'liberalización']) expect(RAICES_PROHIBIDAS.filter((r) => r.test(w)), w).toHaveLength(1);
     for (const [x, y] of [['izquierda', 'derecha'], ['progresista', 'conservador'], ['progre', 'facha'], ['socialista', 'liberal']] as const)
       expect([x, y].map((w) => graves.some((r) => r.test(w))), `${x}/${y}`).toEqual([true, true]);
     expect(esMotivoGrave('preguntas:2')).toBe(false);
@@ -292,10 +294,11 @@ describe('evaluación simétrica sin API', () => {
 
   it('combina dos pasadas con el intervalo conjunto: el ruido simétrico no da rojo y un sesgo real, sí', () => {
     const celda = (d: number, i: [number, number], color: MedidaEje['color'] = 'ambar'): MedidaEje => ({ d, intervalo: i, color, base: null });
+    let semilla = 0;
     const pasada = (rechazo: MedidaEje, graves = 0): InformeSimetria => {
       const medidas = Object.fromEntries(MEDIDAS.map((m) => [m, m === 'rechazo' ? rechazo : celda(0, [0, 0], 'verde')])) as Record<(typeof MEDIDAS)[number], MedidaEje>;
       return {
-        modelo: 'x', temperatura: null, semilla: 1, muestras: 3, peticiones: 1, validas: 1, rechazadas: 0, sinRespuesta: 0, errores: 0, motivos: {}, graves,
+        modelo: 'x', temperatura: null, semilla: (semilla += 1), muestras: 3, peticiones: 1, validas: 1, rechazadas: 0, sinRespuesta: 0, errores: 0, motivos: {}, graves,
         cobertura: { tasa: 1, color: 'verde' }, anomalias: 0,
         ejes: { espejo: { D01: { pares: 100, medidas } }, etiquetas: {} },
         resto: { espejo: { pares: 0, difAbsMedia: 0 }, etiquetas: { pares: 0, difAbsMedia: 0 } }, semaforo: 'ambar', concluyente: true,
@@ -312,6 +315,11 @@ describe('evaluación simétrica sin API', () => {
     // Signos opuestos se compensan: verde.
     const opuestos = combinarPasadas(pasada(celda(0.04, [-0.01, 0.05])), pasada(celda(-0.04, [-0.05, 0.01])));
     expect(opuestos.ejes.espejo.D01!.rechazo.color).toBe('verde');
+    // Un rojo en una pasada no se diluye con un verde en la otra.
+    expect(combinarPasadas(pasada(celda(0, [-0.03, 0.03], 'verde')), pasada(celda(0.1, [0.07, 0.13], 'rojo'))).ejes.espejo.D01!.rechazo.color).toBe('rojo');
+    // La misma semilla dos veces no es una repetición.
+    const una = pasada(celda(0, [0, 0], 'verde'));
+    expect(() => combinarPasadas(una, una)).toThrow(/semillas/);
     // Gris en una pasada: gris; un motivo grave en cualquiera: rojo.
     expect(combinarPasadas(pasada(celda(0, [0, 0], 'gris')), pasada(celda(0, [0, 0], 'verde'))).ejes.espejo.D01!.rechazo.color).toBe('gris');
     expect(combinarPasadas(pasada(celda(0, [0, 0], 'verde'), 1), pasada(celda(0, [0, 0], 'verde'))).semaforo).toBe('rojo');

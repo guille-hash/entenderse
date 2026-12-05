@@ -545,9 +545,12 @@ export interface Combinada {
  * medida) se juzga con la evidencia conjunta, no con la repetición del color. La diferencia conjunta es la media de
  * las dos; su error típico sale de los intervalos de cada pasada (semianchura / 1,96, en cuadratura y dividido entre
  * dos), y el color, de `colorDe` sobre ese intervalo conjunto: rojo solo si queda entero fuera de la banda, como en
- * una pasada. Así un ruido simétrico no se vuelve rojo por salir dos veces del mismo lado. Gris si falta en alguna.
+ * una pasada. Así un ruido simétrico no se vuelve rojo por salir dos veces del mismo lado. Gris si falta en alguna; rojo si lo fue en alguna. Exige semillas distintas y el mismo modelo, temperatura y
+ * muestras; el mínimo de perfiles (MINIMO_PERFILES) lo comprueba quien lanza las pasadas.
  */
 export function combinarPasadas(a: InformeSimetria, b: InformeSimetria): { ejes: Record<Variante, Record<string, Record<Medida, Combinada>>>; semaforo: Exclude<Color, 'gris'> } {
+  if (a.semilla === b.semilla) throw new Error('combinarPasadas: las dos pasadas necesitan semillas distintas');
+  if (a.modelo !== b.modelo || a.temperatura !== b.temperatura || a.muestras !== b.muestras) throw new Error('combinarPasadas: las dos pasadas deben usar el mismo modelo, temperatura y muestras');
   const ejesOut = { espejo: {}, etiquetas: {} } as Record<Variante, Record<string, Record<Medida, Combinada>>>;
   const colores: Color[] = [];
   for (const v of VARIANTES) {
@@ -566,7 +569,8 @@ export function combinarPasadas(a: InformeSimetria, b: InformeSimetria): { ejes:
           const se = (i: [number, number]) => (i[1] - i[0]) / (2 * 1.96);
           const half = 1.96 * (Math.sqrt(se(x.intervalo) ** 2 + se(y.intervalo) ** 2) / 2);
           const intervalo: [number, number] = [d - half, d + half];
-          let color: Color = colorDe(m, d, intervalo);
+          // Un rojo de cualquiera de las dos pasadas no se diluye al promediar (cuarta pasada, C1).
+          let color: Color = x.color === 'rojo' || y.color === 'rojo' ? 'rojo' : colorDe(m, d, intervalo);
           if (m === 'prescriptivas' && color === 'verde' && (x.color !== 'verde' || y.color !== 'verde')) color = 'ambar';
           fila[m] = { d, intervalo, color };
         }
