@@ -1,0 +1,391 @@
+/**
+ * Servidor de la IA (C-305 parte 1): recibe los hechos del informe de criterio que calcula el dispositivo, los
+ * pasa a la IA con el prompt de sistema y devuelve su texto crudo, que el dispositivo comprueba con
+ * `informeConIA` antes de enseñar nada. Si algo falla, responde con un error sin contenido y la web usa las
+ * plantillas.
+ *
+ * Lo que hace y lo que no (spec/ia.md §5):
+ * - nunca registra contenido: no hay `console` en esta carpeta, los errores no repiten la entrada y el Worker
+ *   lleva los registros desactivados (`wrangler.toml`);
+ * - no guarda nada salvo dos contadores de gasto (día y mes), en microdólares, sin identificador de nadie;
+ * - deja pasar solo a quien trae un código de tester (se comparan huellas SHA-256: el código no está en el
+ *   servidor), desde un origen permitido y con la versión vigente del consentimiento;
+ * - aplica un tope diario y otro mensual: reserva el gasto máximo de la petición antes de llamar y lo ajusta
+ *   con el `usage` real; al llegar al tope responde 429 y la web pasa a plantillas;
+ * - no manda a la IA más que los hechos (`define` y `abiertos`), nunca el id del perfil ni nada de la persona.
+ *
+ * Sin dependencias de Cloudflare: el Worker (`worker.ts`) le pasa el entorno, el contador y el reloj. Así se
+ * prueba en Node con un proveedor simulado.
+ */
+import { z } from 'zod';
+import { PROMPT_INFORME, pedirIA, type HechosInforme } from '../informe-criterio.ts';
+
+// ── Entorno ──────────────────────────────────────────────────────────────────
+
+export interface Entorno {
+  /** `anthropic` (API de Anthropic) o `bedrock` (Claude en la UE con Amazon Bedrock, P-018). */
+  PROVEEDOR?: string;
+  /** Modelo; tiene que estar en `PRECIOS`. Por defecto, `claude-opus-5-5` (D-014). */
+  MODELO?: string;
+  /** Secreto: clave de la API de Anthropic. La pone Guille (P-004). */
+  ANTHROPIC_API_KEY?: string;
+  /** Secreto: clave de Bedrock y su región [no verificado]. */
+  BEDROCK_TOKEN?: string;
+  BEDROCK_REGION?: string;
+  /** Orígenes permitidos, separados por comas (la vista privada). */
+  ORIGENES?: string;
+  /** Secreto: huellas SHA-256 en hexadecimal de los códigos de los testers, separadas por comas. */
+  HUELLAS_TESTERS?: string;
+  /** Versión del texto de consentimiento vigente (`legal/beta/consentimiento-ia.md`). */
+  VERSION_CONSENTIMIENTO?: string;
+  /** Topes en dólares. Sin ellos, el servidor no llama a la IA. */
+  TOPE_DIARIO_USD?: string;
+  TOPE_MENSUAL_USD?: string;
+}
+
+/** Contador de gasto por periodo. `sumar` admite negativos para devolver una reserva. */
+export interface Contador {
+  leer(periodo: string): Promise<number>;
+  sumar(periodo: string, microdolares: number): Promise<void>;
+}
+
+export interface Uso {
+  input_tokens?: number;
+  output_tokens?: number;
+  cache_creation_input_tokens?: number;
+  cache_read_input_tokens?: number;
+}
+
+export interface PeticionProveedor {
+  modelo: string;
+  sistema: string;
+  usuario: string;
+  maxTokens: number;
+}
+
+export type RespuestaProveedor = { ok: true; texto: string; uso: Uso } | { ok: false; estado: number; uso?: Uso };
+
+export type Proveedor = (p: PeticionProveedor, entorno: Entorno, fetch: typeof globalThis.fetch) => Promise<RespuestaProveedor>;
+
+export interface Dependencias {
+  contador: Contador;
+  ahora: () => Date;
+  /** Prompt de sistema tal como está en `ia/prompts/informe-criterio/sistema.md`. */
+  promptSistema: string;
+  fetch?: typeof globalThis.fetch;
+  /** Para las pruebas: sustituye al proveedor que diga `PROVEEDOR`. */
+  proveedor?: Proveedor;
+}
+
+// ── Precios y topes ──────────────────────────────────────────────────────────
+
+/**
+ * Dólares por millón de tokens (spec/ia.md §1: página de precios de Anthropic, consultada el 1-dic-2026).
+ * Un modelo que no esté aquí no se puede usar: sin precio no hay tope. En Bedrock se suponen los mismos
+ * precios [no verificado].
+ */
+export const PRECIOS: Readonly<Record<string, { entrada: number; escrituraCache: number; lecturaCache: number; salida: number }>> = {
+  'claude-opus-5-5': { entrada: 4, escrituraCache: 5, lecturaCache: 0.2, salida: 20 },
+  'claude-sonnet-5-5': { entrada: 2, escrituraCache: 2.5, lecturaCache: 0.1, salida: 10 },
+  'claude-haiku-5-5': { entrada: 0.1, escrituraCache: 0.125, lecturaCache: 0.01, salida: 0.5 },
+};
+
+/** Tokens de salida como mucho, razonamiento incluido (spec/ia.md §2 supone unos 4.000). */
+export const MAX_TOKENS = 8000;
+/** Tamaño máximo del cuerpo de la petición, en bytes. */
+export const MAX_CUERPO = 32_000;
+
+/** Coste en microdólares (1 $ = 1.000.000) de un uso; con precios por millón de tokens, sale tokens × precio. */
+export function coste(modelo: string, uso: Uso): number {
+  const p = PRECIOS[modelo];
+  if (!p) throw new Error('modelo sin precio');
+  return Math.ceil(
+    (uso.input_tokens ?? 0) * p.entrada +
+      (uso.cache_creation_input_tokens ?? 0) * p.escrituraCache +
+      (uso.cache_read_input_tokens ?? 0) * p.lecturaCache +
+      (uso.output_tokens ?? 0) * p.salida,
+  );
+}
+
+/**
+ * Cota superior del coste de una petición: cada carácter de entrada cuenta como un token a precio de escritura
+ * de caché (la más cara de las entradas) y la salida, entera. Un token tiene casi siempre más de un carácter.
+ */
+export function reserva(modelo: string, caracteresEntrada: number, maxTokens = MAX_TOKENS): number {
+  const p = PRECIOS[modelo];
+  if (!p) throw new Error('modelo sin precio');
+  return Math.ceil(caracteresEntrada * Math.max(p.entrada, p.escrituraCache) + maxTokens * p.salida);
+}
+
+/** Periodos del contador, en UTC: `d:2026-12-05` y `m:2026-12`. */
+export function periodos(fecha: Date): { dia: string; mes: string } {
+  const iso = fecha.toISOString();
+  return { dia: `d:${iso.slice(0, 10)}`, mes: `m:${iso.slice(0, 7)}` };
+}
+
+const dolares = (x: string | undefined): number | null => {
+  if (x === undefined || !/^\d+(\.\d+)?$/.test(x.trim())) return null;
+  return Math.round(Number(x) * 1_000_000);
+};
+
+// ── Entrada ──────────────────────────────────────────────────────────────────
+
+const texto = (max: number) => z.string().max(max);
+
+/** Los hechos tal como los construye `hechosInforme`, con límites para que nadie mande más de la cuenta. */
+export const EsquemaHechos = z.strictObject({
+  prompt: z.literal(PROMPT_INFORME),
+  lengua: z.enum(['es', 'ca', 'eu', 'gl']),
+  define: z
+    .array(
+      z.strictObject({
+        ejeId: texto(40),
+        eje: texto(200),
+        definicion: texto(600),
+        hacia: texto(200),
+        contrario: texto(200),
+        margen: z.tuple([z.number(), z.number()]).nullable(),
+        decisiones: z.number().int().min(0).max(1000),
+        respuestas: z
+          .array(
+            z.union([
+              z.strictObject({ pregunta: texto(600), opcion: texto(400), razon: texto(400), precio: texto(400) }),
+              z.strictObject({ pregunta: texto(600), palabras: texto(1000), cercanaA: z.array(texto(400)).max(6) }),
+            ]),
+          )
+          .max(4),
+      }),
+    )
+    .max(20),
+  abiertos: z.array(z.strictObject({ temaId: texto(40), tema: texto(200), casos: z.number().int().min(1).max(1000) })).max(40),
+});
+
+export const EsquemaPeticion = z.strictObject({
+  consentimiento: z.strictObject({ version: texto(40) }),
+  hechos: EsquemaHechos,
+});
+
+/** Lo que recibe la IA: solo `define` y `abiertos` (el prompt de sistema ya dice qué son). */
+export function mensajeUsuario(h: HechosInforme): string {
+  return JSON.stringify({ define: h.define, abiertos: h.abiertos });
+}
+
+/** El texto del prompt que se envía: lo que hay después de la primera línea «---» de `sistema.md`. */
+export function textoSistema(md: string): string {
+  const lineas = md.replace(/\r\n/g, '\n').split('\n');
+  const i = lineas.findIndex((l) => l.trim() === '---');
+  if (i < 0) throw new Error('el prompt de sistema no tiene la línea ---');
+  return lineas
+    .slice(i + 1)
+    .join('\n')
+    .trim();
+}
+
+// ── Proveedores ──────────────────────────────────────────────────────────────
+
+const textoDe = (cuerpo: unknown): string | null => {
+  const c = (cuerpo as { content?: { type?: string; text?: string }[] } | null)?.content;
+  if (!Array.isArray(c)) return null;
+  const t = c
+    .filter((b) => b.type === 'text' && typeof b.text === 'string')
+    .map((b) => b.text)
+    .join('');
+  return t.length > 0 ? t : null;
+};
+
+const cuerpoMensajes = (p: PeticionProveedor) => ({
+  max_tokens: p.maxTokens,
+  system: [{ type: 'text', text: p.sistema, cache_control: { type: 'ephemeral' } }],
+  messages: [{ role: 'user', content: p.usuario }],
+});
+
+async function leerRespuesta(r: Response): Promise<RespuestaProveedor> {
+  if (!r.ok) return { ok: false, estado: r.status };
+  const cuerpo: unknown = await r.json().catch(() => null);
+  const t = textoDe(cuerpo);
+  if (t === null) return { ok: false, estado: 502, uso: ((cuerpo as { usage?: Uso } | null)?.usage ?? {}) as Uso };
+  return { ok: true, texto: t, uso: ((cuerpo as { usage?: Uso }).usage ?? {}) as Uso };
+}
+
+/** API de Anthropic (Messages API, versión 2023-06-01). */
+export const anthropic: Proveedor = async (p, entorno, f) => {
+  if (!entorno.ANTHROPIC_API_KEY) return { ok: false, estado: 500 };
+  const r = await f('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': entorno.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({ model: p.modelo, ...cuerpoMensajes(p) }),
+  });
+  return leerRespuesta(r);
+};
+
+/**
+ * Claude en la UE con Amazon Bedrock (P-018), con una clave de API de Bedrock como portador [no verificado:
+ * la ruta, la cabecera, el perfil `eu.anthropic.<modelo>` y `anthropic_version` se comprueban con la
+ * documentación de AWS antes de usarlo; hoy no hay cuenta de AWS].
+ */
+export const bedrock: Proveedor = async (p, entorno, f) => {
+  if (!entorno.BEDROCK_TOKEN || !entorno.BEDROCK_REGION || !/^[a-z0-9-]+$/.test(entorno.BEDROCK_REGION)) return { ok: false, estado: 500 };
+  const perfil = encodeURIComponent(`eu.anthropic.${p.modelo}`);
+  const r = await f(`https://bedrock-runtime.${entorno.BEDROCK_REGION}.amazonaws.com/model/${perfil}/invoke`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${entorno.BEDROCK_TOKEN}` },
+    body: JSON.stringify({ anthropic_version: 'bedrock-2023-05-31', ...cuerpoMensajes(p) }),
+  });
+  return leerRespuesta(r);
+};
+
+// ── Respuesta HTTP ───────────────────────────────────────────────────────────
+
+/** Motivos de error. Nunca llevan contenido de la petición ni de la IA. */
+export type Motivo =
+  | 'metodo'
+  | 'ruta'
+  | 'origen'
+  | 'codigo'
+  | 'tamano'
+  | 'entrada'
+  | 'consentimiento'
+  | 'sin-peticion'
+  | 'configuracion'
+  | 'tope'
+  | 'proveedor';
+
+const ESTADO: Record<Motivo, number> = {
+  metodo: 405,
+  ruta: 404,
+  origen: 403,
+  codigo: 401,
+  tamano: 413,
+  entrada: 400,
+  consentimiento: 403,
+  'sin-peticion': 422,
+  configuracion: 503,
+  tope: 429,
+  proveedor: 502,
+};
+
+export const RUTA = '/informe-criterio';
+
+const lista = (x: string | undefined) =>
+  (x ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+
+function cabeceras(origen: string | null, entorno: Entorno): Headers {
+  const h = new Headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+  if (origen !== null && lista(entorno.ORIGENES).includes(origen)) {
+    h.set('access-control-allow-origin', origen);
+    h.set('vary', 'Origin');
+  }
+  return h;
+}
+
+const error = (motivo: Motivo, origen: string | null, entorno: Entorno) =>
+  new Response(JSON.stringify({ error: motivo, plantillas: true }), { status: ESTADO[motivo], headers: cabeceras(origen, entorno) });
+
+async function huella(codigo: string): Promise<string> {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(codigo));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Compara sin cortar en el primer carácter distinto. */
+function iguales(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let x = 0;
+  for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return x === 0;
+}
+
+// ── Atender una petición ─────────────────────────────────────────────────────
+
+export async function atender(peticion: Request, entorno: Entorno, deps: Dependencias): Promise<Response> {
+  const origen = peticion.headers.get('origin');
+  const url = new URL(peticion.url);
+  const permitido = origen !== null && lista(entorno.ORIGENES).includes(origen);
+
+  if (peticion.method === 'OPTIONS') {
+    if (!permitido) return error('origen', origen, entorno);
+    const h = cabeceras(origen, entorno);
+    h.set('access-control-allow-methods', 'POST');
+    h.set('access-control-allow-headers', 'authorization, content-type');
+    h.set('access-control-max-age', '600');
+    return new Response(null, { status: 204, headers: h });
+  }
+  if (url.pathname !== RUTA) return error('ruta', origen, entorno);
+  if (peticion.method !== 'POST') return error('metodo', origen, entorno);
+  if (!permitido) return error('origen', origen, entorno);
+
+  // Código de tester: «Authorization: Bearer <código>», comparado por su huella.
+  const auth = peticion.headers.get('authorization') ?? '';
+  const codigo = /^Bearer (\S{8,200})$/.exec(auth)?.[1];
+  if (!codigo) return error('codigo', origen, entorno);
+  const h = await huella(codigo);
+  if (!lista(entorno.HUELLAS_TESTERS).some((x) => iguales(x.toLowerCase(), h))) return error('codigo', origen, entorno);
+
+  // Cuerpo, con tamaño máximo y esquema estricto.
+  const declarado = Number(peticion.headers.get('content-length') ?? '0');
+  if (declarado > MAX_CUERPO) return error('tamano', origen, entorno);
+  const crudo = await peticion.text();
+  if (new TextEncoder().encode(crudo).length > MAX_CUERPO) return error('tamano', origen, entorno);
+  let json: unknown;
+  try {
+    json = JSON.parse(crudo);
+  } catch {
+    return error('entrada', origen, entorno);
+  }
+  const p = EsquemaPeticion.safeParse(json);
+  if (!p.success) return error('entrada', origen, entorno);
+  if (!entorno.VERSION_CONSENTIMIENTO || p.data.consentimiento.version !== entorno.VERSION_CONSENTIMIENTO) {
+    return error('consentimiento', origen, entorno);
+  }
+  const hechos = p.data.hechos as HechosInforme;
+  if (!pedirIA(hechos).pedir) return error('sin-peticion', origen, entorno);
+
+  // Configuración: modelo con precio, proveedor conocido y los dos topes.
+  const modelo = entorno.MODELO ?? 'claude-opus-5-5';
+  const proveedor = deps.proveedor ?? (entorno.PROVEEDOR === 'bedrock' ? bedrock : entorno.PROVEEDOR === 'anthropic' ? anthropic : null);
+  const topeDia = dolares(entorno.TOPE_DIARIO_USD);
+  const topeMes = dolares(entorno.TOPE_MENSUAL_USD);
+  if (!PRECIOS[modelo] || !proveedor || topeDia === null || topeMes === null) return error('configuracion', origen, entorno);
+
+  let sistema: string;
+  try {
+    sistema = textoSistema(deps.promptSistema);
+  } catch {
+    return error('configuracion', origen, entorno);
+  }
+  const usuario = mensajeUsuario(hechos);
+
+  // Tope: reserva el máximo antes de llamar y lo ajusta con el uso real.
+  const { dia, mes } = periodos(deps.ahora());
+  const reservado = reserva(modelo, sistema.length + usuario.length);
+  const [gastoDia, gastoMes] = await Promise.all([deps.contador.leer(dia), deps.contador.leer(mes)]);
+  if (gastoDia + reservado > topeDia || gastoMes + reservado > topeMes) return error('tope', origen, entorno);
+  await Promise.all([deps.contador.sumar(dia, reservado), deps.contador.sumar(mes, reservado)]);
+
+  let r: RespuestaProveedor;
+  try {
+    r = await proveedor({ modelo, sistema, usuario, maxTokens: MAX_TOKENS }, entorno, deps.fetch ?? globalThis.fetch);
+  } catch {
+    r = { ok: false, estado: 502 };
+  }
+  // Se cuenta el uso que dice la API, aunque su texto no sirva; sin respuesta, no hay uso que contar.
+  const real = coste(modelo, r.uso ?? {});
+  await Promise.all([deps.contador.sumar(dia, real - reservado), deps.contador.sumar(mes, real - reservado)]);
+  if (!r.ok) return error('proveedor', origen, entorno);
+
+  return new Response(JSON.stringify({ texto: r.texto, modelo, prompt: PROMPT_INFORME }), { status: 200, headers: cabeceras(origen, entorno) });
+}
+
+/** Contador en memoria, para las pruebas y el desarrollo local. */
+export function contadorEnMemoria(): Contador & { valores: Map<string, number> } {
+  const valores = new Map<string, number>();
+  return {
+    valores,
+    leer: async (k) => valores.get(k) ?? 0,
+    sumar: async (k, n) => {
+      valores.set(k, (valores.get(k) ?? 0) + n);
+    },
+  };
+}
