@@ -29,7 +29,7 @@
           "id": "CA-043-b",
           "texto": "En España casi todas, salvo ayudas comunes y reglas para competir.",
           "razon": "Lo práctico se decide aquí y las ayudas comunes se mantienen.",
-          "precio": "Aunque habrá que negociar sin fin qué es práctico y qué es común.",
+          "precio": "Aunque cada norma obligará a negociar qué es práctico y qué es común.",
           "valor": {
             "principal": -1
           }
@@ -47,7 +47,7 @@
           "id": "CA-043-d",
           "texto": "En la Unión, con las mismas reglas para todos los países.",
           "razon": "Quien vende en Europa compite con las mismas reglas que sus vecinos.",
-          "precio": "Aunque la misma norma llegará a tierras muy distintas.",
+          "precio": "Aunque se aplicará la misma norma a tierras y climas distintos.",
           "valor": {
             "principal": 2
           }
@@ -92,7 +92,7 @@
           "id": "CA-044-b",
           "texto": "En España casi todas, salvo ayudas comunes y reglas para competir.",
           "razon": "Lo práctico se decide aquí y las ayudas comunes se mantienen.",
-          "precio": "Aunque habrá que negociar sin fin qué es práctico y qué es común.",
+          "precio": "Aunque cada norma obligará a negociar qué es práctico y qué es común.",
           "valor": {
             "principal": -1
           }
@@ -110,7 +110,7 @@
           "id": "CA-044-d",
           "texto": "En la Unión, con las mismas reglas para todos los países.",
           "razon": "Quien vende en Europa compite con las mismas reglas que sus vecinos.",
-          "precio": "Aunque la misma norma llegará a tierras muy distintas.",
+          "precio": "Aunque se aplicará la misma norma a tierras y climas distintos.",
           "valor": {
             "principal": 2
           }

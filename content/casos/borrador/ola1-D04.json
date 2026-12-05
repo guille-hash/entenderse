@@ -20,7 +20,7 @@
           "id": "CA-019-a",
           "texto": "Que vuelva a su país y pida desde allí un visado de trabajo.",
           "razon": "Así todos entran por la misma vía, la que se pide desde fuera.",
-          "precio": "Aunque tendrá que dejar el trabajo y esperar quizá años.",
+          "precio": "Aunque tendrá que dejar el trabajo y esperar sin saber cuánto tiempo.",
           "valor": {
             "principal": -2
           }
@@ -83,7 +83,7 @@
           "id": "CA-020-a",
           "texto": "Que vuelva a su país y pida desde allí un visado de trabajo.",
           "razon": "Así todos entran por la misma vía, la que se pide desde fuera.",
-          "precio": "Aunque tendrá que dejar el trabajo y esperar quizá años.",
+          "precio": "Aunque tendrá que dejar el trabajo y esperar sin saber cuánto tiempo.",
           "valor": {
             "principal": -2
           }
@@ -272,7 +272,7 @@
           "id": "CA-023-a",
           "texto": "Que no pueda mientras haya mecánicos en paro en el resto de España.",
           "razon": "El puesto va antes a quien ya vive aquí y busca trabajo.",
-          "precio": "Aunque quizá nadie quiera mudarse al pueblo y el taller cierre.",
+          "precio": "Aunque el taller puede cerrar si nadie quiere mudarse al pueblo.",
           "valor": {
             "principal": -2
           }
@@ -336,7 +336,7 @@
           "id": "CA-024-a",
           "texto": "Que no pueda mientras haya mecánicos en paro en el resto de España.",
           "razon": "El puesto va antes a quien ya vive aquí y busca trabajo.",
-          "precio": "Aunque quizá nadie quiera mudarse al pueblo y el taller cierre.",
+          "precio": "Aunque el taller puede cerrar si nadie quiere mudarse al pueblo.",
           "valor": {
             "principal": -2
           }

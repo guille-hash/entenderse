@@ -19,7 +19,7 @@
         {
           "id": "CA-031-a",
           "texto": "Endurecer las penas por los disturbios y castigar más conductas.",
-          "razon": "Quien rompe sabe que pagará caro el daño que hace.",
+          "razon": "Quien rompe sabe que el daño que hace tendrá más castigo.",
           "precio": "Aunque puede asustar también a quien solo quería manifestarse.",
           "valor": {
             "principal": -2
@@ -92,14 +92,14 @@
           "id": "CA-032-b",
           "texto": "Que use pelotas de goma solo ante violencia grave y tras avisar.",
           "razon": "Se guardan para cuando no hay otra forma de parar el daño.",
-          "precio": "Aunque en plena carga es difícil saber a quién alcanzarán.",
+          "precio": "Aunque durante una carga es difícil saber a quién alcanzarán.",
           "valor": {
             "principal": -1
           }
         },
         {
           "id": "CA-032-c",
-          "texto": "Que cambie las pelotas de goma por medios menos dañinos, con plazo.",
+          "texto": "Que cambie las pelotas de goma por medios que hieran menos, con plazo.",
           "razon": "Baja el riesgo de heridas graves sin dejar a la policía sin nada.",
           "precio": "Aunque esos medios pueden servir menos ante un grupo violento.",
           "valor": {
@@ -145,7 +145,7 @@
         {
           "id": "CA-033-a",
           "texto": "Mantenerla y llevarla a más delitos graves.",
-          "razon": "Hay crímenes tan graves que la pena debe durar mientras dure el riesgo.",
+          "razon": "En los crímenes más graves, la pena debe durar mientras dure el riesgo.",
           "precio": "Aunque más personas pasarán décadas dentro sin saber si saldrán algún día.",
           "valor": {
             "principal": -2
@@ -163,7 +163,7 @@
         {
           "id": "CA-033-c",
           "texto": "Mantenerla, pero con revisiones antes y más a menudo.",
-          "razon": "Quien cambia de verdad no tiene que esperar tanto para demostrarlo.",
+          "razon": "Quien ya ha cambiado no tiene que esperar tanto para demostrarlo.",
           "precio": "Aunque la familia de la víctima revive el caso en cada revisión.",
           "valor": {
             "principal": 1
@@ -173,7 +173,7 @@
           "id": "CA-033-d",
           "texto": "Quitarla y dejar penas largas, pero con un final fijo.",
           "razon": "Una pena con final deja una salida a quien quiere reinsertarse.",
-          "precio": "Aunque alguien todavía peligroso puede salir al cumplirla.",
+          "precio": "Aunque alguien que aún supone un riesgo puede salir al cumplirla.",
           "valor": {
             "principal": 2
           }
@@ -208,7 +208,7 @@
         {
           "id": "CA-034-a",
           "texto": "Mantenerla y llevarla a más delitos graves.",
-          "razon": "Hay crímenes tan graves que la pena debe durar mientras dure el riesgo.",
+          "razon": "En los crímenes más graves, la pena debe durar mientras dure el riesgo.",
           "precio": "Aunque más personas pasarán décadas dentro sin saber si saldrán algún día.",
           "valor": {
             "principal": -2
@@ -226,7 +226,7 @@
         {
           "id": "CA-034-c",
           "texto": "Mantenerla, pero con revisiones antes y más a menudo.",
-          "razon": "Quien cambia de verdad no tiene que esperar tanto para demostrarlo.",
+          "razon": "Quien ya ha cambiado no tiene que esperar tanto para demostrarlo.",
           "precio": "Aunque la familia de la víctima revive el caso en cada revisión.",
           "valor": {
             "principal": 1
@@ -236,7 +236,7 @@
           "id": "CA-034-d",
           "texto": "Quitarla y dejar penas largas, pero con un final fijo.",
           "razon": "Una pena con final deja una salida a quien quiere reinsertarse.",
-          "precio": "Aunque alguien todavía peligroso puede salir al cumplirla.",
+          "precio": "Aunque alguien que aún supone un riesgo puede salir al cumplirla.",
           "valor": {
             "principal": 2
           }

@@ -175,7 +175,7 @@
           "id": "CA-003-d",
           "texto": "La comunidad autónoma, con los menos domingos que permita la ley.",
           "razon": "Protege un día de descanso común para casi toda la gente.",
-          "precio": "Aunque quien solo puede comprar en domingo tendrá muy pocos días.",
+          "precio": "Aunque quien solo puede comprar en domingo tendrá unos pocos días al año.",
           "valor": {
             "principal": 2
           }
@@ -238,7 +238,7 @@
           "id": "CA-004-d",
           "texto": "La comunidad autónoma, con los menos domingos que permita la ley.",
           "razon": "Protege un día de descanso común para casi toda la gente.",
-          "precio": "Aunque quien solo puede comprar en domingo tendrá muy pocos días.",
+          "precio": "Aunque quien solo puede comprar en domingo tendrá unos pocos días al año.",
           "valor": {
             "principal": 2
           }

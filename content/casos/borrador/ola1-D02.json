@@ -148,7 +148,7 @@
           "id": "CA-009-a",
           "texto": "Que ninguna herencia pague impuesto, sea grande o pequeña.",
           "razon": "Lo ahorrado ya pagó impuestos mientras se ganaba.",
-          "precio": "Aunque las herencias muy grandes tampoco pagarán nada.",
+          "precio": "Aunque tampoco pagarán nada las herencias más grandes.",
           "valor": {
             "principal": -2
           }
@@ -220,7 +220,7 @@
         },
         {
           "id": "CA-010-b",
-          "texto": "Que paguen solo las herencias muy grandes, no un piso normal.",
+          "texto": "Que paguen solo las grandes herencias, no un piso normal.",
           "razon": "Un piso como el suyo no debería pagar; una fortuna, algo.",
           "precio": "Aunque la diferencia entre los dos amigos seguirá igual.",
           "valor": {
@@ -230,7 +230,7 @@
         {
           "id": "CA-010-c",
           "texto": "Que pague algo, para ayudar a quien empieza sin nada.",
-          "razon": "Compensa en parte la diferencia de partida entre los dos.",
+          "razon": "Reduce la diferencia de partida entre los dos.",
           "precio": "Aunque quien hereda tendrá que pagar al recibir el piso.",
           "valor": {
             "principal": 1
