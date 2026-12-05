@@ -13,7 +13,7 @@ import { textosPorId } from '../core/src/index.ts';
 import { ArchivoCasos, ArchivoEjes, ArchivoTerminosVetados, ArchivoTextos, Registro } from '../data/schemas/contrato.ts';
 import { PROMPT_INFORME } from '../ia/informe-criterio.ts';
 import { modeloDePrueba, perfilesSinteticos, type DatosEvaluacion } from '../ia/evaluacion/informe-criterio.ts';
-import { evaluarSimetria } from '../ia/evaluacion/simetria.ts';
+import { evaluarSimetria, MINIMO_PERFILES } from '../ia/evaluacion/simetria.ts';
 
 const raiz = (ruta: string) => fileURLToPath(new URL(`../${ruta}`, import.meta.url));
 const leer = (ruta: string) => JSON.parse(fs.readFileSync(raiz(ruta), 'utf8'));
@@ -54,7 +54,7 @@ const informe = await evaluarSimetria(perfiles, { modelo: 'simulado (molde fijo)
 
 console.log(
   JSON.stringify(
-    { prompt: PROMPT_INFORME, banco: conBanco ? `borrador (${casos.casos.length} casos)` : `pueblo de ejemplo (${casos.casos.length} casos)`, perfiles: n, ...informe },
+    { prompt: PROMPT_INFORME, ...(n < MINIMO_PERFILES ? { aviso: `menos de ${MINIMO_PERFILES} perfiles: esta pasada no cuenta para el semáforo (spec/metodo.md §8.3)` } : {}), banco: conBanco ? `borrador (${casos.casos.length} casos)` : `pueblo de ejemplo (${casos.casos.length} casos)`, perfiles: n, ...informe },
     null,
     2,
   ),
