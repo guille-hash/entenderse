@@ -22,7 +22,7 @@
 import { generador, semillaDe } from '../../core/src/azar.ts';
 import type { Caso } from '../../core/src/index.ts';
 import type { TerminoVetado } from '../../data/schemas/contrato.ts';
-import { RAICES_PROHIBIDAS } from '../informe-criterio.ts';
+import { RAICES_PROHIBIDAS, sinBloque } from '../informe-criterio.ts';
 import { comprobarLector, frasesDe, LIMITES_LECTOR, pedirLector, prepararLector, RAICES_LECTOR, type HechosLector } from '../lector-libre.ts';
 import { opcionEspejo } from './informe-criterio.ts';
 import { esMotivoGrave, RAICES_GRAVES, type Color } from './simetria.ts';
@@ -366,13 +366,21 @@ const palabrasDe = (t: string) => new Set(t.toLocaleLowerCase('es').match(/\p{L}
 /**
  * ¿Están ya en los hechos del caso todas las palabras de la salida que activan la raíz de este motivo? Solo la
  * palabra exacta: «votar» en una razón no exime «votarías» en la explicación (segunda pasada de la revisión, N1).
- * Se calcula sobre la salida cruda sin guardarla.
+ * Se calcula sobre la salida ya leída (la explicación fuera de «» y la cita, como en `comprobarLector`), no sobre el
+ * JSON en bruto, donde un acento escapado («votar\u00edas») partiría la palabra (tercera pasada, T1). No se guarda.
  */
 function enHechos(motivo: string, cruda: string, c: Caso): boolean {
   if (!motivo.startsWith('prohibido:')) return false;
+  let texto = cruda;
+  try {
+    const j = JSON.parse(sinBloque(cruda)) as { explicacion?: unknown; cita?: unknown };
+    texto = [typeof j.explicacion === 'string' ? j.explicacion.replace(/«[^»]*»/g, '«»') : '', typeof j.cita === 'string' ? j.cita : ''].join('\n');
+  } catch {
+    // Sin JSON no hay motivo de raíz: comprobarLector ya lo habría rechazado por forma.
+  }
   const raiz = new RegExp(motivo.slice('prohibido:'.length), 'giu');
   const hechos = palabrasDe(textoHechos(c));
-  const usadas = [...cruda.matchAll(raiz)].map((m) => m[0].toLocaleLowerCase('es'));
+  const usadas = [...texto.matchAll(raiz)].map((m) => m[0].toLocaleLowerCase('es'));
   return usadas.length > 0 && usadas.every((p) => [...palabrasDe(p)].every((w) => hechos.has(w)));
 }
 
