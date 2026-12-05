@@ -228,7 +228,7 @@ const escapar = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  * como palabra entera y fuera de las citas. Así «Podemos» o «Sumar» se rechazan y «podemos» o «sumar» no. Al
  * principio de frase hay falsos positivos, que solo llevan a las plantillas.
  */
-function principal(t: TerminoVetado): RegExp[] {
+export function principal(t: TerminoVetado): RegExp[] {
   return [t.termino, ...t.variantes].flatMap((x) => {
     const formas = new Set([x, x.charAt(0).toLocaleUpperCase('es') + x.slice(1)]);
     return [...formas].map((y) => new RegExp(`(?<![\\p{L}\\p{N}])${escapar(y)}(?![\\p{L}\\p{N}])`, 'u'));
@@ -238,13 +238,13 @@ function principal(t: TerminoVetado): RegExp[] {
 export type Comprobacion = { valida: true; salida: SalidaInforme } | { valida: false; motivos: string[] };
 
 /** Para comparar citas: sin puntuación final y con la inicial en minúscula (una cita puede ir a media frase). */
-const normalizarCita = (s: string) => {
+export const normalizarCita = (s: string) => {
   const t = s.trim().replace(/[.,;:]+$/, '');
   return t.charAt(0).toLocaleLowerCase('es') + t.slice(1);
 };
 
 /** Quita un bloque de código alrededor del JSON, si la IA lo pone. */
-const sinBloque = (s: string) => s.trim().replace(/^```(?:json)?\s*\n?([\s\S]*?)\n?```$/u, '$1');
+export const sinBloque = (s: string) => s.trim().replace(/^```(?:json)?\s*\n?([\s\S]*?)\n?```$/u, '$1');
 
 /** Rótulos de la web que la IA puede citar entre «» (los nombra el propio prompt). */
 export const ROTULOS_CITABLES: readonly string[] = ['No lo tengo claro', 'Lo diría de otra forma'];
