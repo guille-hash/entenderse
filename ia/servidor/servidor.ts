@@ -1,8 +1,12 @@
 /**
- * Servidor de la IA (C-305 parte 1): recibe los hechos del informe de criterio que calcula el dispositivo, los
- * pasa a la IA con el prompt de sistema y devuelve su texto crudo, que el dispositivo comprueba con
- * `informeConIA` antes de enseñar nada. Si algo falla, responde con un error sin contenido y la web usa las
- * plantillas.
+ * Servidor de la IA (C-305 parte 1 y C-302 parte 1b). Dos rutas:
+ * - `POST /informe-criterio`: recibe los hechos del informe de criterio que calcula el dispositivo, los pasa a la
+ *   IA con su prompt de sistema y devuelve su texto crudo, que el dispositivo comprueba con `informeConIA` antes
+ *   de enseñar nada;
+ * - `POST /lector-libre`: recibe la pregunta, las opciones con alias y las palabras de la persona
+ *   (`prepararLector`), y devuelve el texto crudo de la propuesta, que el dispositivo comprueba con
+ *   `comprobarLector` y la persona confirma o corrige.
+ * Si algo falla, responde con un error sin contenido y la web usa las plantillas o la elección a mano.
  *
  * Lo que hace y lo que no (spec/ia.md §5):
  * - nunca registra contenido: no hay `console` en esta carpeta, los errores no repiten la entrada y el Worker
@@ -12,7 +16,8 @@
  *   servidor), desde un origen permitido y con la versión vigente del consentimiento;
  * - aplica un tope diario y otro mensual: reserva el gasto máximo de la petición antes de llamar y lo ajusta
  *   con el `usage` real; al llegar al tope responde 429 y la web pasa a plantillas;
- * - no manda a la IA más que los hechos (`define` y `abiertos`), nunca el id del perfil ni nada de la persona.
+ * - no manda a la IA más que los hechos (`define` y `abiertos`; en el lector, la pregunta, las opciones con alias y
+ *   las palabras), nunca el id del perfil, los ids reales de las opciones ni nada más de la persona.
  *
  * Sin dependencias de Cloudflare: el Worker (`worker.ts`) le pasa el entorno, el contador y el reloj. Así se
  * prueba en Node con un proveedor simulado.
@@ -20,7 +25,8 @@
 import { z } from 'zod';
 import type { TerminoVetado } from '../../data/schemas/contrato.ts';
 import { buscar } from '../../factory/vetados.ts';
-import { PROMPT_INFORME, comprobarSalida, pedirIA, type HechosInforme } from '../informe-criterio.ts';
+import { PROMPT_INFORME, comprobarSalida, pedirIA, principal, type HechosInforme } from '../informe-criterio.ts';
+import { MAXIMO_PALABRAS, PROMPT_LECTOR, comprobarLector, mensajeLector, pedirLector, type HechosLector } from '../lector-libre.ts';
 
 // ── Entorno ──────────────────────────────────────────────────────────────────
 
@@ -79,6 +85,8 @@ export interface Dependencias {
   ahora: () => Date;
   /** Prompt de sistema tal como está en `ia/prompts/informe-criterio/sistema.md`. */
   promptSistema: string;
+  /** Prompt del lector tal como está en `ia/prompts/lector-libre/sistema.md`. Sin él, la ruta del lector no llama. */
+  promptLector?: string;
   fetch?: typeof globalThis.fetch;
   /** Lista de `content/terminos-vetados.json`: filtra la entrada y la salida. */
   vetados: readonly TerminoVetado[];
@@ -101,6 +109,12 @@ export const PRECIOS: Readonly<Record<string, { entrada: number; escrituraCache:
 
 /** Tokens de salida como mucho, razonamiento incluido (spec/ia.md §2 supone unos 4.000). */
 export const MAX_TOKENS = 8000;
+/**
+ * Lo mismo para el lector, cuya salida es un JSON corto (una cita de hasta 200 caracteres y una explicación de hasta
+ * 300). Si el razonamiento no cabe, la salida llega cortada, no pasa la comprobación y la persona elige a mano [no
+ * verificado: se mide con la API, mirando `stop_reason`].
+ */
+export const MAX_TOKENS_LECTOR = 2000;
 /** Tamaño máximo del cuerpo de la petición, en bytes. */
 export const MAX_CUERPO = 100_000;
 /** Espera máxima a la API, en milisegundos. */
@@ -119,14 +133,18 @@ export function coste(modelo: string, uso: Uso): number {
 }
 
 /**
- * Cota superior del coste de una petición: cada carácter de entrada cuenta como un token a precio de escritura
- * de caché (la más cara de las entradas) y la salida, entera. Un token tiene casi siempre más de un carácter.
+ * Cota superior del coste de una petición: cada byte UTF-8 de la entrada cuenta como un token a precio de escritura
+ * de caché (la más cara de las entradas) y la salida, entera. Se supone que un token ocupa al menos un byte [no
+ * verificado: contrastar con `count_tokens`]; un carácter no siempre basta (revisión del lector, menor 3).
  */
-export function reserva(modelo: string, caracteresEntrada: number, maxTokens = MAX_TOKENS): number {
+export function reserva(modelo: string, bytesEntrada: number, maxTokens = MAX_TOKENS): number {
   const p = PRECIOS[modelo];
   if (!p) throw new Error('modelo sin precio');
-  return Math.ceil(caracteresEntrada * Math.max(p.entrada, p.escrituraCache) + maxTokens * p.salida);
+  return Math.ceil(bytesEntrada * Math.max(p.entrada, p.escrituraCache) + maxTokens * p.salida);
 }
+
+/** Bytes UTF-8 de un texto, para la reserva. */
+export const bytes = (t: string) => new TextEncoder().encode(t).length;
 
 /** Periodos del contador, en UTC: `d:2026-12-05` y `m:2026-12`. */
 export function periodos(fecha: Date): { dia: string; mes: string } {
@@ -174,6 +192,31 @@ export const EsquemaHechos = z.strictObject({
 export const EsquemaPeticion = z.strictObject({
   consentimiento: z.strictObject({ version: texto(40) }),
   hechos: EsquemaHechos,
+});
+
+/**
+ * Los hechos del lector tal como los construye `prepararLector`: de 4 a 5 opciones (como `Caso.opciones`) con
+ * alias «1», «2»… en orden, nunca ids reales; y las palabras ya recortadas. Los textos, con los límites del contrato
+ * (`Caso.pregunta` y `Opcion`: 300 caracteres).
+ */
+export const EsquemaHechosLector = z
+  .strictObject({
+    prompt: z.literal(PROMPT_LECTOR),
+    lengua: z.enum(['es', 'ca', 'eu', 'gl']),
+    pregunta: texto(300),
+    opciones: z.array(z.strictObject({ id: z.string(), texto: texto(300), razon: texto(300), precio: texto(300) })).min(4).max(5),
+    palabras: texto(MAXIMO_PALABRAS),
+  })
+  .refine((h) => h.opciones.every((o, i) => o.id === String(i + 1)), { path: ['opciones'] })
+  .refine((h) => h.palabras === h.palabras.trim(), { path: ['palabras'] });
+
+/**
+ * El lector tiene su propia casilla en el consentimiento (`legal/beta/consentimiento-ia.md`, PB9): el cliente declara
+ * que está marcada con `textoLibre: true`, junto a la versión del texto aceptado. No identifica a nadie.
+ */
+export const EsquemaPeticionLector = z.strictObject({
+  consentimiento: z.strictObject({ version: texto(40), textoLibre: z.literal(true) }),
+  hechos: EsquemaHechosLector,
 });
 
 /** Lo que recibe la IA: solo `define` y `abiertos` (el prompt de sistema ya dice qué son). */
@@ -300,6 +343,7 @@ const ESTADO: Record<Motivo, number> = {
 };
 
 export const RUTA = '/informe-criterio';
+export const RUTA_LECTOR = '/lector-libre';
 
 const lista = (x: string | undefined) =>
   (x ?? '')
@@ -347,7 +391,8 @@ export async function atender(peticion: Request, entorno: Entorno, deps: Depende
     h.set('access-control-max-age', '600');
     return new Response(null, { status: 204, headers: h });
   }
-  if (url.pathname !== RUTA) return error('ruta', origen, entorno);
+  const ruta = RUTAS[url.pathname];
+  if (!ruta) return error('ruta', origen, entorno);
   if (peticion.method !== 'POST') return error('metodo', origen, entorno);
   if (!permitido) return error('origen', origen, entorno);
 
@@ -371,36 +416,34 @@ export async function atender(peticion: Request, entorno: Entorno, deps: Depende
   } catch {
     return error('entrada', origen, entorno);
   }
-  const p = EsquemaPeticion.safeParse(json);
+  const p = ruta.esquema.safeParse(json);
   if (!p.success) return error('entrada', origen, entorno);
-  if (!entorno.VERSION_CONSENTIMIENTO || p.data.consentimiento.version !== entorno.VERSION_CONSENTIMIENTO) {
+  const { consentimiento, hechos } = p.data;
+  if (!entorno.VERSION_CONSENTIMIENTO || consentimiento.version !== entorno.VERSION_CONSENTIMIENTO) {
     return error('consentimiento', origen, entorno);
   }
-  const hechos = p.data.hechos as HechosInforme;
-  if (!pedirIA(hechos).pedir) return error('sin-peticion', origen, entorno);
-  // Ningún nombre, sigla, líder, lema ni palabra bandera de alcance «todo» llega a la IA, tampoco en las
-  // palabras que escribe la persona (spec/ia.md §4 y el consentimiento: la IA no ve partidos). El dispositivo ya
-  // quita esas respuestas (`hechosInforme` con `vetados`): esto es la red de último recurso.
-  if (textosDe(hechos).some((t) => buscar(t, 'texto', 'hechos', deps.vetados).length > 0)) return error('vetado', origen, entorno);
+  const antes = ruta.pedir(hechos, deps.vetados);
+  if (antes) return error(antes, origen, entorno);
 
-  // Configuración: modelo con precio, proveedor conocido y los dos topes.
+  // Configuración: modelo con precio, proveedor conocido, los dos topes y el prompt de la ruta.
   const modelo = entorno.MODELO ?? 'claude-opus-5-5';
   const proveedor = deps.proveedor ?? (entorno.PROVEEDOR === 'bedrock' ? bedrock : entorno.PROVEEDOR === 'anthropic' ? anthropic : null);
   const topeDia = dolares(entorno.TOPE_DIARIO_USD);
   const topeMes = dolares(entorno.TOPE_MENSUAL_USD);
-  if (!PRECIOS[modelo] || !proveedor || topeDia === null || topeMes === null) return error('configuracion', origen, entorno);
+  const md = ruta.prompt(deps);
+  if (!PRECIOS[modelo] || !proveedor || topeDia === null || topeMes === null || md === undefined) return error('configuracion', origen, entorno);
 
   let sistema: string;
   try {
-    sistema = textoSistema(deps.promptSistema);
+    sistema = textoSistema(md);
   } catch {
     return error('configuracion', origen, entorno);
   }
-  const usuario = mensajeUsuario(hechos);
+  const usuario = ruta.usuario(hechos);
 
-  // Tope: reserva el máximo antes de llamar y lo ajusta con el uso real.
+  // Tope: reserva el máximo antes de llamar y lo ajusta con el uso real. Las dos rutas comparten los contadores.
   const { dia, mes } = periodos(deps.ahora());
-  const reservado = reserva(modelo, sistema.length + usuario.length);
+  const reservado = reserva(modelo, bytes(sistema) + bytes(usuario), ruta.maxTokens);
   // Si el contador falla, no se llama: sin cuenta no hay tope.
   try {
     const [gastoDia, gastoMes] = await Promise.all([deps.contador.leer(dia), deps.contador.leer(mes)]);
@@ -412,7 +455,7 @@ export async function atender(peticion: Request, entorno: Entorno, deps: Depende
 
   let r: RespuestaProveedor;
   try {
-    r = await proveedor({ modelo, sistema, usuario, maxTokens: MAX_TOKENS }, entorno, deps.fetch ?? globalThis.fetch);
+    r = await proveedor({ modelo, sistema, usuario, maxTokens: ruta.maxTokens }, entorno, deps.fetch ?? globalThis.fetch);
   } catch {
     r = { ok: false, estado: 502 };
   }
@@ -426,10 +469,71 @@ export async function atender(peticion: Request, entorno: Entorno, deps: Depende
   if (!r.ok) return error('proveedor', origen, entorno);
   // Segunda barrera: solo sale lo que también daría por bueno el dispositivo. Así el servidor no sirve para
   // pedir otra cosa a la IA aunque se le manden hechos inventados.
-  if (!comprobarSalida(r.texto, hechos, deps.vetados).valida) return error('salida', origen, entorno);
+  if (!ruta.valida(r.texto, hechos, deps.vetados)) return error('salida', origen, entorno);
 
-  return new Response(JSON.stringify({ texto: r.texto, modelo, prompt: PROMPT_INFORME }), { status: 200, headers: cabeceras(origen, entorno) });
+  return new Response(JSON.stringify({ texto: r.texto, modelo, prompt: ruta.id }), { status: 200, headers: cabeceras(origen, entorno) });
 }
+
+// ── Rutas ────────────────────────────────────────────────────────────────────
+
+/** Lo que cambia de una ruta a otra; el resto (acceso, cuerpo, consentimiento, tope y registros) es común. */
+interface Ruta<H> {
+  /** Versión del prompt que se devuelve con el texto. */
+  id: string;
+  esquema: z.ZodType<{ consentimiento: { version: string }; hechos: H }>;
+  /** Motivo para no llamar, o null si se puede pedir. */
+  pedir(hechos: H, vetados: readonly TerminoVetado[]): Motivo | null;
+  prompt(deps: Dependencias): string | undefined;
+  usuario(hechos: H): string;
+  maxTokens: number;
+  valida(texto: string, hechos: H, vetados: readonly TerminoVetado[]): boolean;
+}
+
+/** Comprueba los tipos de cada ruta contra su esquema y la guarda en la tabla, que no distingue hechos. */
+const definir = <H,>(r: Ruta<H>) => r as unknown as Ruta<unknown>;
+
+const conVetado = (textos: string[], vetados: readonly TerminoVetado[]) => textos.some((t) => buscar(t, 'texto', 'hechos', vetados).length > 0);
+
+const RUTAS: Readonly<Record<string, Ruta<unknown>>> = {
+  [RUTA]: definir<HechosInforme>({
+    id: PROMPT_INFORME,
+    esquema: EsquemaPeticion,
+    pedir: (hechos, vetados) => {
+      if (!pedirIA(hechos).pedir) return 'sin-peticion';
+      // Ningún nombre, sigla, líder, lema ni palabra bandera de alcance «todo» llega a la IA, tampoco en las
+      // palabras que escribe la persona (spec/ia.md §4 y el consentimiento: la IA no ve partidos). El dispositivo ya
+      // quita esas respuestas (`hechosInforme` con `vetados`): esto es la red de último recurso.
+      return conVetado(textosDe(hechos), vetados) ? 'vetado' : null;
+    },
+    prompt: (deps) => deps.promptSistema,
+    usuario: mensajeUsuario,
+    maxTokens: MAX_TOKENS,
+    valida: (texto, hechos, vetados) => comprobarSalida(texto, hechos, vetados).valida,
+  }),
+  [RUTA_LECTOR]: definir<HechosLector>({
+    id: PROMPT_LECTOR,
+    esquema: EsquemaPeticionLector,
+    pedir: (hechos, vetados) => {
+      // Las mismas condiciones que el dispositivo (lengua, palabras, frase que quepa en la cita y términos vetados
+      // en las palabras, también los de alcance «principal»), y ningún término vetado en la pregunta ni en las
+      // opciones, tampoco de alcance «principal» (ninguno aparece en el banco en borrador; prueba).
+      // Las raíces prohibidas no se pueden aplicar aquí: el banco usa «votar», «votantes» o «candidatos» con su
+      // sentido corriente. Por eso, con una pregunta o unas opciones inventadas, la explicación puede citar entre «»
+      // una opción con esas palabras: solo se cierra fijando el banco en el Worker (spec/ia.md §5, condiciones).
+      const pedir = pedirLector(hechos, vetados);
+      if (!pedir.pedir) return pedir.motivo === 'vetado' ? 'vetado' : 'sin-peticion';
+      const textos = [hechos.pregunta, ...hechos.opciones.flatMap((o) => [o.texto, o.razon, o.precio])];
+      const principales = vetados.filter((t) => t.alcance === 'principal');
+      if (textos.some((t) => principales.some((v) => principal(v).some((r) => r.test(t))))) return 'vetado';
+      return conVetado(textos, vetados) ? 'vetado' : null;
+    },
+    prompt: (deps) => deps.promptLector,
+    usuario: mensajeLector,
+    maxTokens: MAX_TOKENS_LECTOR,
+    // Los ids reales se quedan en el dispositivo: aquí basta con los alias, que es lo que comprueba la forma.
+    valida: (texto, hechos, vetados) => comprobarLector(texto, { hechos, ids: hechos.opciones.map((o) => o.id) }, vetados).valida,
+  }),
+};
 
 /** Todos los textos de los hechos, para filtrarlos. */
 function textosDe(h: HechosInforme): string[] {
