@@ -45,21 +45,21 @@ Versión del prompt `informe-criterio/0.1.0` · 5-dic-2026 · borrador pendiente
 
 - **Archivos:** el prompt de sistema está en `ia/prompts/informe-criterio/sistema.md`; los hechos, la comprobación y la unión con las plantillas, en `ia/informe-criterio.ts`, con sus pruebas al lado.
 - **La IA no decide nada.** Recibe unos hechos que ya calcula el motor con las mismas reglas que las plantillas (`hechosInforme`):
-  - las piezas de la frase (polo del eje más firme, bloque más importante y polo contrario del segundo eje);
-  - los ejes de «Lo que te define», en su orden, con su polo, su margen y hasta cuatro elecciones con su razón, su precio y sus palabras confirmadas;
+  - los ejes de «Lo que te define», en su orden, con su polo, su margen y hasta cuatro respuestas: la opción con su razón y su precio o, si escribió con sus palabras, esas palabras y las opciones a las que se parecen;
   - los temas abiertos.
 
-  No recibe partidos, siglas, letras de la comparación, situación personal, escenas ni variantes. Es lo que anuncia el consentimiento (`legal/beta/consentimiento-ia.md` §2).
-- **Salida:** un JSON con `frase`, `define`, `abiertos` y tres `preguntas`.
+  No recibe partidos, siglas, letras de la comparación, situación personal ni variantes (los casos van con su texto base). Es menos de lo que anuncia el consentimiento (`legal/beta/consentimiento-ia.md` §2), nunca más.
+- **Qué escribe:** «Lo que te define», «Tus temas abiertos» y las tres preguntas. **La frase resumen sigue saliendo de la plantilla:** su molde es fijo para cualquier perfil y una IA solo podría cambiarle el sentido (revisión independiente, hallazgo 2). Es una opción por defecto, reversible, que recoge P-053.
+- **Cuándo no se pide nada:** en lenguas sin prompt (hoy, todas salvo el castellano) y si no hay ejes firmes ni temas abiertos (`pedirIA`). Entonces no sale nada del dispositivo.
 - **Comprobación antes de enseñar nada** (`comprobarSalida`):
-  - forma y longitudes;
+  - forma y longitudes (admite el JSON dentro de un bloque de código);
   - los mismos ejes y temas, en el mismo orden;
-  - el molde de la frase con las piezas literales;
-  - toda cita entre «» sale letra por letra de los hechos;
-  - cada pregunta termina en «?»;
-  - ninguna raíz prohibida fuera de las citas: voto, partidos, campañas, etiquetas de bloque y adjetivos que valoran a la persona;
-  - ningún nombre ni sigla de `data/candidaturas.json` en todo el texto.
+  - cada eje cita su polo y no dice que se inclina hacia el contrario;
+  - citas solo con «», y cada una es un texto completo de los hechos (un trozo podría invertir el sentido);
+  - cada pregunta empieza por «¿» y termina en «?»;
+  - ninguna raíz prohibida fuera de las citas (voto y campañas, etiquetas de bloque y adjetivos que valoran a la persona), **salvo las que ya están en los hechos de la persona**: si un polo o una razón hablan de votar o de la elección personal, prohibirlo rechazaría un lado y no el otro;
+  - ningún término de `content/terminos-vetados.json` con alcance «todo» (nombres, siglas, líderes, lemas y palabras bandera), con el mismo comprobador que el banco (`factory/vetados.ts`).
 
-  Si algo falla, o la IA no responde, la persona recibe el informe de plantillas y el motivo queda para la evaluación (C-304), sin contenido.
+  Si algo falla, o la IA no responde, la persona recibe el informe de plantillas y el motivo queda para la evaluación (C-304), sin contenido. Una prueba pasa una salida con el mismo molde por cada opción del banco en borrador, en los dos lados de su eje, sin rechazos.
 - **Marca legible por máquina** (art. 50.2): `MarcaIA` con las secciones escritas por la IA, la versión del prompt, el modelo y la fecha. La web la pone en la página y en las exportaciones (carril de Codex), junto a la marca visible de `legal/beta/consentimiento-ia.md` §5.
-- **Límites conocidos:** la lista de términos es una primera barrera, no una prueba de neutralidad; lo que no ve (tono, extensión, matices entre perfiles espejo) lo mide C-304. Un nombre de una sola palabra que coincide con una palabra común solo se busca en mayúsculas o con inicial mayúscula; al principio de frase da un falso positivo, que solo lleva a las plantillas.
+- **Límites conocidos:** la lista de términos es una primera barrera, no una prueba de neutralidad; lo que no ve (tono, extensión, matices entre perfiles espejo) lo mide C-304. Revisión independiente en `coord/revisiones/2026-12-05-c301-p1-revisor.md`.

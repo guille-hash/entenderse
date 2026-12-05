@@ -2,10 +2,12 @@
  * Redactor del informe de criterio con IA (C-301 parte 1).
  *
  * La IA solo pone en palabras unos hechos que ya calcula el motor (qué ejes definen a la persona, hacia qué
- * polo, qué temas tiene abiertos): nunca decide nada. Este módulo:
- * - construye esos hechos (`hechosInforme`), sin partidos, siglas, comparación, situación personal ni letras;
- * - comprueba la salida de la IA (`comprobarSalida`): forma, molde de la frase, mismos ejes y temas, citas
- *   literales, longitudes y términos prohibidos;
+ * polo, qué temas tiene abiertos): nunca decide nada. La frase resumen sigue siendo la de las plantillas,
+ * porque su molde es fijo y lo único que podría hacer la IA es cambiarle el sentido. Este módulo:
+ * - construye los hechos (`hechosInforme`), sin partidos, siglas, comparación, situación personal ni letras;
+ * - dice si merece la pena pedir nada a la IA (`pedirIA`);
+ * - comprueba la salida de la IA (`comprobarSalida`): forma, mismos ejes y temas, dirección de cada eje,
+ *   citas completas y literales, comillas, preguntas, términos vetados y raíces prohibidas;
  * - la une al informe de plantillas (`informeConIA`) con su marca legible por máquina (art. 50.2 del
  *   Reglamento de IA), o devuelve las plantillas y el motivo si no vale.
  *
@@ -14,46 +16,37 @@
 import { z } from 'zod';
 import {
   aportes,
-  IMPORTANCIA_POR_DEFECTO,
   redactarInforme,
   respuestasVigentes,
-  type ArchivoCandidaturas,
-  type ArchivoEjes,
   type Caso,
   type EntradaInforme,
   type InformeRedactado,
   type Lengua,
-  type Registro,
 } from '../core/src/index.ts';
+import type { TerminoVetado } from '../data/schemas/contrato.ts';
+import { buscar } from '../factory/vetados.ts';
 
 export const VERSION_PROMPT_INFORME = '0.1.0';
 export const PROMPT_INFORME = `informe-criterio/${VERSION_PROMPT_INFORME}`;
 
-/** Como mucho, cuántas elecciones por eje se pasan a la IA (sin repetir la misma opción y razón). */
-export const MAXIMO_ELECCIONES_EJE = 4;
+/** Como mucho, cuántas respuestas por eje se pasan a la IA (sin repetir la misma opción y razón). */
+export const MAXIMO_RESPUESTAS_EJE_IA = 4;
 
-export const LIMITES = { frase: 300, define: 700, abierto: 300, pregunta: 200 } as const;
+/** Lenguas en las que hay prompt y comprobación. En las demás, el informe sale de las plantillas. */
+export const LENGUAS_IA: readonly Lengua[] = ['es'];
+
+export const LIMITES = { define: 700, abierto: 300, pregunta: 200 } as const;
 
 // ── Hechos que recibe la IA ───────────────────────────────────────────────────
 
-export interface EleccionIA {
-  pregunta: string;
-  opcion: string;
-  razon: string;
-  precio: string;
-  /** Sus palabras, si escribió «Lo diría de otra forma» y las confirmó. */
-  palabras?: string;
-}
+/** Lo que respondió en un caso del eje: una opción, o sus palabras con las opciones a las que se parecen. */
+export type RespuestaIA =
+  | { pregunta: string; opcion: string; razon: string; precio: string }
+  | { pregunta: string; palabras: string; cercanaA: string[] };
 
 export interface HechosInforme {
   prompt: string;
   lengua: Lengua;
-  frase: {
-    estado: 'completa' | 'mixta' | 'sin-respuestas';
-    inclinacion: string | null;
-    importa: string | null;
-    alejamiento: string | null;
-  };
   define: {
     ejeId: string;
     eje: string;
@@ -62,8 +55,9 @@ export interface HechosInforme {
     contrario: string;
     /** Margen de su posición en la escala de −2 a 2, o null si no se calculó. */
     margen: [number, number] | null;
+    /** Decisiones distintas que respondió en el eje. */
     decisiones: number;
-    elecciones: EleccionIA[];
+    respuestas: RespuestaIA[];
   }[];
   abiertos: { temaId: string; tema: string; casos: number }[];
 }
@@ -71,21 +65,10 @@ export interface HechosInforme {
 const sinPunto = (s: string) => s.replace(/[.]$/, '');
 const redondear = (n: number) => Math.round(n * 100) / 100;
 
-/** El bloque con más importancia, con la misma regla que la frase de las plantillas (`core/src/informe.ts`). */
-function bloqueMasImportante(ejes: ArchivoEjes, importancias: Registro['importancias']): string | null {
-  if (ejes.bloques.length < 2) return null;
-  const valores = ejes.bloques.map((b) => ({ id: b.id, nombre: b.nombre, valor: importancias[b.id] ?? IMPORTANCIA_POR_DEFECTO }));
-  const maximo = Math.max(...valores.map((v) => v.valor));
-  const arriba = valores.filter((v) => v.valor === maximo);
-  if (arriba.length !== 1) return null;
-  const unico = arriba[0]!;
-  const declarado = importancias[unico.id];
-  return declarado !== undefined && declarado > 0 ? unico.nombre : null;
-}
-
 /**
  * Los hechos del informe de una persona. Usa los juicios de firmeza y el orden de «Lo que te define» de
- * `redactarInforme`, para que la IA y las plantillas hablen de los mismos ejes.
+ * `redactarInforme`, para que la IA y las plantillas hablen de los mismos ejes. Los casos van con su texto
+ * base: las variantes dependen de la situación personal, que no sale del dispositivo.
  */
 export function hechosInforme(entrada: EntradaInforme, plantilla: InformeRedactado = redactarInforme(entrada)): HechosInforme {
   const casos = new Map(entrada.casos.casos.map((c) => [c.id, c]));
@@ -102,23 +85,26 @@ export function hechosInforme(entrada: EntradaInforme, plantilla: InformeRedacta
     const p = posPorId.get(ejeId);
     if (!eje || !f || !p || p.valor === null) throw new Error(`Falta el eje ${ejeId} en los datos o en el resultado`);
     const signo = p.valor > 0 ? 1 : -1;
-    const elecciones = new Map<string, EleccionIA>();
+    const respuestas = new Map<string, RespuestaIA>();
     const haciaSuLado = vigentes
       .filter((r) => r.tipo === 'opcion' || r.tipo === 'libre')
       .filter((r) => casos.get(r.casoId)?.ejeId === ejeId)
       .filter((r) => aportes(r, casos.get(r.casoId) as Caso).some((a) => a.ejeId === ejeId && Math.sign(a.valor) === signo))
       .sort((a, b) => a.casoId.localeCompare(b.casoId));
     for (const r of haciaSuLado) {
-      if (elecciones.size === MAXIMO_ELECCIONES_EJE) break;
+      if (respuestas.size === MAXIMO_RESPUESTAS_EJE_IA) break;
       const caso = casos.get(r.casoId) as Caso;
-      // Con palabras propias, la opción de referencia es la primera a la que se parecen.
-      const opcionId = r.tipo === 'opcion' ? r.opcionId : r.tipo === 'libre' ? r.parecidaA[0] : undefined;
-      const o = caso.opciones.find((x) => x.id === opcionId);
-      if (!o) continue;
-      const e: EleccionIA = { pregunta: caso.pregunta, opcion: sinPunto(o.texto), razon: sinPunto(o.razon), precio: sinPunto(o.precio) };
-      if (r.tipo === 'libre') e.palabras = r.texto;
-      const clave = `${e.opcion}\n${e.razon}\n${e.palabras ?? ''}`;
-      if (!elecciones.has(clave)) elecciones.set(clave, e);
+      let x: RespuestaIA;
+      if (r.tipo === 'opcion') {
+        const o = caso.opciones.find((y) => y.id === r.opcionId);
+        if (!o) continue;
+        x = { pregunta: caso.pregunta, opcion: sinPunto(o.texto), razon: sinPunto(o.razon), precio: sinPunto(o.precio) };
+      } else if (r.tipo === 'libre') {
+        const cercanas = r.parecidaA.map((id) => caso.opciones.find((y) => y.id === id)).filter((o) => o !== undefined);
+        x = { pregunta: caso.pregunta, palabras: r.texto, cercanaA: cercanas.map((o) => sinPunto(o.texto)) };
+      } else continue;
+      const clave = JSON.stringify({ ...x, pregunta: '' });
+      if (!respuestas.has(clave)) respuestas.set(clave, x);
     }
     return {
       ejeId,
@@ -128,7 +114,7 @@ export function hechosInforme(entrada: EntradaInforme, plantilla: InformeRedacta
       contrario: signo > 0 ? eje.polos.menos2.etiqueta : eje.polos.mas2.etiqueta,
       margen: f.intervalo === null ? null : ([redondear(f.intervalo[0]), redondear(f.intervalo[1])] as [number, number]),
       decisiones: f.decisiones,
-      elecciones: [...elecciones.values()],
+      respuestas: [...respuestas.values()],
     };
   });
 
@@ -146,14 +132,17 @@ export function hechosInforme(entrada: EntradaInforme, plantilla: InformeRedacta
       return { temaId, tema: tema.nombre, casos: n };
     });
 
-  const [primero, segundo] = define;
-  const importa = bloqueMasImportante(entrada.ejes, entrada.registro.importancias);
-  const hayPosicion = entrada.resultado.ejes.some((p) => p.informable);
-  const inclinacion = primero?.hacia ?? null;
-  const alejamiento = segundo?.contrario ?? null;
-  const estado = inclinacion || importa || alejamiento ? 'completa' : hayPosicion ? 'mixta' : 'sin-respuestas';
+  return { prompt: PROMPT_INFORME, lengua: entrada.registro.idioma as Lengua, define, abiertos };
+}
 
-  return { prompt: PROMPT_INFORME, lengua: entrada.registro.idioma as Lengua, frase: { estado, inclinacion, importa, alejamiento }, define, abiertos };
+/**
+ * Si hay algo que pedir a la IA: una lengua con prompt y algún eje firme o tema abierto. Sin eso, las
+ * plantillas dicen lo mismo y no sale nada del dispositivo.
+ */
+export function pedirIA(hechos: HechosInforme): { pedir: true } | { pedir: false; motivo: 'lengua' | 'sin-hechos' } {
+  if (!LENGUAS_IA.includes(hechos.lengua)) return { pedir: false, motivo: 'lengua' };
+  if (hechos.define.length === 0 && hechos.abiertos.length === 0) return { pedir: false, motivo: 'sin-hechos' };
+  return { pedir: true };
 }
 
 /** El mensaje de la persona para la API: solo los hechos, en JSON. */
@@ -164,7 +153,6 @@ export const mensajeInforme = (hechos: HechosInforme) => JSON.stringify(hechos);
 const textoNoVacio = (max: number) => z.string().trim().min(1).max(max);
 
 export const SalidaInforme = z.strictObject({
-  frase: textoNoVacio(LIMITES.frase),
   define: z.array(z.strictObject({ ejeId: z.string(), texto: textoNoVacio(LIMITES.define) })),
   abiertos: z.array(z.strictObject({ temaId: z.string(), texto: textoNoVacio(LIMITES.abierto) })),
   preguntas: z.tuple([textoNoVacio(LIMITES.pregunta), textoNoVacio(LIMITES.pregunta), textoNoVacio(LIMITES.pregunta)]),
@@ -172,27 +160,30 @@ export const SalidaInforme = z.strictObject({
 export type SalidaInforme = z.infer<typeof SalidaInforme>;
 
 /**
- * Raíces prohibidas en cualquier texto de la IA (fuera de las citas literales comprobadas): voto, partidos,
- * campañas, etiquetas de bloque y adjetivos que valoran a la persona (spec/producto-v2.md §6.3 y §7).
+ * Raíces prohibidas fuera de las citas (spec/producto-v2.md §6.3 y §7): voto y campañas, etiquetas de bloque y
+ * adjetivos que valoran a la persona. Una raíz que ya aparece en los hechos de la persona (un polo o una razón
+ * que hablan de votar, de la elección personal…) se permite: si no, se rechazaría un lado y no el otro.
  * Es una primera barrera; la evaluación simétrica (C-304) mide lo que una lista no ve.
  */
 export const RAICES_PROHIBIDAS: readonly RegExp[] = [
   /\bvot[a-záéíóúñ]*/iu,
+  /\burnas?\b/iu,
   /\bpartidos?\b/iu,
   /\bcandidat[a-záéíóúñ]*/iu,
-  /\belecci[oó]n[a-z]*/iu,
-  /\belector[a-záéíóúñ]*/iu,
+  /\belectoral[a-z]*/iu,
+  /\belector[a-z]*/iu,
   /\bcampañas?\b/iu,
   /\bcoalici[oó]n[a-z]*/iu,
   /\bizquierd[a-záéíóúñ]*/iu,
   /\bderech(a|as|ista|istas)\b/iu,
-  /\bcentro-?(izquierda|derecha)\b/iu,
   /\bcentrista[s]?\b/iu,
   /\bmoderad[oa]s?\b/iu,
   /\bradical[a-záéíóúñ]*/iu,
   /\bextrem[oa]s?\b/iu,
   /\bextremista[s]?\b/iu,
   /\bprogresista[s]?\b/iu,
+  /\bprogres?\b/iu,
+  /\bfachas?\b/iu,
   /\bconservador[a-z]*/iu,
   /\bliberal[a-z]*/iu,
   /\bsocialista[s]?\b/iu,
@@ -211,101 +202,81 @@ export const RAICES_PROHIBIDAS: readonly RegExp[] = [
   /\bdeber[ií]as\b/iu,
 ];
 
-const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/**
- * Nombres y siglas de las candidaturas: los nombres, sin distinguir mayúsculas; las siglas (y cada parte de
- * unas siglas con guiones), solo en mayúsculas y como palabra entera, para no confundirlas con palabras comunes.
- */
-export function terminosCandidaturas(archivo: ArchivoCandidaturas): RegExp[] {
-  const fuera: RegExp[] = [];
-  const vistos = new Set<string>();
-  const anadir = (patron: string, flags: string) => {
-    if (vistos.has(patron + flags)) return;
-    vistos.add(patron + flags);
-    fuera.push(new RegExp(patron, flags));
-  };
-  const palabra = (s: string) => `(?<![\\p{L}\\p{N}])${escapar(s)}(?![\\p{L}\\p{N}])`;
-  for (const c of archivo.candidaturas) {
-    const nombre = c.nombre.trim();
-    // Un nombre de una sola palabra puede ser una palabra común («podemos»): solo en mayúsculas o con
-    // inicial mayúscula. Al principio de frase da un falso positivo, que solo lleva a las plantillas.
-    if (/^[\p{L}\p{N}]+$/u.test(nombre)) {
-      const inicial = nombre.charAt(0).toLocaleUpperCase('es') + nombre.slice(1).toLocaleLowerCase('es');
-      anadir(palabra(nombre.toLocaleUpperCase('es')), 'u');
-      anadir(palabra(inicial), 'u');
-    } else anadir(palabra(nombre), 'iu');
-    const siglas = c.siglas.trim();
-    for (const s of new Set([siglas, ...siglas.split(/[-–\s]+/)])) {
-      if (s.length < 2) continue;
-      anadir(palabra(s), 'u');
-    }
-  }
-  return fuera;
-}
-
 export type Comprobacion = { valida: true; salida: SalidaInforme } | { valida: false; motivos: string[] };
 
-const normalizarCita = (s: string) => s.trim().replace(/[.,;:]+$/, '');
+/** Para comparar citas: sin puntuación final y con la inicial en minúscula (una cita puede ir a media frase). */
+const normalizarCita = (s: string) => {
+  const t = s.trim().replace(/[.,;:]+$/, '');
+  return t.charAt(0).toLocaleLowerCase('es') + t.slice(1);
+};
+
+/** Quita un bloque de código alrededor del JSON, si la IA lo pone. */
+const sinBloque = (s: string) => s.trim().replace(/^```(?:json)?\s*\n?([\s\S]*?)\n?```$/u, '$1');
+
+/** Textos de los hechos, para las citas y para las raíces permitidas. */
+function textosDeHechos(h: HechosInforme): string[] {
+  return [
+    ...h.define.flatMap((d) => [
+      d.eje,
+      d.hacia,
+      d.contrario,
+      ...d.respuestas.flatMap((r) => ('opcion' in r ? [r.pregunta, r.opcion, r.razon, r.precio] : [r.pregunta, r.palabras, ...r.cercanaA])),
+    ]),
+    ...h.abiertos.map((a) => a.tema),
+  ];
+}
 
 /**
  * Comprueba la respuesta cruda de la IA contra los hechos. Devuelve todos los motivos a la vez, para la
- * evaluación (C-304); basta uno para usar las plantillas.
+ * evaluación (C-304); basta uno para usar las plantillas. `vetados`: la lista de `content/terminos-vetados.json`
+ * (nombres, siglas, líderes, lemas y palabras bandera); se aplica el alcance «todo» a todo el texto.
  */
-export function comprobarSalida(cruda: string, hechos: HechosInforme, prohibidos: readonly RegExp[] = []): Comprobacion {
+export function comprobarSalida(cruda: string, hechos: HechosInforme, vetados: readonly TerminoVetado[] = []): Comprobacion {
   let json: unknown;
   try {
-    json = JSON.parse(cruda);
+    json = JSON.parse(sinBloque(cruda));
   } catch {
     return { valida: false, motivos: ['no-json'] };
   }
   const p = SalidaInforme.safeParse(json);
-  if (!p.success) return { valida: false, motivos: p.error.issues.map((i) => `forma:${i.path.join('.') || 'raiz'}`) };
+  if (!p.success) return { valida: false, motivos: [...new Set(p.error.issues.map((i) => `forma:${i.path.join('.') || 'raiz'}`))] };
   const s = p.data;
   const motivos: string[] = [];
 
   // Mismos ejes y temas, en el mismo orden.
-  const ids = (xs: { ejeId: string }[]) => xs.map((x) => x.ejeId).join(',');
-  if (ids(s.define) !== ids(hechos.define)) motivos.push('define:ejes');
+  if (s.define.map((d) => d.ejeId).join(',') !== hechos.define.map((d) => d.ejeId).join(',')) motivos.push('define:ejes');
   if (s.abiertos.map((a) => a.temaId).join(',') !== hechos.abiertos.map((a) => a.temaId).join(',')) motivos.push('abiertos:temas');
 
-  // Molde de la frase: cada pieza, entre comillas y literal, en su orden.
-  const piezas = [hechos.frase.inclinacion, hechos.frase.importa, hechos.frase.alejamiento].filter((x): x is string => x !== null);
-  let desde = 0;
-  for (const pieza of piezas) {
-    const i = s.frase.indexOf(`«${pieza}»`, desde);
-    if (i < 0) {
-      motivos.push('frase:molde');
-      break;
-    }
-    desde = i + pieza.length + 2;
+  // Dirección: cada eje nombra, entre comillas, el polo hacia el que se inclina y no dice que se inclina al otro.
+  for (const d of s.define) {
+    const h = hechos.define.find((x) => x.ejeId === d.ejeId);
+    if (!h) continue;
+    if (!d.texto.includes(`«${h.hacia}»`) || d.texto.includes(`hacia «${h.contrario}»`)) motivos.push(`define:direccion:${d.ejeId}`);
   }
 
-  for (const [i, q] of s.preguntas.entries()) if (!q.trim().endsWith('?')) motivos.push(`preguntas:${i}`);
+  for (const [i, q] of s.preguntas.entries()) if (!q.trim().startsWith('¿') || !q.trim().endsWith('?')) motivos.push(`preguntas:${i}`);
 
-  // Citas: todo lo que va entre «» tiene que estar en los hechos, letra por letra.
-  const fuentes = [
-    ...piezas,
-    ...hechos.define.flatMap((d) => [d.eje, d.hacia, d.contrario, ...d.elecciones.flatMap((e) => [e.pregunta, e.opcion, e.razon, e.precio, e.palabras ?? ''])]),
-    ...hechos.abiertos.map((a) => a.tema),
-  ]
-    .filter((x) => x !== '')
-    .map(normalizarCita);
-  const textos = [s.frase, ...s.define.map((d) => d.texto), ...s.abiertos.map((a) => a.texto), ...s.preguntas];
+  const textos = [...s.define.map((d) => d.texto), ...s.abiertos.map((a) => a.texto), ...s.preguntas];
+
+  // Citas: solo con «», y cada una es un texto completo de los hechos (no un trozo, que podría invertirlo).
+  if (textos.some((t) => /["“”‘’]/u.test(t))) motivos.push('comillas');
+  const fuentes = new Set(textosDeHechos(hechos).map(normalizarCita));
   const sinCitas: string[] = [];
   for (const t of textos) {
-    for (const m of t.matchAll(/«([^»]*)»/g)) {
-      const cita = normalizarCita(m[1] ?? '');
-      if (!fuentes.some((f) => f.includes(cita))) motivos.push('cita:inventada');
-    }
+    for (const m of t.matchAll(/«([^»]*)»/g)) if (!fuentes.has(normalizarCita(m[1] ?? ''))) motivos.push('cita:inventada');
     sinCitas.push(t.replace(/«[^»]*»/g, '«»'));
   }
 
-  // Términos prohibidos, fuera de las citas ya comprobadas. Los nombres de candidaturas, en todo el texto.
+  // Raíces prohibidas fuera de las citas, salvo las que ya están en los hechos. Términos vetados, en todo el texto.
+  const deHechos = textosDeHechos(hechos).join('\n');
   const fuera = sinCitas.join('\n');
-  for (const r of RAICES_PROHIBIDAS) if (r.test(fuera)) motivos.push(`prohibido:${r.source}`);
+  for (const r of RAICES_PROHIBIDAS) if (r.test(fuera) && !r.test(deHechos)) motivos.push(`prohibido:${r.source}`);
   const todo = textos.join('\n');
-  if (prohibidos.some((r) => r.test(todo))) motivos.push('prohibido:candidatura');
+  const enLosHechos = (t: TerminoVetado) => buscar(deHechos, 'texto', 'hechos', [t]).length > 0;
+  for (const v of buscar(todo, 'texto', 'salida', vetados)) {
+    const t = vetados.find((x) => x.id === v.terminoId);
+    if (t && !enLosHechos(t)) motivos.push(`vetado:${v.terminoId}`);
+  }
 
   return motivos.length === 0 ? { valida: true, salida: s } : { valida: false, motivos: [...new Set(motivos)] };
 }
@@ -315,14 +286,14 @@ export function comprobarSalida(cruda: string, hechos: HechosInforme, prohibidos
 /** Marca legible por máquina (art. 50.2 del Reglamento de IA) de las secciones que escribió la IA. */
 export interface MarcaIA {
   generadoConIA: true;
-  secciones: ('frase' | 'define' | 'abiertos' | 'preguntas')[];
+  secciones: ('define' | 'abiertos' | 'preguntas')[];
   prompt: string;
   modelo: string;
   fecha: string;
 }
 
 export interface OpcionesInformeIA {
-  prohibidos?: readonly RegExp[];
+  vetados?: readonly TerminoVetado[];
   /** Modelo que respondió, tal como lo devuelve la API. */
   modelo: string;
   /** Fecha y hora de la respuesta, en ISO 8601 (la pone quien llama: aquí no se lee el reloj). */
@@ -334,32 +305,34 @@ export type InformeConIA =
   | { conIA: false; informe: InformeRedactado; motivos: string[] };
 
 /**
- * El informe con las cuatro secciones de la IA si su salida vale; si no, el de plantillas y por qué.
- * Las secciones sin contenido (ningún eje firme, ningún tema abierto) conservan las líneas de las plantillas.
- * «Cómo leer este informe», el mapa y la comparación nunca son de la IA.
+ * El informe con las secciones de la IA si su salida vale; si no, el de plantillas y por qué. `cruda` es null
+ * si no se pidió nada o la IA no respondió. La frase, las secciones sin contenido (ningún eje firme, ningún tema
+ * abierto), «Cómo leer este informe», el mapa y la comparación nunca son de la IA.
  */
 export function informeConIA(entrada: EntradaInforme, cruda: string | null, opciones: OpcionesInformeIA): InformeConIA {
   const plantilla = redactarInforme(entrada);
-  if (cruda === null) return { conIA: false, informe: plantilla, motivos: ['sin-respuesta'] };
   const hechos = hechosInforme(entrada, plantilla);
-  const c = comprobarSalida(cruda, hechos, opciones.prohibidos ?? []);
+  const pedir = pedirIA(hechos);
+  if (!pedir.pedir) return { conIA: false, informe: plantilla, motivos: [pedir.motivo] };
+  if (cruda === null) return { conIA: false, informe: plantilla, motivos: ['sin-respuesta'] };
+  const c = comprobarSalida(cruda, hechos, opciones.vetados ?? []);
   if (!c.valida) return { conIA: false, informe: plantilla, motivos: c.motivos };
   const s = c.salida;
   const autoria = entrada.textos['informe.autoria-ia'];
   if (autoria === undefined) throw new Error('Falta el texto informe.autoria-ia');
-  const secciones: MarcaIA['secciones'] = ['frase', 'preguntas'];
+  const secciones: MarcaIA['secciones'] = [];
   if (s.define.length > 0) secciones.push('define');
   if (s.abiertos.length > 0) secciones.push('abiertos');
+  secciones.push('preguntas');
   return {
     conIA: true,
     informe: {
       ...plantilla,
       autoria,
-      frase: { ...plantilla.frase, texto: s.frase },
       define: s.define.length === 0 ? plantilla.define : { ...plantilla.define, lineas: s.define.map((d) => ({ id: `ia-define-${d.ejeId}`, texto: d.texto })) },
       abiertos: s.abiertos.length === 0 ? plantilla.abiertos : { ...plantilla.abiertos, lineas: s.abiertos.map((a) => ({ id: `ia-abierto-${a.temaId}`, texto: a.texto })) },
       preguntas: { ...plantilla.preguntas, lineas: s.preguntas.map((q, i) => ({ id: `ia-pregunta-${i + 1}`, texto: q })) },
     },
-    marca: { generadoConIA: true, secciones: (['frase', 'define', 'abiertos', 'preguntas'] as const).filter((x) => secciones.includes(x)), prompt: hechos.prompt, modelo: opciones.modelo, fecha: opciones.fecha },
+    marca: { generadoConIA: true, secciones, prompt: hechos.prompt, modelo: opciones.modelo, fecha: opciones.fecha },
   };
 }
