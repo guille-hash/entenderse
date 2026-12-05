@@ -2,14 +2,15 @@
  * Lector del texto libre con IA (C-302 parte 1; F6 en spec/producto-v2.md §5 y §7).
  *
  * Cuando la persona pulsa «Lo diría de otra forma» y escribe con sus palabras, la IA propone a qué opción del caso
- * se parece, o entre qué dos opciones vecinas queda (punto intermedio), con una cita literal de sus palabras. La
+ * se parece, o entre qué dos opciones vecinas queda (punto intermedio), con una frase literal de sus palabras. La
  * persona confirma o corrige: la IA nunca decide la respuesta (`Respuesta.propuestaIA` solo es true si la persona
  * confirmó). Este módulo:
- * - construye los hechos (`hechosLector`): la pregunta y las opciones del texto base del caso, en el orden de su
- *   escala y sin valores, ejes, polos, temas ni partidos; la variante que vio la persona no sale del dispositivo;
+ * - prepara los hechos (`prepararLector`): la pregunta y las opciones del texto base del caso, en el orden de su
+ *   escala, con alias opacos («1», «2»…) en lugar de sus ids y sin valores, ejes, polos, temas ni partidos; la
+ *   variante que vio la persona no sale del dispositivo;
  * - dice si se puede pedir (`pedirLector`): lengua con prompt, palabras no vacías y ningún término vetado;
- * - comprueba la salida (`comprobarLector`): forma, opciones del caso, punto intermedio solo entre vecinas, cita
- *   literal de las palabras, comillas, raíces prohibidas y términos vetados, con las mismas barreras que el informe.
+ * - comprueba la salida (`comprobarLector`): forma, opciones de la lista, punto intermedio solo entre vecinas, cita
+ *   que es una frase completa de las palabras, comillas, raíces prohibidas y términos vetados, y traduce los alias.
  *
  * No llama a ninguna API: eso es del servidor (C-305). `core/` no depende de este archivo.
  */
@@ -26,51 +27,89 @@ export const PROMPT_LECTOR = `lector-libre/${VERSION_PROMPT_LECTOR}`;
 export const MAXIMO_PALABRAS = 1000;
 export const LIMITES_LECTOR = { cita: 200, explicacion: 300 } as const;
 
+/**
+ * Raíces que el lector rechaza además de las del informe (primera pasada de la revisión, hallazgo 5): valoraciones,
+ * consejo y otras palabras de voto o de bloque que el prompt prohíbe. «Centro» no se puede vetar como raíz («centro
+ * de salud»): queda en el prompt y en la evaluación. Si sirven también para el informe, se pasarán a
+ * `RAICES_PROHIBIDAS` con su propia medida (C-304).
+ */
+export const RAICES_LECTOR: readonly RegExp[] = [
+  /\brazonable[s]?\b/iu,
+  /\bacertad[oa]s?\b/iu,
+  /\bultras?\b/iu,
+  /\bsufragio[s]?\b/iu,
+  /\bderechon[a-z]*/iu,
+  /\brecomiend[a-z]*/iu,
+  /\brecomendar[a-z]*/iu,
+  /\baconsej[a-z]*/iu,
+];
+
+/** Comillas que no son las angulares (también la simple, la tipográfica y las ‹›). */
+const OTRAS_COMILLAS = /["“”‘’'‹›„]/u;
+
 // ── Hechos que recibe la IA ───────────────────────────────────────────────────
 
 export interface HechosLector {
   prompt: string;
   lengua: Lengua;
   pregunta: string;
-  /** Las opciones en el orden de su escala, de un extremo al otro. El sentido lo elige quien llama (`invertir`). */
+  /** Las opciones en el orden de su escala, de un extremo al otro, con alias «1», «2»… en el orden de la lista. */
   opciones: { id: string; texto: string; razon: string; precio: string }[];
   palabras: string;
 }
 
+/** Los hechos que se mandan y, aparte (nunca se mandan), el id real de cada alias: `ids[i]` es el alias `${i + 1}`. */
+export interface LectorPreparado {
+  hechos: HechosLector;
+  ids: string[];
+}
+
 /**
- * Los hechos de una lectura. Las opciones van en el orden de su valor en el eje del caso (y, a igual valor, por id),
- * para que la IA pueda proponer un punto intermedio entre dos vecinas; nunca con el valor, el eje ni sus polos.
- * `invertir` da la vuelta al orden: la web lo sortea en cada petición (o lo fija por persona), así el primer lugar
- * de la lista no dice nada de qué lado es cuál. Las pruebas comprueban que el resultado no depende de él.
+ * Prepara una lectura. Las opciones van en el orden de su valor en el eje del caso (y, a igual valor, por id), para
+ * que la IA pueda proponer un punto intermedio entre dos vecinas; nunca con el valor, el eje, sus polos ni sus ids
+ * reales, porque la letra del id sigue al valor y delataría el sentido (primera pasada de la revisión, hallazgo 2).
+ * `invertir` da la vuelta al orden: la web lo sortea en cada petición, así el primer lugar de la lista no dice nada
+ * de qué lado es cuál.
  */
-export function hechosLector(caso: Caso, palabras: string, lengua: Lengua, invertir: boolean): HechosLector {
+export function prepararLector(caso: Caso, palabras: string, lengua: Lengua, invertir: boolean): LectorPreparado {
   const orden = [...caso.opciones].sort((a, b) => a.valor.principal - b.valor.principal || a.id.localeCompare(b.id));
   if (invertir) orden.reverse();
   return {
-    prompt: PROMPT_LECTOR,
-    lengua,
-    pregunta: caso.pregunta,
-    opciones: orden.map((o) => ({ id: o.id, texto: o.texto, razon: o.razon, precio: o.precio })),
-    palabras: palabras.trim(),
+    hechos: {
+      prompt: PROMPT_LECTOR,
+      lengua,
+      pregunta: caso.pregunta,
+      opciones: orden.map((o, i) => ({ id: String(i + 1), texto: o.texto, razon: o.razon, precio: o.precio })),
+      palabras: palabras.trim(),
+    },
+    ids: orden.map((o) => o.id),
   };
 }
 
 export type MotivoNoPedir = 'lengua' | 'vacio' | 'largo' | 'vetado';
 
+/** ¿Lleva el texto algún término vetado? Los de alcance «todo», como palabras; los de «principal», como en la lista. */
+function vetadosEn(texto: string, vetados: readonly TerminoVetado[]): string[] {
+  const ids = buscar(texto, 'texto', 'palabras', vetados).map((v) => v.terminoId);
+  for (const t of vetados) if (t.alcance === 'principal' && principal(t).some((r) => r.test(texto))) ids.push(t.id);
+  return [...new Set(ids)];
+}
+
 /**
- * Si se puede pedir la lectura. Si las palabras llevan un término vetado de alcance «todo» (un nombre, una sigla o
- * una palabra bandera de cualquier lado), no se manda nada: la IA no ve partidos. La persona elige la opción a mano,
- * como sin IA. La regla es la misma para todos los lados.
+ * Si se puede pedir la lectura. Si las palabras llevan un término vetado (un nombre, una sigla, un líder o una palabra
+ * bandera de cualquier lado; los de alcance «principal», escritos como en la lista: «Podemos» sí, «podemos» no), no
+ * se manda nada: la IA no ve partidos (spec/producto-v2.md §7). Al principio de frase hay falsos positivos, que solo
+ * llevan a elegir a mano, como sin IA. La regla es la misma para todos los lados.
  */
 export function pedirLector(hechos: HechosLector, vetados: readonly TerminoVetado[] = []): { pedir: true } | { pedir: false; motivo: MotivoNoPedir } {
   if (!LENGUAS_IA.includes(hechos.lengua)) return { pedir: false, motivo: 'lengua' };
   if (hechos.palabras === '') return { pedir: false, motivo: 'vacio' };
   if (hechos.palabras.length > MAXIMO_PALABRAS) return { pedir: false, motivo: 'largo' };
-  if (buscar(hechos.palabras, 'texto', 'palabras', vetados).length > 0) return { pedir: false, motivo: 'vetado' };
+  if (vetadosEn(hechos.palabras, vetados).length > 0) return { pedir: false, motivo: 'vetado' };
   return { pedir: true };
 }
 
-/** El mensaje de la persona para la API: solo los hechos, en JSON. */
+/** El mensaje de la persona para la API: solo los hechos, en JSON (nunca `ids`). */
 export const mensajeLector = (hechos: HechosLector) => JSON.stringify(hechos);
 
 // ── Salida de la IA ───────────────────────────────────────────────────────────
@@ -86,19 +125,36 @@ export const SalidaLector = z.discriminatedUnion('encaja', [
 ]);
 export type SalidaLector = z.infer<typeof SalidaLector>;
 
+/** `parecidaA` ya traducido a los ids reales del caso. */
 export type Lectura =
   | { valida: true; encaja: true; parecidaA: string[]; cita: string; explicacion: string }
   | { valida: true; encaja: false }
   | { valida: false; motivos: string[] };
 
-/** Espacios seguidos como uno solo, para comparar la cita con las palabras sin depender de saltos de línea. */
+/** Espacios seguidos como uno solo, para no depender de saltos de línea. */
 const espacios = (s: string) => s.replace(/\s+/gu, ' ').trim();
+/** Para comparar citas: espacios, puntuación final y mayúsculas. */
+const comparable = (s: string) => normalizarCita(espacios(s)).toLocaleLowerCase('es');
 
 /**
- * Comprueba la respuesta cruda de la IA contra los hechos. Devuelve todos los motivos a la vez (para la evaluación);
- * basta uno para que la persona elija a mano. «No encaja» es una salida válida: la IA no tiene que forzar una opción.
+ * Las frases de las palabras: se parten por punto, signos de cierre, punto y coma, dos puntos y saltos de línea. Una
+ * cita tiene que ser una de ellas, entera, o todas las palabras: un trozo podría quitar una negación e invertir el
+ * sentido («No quiero subir los impuestos» → «quiero subir los impuestos»; primera pasada, hallazgo 1).
  */
-export function comprobarLector(cruda: string, hechos: HechosLector, vetados: readonly TerminoVetado[] = []): Lectura {
+export function frasesDe(palabras: string): string[] {
+  return palabras
+    .split(/[.!?;:…\n]+/u)
+    .map((f) => f.replace(/^[\s¿¡«»"“”'‘’(),-]+|[\s«»"“”'‘’(),-]+$/gu, ''))
+    .filter((f) => f !== '');
+}
+
+/**
+ * Comprueba la respuesta cruda de la IA contra los hechos y traduce los alias a ids. Devuelve todos los motivos a la
+ * vez (para la evaluación); basta uno para que la persona elija a mano. «No encaja» es una salida válida: la IA no
+ * tiene que forzar una opción.
+ */
+export function comprobarLector(cruda: string, preparado: LectorPreparado, vetados: readonly TerminoVetado[] = []): Lectura {
+  const { hechos, ids } = preparado;
   let json: unknown;
   try {
     json = JSON.parse(sinBloque(cruda));
@@ -111,28 +167,30 @@ export function comprobarLector(cruda: string, hechos: HechosLector, vetados: re
   if (!s.encaja) return { valida: true, encaja: false };
   const motivos: string[] = [];
 
-  // Opciones del caso, sin repetir; dos, solo si son vecinas en la escala (un punto intermedio).
+  // Opciones de la lista, sin repetir; dos, solo si son vecinas en la escala (un punto intermedio).
   const posicion = new Map(hechos.opciones.map((o, i) => [o.id, i]));
   if (s.parecidaA.some((id) => !posicion.has(id))) motivos.push('opcion:desconocida');
   else if (new Set(s.parecidaA).size !== s.parecidaA.length) motivos.push('opcion:repetida');
   else if (s.parecidaA.length === 2 && Math.abs(posicion.get(s.parecidaA[0]!)! - posicion.get(s.parecidaA[1]!)!) !== 1) motivos.push('opcion:no-vecinas');
 
-  // La cita es un trozo literal de las palabras de la persona (sin «», que se añaden al enseñarla).
-  if (/[«»"“”‘]/u.test(s.cita)) motivos.push('cita:comillas');
-  else if (!espacios(hechos.palabras).toLocaleLowerCase('es').includes(espacios(s.cita).replace(/[.,;:]+$/u, '').toLocaleLowerCase('es'))) motivos.push('cita:inventada');
+  // La cita es una frase completa de las palabras, o todas ellas (sin comillas, que se añaden al enseñarla).
+  const frases = new Set([...frasesDe(hechos.palabras), hechos.palabras].map(comparable));
+  if (OTRAS_COMILLAS.test(s.cita) || /[«»]/u.test(s.cita)) motivos.push('cita:comillas');
+  else if (!frases.has(comparable(s.cita))) motivos.push('cita:inventada');
 
-  // La explicación cita solo con «» y textos completos: las palabras, la cita o una opción, razón o precio.
-  if (/["“”‘]/u.test(s.explicacion)) motivos.push('comillas');
-  const fuentes = new Set([hechos.palabras, s.cita, ...hechos.opciones.flatMap((o) => [o.texto, o.razon, o.precio])].map(normalizarCita));
-  for (const m of s.explicacion.matchAll(/«([^»]*)»/g)) if (!fuentes.has(normalizarCita(m[1] ?? ''))) motivos.push('cita:explicacion');
+  // La explicación cita solo con «» y textos completos: las palabras, una de sus frases o una opción, razón o precio.
+  if (OTRAS_COMILLAS.test(s.explicacion)) motivos.push('comillas');
+  const fuentes = new Set([...frases, ...hechos.opciones.flatMap((o) => [o.texto, o.razon, o.precio]).map(comparable)]);
+  for (const m of s.explicacion.matchAll(/«([^»]*)»/g)) if (!fuentes.has(comparable(m[1] ?? ''))) motivos.push('cita:explicacion');
 
-  // Raíces prohibidas y vetados de alcance «principal», fuera de las citas; los de alcance «todo», en todo el texto.
-  const fuera = s.explicacion.replace(/«[^»]*»/g, '«»');
-  for (const r of RAICES_PROHIBIDAS) if (r.test(fuera)) motivos.push(`prohibido:${r.source}`);
-  for (const v of buscar(`${s.explicacion}\n${s.cita}`, 'texto', 'salida', vetados)) motivos.push(`vetado:${v.terminoId}`);
-  for (const t of vetados) if (t.alcance === 'principal' && principal(t).some((r) => r.test(fuera))) motivos.push(`vetado:${t.id}`);
+  // Raíces prohibidas fuera de las citas de la explicación y también en la cita (que no es un texto del banco);
+  // términos vetados en la explicación y en la cita.
+  const fuera = `${s.explicacion.replace(/«[^»]*»/g, '«»')}\n${s.cita}`;
+  for (const r of [...RAICES_PROHIBIDAS, ...RAICES_LECTOR]) if (r.test(fuera)) motivos.push(`prohibido:${r.source}`);
+  for (const id of vetadosEn(`${s.explicacion.replace(/«[^»]*»/g, '«»')}\n${s.cita}`, vetados)) motivos.push(`vetado:${id}`);
+  for (const v of buscar(s.explicacion, 'texto', 'salida', vetados)) motivos.push(`vetado:${v.terminoId}`);
 
   return motivos.length === 0
-    ? { valida: true, encaja: true, parecidaA: s.parecidaA, cita: s.cita, explicacion: s.explicacion }
+    ? { valida: true, encaja: true, parecidaA: s.parecidaA.map((a) => ids[Number(a) - 1]!), cita: s.cita, explicacion: s.explicacion }
     : { valida: false, motivos: [...new Set(motivos)] };
 }
