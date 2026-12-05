@@ -57,8 +57,9 @@ Versión del prompt `informe-criterio/0.1.0` · 5-dic-2026 · borrador pendiente
   - cada eje cita su polo y no dice que se inclina hacia el contrario;
   - citas solo con «», y cada una es un texto completo de los hechos (un trozo podría invertir el sentido);
   - cada pregunta empieza por «¿» y termina en «?»;
-  - ninguna raíz prohibida fuera de las citas (voto y campañas, etiquetas de bloque y adjetivos que valoran a la persona), **salvo las que ya están en los hechos de la persona**: si un polo o una razón hablan de votar o de la elección personal, prohibirlo rechazaría un lado y no el otro;
-  - ningún término de `content/terminos-vetados.json` con alcance «todo» (nombres, siglas, líderes, lemas y palabras bandera), con el mismo comprobador que el banco (`factory/vetados.ts`).
+  - ninguna raíz prohibida fuera de las citas: voto, elecciones, urnas y campañas, etiquetas de bloque y adjetivos que valoran a la persona. Si un polo o una razón hablan de votar, la IA solo puede citarlos completos entre «», igual en los dos lados; una excepción por estar en los hechos dejaba pasar consejo de voto en las preguntas (segunda pasada de la revisión);
+  - ningún término de `content/terminos-vetados.json` con alcance «todo» (nombres, siglas, líderes, lemas y palabras bandera) en todo el texto, con el mismo comprobador que el banco (`factory/vetados.ts`), y ninguno de alcance «principal» fuera de las citas, escrito como en la lista («Podemos» o «Sumar» sí; «podemos» o «sumar», no);
+  - se pueden citar dos rótulos de la web: «No lo tengo claro» y «Lo diría de otra forma».
 
   Si algo falla, o la IA no responde, la persona recibe el informe de plantillas y el motivo queda para la evaluación (C-304), sin contenido. Una prueba pasa una salida con el mismo molde por cada opción del banco en borrador, en los dos lados de su eje, sin rechazos.
 - **Marca legible por máquina** (art. 50.2): `MarcaIA` con las secciones escritas por la IA, la versión del prompt, el modelo y la fecha. La web la pone en la página y en las exportaciones (carril de Codex), junto a la marca visible de `legal/beta/consentimiento-ia.md` §5.

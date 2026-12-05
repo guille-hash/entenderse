@@ -142,24 +142,39 @@ describe('comprobación de la salida de la IA (C-301)', () => {
   });
 
   it('rechaza el voto, los partidos, las etiquetas de bloque y los adjetivos sobre la persona', () => {
-    for (const frase of ['Tu voto es tuyo.', 'Ningún partido lo dice así.', 'Es una postura moderada.', 'Tienes ideas de izquierdas.', 'Eres muy coherente.', 'Deberías pensarlo.', 'Eso es muy progre.', 'Piensa en las urnas.'])
+    for (const frase of ['Tu voto es tuyo.', 'Ningún partido lo dice así.', 'Es una postura moderada.', 'Tienes ideas de izquierdas.', 'Eres muy coherente.', 'Deberías pensarlo.', 'Eso es muy progre.', 'Piensa en las urnas.', 'Piensa en las próximas elecciones generales.', 'Piensa en el 29-N.'])
       expect(motivos(con((s) => (s.abiertos[0]!.texto += ` ${frase}`))).some((m) => m.startsWith('prohibido:')), frase).toBe(true);
   });
 
-  it('permite una raíz prohibida si ya está en los hechos de la persona, en los dos lados', () => {
+  it('una razón que habla de votar se puede citar completa, pero sus palabras no se usan fuera de la cita (S1)', () => {
     const conVoto = structuredClone(h);
     (conVoto.define[0]!.respuestas[0] as { razon: string }).razon = 'Así cada voto cuenta igual';
-    const s = salidaBuena(conVoto);
-    s.define[0]!.texto += ' Para ti importa cómo se vota.';
-    expect(comprobarSalida(JSON.stringify(s), conVoto, vetados)).toMatchObject({ valida: true });
-    expect(comprobarSalida(JSON.stringify(s), h, vetados)).toMatchObject({ valida: false });
+    const citada = salidaBuena(conVoto);
+    expect(citada.define[0]!.texto).toContain('«Así cada voto cuenta igual»');
+    expect(comprobarSalida(JSON.stringify(citada), conVoto, vetados)).toMatchObject({ valida: true });
+    const fuera = structuredClone(citada);
+    fuera.preguntas[0] = '¿Has pensado a quién votar?';
+    expect(comprobarSalida(JSON.stringify(fuera), conVoto, vetados)).toMatchObject({ valida: false });
+  });
+
+  it('se pueden citar los rótulos de la web', () => {
+    expect(con((s) => (s.abiertos[0]!.texto += ' Respondiste «No lo tengo claro».'))).toMatchObject({ valida: true });
+  });
+
+  it('no deja negar la dirección y admite el apóstrofo', () => {
+    const d = h.define[0]!;
+    expect(motivos(con((s) => (s.define[0]!.texto = `No te inclinas hacia «${d.hacia}», sino al otro lado.`)))).toContain(`define:direccion:${d.ejeId}`);
+    expect(con((s) => (s.abiertos[0]!.texto += ' Es tu tema d’ahora.'))).toMatchObject({ valida: true });
   });
 
   it('rechaza nombres, siglas y líderes de la lista de términos vetados', () => {
     const lideres = vetados.filter((t) => t.tipo === 'lider' && t.alcance === 'todo').slice(0, 2).map((t) => t.termino);
     for (const frase of ['Como el PSOE.', 'Como psoe.', 'Como Vox.', 'Como el Partido Popular.', 'Como EH Bildu.', ...lideres])
       expect(motivos(con((s) => (s.abiertos[0]!.texto += ` ${frase}`))).some((m) => m.startsWith('vetado:')), frase).toBe(true);
-    for (const frase of ['Se puede sumar más.', 'Sigue adelante con calma.'])
+    // Alcance «principal»: como se escriben en la lista, fuera de las citas (S2).
+    for (const frase of ['Como Podemos.', 'Como Sumar.', 'Como los Populares.', 'Eso es de ultraderecha.', 'Eso es de ultraizquierda.', 'Una idea fascista.', 'Una idea separatista.', 'Una idea golpista.'])
+      expect(motivos(con((s) => (s.abiertos[0]!.texto += ` ${frase}`))).some((m) => m.startsWith('vetado:')), frase).toBe(true);
+    for (const frase of ['Se puede sumar más.', 'Sigue adelante con calma.', 'Todos podemos aprender.'])
       expect(motivos(con((s) => (s.abiertos[0]!.texto += ` ${frase}`))).some((m) => m.startsWith('vetado:')), frase).toBe(false);
   });
 
@@ -169,9 +184,11 @@ describe('comprobación de la salida de la IA (C-301)', () => {
   });
 });
 
-describe('con el banco en borrador (C-202)', () => {
+// El banco en borrador va con el PR #81: sin él (en `main`), esta prueba se salta.
+const dirBorrador = fileURLToPath(new URL('../content/casos/borrador/', import.meta.url));
+describe.skipIf(!fs.existsSync(dirBorrador))('con el banco en borrador (C-202)', () => {
   const ejesReales = ArchivoEjes.parse(leer('data/ejes.json'));
-  const dir = fileURLToPath(new URL('../content/casos/borrador/', import.meta.url));
+  const dir = dirBorrador;
   const banco = fs
     .readdirSync(dir)
     .filter((f) => f.endsWith('.json'))
