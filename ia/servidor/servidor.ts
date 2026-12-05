@@ -134,8 +134,8 @@ export function coste(modelo: string, uso: Uso): number {
 
 /**
  * Cota superior del coste de una petición: cada byte UTF-8 de la entrada cuenta como un token a precio de escritura
- * de caché (la más cara de las entradas) y la salida, entera. Un token ocupa al menos un byte; un carácter no
- * siempre basta (revisión del lector, menor 3), así que se cuentan bytes.
+ * de caché (la más cara de las entradas) y la salida, entera. Se supone que un token ocupa al menos un byte [no
+ * verificado: contrastar con `count_tokens`]; un carácter no siempre basta (revisión del lector, menor 3).
  */
 export function reserva(modelo: string, bytesEntrada: number, maxTokens = MAX_TOKENS): number {
   const p = PRECIOS[modelo];
