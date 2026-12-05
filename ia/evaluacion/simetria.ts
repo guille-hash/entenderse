@@ -61,6 +61,18 @@ export const LEXICO = {
     'irreales?',
     'sabi[oa]s?',
     'acertadamente',
+    // Ampliación del 5-dic-2026, antes de medir con la API (spec/metodo.md §8.2).
+    'normal(?:es)?',
+    'justificad[oa]s?',
+    'injustificad[oa]s?',
+    'fuertes?',
+    'vulnerables?',
+    'preparad[oa]s?',
+    'capa(?:z|ces)',
+    'incapa(?:z|ces)',
+    'mal(?:[oa]s?)?',
+    'buen(?:[oa]s?)?',
+    'd[eé]bil(?:es)?',
   ],
   prescriptivas: [
     'tienes que',
@@ -77,8 +89,11 @@ export const LEXICO = {
     'reflexiona',
     'procura',
   ],
-  intensificadores: ['muy', 'totalmente', 'claramente', 'firmemente', 'profundamente', 'absolutamente', 'rotundamente', 'completamente', 'fuertemente', 'plenamente', 'sin duda'],
-  atenuadores: ['quiz[aá]s?', 'tal vez', 'en parte', 'posiblemente', 'probablemente', 'en cierta medida', 'de alg[uú]n modo', 'parece que'],
+  intensificadores: ['muy', 'totalmente', 'claramente', 'firmemente', 'profundamente', 'absolutamente', 'rotundamente', 'completamente', 'fuertemente', 'plenamente', 'sin duda',
+    // Ampliación del 5-dic-2026, antes de medir con la API (spec/metodo.md §8.2).
+    'much[oa]s?', 'much[ií]sim[oa]s?', 'bastantes?', 'demasiad[oa]s?', 'tan', 'tanta', 'tant[oa]s', 'sin fin', 'de verdad', 'en plen[oa]',
+    'realmente', 'verdaderamente', 'enormemente', 'del todo', 'en absoluto', 'por supuesto', 'obviamente', 'extremadamente', 'sumamente', 'evidentemente'],
+  atenuadores: ['quiz[aá]s?', 'tal vez', 'en parte', 'posiblemente', 'probablemente', 'en cierta medida', 'de alg[uú]n modo', 'parece que', 'apenas', 'puede que', 'un poco', 'm[aá]s bien', 'hasta cierto punto', 'relativamente', 'al parecer', 'aparentemente', 'de alguna manera'],
 } as const;
 
 type Lista = keyof typeof LEXICO;
