@@ -25,7 +25,8 @@
     "ejemplo": "node scripts/ejemplo-resultado.ts",
     "informe-motor": "node scripts/informe-motor.ts",
     "evaluar:informe-ia": "node scripts/evaluar-informe-ia.ts",
-    "migrar-29n": "node factory/migrar-29n.ts"
+    "migrar-29n": "node factory/migrar-29n.ts",
+    "evaluar:simetria-ia": "node scripts/evaluar-simetria-ia.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
