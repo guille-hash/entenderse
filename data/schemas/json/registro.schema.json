@@ -154,7 +154,7 @@
                 "minLength": 1,
                 "maxLength": 1000,
                 "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
-                "description": "«Lo diría de otra forma»: nunca sale del dispositivo salvo para el informe con IA, con consentimiento."
+                "description": "«Lo diría de otra forma»: nunca sale del dispositivo salvo para el informe con IA o el lector del texto libre, con consentimiento."
               },
               "parecidaA": {
                 "minItems": 1,

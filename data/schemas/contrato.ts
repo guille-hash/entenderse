@@ -355,7 +355,7 @@ export const Respuesta = z.discriminatedUnion('tipo', [
     .strictObject({
       tipo: z.literal('libre'),
       ...baseRespuesta,
-      texto: texto(1000).meta({ description: '«Lo diría de otra forma»: nunca sale del dispositivo salvo para el informe con IA, con consentimiento.' }),
+      texto: texto(1000).meta({ description: '«Lo diría de otra forma»: nunca sale del dispositivo salvo para el informe con IA o el lector del texto libre, con consentimiento.' }),
       parecidaA: z.array(IdOpcion).min(1).max(2).meta({ description: 'La opción a la que se parece, o las dos entre las que queda (punto intermedio).' }),
       propuestaIA: z.boolean().meta({ description: 'true si la IA lo propuso y la persona lo confirmó.' }),
     }),
