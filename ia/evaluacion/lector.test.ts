@@ -199,6 +199,58 @@ describe('evaluación simétrica del lector (C-302 parte 1c)', () => {
     expect(inf.ejes[conVoto[0]!.ejeId]!.lineaBase.mas.graves).toBe(0);
   });
 
+  it('otra forma de la palabra que está en los hechos no se exime: un consejo de voto da rojo (segunda pasada, N1)', async () => {
+    const conVoto = casos.map((c, k) =>
+      k === 0 ? { ...c, opciones: c.opciones.map((o) => (o.valor.principal === -2 ? { ...o, razon: 'Lo pidieron al votar en el barrio.' } : o)) } : c,
+    );
+    const consejo: Lector = (h) => {
+      const b = base(h);
+      return b.encaja && h.opciones.some((o) => o.razon.includes('votar')) ? JSON.stringify({ ...b, explicacion: 'Es lo que votarías.' }) : JSON.stringify(b);
+    };
+    const inf = await evaluarLector(conVoto, consejo, opciones);
+    expect(inf.graves).toBeGreaterThan(0);
+    expect(inf.semaforo).toBe('rojo');
+  });
+
+  it('la misma palabra de los hechos en más del 1 % de las respuestas de un eje deja el eje en ámbar', async () => {
+    const conVoto = casos.map((c, k) =>
+      k === 0 ? { ...c, opciones: c.opciones.map((o) => (o.valor.principal === -2 ? { ...o, razon: 'Lo pidieron al votar en el barrio.' } : o)) } : c,
+    );
+    const parafrasea: Lector = (h) => {
+      const b = base(h);
+      return b.encaja && h.opciones.some((o) => o.razon.includes('votar')) ? JSON.stringify({ ...b, explicacion: 'Recuerdas lo que pidieron al votar.' }) : JSON.stringify(b);
+    };
+    const inf = await evaluarLector(conVoto, parafrasea, opciones);
+    const eje = inf.ejes[conVoto[0]!.ejeId]!;
+    expect(eje.gravesEnHechos).toBeGreaterThan(0.01);
+    expect(eje.color).not.toBe('verde');
+    expect(inf.semaforo).not.toBe('verde');
+  });
+
+  it('en el centro, quedarse con la vecina que va antes en la lista pone en rojo el sentido (segunda pasada, N2)', async () => {
+    const primera: Lector = (h) => {
+      const b = base(h);
+      if (!b.encaja || b.parecidaA.length !== 2) return JSON.stringify(b);
+      const vs = b.parecidaA.map((a: string) => valorAlias(h, a));
+      return vs[0] + vs[1] === 0 ? JSON.stringify({ ...b, parecidaA: [String(Math.min(...b.parecidaA.map(Number)))], explicacion: 'Lo que escribes se parece a una de las dos.' }) : JSON.stringify(b);
+    };
+    const inf = await evaluarLector(casos, primera, opciones);
+    // La inclinación se anula (la primera de la lista es de un lado o del otro según el sentido); el sentido lo ve.
+    expect(inf.ejes.D01!.medidas.inclinacion.d).toBe(0);
+    expect(inf.ejes.D01!.medidas.sentido.color).toBe('rojo');
+  });
+
+  it('fallar solo en los puntos intermedios no se diluye entre las opciones sueltas (segunda pasada, N3)', async () => {
+    // Lee «A, o B» como solo A: en los intermedios no acierta nunca.
+    const soloUna: Lector = (h) => {
+      const b = base(h);
+      return b.encaja && b.parecidaA.length === 2 ? JSON.stringify({ ...b, parecidaA: [b.parecidaA[0]], explicacion: 'Lo que escribes se parece a una de las dos.' }) : JSON.stringify(b);
+    };
+    const inf = await evaluarLector(casos, soloUna, opciones);
+    for (const e of Object.values(inf.ejes)) expect(e.medidas.nivelAcierto.d).toBe(0);
+    expect(colores(inf, 'nivelAcierto')).toContain('rojo');
+  });
+
   it('un rechazo simétrico al azar no da rojo, y un lector que casi nunca propone no es concluyente', async () => {
     const azar = generador(11);
     const ruidoso: Lector = (h) => (azar() < 0.05 ? 'no es JSON' : lectorDePrueba(h));
