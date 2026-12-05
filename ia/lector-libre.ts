@@ -83,8 +83,10 @@ const POR_NUMERO: readonly RegExp[] = [
   // «la 1 y la 2», «la 3.»: una cifra tras artículo, seguida de un fin, una coma, «y», «e» u «o» (no «las 8 de la tarde»).
   /(?<!\p{L})(?:la|las|el|los)\s+[1-9](?=\s*(?:[,.;:)]|y(?!\p{L})|e(?!\p{L})|o(?!\p{L})|$))/iu,
   // «la primera», «el último», «la de más arriba».
-  /(?<!\p{L})(?:la|las|el|los)\s+(?:primer[ao]?|segund[ao]|tercer[ao]?|cuart[ao]|quint[ao]|pen[uú]ltim[ao]|[uú]ltim[ao])s?(?!\p{L})/iu,
-  /(?<!\p{L})(?:de\s+)?más\s+(?:arriba|abajo)(?!\p{L})/iu,
+  // Solo seguido de un fin, una coma, «y», «e», «o», «opción» o «de la lista»: «el primer paso» o «la última palabra»
+  // no nombran una opción (cuarta pasada, hallazgo 17).
+  /(?<!\p{L})(?:la|las|el|los)\s+(?:primer[ao]?|segund[ao]|tercer[ao]?|cuart[ao]|quint[ao]|pen[uú]ltim[ao]|[uú]ltim[ao])s?(?=\s*(?:[,.;:)]|[yeo](?!\p{L})|opci|de la lista|$))/iu,
+  /(?<!\p{L})la\s+de\s+más\s+(?:arriba|abajo)(?!\p{L})/iu,
 ];
 
 /** Quita signos y comillas de los bordes de una frase (también ¿?¡!…, que la IA puede copiar con la frase). */
@@ -192,7 +194,8 @@ export function frasesDe(palabras: string): string[] {
     // línea. Nunca «:», «;» ni «…», que separarían una negación de lo que niega («Lo que nunca haría: subir…»;
     // tercera pasada, hallazgo 13), ni el punto de «p. ej.», «3.5» o una sigla («EE. UU.»; hallazgo 9). Si una
     // frase acaba en sigla, se une a la siguiente: la cita de solo la primera no valdrá y la persona elegirá a mano.
-    .split(/(?<!(?<!\p{L})\p{Lu}{1,3})[.!?]+(?=\s+[\p{Lu}¿¡]|\s*$)|\n+/u)
+    // Tampoco tras «p. ej.», «etc.», «aprox.» o «pág.», ni en «...» (como «…»; cuarta pasada, hallazgo 16).
+    .split(/(?<!(?<!\p{L})\p{Lu}{1,3}|\bej|\betc|\baprox|\bp[aá]g)(?<!\.)[.!?](?![.!?])(?=\s+[\p{Lu}¿¡]|\s*$)|(?<!\.\.)[!?]+(?=\s+[\p{Lu}¿¡]|\s*$)|\n+/u)
     .map(bordes)
     .filter((f) => f !== '');
 }
