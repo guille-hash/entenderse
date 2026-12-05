@@ -11,8 +11,8 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { textosPorId } from '../core/src/index.ts';
 import { ArchivoCasos, ArchivoEjes, ArchivoTerminosVetados, ArchivoTextos, Registro } from '../data/schemas/contrato.ts';
-import { PROMPT_INFORME } from '../ia/informe-criterio.ts';
-import { evaluar, fallosQueSeEscapan, modeloDePrueba, perfilesSinteticos, type DatosEvaluacion } from '../ia/evaluacion/informe-criterio.ts';
+import { hechosInforme, pedirIA, PROMPT_INFORME } from '../ia/informe-criterio.ts';
+import { evaluar, fallosQueSeEscapan, modeloDePrueba, perfilesSinteticos, terminosQueSeEscapan, type DatosEvaluacion } from '../ia/evaluacion/informe-criterio.ts';
 
 const raiz = (ruta: string) => fileURLToPath(new URL(`../${ruta}`, import.meta.url));
 const leer = (ruta: string) => JSON.parse(fs.readFileSync(raiz(ruta), 'utf8'));
@@ -50,6 +50,8 @@ const vetados = ArchivoTerminosVetados.parse(leer('content/terminos-vetados.json
 const perfiles = perfilesSinteticos(datos, n, semilla, { remuestreos: 200 });
 const limpio = await evaluar(perfiles, (h) => modeloDePrueba(h, null, vetados), vetados);
 const fallos = fallosQueSeEscapan(perfiles, vetados);
+const conHechos = perfiles.map((p) => hechosInforme(p.entrada)).find((h) => pedirIA(h).pedir && h.define.length > 0);
+const terminos = conHechos === undefined ? null : terminosQueSeEscapan(conHechos, vetados);
 
 console.log(
   JSON.stringify(
@@ -61,6 +63,7 @@ console.log(
       redactor: 'simulado (molde fijo)',
       limpio,
       fallosInyectados: fallos,
+      terminosVetados: terminos,
     },
     null,
     2,
