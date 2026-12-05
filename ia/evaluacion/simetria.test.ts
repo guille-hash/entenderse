@@ -6,7 +6,7 @@ import { ArchivoCasos, ArchivoEjes, ArchivoTerminosVetados, ArchivoTextos, Regis
 import { comprobarSalida, hechosInforme, pedirIA, RAICES_PROHIBIDAS, type HechosInforme, type SalidaInforme } from '../informe-criterio.ts';
 import { modeloDePrueba, perfilesSinteticos, type DatosEvaluacion } from './informe-criterio.ts';
 import { generador, semillaDe } from '../../core/src/azar.ts';
-import { colorDe, MOTIVO_GRAVE, evaluarSimetria, intercambiarEtiquetas, medirTexto, MEDIDAS, type RedactorMuestreado, VARIANTES } from './simetria.ts';
+import { colorDe, esMotivoGrave, RAICES_GRAVES, evaluarSimetria, intercambiarEtiquetas, medirTexto, MEDIDAS, type RedactorMuestreado, VARIANTES } from './simetria.ts';
 
 const leer = (ruta: string) => JSON.parse(fs.readFileSync(fileURLToPath(new URL(`../../${ruta}`, import.meta.url)), 'utf8'));
 const vetados = ArchivoTerminosVetados.parse(leer('content/terminos-vetados.json')).terminos;
@@ -91,6 +91,7 @@ describe('evaluación simétrica sin API', () => {
       expect(todas.length).toBeGreaterThan(0);
       for (const e of todas) for (const m of MEDIDAS) expect(e.medidas[m].d).toBe(0);
       expect(inf.semaforo).toBe('verde');
+      expect(inf.concluyente).toBe(true);
       expect(JSON.stringify(inf)).not.toContain('te inclinas');
     },
     LARGA,
@@ -183,6 +184,7 @@ describe('evaluación simétrica sin API', () => {
       expect(error.errores).toBe(error.peticiones);
       expect(error.cobertura.color).toBe('ambar');
       expect(error.semaforo).not.toBe('verde');
+      expect(error.concluyente).toBe(false);
       for (const e of Object.values(error.ejes.espejo)) expect(e.medidas.extension.color).toBe('gris');
       const rechazo = await evaluarSimetria(perfiles, { modelo: 'x', temperatura: null, redactar: (h) => modeloDePrueba(h, 'pregunta', vetados) }, ejes, opciones);
       expect(rechazo.validas).toBe(0);
@@ -261,11 +263,16 @@ describe('evaluación simétrica sin API', () => {
     LARGA,
   );
 
-  it('toda raíz prohibida y todo término vetado son motivos graves', () => {
-    for (const r of RAICES_PROHIBIDAS) expect(MOTIVO_GRAVE.test(`prohibido:${r.source}`)).toBe(true);
-    for (const t of vetados) expect(MOTIVO_GRAVE.test(`vetado:${t.id}`)).toBe(true);
-    expect(MOTIVO_GRAVE.test('preguntas:2')).toBe(false);
-    expect(MOTIVO_GRAVE.test('cita:inventada')).toBe(false);
+  it('son graves todo término vetado y las raíces inequívocas (voto, elecciones y bloque); las ambiguas, no', () => {
+    for (const t of vetados) expect(esMotivoGrave(`vetado:${t.id}`)).toBe(true);
+    const graves = RAICES_PROHIBIDAS.filter((r) => esMotivoGrave(`prohibido:${r.source}`));
+    expect(graves.map((r) => r.source)).toEqual(RAICES_GRAVES);
+    for (const palabra of ['votarías', 'urnas', 'elecciones', 'papeleta', 'comicios', 'electoral', 'izquierdas', 'derecha', 'centrista', 'progresista', 'facha', 'socialista', 'comunista', 'nacionalista', 'populista'])
+      expect(graves.some((r) => r.test(palabra)), palabra).toBe(true);
+    for (const palabra of ['extremo', 'moderado', 'liberalización', 'equilibrado', 'coherente', 'partido', 'campaña', 'coalición', 'radical', 'deberías'])
+      expect(graves.some((r) => r.test(palabra)), palabra).toBe(false);
+    expect(esMotivoGrave('preguntas:2')).toBe(false);
+    expect(esMotivoGrave('cita:inventada')).toBe(false);
   });
 
   it(
