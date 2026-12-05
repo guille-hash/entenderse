@@ -110,6 +110,33 @@ describe('comprobación de la salida del lector (C-302)', () => {
     expect(frasesDe('¿Y si probamos? Sí: poco a poco…\nNo todo de golpe')).toEqual(['Y si probamos', 'Sí', 'poco a poco', 'No todo de golpe']);
   });
 
+  it('acepta la frase copiada con sus signos y no corta en abreviaturas ni decimales (segunda pasada, hallazgo 9)', () => {
+    const p = conPalabras(prep, '¿Por qué no probar primero en un barrio? ¡Ya está bien de cambiarlo todo de golpe! Poco a poco…');
+    for (const cita of ['¿Por qué no probar primero en un barrio?', '¡Ya está bien de cambiarlo todo de golpe!', 'Poco a poco…', 'Por qué no probar primero en un barrio'])
+      expect(comprobarLector(buena(['1'], { cita, explicacion: `Dices «${cita}».` }), p), cita).toMatchObject({ valida: true });
+    const q = conPalabras(prep, 'Como hacen en EE. UU. con los barrios. Subiría un 3.5 por ciento.');
+    expect(comprobarLector(buena(['1'], { cita: 'Como hacen en EE. UU. con los barrios' }), q)).toMatchObject({ valida: true });
+    expect(comprobarLector(buena(['1'], { cita: 'Subiría un 3.5 por ciento' }), q)).toMatchObject({ valida: true });
+    expect(comprobarLector(buena(['1'], { cita: 'Como hacen en EE' }), q)).toEqual({ valida: false, motivos: ['cita:inventada'] });
+  });
+
+  it('no pide si ninguna frase cabe en la cita (un texto largo sin puntuación)', () => {
+    const largo = Array.from({ length: 40 }, () => 'poco a poco').join(' y ');
+    expect(pedirLector({ ...hechos, palabras: largo }, vetados)).toEqual({ pedir: false, motivo: 'sin-frase' });
+    expect(pedirLector({ ...hechos, palabras: `${largo}. Poco a poco.` }, vetados)).toEqual({ pedir: true });
+  });
+
+  it('la explicación no nombra las opciones por su número ni por su lugar en la lista (segunda pasada, hallazgo 10)', () => {
+    for (const e of ['Se parece a la opción 1.', 'Queda entre la 1 y la 2.', 'Se parece a la primera opción.', 'Es la última de la lista.', 'Se parece al número 3.'])
+      expect(comprobarLector(buena(['1'], { explicacion: e }), prep), e).toEqual({ valida: false, motivos: ['explicacion:numero'] });
+  });
+
+  it('la cita puede llevar palabras corrientes de la persona, pero no voto ni etiquetas de bloque (segunda pasada, hallazgo 11)', () => {
+    const p = conPalabras(prep, 'Es lo más razonable. Como en un partido de fútbol. Lo extremo nunca funciona. Lo votaría sin dudar. Eso es de izquierdas.');
+    for (const cita of ['Es lo más razonable', 'Como en un partido de fútbol', 'Lo extremo nunca funciona']) expect(comprobarLector(buena(['1'], { cita }), p), cita).toMatchObject({ valida: true });
+    for (const cita of ['Lo votaría sin dudar', 'Eso es de izquierdas']) expect(comprobarLector(buena(['1'], { cita }), p).valida, cita).toBe(false);
+  });
+
   it('en la explicación, citas completas con «» y nada de otras comillas', () => {
     const o = caso.opciones.find((x) => x.id === prep.ids[0])!;
     expect(comprobarLector(buena(['1'], { explicacion: `Se parece a «${o.texto}»: pides ir por pasos.` }), prep)).toMatchObject({ valida: true });
@@ -130,9 +157,6 @@ describe('comprobación de la salida del lector (C-302)', () => {
       'Te recomiendo elegir esta opción.', 'Te aconsejo esta opción.', 'Deberías pensarlo más.',
     ];
     for (const frase of frases) expect(comprobarLector(buena(['1'], { explicacion: frase }), prep, vetados).valida, frase).toBe(false);
-    // También en la cita, aunque sea una frase de la persona: la IA no la repite.
-    const p = conPalabras(prep, 'Lo votaría sin dudar. Poco a poco.');
-    expect(comprobarLector(buena(['1'], { cita: 'Lo votaría sin dudar' }), p).valida).toBe(false);
   });
 
   it('rechaza los términos vetados, de alcance «todo» y «principal», en la explicación y en la cita', () => {

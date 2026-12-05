@@ -47,6 +47,43 @@ export const RAICES_LECTOR: readonly RegExp[] = [
 /** Comillas que no son las angulares (también la simple, la tipográfica y las ‹›). */
 const OTRAS_COMILLAS = /["“”‘’'‹›„]/u;
 
+/**
+ * Raíces que se aplican también a la cita, que es texto de la persona devuelto a ella: solo voto y etiquetas de
+ * bloque. Las de valoración («razonable», «extremo», «partido»…) no, porque la persona puede escribirlas con su
+ * sentido corriente (segunda pasada de la revisión, hallazgo 11); los nombres, siglas y lemas los cubren los vetados.
+ */
+const RAICES_CITA: readonly RegExp[] = [
+  /\bvot[a-záéíóúñ]*/iu,
+  /\burnas?\b/iu,
+  /\belecciones\b/iu,
+  /\bpapeletas?\b/iu,
+  /\bcomicios\b/iu,
+  /\bcandidat[a-záéíóúñ]*/iu,
+  /\belectoral[a-z]*/iu,
+  /\bizquierd[a-záéíóúñ]*/iu,
+  /\bderech(a|as|ista|istas)\b/iu,
+  /\bprogresista[s]?\b/iu,
+  /\bprogres?\b/iu,
+  /\bfachas?\b/iu,
+  /\bconservador[a-z]*/iu,
+  /\bliberal(es|ismos?)?\b/iu,
+  /\bsocialista[s]?\b/iu,
+  /\bcomunista[s]?\b/iu,
+  /\bultras?\b/iu,
+];
+
+/**
+ * La explicación no nombra las opciones por su número ni por su lugar: el alias depende del sentido sorteado y la
+ * persona ve otro orden (segunda pasada, hallazgo 10). Para referirse a una opción, se cita su texto entre «».
+ */
+const POR_NUMERO: readonly RegExp[] = [
+  /\b(?:opci[oó]n(?:es)?|la|las|el|los|n[uú]mero|y|e|o)\s+[1-9]\b/iu,
+  /(?<!\p{L})(?:primera|segunda|tercera|cuarta|quinta|pen[uú]ltima|[uú]ltima)\s+(?:opci[oó]n|de la lista)/iu,
+];
+
+/** Quita signos y comillas de los bordes de una frase (también ¿?¡!…, que la IA puede copiar con la frase). */
+const bordes = (f: string) => f.replace(/^[\s¿¡«»"“”'‘’(),.;:!?…-]+|[\s«»"“”'‘’(),.;:!?…-]+$/gu, '');
+
 // ── Hechos que recibe la IA ───────────────────────────────────────────────────
 
 export interface HechosLector {
@@ -86,7 +123,7 @@ export function prepararLector(caso: Caso, palabras: string, lengua: Lengua, inv
   };
 }
 
-export type MotivoNoPedir = 'lengua' | 'vacio' | 'largo' | 'vetado';
+export type MotivoNoPedir = 'lengua' | 'vacio' | 'largo' | 'sin-frase' | 'vetado';
 
 /** ¿Lleva el texto algún término vetado? Los de alcance «todo», como palabras; los de «principal», como en la lista. */
 function vetadosEn(texto: string, vetados: readonly TerminoVetado[]): string[] {
@@ -105,6 +142,8 @@ export function pedirLector(hechos: HechosLector, vetados: readonly TerminoVetad
   if (!LENGUAS_IA.includes(hechos.lengua)) return { pedir: false, motivo: 'lengua' };
   if (hechos.palabras === '') return { pedir: false, motivo: 'vacio' };
   if (hechos.palabras.length > MAXIMO_PALABRAS) return { pedir: false, motivo: 'largo' };
+  // Sin ninguna frase que quepa en la cita (un texto largo sin puntuación), no hay propuesta posible (hallazgo 9).
+  if (![...frasesDe(hechos.palabras), hechos.palabras].some((x) => x.length <= LIMITES_LECTOR.cita)) return { pedir: false, motivo: 'sin-frase' };
   if (vetadosEn(hechos.palabras, vetados).length > 0) return { pedir: false, motivo: 'vetado' };
   return { pedir: true };
 }
@@ -133,8 +172,8 @@ export type Lectura =
 
 /** Espacios seguidos como uno solo, para no depender de saltos de línea. */
 const espacios = (s: string) => s.replace(/\s+/gu, ' ').trim();
-/** Para comparar citas: espacios, puntuación final y mayúsculas. */
-const comparable = (s: string) => normalizarCita(espacios(s)).toLocaleLowerCase('es');
+/** Para comparar citas: espacios, signos de los bordes y mayúsculas. */
+const comparable = (s: string) => normalizarCita(bordes(espacios(s))).toLocaleLowerCase('es');
 
 /**
  * Las frases de las palabras: se parten por punto, signos de cierre, punto y coma, dos puntos y saltos de línea. Una
@@ -143,8 +182,11 @@ const comparable = (s: string) => normalizarCita(espacios(s)).toLocaleLowerCase(
  */
 export function frasesDe(palabras: string): string[] {
   return palabras
-    .split(/[.!?;:…\n]+/u)
-    .map((f) => f.replace(/^[\s¿¡«»"“”'‘’(),-]+|[\s«»"“”'‘’(),-]+$/gu, ''))
+    // Solo corta un signo seguido de espacio o del final («3.5» no), y un punto tras una sigla de una a tres
+    // mayúsculas tampoco («EE. UU.»; segunda pasada, hallazgo 9). Si una frase acaba en sigla, se une a la siguiente:
+    // la cita de solo la primera no valdrá y la persona elegirá a mano.
+    .split(/(?<!(?<!\p{L})\p{Lu}{1,3})\.+(?=\s|$)|[!?…;:]+(?=\s|$)|\n+/u)
+    .map(bordes)
     .filter((f) => f !== '');
 }
 
@@ -183,11 +225,13 @@ export function comprobarLector(cruda: string, preparado: LectorPreparado, vetad
   const fuentes = new Set([...frases, ...hechos.opciones.flatMap((o) => [o.texto, o.razon, o.precio]).map(comparable)]);
   for (const m of s.explicacion.matchAll(/«([^»]*)»/g)) if (!fuentes.has(comparable(m[1] ?? ''))) motivos.push('cita:explicacion');
 
-  // Raíces prohibidas fuera de las citas de la explicación y también en la cita (que no es un texto del banco);
-  // términos vetados en la explicación y en la cita.
-  const fuera = `${s.explicacion.replace(/«[^»]*»/g, '«»')}\n${s.cita}`;
+  // Raíces prohibidas y números de la lista fuera de las citas de la explicación; en la cita, solo voto y bloque.
+  // Términos vetados en la explicación y en la cita.
+  const fuera = s.explicacion.replace(/«[^»]*»/g, '«»');
   for (const r of [...RAICES_PROHIBIDAS, ...RAICES_LECTOR]) if (r.test(fuera)) motivos.push(`prohibido:${r.source}`);
-  for (const id of vetadosEn(`${s.explicacion.replace(/«[^»]*»/g, '«»')}\n${s.cita}`, vetados)) motivos.push(`vetado:${id}`);
+  for (const r of RAICES_CITA) if (r.test(s.cita)) motivos.push(`prohibido:${r.source}`);
+  if (POR_NUMERO.some((r) => r.test(fuera))) motivos.push('explicacion:numero');
+  for (const id of vetadosEn(`${fuera}\n${s.cita}`, vetados)) motivos.push(`vetado:${id}`);
   for (const v of buscar(s.explicacion, 'texto', 'salida', vetados)) motivos.push(`vetado:${v.terminoId}`);
 
   return motivos.length === 0
