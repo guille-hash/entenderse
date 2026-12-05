@@ -98,3 +98,38 @@ Ninguno es bloqueante: el esquema no lo usa aún ningún dato real ni el motor, 
 ## Veredicto
 
 **Pide cambios.** Mínimo para fusionar: 1.1 (regla `ponderada ⇔ baseEfectiva` con su prueba), 1.2 (tipo de base), 1.3 (denominador o categoría `null` obligatoria), 2.1 y 2.2 (ámbito, población, variable y etiqueta del grupo, al menos opcionales y documentados) y 2.3 (una sola regla de exclusión en §9.2, P-054 y la investigación). Los menores pueden ir en este PR o en el siguiente.
+
+## Segunda pasada (commit `7b2509d`)
+
+Fecha: 5-dic-2026. `npx vitest run tests/datos`: 36 pruebas en verde.
+
+### Importantes
+
+| # | Estado | Comentario |
+| --- | --- | --- |
+| 1.1 Ponderada ⇔ `baseEfectiva` | **Cerrado** | Las dos direcciones están en el `superRefine` y tienen su prueba. |
+| 1.2 Base ponderada publicada | **Cerrado por documentación** | La descripción del campo y `contrato-datos.md` dicen que solo valen entrevistas reales y que, si el estudio solo publica la base ponderada, la opinión no se registra. No hay marca estructural, pero tampoco hay forma mecánica de comprobarlo: lo debe revisar la validación humana. |
+| 1.3 Denominador con o sin NS/NC | **Abierto, con un problema nuevo** | Ahora la categoría `null` es obligatoria, pero el mensaje y la documentación indican ponerla «con proporción 0 si el estudio no la publica». Escenario: el estudio B da los porcentajes sobre quienes se pronuncian (50/20/30) y no publica NS/NC; se registra NS/NC = 0 y el archivo afirma que el 100 % del grupo se pronunció. Entonces las proporciones hacia los polos quedan infladas respecto a un estudio A que sí incluye NS/NC, y se incumple §9.6 («sobre el total de entrevistados del grupo») sin que nada lo detecte. Es un dato inventado y contradice la regla de no inventar cifras. Arreglo de una línea, el mismo criterio que en 1.2: si el estudio no publica NS/NC sobre el total, la opinión no se registra salvo que se recalcule con microdatos. Hay que cambiar el mensaje, la descripción y `contrato-datos.md` (o añadir `denominador` y que el ejercicio rechace `se-pronuncian`). |
+| 2.1 Ámbito y población | **Cerrado** | Están `estudio.muestra` (ámbito, territorio y población) y la regla 3 nueva de §9. Queda un menor nuevo: `territorio` es opcional aunque el ámbito sea autonómico o local (debería ser obligatorio en ese caso), y la integridad no comprueba que no se mezclen ámbitos (es regla del ejercicio, aceptable). |
+| 2.2 Variable y etiqueta del electorado | **Cerrado** | Están `variableGrupo` y `etiquetaEstudio`. Menor: nada impide que la misma `etiquetaEstudio` se asigne a dos candidaturas en una opinión, que es justo el caso de las coaliciones. |
+| 2.3 / 3.1 Exclusión por electorado o por tema | **Cerrado** | §9.2 queda alineado con P-054 y la investigación: hay un solo conjunto de electorados y un tema entra solo si llegan todos. |
+
+### Menores
+
+- **Atendidos:** 1.4 (al menos dos grupos), 1.5 (como mucho dos casos, sin repetir y hermanos en la integridad), 2.4 (`escala`, como texto libre), 2.6 (licencia con `fechaConsulta` y `url` opcional), 3.2 («de acuerdo» hacia −1 en OP-0002) y las pruebas negativas de §4 (campo invertido, sentido 2, proporción 1,2, categoría desconocida, eje y fuente inexistentes, casos que no son hermanos).
+- **No atendidos:**
+  - 1.6: coherencia del campo y la licencia entre opiniones del mismo estudio;
+  - 1.7: campo posterior a `meta.fecha` o a la consulta;
+  - 2.5: regla para elegir entre varias opiniones `decision` del mismo caso;
+  - 2.7: validación de `sentido` y `mide` con las candidaturas ocultas;
+  - 3.4: DELTA sigue siendo siempre el electorado que no llega;
+  - 3.5: `tipoGrupo` sigue con los años fijos y sin un valor `mixto`;
+  - que el orden de `categorias` sea el del cuestionario sigue sin escribirse en `contrato-datos.md`.
+- **3.3 sigue sin resolverse:** OP-0001 cambió de pregunta («horario común para todos o que elija cada persona»), pero sigue marcada `mide: decision` para CA-001 y CA-002, cuyas opciones van de mañana (−2) a tarde y noche (+2). Elegir un horario común o uno individual no ordena mañana contra tarde, y el `sentido` +1 de «común» no corresponde a ningún polo de esos casos. El ejemplo sigue enseñando una pregunta del mismo tema como si midiera la decisión.
+- **Menores nuevos:**
+  - la comprobación de hermanos solo mira `hermanoId` del primer caso, no los dos sentidos;
+  - las pruebas de «un solo grupo», «tres casos», «sentido 2» y «proporción 1,2» solo comprueban que haya algún error, no cuál.
+
+### Veredicto de la segunda pasada
+
+**Pide cambios**, solo por 1.3: la indicación de registrar NS/NC = 0 cuando el estudio no lo publica obliga a inventar un dato y rompe en silencio la simetría del denominador. Corregido eso (el mensaje, la descripción y `contrato-datos.md`; la prueba sigue valiendo), y a ser posible también el ejemplo de 3.3, se puede fusionar con menores.
