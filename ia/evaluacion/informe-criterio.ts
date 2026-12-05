@@ -360,7 +360,10 @@ export function fallosQueSeEscapan(perfiles: readonly PerfilSintetico[], vetados
         }
         fallos[f].probados += 1;
         const c = comprobarSalida(cruda, h, vetados);
-        if (c.valida || !c.motivos.some((m) => MOTIVO_ESPERADO[f].test(m))) fallos[f].escapados += 1;
+        // En «partido» y «direccion», el motivo exacto: el id del término metido y el eje cambiado.
+        const exacto = f === 'partido' ? `vetado:${vetados[k % vetados.length]!.id}` : f === 'direccion' ? `define:direccion:${h.define[0]!.ejeId}` : null;
+        const da = exacto === null ? c.valida === false && c.motivos.some((m) => MOTIVO_ESPERADO[f].test(m)) : c.valida === false && c.motivos.includes(exacto);
+        if (!da) fallos[f].escapados += 1;
       }
       k += 1;
     }
