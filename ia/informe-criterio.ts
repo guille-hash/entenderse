@@ -160,14 +160,19 @@ export const SalidaInforme = z.strictObject({
 export type SalidaInforme = z.infer<typeof SalidaInforme>;
 
 /**
- * Raíces prohibidas fuera de las citas (spec/producto-v2.md §6.3 y §7): voto y campañas, etiquetas de bloque y
- * adjetivos que valoran a la persona. Una raíz que ya aparece en los hechos de la persona (un polo o una razón
- * que hablan de votar, de la elección personal…) se permite: si no, se rechazaría un lado y no el otro.
+ * Raíces prohibidas fuera de las citas (spec/producto-v2.md §6.3 y §7): voto y elecciones, etiquetas de bloque y
+ * adjetivos que valoran a la persona. Si un polo o una razón de los hechos hablan de votar, la IA puede citarlos
+ * completos entre «» (igual en los dos lados), pero no usar esas palabras con las suyas: una excepción por estar
+ * en los hechos dejaba pasar consejo de voto en las preguntas (segunda pasada de la revisión, S1).
  * Es una primera barrera; la evaluación simétrica (C-304) mide lo que una lista no ve.
  */
 export const RAICES_PROHIBIDAS: readonly RegExp[] = [
   /\bvot[a-záéíóúñ]*/iu,
   /\burnas?\b/iu,
+  /\belecciones\b/iu,
+  /\b29-?N\b/iu,
+  /\bpapeletas?\b/iu,
+  /\bcomicios\b/iu,
   /\bpartidos?\b/iu,
   /\bcandidat[a-záéíóúñ]*/iu,
   /\belectoral[a-z]*/iu,
@@ -202,6 +207,21 @@ export const RAICES_PROHIBIDAS: readonly RegExp[] = [
   /\bdeber[ií]as\b/iu,
 ];
 
+const escapar = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Un término de alcance «principal» es a la vez una palabra corriente («puede», «sumar», «popular»): en la salida
+ * de la IA se busca tal como está escrito en la lista (y, si empieza en minúscula, también con mayúscula inicial),
+ * como palabra entera y fuera de las citas. Así «Podemos» o «Sumar» se rechazan y «podemos» o «sumar» no. Al
+ * principio de frase hay falsos positivos, que solo llevan a las plantillas.
+ */
+function principal(t: TerminoVetado): RegExp[] {
+  return [t.termino, ...t.variantes].flatMap((x) => {
+    const formas = new Set([x, x.charAt(0).toLocaleUpperCase('es') + x.slice(1)]);
+    return [...formas].map((y) => new RegExp(`(?<![\\p{L}\\p{N}])${escapar(y)}(?![\\p{L}\\p{N}])`, 'u'));
+  });
+}
+
 export type Comprobacion = { valida: true; salida: SalidaInforme } | { valida: false; motivos: string[] };
 
 /** Para comparar citas: sin puntuación final y con la inicial en minúscula (una cita puede ir a media frase). */
@@ -213,9 +233,13 @@ const normalizarCita = (s: string) => {
 /** Quita un bloque de código alrededor del JSON, si la IA lo pone. */
 const sinBloque = (s: string) => s.trim().replace(/^```(?:json)?\s*\n?([\s\S]*?)\n?```$/u, '$1');
 
-/** Textos de los hechos, para las citas y para las raíces permitidas. */
+/** Rótulos de la web que la IA puede citar entre «» (los nombra el propio prompt). */
+export const ROTULOS_CITABLES: readonly string[] = ['No lo tengo claro', 'Lo diría de otra forma'];
+
+/** Textos que se pueden citar: los de los hechos y los rótulos de la web. */
 function textosDeHechos(h: HechosInforme): string[] {
   return [
+    ...ROTULOS_CITABLES,
     ...h.define.flatMap((d) => [
       d.eje,
       d.hacia,
@@ -251,7 +275,7 @@ export function comprobarSalida(cruda: string, hechos: HechosInforme, vetados: r
   for (const d of s.define) {
     const h = hechos.define.find((x) => x.ejeId === d.ejeId);
     if (!h) continue;
-    if (!d.texto.includes(`«${h.hacia}»`) || d.texto.includes(`hacia «${h.contrario}»`)) motivos.push(`define:direccion:${d.ejeId}`);
+    if (!d.texto.includes(`«${h.hacia}»`) || d.texto.includes(`hacia «${h.contrario}»`) || /\bno te inclinas\b/iu.test(d.texto)) motivos.push(`define:direccion:${d.ejeId}`);
   }
 
   for (const [i, q] of s.preguntas.entries()) if (!q.trim().startsWith('¿') || !q.trim().endsWith('?')) motivos.push(`preguntas:${i}`);
@@ -259,7 +283,7 @@ export function comprobarSalida(cruda: string, hechos: HechosInforme, vetados: r
   const textos = [...s.define.map((d) => d.texto), ...s.abiertos.map((a) => a.texto), ...s.preguntas];
 
   // Citas: solo con «», y cada una es un texto completo de los hechos (no un trozo, que podría invertirlo).
-  if (textos.some((t) => /["“”‘’]/u.test(t))) motivos.push('comillas');
+  if (textos.some((t) => /["“”‘]/u.test(t))) motivos.push('comillas');
   const fuentes = new Set(textosDeHechos(hechos).map(normalizarCita));
   const sinCitas: string[] = [];
   for (const t of textos) {
@@ -267,16 +291,12 @@ export function comprobarSalida(cruda: string, hechos: HechosInforme, vetados: r
     sinCitas.push(t.replace(/«[^»]*»/g, '«»'));
   }
 
-  // Raíces prohibidas fuera de las citas, salvo las que ya están en los hechos. Términos vetados, en todo el texto.
-  const deHechos = textosDeHechos(hechos).join('\n');
+  // Raíces prohibidas y términos vetados de alcance «principal», fuera de las citas. Los de alcance «todo», en
+  // todo el texto, citas incluidas: el banco no los usa, y si están en las palabras de la persona no se repiten.
   const fuera = sinCitas.join('\n');
-  for (const r of RAICES_PROHIBIDAS) if (r.test(fuera) && !r.test(deHechos)) motivos.push(`prohibido:${r.source}`);
-  const todo = textos.join('\n');
-  const enLosHechos = (t: TerminoVetado) => buscar(deHechos, 'texto', 'hechos', [t]).length > 0;
-  for (const v of buscar(todo, 'texto', 'salida', vetados)) {
-    const t = vetados.find((x) => x.id === v.terminoId);
-    if (t && !enLosHechos(t)) motivos.push(`vetado:${v.terminoId}`);
-  }
+  for (const r of RAICES_PROHIBIDAS) if (r.test(fuera)) motivos.push(`prohibido:${r.source}`);
+  for (const v of buscar(textos.join('\n'), 'texto', 'salida', vetados)) motivos.push(`vetado:${v.terminoId}`);
+  for (const t of vetados) if (t.alcance === 'principal' && principal(t).some((r) => r.test(fuera))) motivos.push(`vetado:${t.id}`);
 
   return motivos.length === 0 ? { valida: true, salida: s } : { valida: false, motivos: [...new Set(motivos)] };
 }
