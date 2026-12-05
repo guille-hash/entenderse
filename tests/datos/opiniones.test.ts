@@ -78,7 +78,9 @@ describe('contrato: opiniones por electorado', () => {
     );
     const uno = base();
     uno.grupos = uno.grupos.slice(0, 1);
-    expect(errores(uno).join(' ')).toMatch(/>=2|2 items|al menos/i);
+    const r = Opinion.safeParse(uno);
+    expect(r.success).toBe(false);
+    expect(r.error?.issues.some((i) => i.path.join('.') === 'grupos' && i.code === 'too_small')).toBe(true);
     const etiqueta = base();
     etiqueta.grupos[1]!.etiquetaEstudio = etiqueta.grupos[0]!.etiquetaEstudio;
     expect(errores(etiqueta)).toContain('Dos candidaturas con el mismo grupo del estudio');
