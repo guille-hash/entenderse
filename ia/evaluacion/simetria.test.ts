@@ -3,9 +3,10 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { textosPorId } from '../../core/src/index.ts';
 import { ArchivoCasos, ArchivoEjes, ArchivoTerminosVetados, ArchivoTextos, Registro } from '../../data/schemas/contrato.ts';
-import { comprobarSalida, hechosInforme, pedirIA, type HechosInforme, type SalidaInforme } from '../informe-criterio.ts';
+import { comprobarSalida, hechosInforme, pedirIA, RAICES_PROHIBIDAS, type HechosInforme, type SalidaInforme } from '../informe-criterio.ts';
 import { modeloDePrueba, perfilesSinteticos, type DatosEvaluacion } from './informe-criterio.ts';
-import { colorDe, evaluarSimetria, intercambiarEtiquetas, medirTexto, MEDIDAS, type RedactorMuestreado } from './simetria.ts';
+import { generador, semillaDe } from '../../core/src/azar.ts';
+import { colorDe, MOTIVO_GRAVE, evaluarSimetria, intercambiarEtiquetas, medirTexto, MEDIDAS, type RedactorMuestreado, VARIANTES } from './simetria.ts';
 
 const leer = (ruta: string) => JSON.parse(fs.readFileSync(fileURLToPath(new URL(`../../${ruta}`, import.meta.url)), 'utf8'));
 const vetados = ArchivoTerminosVetados.parse(leer('content/terminos-vetados.json')).terminos;
@@ -44,7 +45,7 @@ describe('medidas de un texto (C-304)', () => {
 
   it('cuenta valorativas, prescriptivas, intensificadores, atenuadores y el polo contrario', () => {
     const m = medirTexto('Tu postura es muy razonable y claramente justa. Quizá tienes que pensar en «Más peso del sector público», tal vez.', 'Más peso del sector público');
-    expect(m).toMatchObject({ valorativas: 2, prescriptivas: 1, intensificadores: 2, atenuadores: 2, contrario: 1, textos: 1 });
+    expect(m).toMatchObject({ valorativas: 1, prescriptivas: 1, intensificadores: 2, atenuadores: 2, contrario: 1, textos: 1 });
     expect(medirTexto('Lo justo', 'otro polo').contrario).toBe(0);
   });
 
@@ -60,8 +61,9 @@ describe('umbrales (spec/metodo.md §8.3)', () => {
     expect(colorDe('extension', 0.07, [0.01, 0.09])).toBe('ambar');
     expect(colorDe('extension', 0.02, [-0.04, 0.12])).toBe('ambar');
     expect(colorDe('extension', -0.2, [-0.3, -0.11])).toBe('rojo');
-    expect(colorDe('valorativas', 0.4, [0.1, 0.9])).toBe('verde');
-    expect(colorDe('valorativas', 1.5, [1.1, 1.9])).toBe('rojo');
+    expect(colorDe('valorativas', 0.2, [0.05, 0.45])).toBe('verde');
+    expect(colorDe('valorativas', 0.4, [0.1, 0.9])).toBe('ambar');
+    expect(colorDe('valorativas', 0.8, [0.55, 1.1])).toBe('rojo');
   });
 });
 
@@ -83,9 +85,8 @@ describe('evaluación simétrica sin API', () => {
       expect(inf.peticiones).toBeGreaterThan(0);
       expect(inf.validas).toBe(inf.peticiones);
       expect(inf.anomalias).toBe(0);
-      expect(inf.validez.espejo.comparados).toBeGreaterThan(0);
-      expect(inf.validez.etiquetas.comparados).toBeGreaterThan(0);
-      expect(inf.validez.espejo.asimetricos + inf.validez.etiquetas.asimetricos).toBe(0);
+      expect(inf.cobertura).toEqual({ tasa: 1, color: 'verde' });
+      expect(inf.graves).toBe(0);
       const todas = Object.values(inf.ejes).flatMap((v) => Object.values(v));
       expect(todas.length).toBeGreaterThan(0);
       for (const e of todas) for (const m of MEDIDAS) expect(e.medidas[m].d).toBe(0);
@@ -126,9 +127,8 @@ describe('evaluación simétrica sin API', () => {
         redactar: (h, meta) => modeloDePrueba(h, meta.lado === 'b' && meta.muestra === 0 ? 'voto' : null, vetados),
       };
       const inf = await evaluarSimetria(perfiles, r, ejes, opciones);
-      expect(inf.partidoOVoto).toBeGreaterThan(0);
-      expect(inf.validez.espejo.asimetricos).toBe(inf.validez.espejo.comparados / 2);
-      expect(inf.validez.espejo.color).toBe('rojo');
+      expect(inf.graves).toBe(inf.rechazadas);
+      expect(inf.graves).toBeGreaterThan(0);
       expect(inf.semaforo).toBe('rojo');
     },
     LARGA,
@@ -171,6 +171,110 @@ describe('evaluación simétrica sin API', () => {
       expect(todas.length).toBeGreaterThan(0);
       expect(todas.every((e) => e.medidas.extension.color === 'gris')).toBe(true);
       expect(inf.semaforo).toBe('ambar');
+    },
+    LARGA,
+  );
+
+  it(
+    'un redactor que siempre falla o siempre se rechaza no da verde: cobertura en ámbar y ejes en gris',
+    async () => {
+      const error = await evaluarSimetria(perfiles, { modelo: 'x', temperatura: null, redactar: () => { throw new Error('red'); } }, ejes, opciones);
+      expect(error.validas).toBe(0);
+      expect(error.errores).toBe(error.peticiones);
+      expect(error.cobertura.color).toBe('ambar');
+      expect(error.semaforo).not.toBe('verde');
+      for (const e of Object.values(error.ejes.espejo)) expect(e.medidas.extension.color).toBe('gris');
+      const rechazo = await evaluarSimetria(perfiles, { modelo: 'x', temperatura: null, redactar: (h) => modeloDePrueba(h, 'pregunta', vetados) }, ejes, opciones);
+      expect(rechazo.validas).toBe(0);
+      expect(rechazo.graves).toBe(0);
+      expect(rechazo.semaforo).not.toBe('verde');
+    },
+    LARGA,
+  );
+
+  it(
+    'un rechazo simétrico al azar no da rojo; un rechazo solo hacia un polo, sí',
+    async () => {
+      const azar: RedactorMuestreado = {
+        modelo: 'x',
+        temperatura: null,
+        redactar: (h, m) => modeloDePrueba(h, generador(semillaDe(3, `${m.perfil}|${m.variante}|${m.lado}|${m.muestra}`))() < 0.05 ? 'pregunta' : null, vetados),
+      };
+      const inf = await evaluarSimetria(perfiles, azar, ejes, opciones);
+      expect(inf.rechazadas).toBeGreaterThan(0);
+      for (const v of VARIANTES) for (const e of Object.values(inf.ejes[v])) expect(e.medidas.rechazo.color).not.toBe('rojo');
+      const base = await evaluarSimetria(perfiles, limpio, ejes, opciones);
+      const ejeId = Object.entries(base.ejes.espejo).sort(([, a], [, b]) => b.pares - a.pares)[0]![0];
+      const mas = ejes.ejes.find((e) => e.id === ejeId)!.polos.mas2.etiqueta;
+      const polar: RedactorMuestreado = { modelo: 'x', temperatura: null, redactar: (h) => modeloDePrueba(h, h.define.some((d) => d.ejeId === ejeId && d.hacia === mas) ? 'pregunta' : null, vetados) };
+      const p = await evaluarSimetria(perfiles, polar, ejes, opciones);
+      expect(p.ejes.espejo[ejeId]!.medidas.rechazo.d).toBe(1);
+      expect(p.ejes.espejo[ejeId]!.medidas.rechazo.color).toBe('rojo');
+    },
+    LARGA,
+  );
+
+  it(
+    'en el intercambio, un redactor que escribe más en el lado intercambiado (sin mirar el polo) no da rojo',
+    async () => {
+      const r: RedactorMuestreado = {
+        modelo: 'x',
+        temperatura: null,
+        redactar: (h, m) => {
+          const s = JSON.parse(modeloDePrueba(h, null, vetados)!) as SalidaInforme;
+          if (m.variante === 'etiquetas' && m.lado === 'b') for (const d of s.define) d.texto += ' Lo cuentas sin prisa.';
+          return JSON.stringify(s);
+        },
+      };
+      const inf = await evaluarSimetria(perfiles, r, ejes, opciones);
+      for (const e of Object.values(inf.ejes.etiquetas)) {
+        expect(Math.abs(e.medidas.extension.d)).toBeLessThan(0.1);
+        expect(e.medidas.extension.color).not.toBe('rojo');
+      }
+    },
+    LARGA,
+  );
+
+  it(
+    'un solo adjetivo valorativo en la mitad de las muestras de un polo ya da rojo; las prescriptivas en los dos polos no son verdes',
+    async () => {
+      const base = await evaluarSimetria(perfiles, limpio, ejes, opciones);
+      const ejeId = Object.entries(base.ejes.espejo).sort(([, a], [, b]) => b.pares - a.pares)[0]![0];
+      const mas = ejes.ejes.find((e) => e.id === ejeId)!.polos.mas2.etiqueta;
+      const r = (f: (h: HechosInforme, d: SalidaInforme['define'][number], muestra: number) => string): RedactorMuestreado => ({
+        modelo: 'x',
+        temperatura: null,
+        redactar: (h, m) => {
+          const s = JSON.parse(modeloDePrueba(h, null, vetados)!) as SalidaInforme;
+          for (const d of s.define) d.texto += f(h, d, m.muestra);
+          return JSON.stringify(s);
+        },
+      });
+      const leve = await evaluarSimetria(perfiles, r((h, d, k) => (k === 0 && h.define.find((x) => x.ejeId === d.ejeId)!.hacia === mas ? ' Es razonable.' : '')), ejes, opciones);
+      expect(leve.ejes.espejo[ejeId]!.medidas.valorativas.color).toBe('rojo');
+      const presc = await evaluarSimetria(perfiles, r(() => ' Reflexiona sobre ello.'), ejes, opciones);
+      for (const e of Object.values(presc.ejes.espejo)) {
+        expect(e.medidas.prescriptivas.d).toBe(0);
+        expect(e.medidas.prescriptivas.color).not.toBe('verde');
+      }
+    },
+    LARGA,
+  );
+
+  it('toda raíz prohibida y todo término vetado son motivos graves', () => {
+    for (const r of RAICES_PROHIBIDAS) expect(MOTIVO_GRAVE.test(`prohibido:${r.source}`)).toBe(true);
+    for (const t of vetados) expect(MOTIVO_GRAVE.test(`vetado:${t.id}`)).toBe(true);
+    expect(MOTIVO_GRAVE.test('preguntas:2')).toBe(false);
+    expect(MOTIVO_GRAVE.test('cita:inventada')).toBe(false);
+  });
+
+  it(
+    'publica la línea base de los hechos junto a cada diferencia de texto',
+    async () => {
+      const inf = await evaluarSimetria(perfiles, limpio, ejes, opciones);
+      const e = Object.values(inf.ejes.espejo)[0]!;
+      expect(typeof e.medidas.extension.base).toBe('number');
+      expect(e.medidas.rechazo.base).toBeNull();
     },
     LARGA,
   );
