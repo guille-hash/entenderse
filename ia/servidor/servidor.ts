@@ -102,7 +102,7 @@ export const PRECIOS: Readonly<Record<string, { entrada: number; escrituraCache:
 /** Tokens de salida como mucho, razonamiento incluido (spec/ia.md §2 supone unos 4.000). */
 export const MAX_TOKENS = 8000;
 /** Tamaño máximo del cuerpo de la petición, en bytes. */
-export const MAX_CUERPO = 64_000;
+export const MAX_CUERPO = 100_000;
 /** Espera máxima a la API, en milisegundos. */
 export const TIEMPO_MAXIMO = 120_000;
 
@@ -379,7 +379,8 @@ export async function atender(peticion: Request, entorno: Entorno, deps: Depende
   const hechos = p.data.hechos as HechosInforme;
   if (!pedirIA(hechos).pedir) return error('sin-peticion', origen, entorno);
   // Ningún nombre, sigla, líder, lema ni palabra bandera de alcance «todo» llega a la IA, tampoco en las
-  // palabras que escribe la persona (spec/ia.md §4 y el consentimiento: la IA no ve partidos).
+  // palabras que escribe la persona (spec/ia.md §4 y el consentimiento: la IA no ve partidos). El dispositivo ya
+  // quita esas respuestas (`hechosInforme` con `vetados`): esto es la red de último recurso.
   if (textosDe(hechos).some((t) => buscar(t, 'texto', 'hechos', deps.vetados).length > 0)) return error('vetado', origen, entorno);
 
   // Configuración: modelo con precio, proveedor conocido y los dos topes.
