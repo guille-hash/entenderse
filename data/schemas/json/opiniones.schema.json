@@ -1,0 +1,506 @@
+{
+  "title": "Entenderse · opiniones",
+  "description": "Contrato de datos 0.3.0. Generado desde data/schemas/contrato.ts con «npm run esquemas»; no se edita a mano. Este JSON Schema comprueba la forma, pero no las reglas entre campos (un vacío no es un 0, el voto vale como mucho ±1, una respuesta por caso…): esas solo las comprueban el contrato Zod y npm run check.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "meta": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "ejes",
+            "candidaturas",
+            "enunciados",
+            "posiciones",
+            "casos",
+            "situaciones",
+            "textos",
+            "fuentes",
+            "versiones",
+            "legislatura",
+            "terminos-vetados",
+            "medidas",
+            "opiniones",
+            "registro",
+            "resultado"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión de este archivo."
+        },
+        "contrato": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión del contrato con la que valida."
+        },
+        "fecha": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "description": "Fecha AAAA-MM-DD."
+        },
+        "generadoPor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+          "description": "Script de factory/ que lo genera, o «a mano» en content/."
+        },
+        "datosDeEjemplo": {
+          "type": "boolean",
+          "description": "true solo en data/ejemplo/: datos inventados."
+        },
+        "aviso": {
+          "description": "Aviso que la web enseña con estos datos.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        }
+      },
+      "required": [
+        "tipo",
+        "version",
+        "contrato",
+        "fecha",
+        "generadoPor",
+        "datosDeEjemplo"
+      ],
+      "additionalProperties": false
+    },
+    "opiniones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^OP-\\d{4}$",
+            "description": "Opinión por electorado: OP-0001…"
+          },
+          "ejeId": {
+            "type": "string",
+            "pattern": "^D\\d{2}$",
+            "description": "Eje del codebook: D01…D11."
+          },
+          "casos": {
+            "minItems": 1,
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^CA-\\d{3}$",
+              "description": "Caso del banco: CA-001…"
+            },
+            "description": "Casos del banco cuya decisión mide la pregunta (un caso y su hermano)."
+          },
+          "mide": {
+            "type": "string",
+            "enum": [
+              "decision",
+              "mismo-tema"
+            ],
+            "description": "decision: quien responde a la pregunta toma en lo esencial la misma decisión que el caso; mismo-tema: solo comparte el tema. Solo las de decision entran en «Lo que creemos del otro» (spec/metodo.md §9)."
+          },
+          "estudio": {
+            "type": "object",
+            "properties": {
+              "fuenteId": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
+                "description": "Fuente de tipo «estudio» con el título, el editor, la dirección y la fecha de consulta."
+              },
+              "numero": {
+                "description": "Número o código del estudio en su catálogo.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              },
+              "campo": {
+                "type": "object",
+                "properties": {
+                  "desde": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                    "description": "Fecha AAAA-MM-DD."
+                  },
+                  "hasta": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                    "description": "Fecha AAAA-MM-DD."
+                  }
+                },
+                "required": [
+                  "desde",
+                  "hasta"
+                ],
+                "additionalProperties": false
+              },
+              "muestra": {
+                "type": "object",
+                "properties": {
+                  "ambito": {
+                    "type": "string",
+                    "enum": [
+                      "estatal",
+                      "autonomico",
+                      "local"
+                    ],
+                    "description": "Ámbito territorial de la muestra. No se mezclan ámbitos en un ejercicio."
+                  },
+                  "territorio": {
+                    "description": "Comunidad o municipio: obligatorio si el ámbito no es estatal.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                  },
+                  "poblacion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300,
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                    "description": "Población a la que representa (por ejemplo, residentes de 18 años o más con nacionalidad española)."
+                  }
+                },
+                "required": [
+                  "ambito",
+                  "poblacion"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "fuenteId",
+              "campo",
+              "muestra"
+            ],
+            "additionalProperties": false
+          },
+          "pregunta": {
+            "type": "object",
+            "properties": {
+              "codigo": {
+                "description": "Número o código de la pregunta en el cuestionario.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              },
+              "texto": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              },
+              "escala": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                "description": "Tipo de respuesta: «dos opciones», «acuerdo de cinco puntos», «escala de 0 a 10 agrupada»…"
+              },
+              "literal": {
+                "type": "boolean",
+                "description": "true si es el texto literal del cuestionario; false si es una paráfrasis."
+              }
+            },
+            "required": [
+              "texto",
+              "escala",
+              "literal"
+            ],
+            "additionalProperties": false
+          },
+          "tipoGrupo": {
+            "type": "object",
+            "properties": {
+              "tipo": {
+                "type": "string",
+                "enum": [
+                  "recuerdo",
+                  "intencion",
+                  "simpatia",
+                  "mixto"
+                ],
+                "description": "mixto: el estudio junta recuerdo e intención; se registra para no perder el dato, pero no entra en el ejercicio."
+              },
+              "eleccion": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "description": "Elección a la que se refiere el recuerdo, la intención o la simpatía."
+              }
+            },
+            "required": [
+              "tipo",
+              "eleccion"
+            ],
+            "additionalProperties": false,
+            "description": "Cómo se forman los electorados. No se mezclan tipos ni elecciones en un mismo ejercicio."
+          },
+          "variableGrupo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "Pregunta del estudio con la que se forman los electorados (código y texto o paráfrasis)."
+          },
+          "ponderada": {
+            "type": "boolean",
+            "description": "Si las proporciones están ponderadas por el estudio."
+          },
+          "categorias": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "description": "Código de la respuesta, en minúsculas con guiones."
+                },
+                "etiqueta": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                  "description": "La respuesta tal como la ofrece el estudio, o su paráfrasis."
+                },
+                "sentido": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "const": -1
+                    },
+                    {
+                      "type": "number",
+                      "const": 0
+                    },
+                    {
+                      "type": "number",
+                      "const": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Hacia qué polo del eje de los casos empuja esta respuesta: −1 hacia −2, +1 hacia +2, 0 en medio; null si no se pronuncia (no sabe, no contesta). Es una convención interna y nunca se muestra."
+                }
+              },
+              "required": [
+                "id",
+                "etiqueta",
+                "sentido"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Las respuestas en el orden del cuestionario."
+          },
+          "grupos": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "candidaturaId": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "pattern": "^[A-ZÁÉÍÓÚÜÑ0-9]+(?:-[A-ZÁÉÍÓÚÜÑ0-9]+)*$",
+                  "description": "Electorado: quienes recuerdan haber votado, o tienen intención o simpatía, por esta candidatura."
+                },
+                "etiquetaEstudio": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                  "description": "Cómo nombra el estudio a este grupo (la categoría de su variable), para comprobar a mano la asignación a la candidatura, también en coaliciones."
+                },
+                "baseSinPonderar": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991,
+                  "description": "Personas entrevistadas del grupo, sin ponderar: casos reales. Una base ponderada publicada no vale aquí; si el estudio solo publica esa, la opinión no se registra."
+                },
+                "baseEfectiva": {
+                  "description": "Tamaño efectivo (Kish): obligatorio si la distribución está ponderada y ausente si no lo está.",
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "proporciones": {
+                  "minItems": 2,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "categoria": {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "proporcion": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "categoria",
+                      "proporcion"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Una proporción por categoría, de 0 a 1; suman 1 salvo redondeo."
+                }
+              },
+              "required": [
+                "candidaturaId",
+                "etiquetaEstudio",
+                "baseSinPonderar",
+                "proporciones"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Al menos dos electorados: un solo electorado no sirve para el ejercicio (spec/metodo.md §9.2)."
+          },
+          "licencia": {
+            "type": "object",
+            "properties": {
+              "estado": {
+                "type": "string",
+                "enum": [
+                  "abierta-con-cita",
+                  "con-permiso",
+                  "pendiente"
+                ],
+                "description": "pendiente: no se publica ninguna cifra (C-112)."
+              },
+              "referencia": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                "description": "Condiciones de reutilización o permiso."
+              },
+              "url": {
+                "description": "Dónde constan las condiciones o el permiso.",
+                "type": "string",
+                "format": "uri"
+              },
+              "fechaConsulta": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "description": "Fecha AAAA-MM-DD."
+              }
+            },
+            "required": [
+              "estado",
+              "referencia",
+              "fechaConsulta"
+            ],
+            "additionalProperties": false
+          },
+          "procedencia": {
+            "type": "object",
+            "properties": {
+              "codificacion": {
+                "type": "string",
+                "enum": [
+                  "humana",
+                  "ia"
+                ]
+              },
+              "modelos": {
+                "description": "Qué IA codificó y en qué fase (p. ej., «manual A: Claude»).",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                }
+              },
+              "validacion": {
+                "type": "object",
+                "properties": {
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "pendiente",
+                      "validada",
+                      "corregida",
+                      "rechazada"
+                    ]
+                  },
+                  "rol": {
+                    "description": "Quién valida: una persona, por su rol y nunca por su nombre. Una IA no valida lo que codifica otra IA (D-017).",
+                    "type": "string",
+                    "enum": [
+                      "politologo",
+                      "panel",
+                      "abogado"
+                    ]
+                  },
+                  "fecha": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                    "description": "Fecha AAAA-MM-DD."
+                  },
+                  "nota": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                  }
+                },
+                "required": [
+                  "estado"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "codificacion",
+              "validacion"
+            ],
+            "additionalProperties": false,
+            "description": "Quién produjo el dato y si lo ha validado una persona. Lo codificado por IA y pendiente se marca en pantalla."
+          }
+        },
+        "required": [
+          "id",
+          "ejeId",
+          "casos",
+          "mide",
+          "estudio",
+          "pregunta",
+          "tipoGrupo",
+          "variableGrupo",
+          "ponderada",
+          "categorias",
+          "grupos",
+          "licencia",
+          "procedencia"
+        ],
+        "additionalProperties": false,
+        "description": "Lo que responde cada electorado a una pregunta de un estudio que mide la decisión de unos casos del banco (spec/metodo.md §9)."
+      }
+    }
+  },
+  "required": [
+    "meta",
+    "opiniones"
+  ],
+  "additionalProperties": false
+}
