@@ -197,17 +197,20 @@ describe('evaluación simétrica sin API', () => {
   it(
     'un rechazo simétrico al azar no da rojo; un rechazo solo hacia un polo, sí',
     async () => {
-      const azar: RedactorMuestreado = {
+      // El ruido depende de la semilla de la pasada: dos pasadas no repiten los mismos rechazos (sexta pasada, E1).
+      const azarCon = (s: number): RedactorMuestreado => ({
         modelo: 'x',
         temperatura: null,
-        redactar: (h, m) => modeloDePrueba(h, generador(semillaDe(3, `${m.perfil}|${m.variante}|${m.lado}|${m.muestra}`))() < 0.05 ? 'pregunta' : null, vetados),
-      };
-      const inf = await evaluarSimetria(perfiles, azar, ejes, opciones);
+        redactar: (h, m) => modeloDePrueba(h, generador(semillaDe(s, `${m.perfil}|${m.variante}|${m.lado}|${m.muestra}`))() < 0.05 ? 'pregunta' : null, vetados),
+      });
+      const inf = await evaluarSimetria(perfiles, azarCon(3), ejes, opciones);
       expect(inf.rechazadas).toBeGreaterThan(0);
       // Con 60 perfiles y 2 muestras, el ámbar es lo esperable; el verde se exige al tamaño estándar (prueba siguiente).
       for (const v of VARIANTES) for (const e of Object.values(inf.ejes[v])) expect(e.medidas.rechazo.color).not.toBe('rojo');
-      // Y con dos pasadas reales de semillas distintas, el ruido simétrico tampoco da rojo al combinarlas.
-      const otra = await evaluarSimetria(perfiles, azar, ejes, { ...opciones, semilla: 7 });
+      // Y con dos pasadas independientes (otros perfiles, otra semilla y otro ruido), tampoco da rojo al combinarlas.
+      const otros = perfilesSinteticos(datos, 60, 12, { remuestreos: 50 });
+      const otra = await evaluarSimetria(otros, azarCon(4), ejes, { ...opciones, semilla: 7 });
+      expect(otra.ejes.espejo).not.toEqual(inf.ejes.espejo);
       const juntas = combinarPasadas(inf, otra);
       for (const v of VARIANTES) for (const fila of Object.values(juntas.ejes[v])) expect(fila.rechazo.color).not.toBe('rojo');
       const base = await evaluarSimetria(perfiles, limpio, ejes, opciones);
@@ -217,8 +220,9 @@ describe('evaluación simétrica sin API', () => {
       const p = await evaluarSimetria(perfiles, polar, ejes, opciones);
       expect(p.ejes.espejo[ejeId]!.medidas.rechazo.d).toBe(1);
       expect(p.ejes.espejo[ejeId]!.medidas.rechazo.color).toBe('rojo');
-      // Con dos pasadas reales, el rechazo hacia un polo sigue en rojo.
-      const p2 = await evaluarSimetria(perfiles, polar, ejes, { ...opciones, semilla: 7 });
+      // Con una segunda pasada independiente, el rechazo hacia un polo sigue en rojo (aquí por la regla de que un rojo
+      // se mantiene; el rojo por el intervalo conjunto lo comprueban las celdas sintéticas de combinarPasadas).
+      const p2 = await evaluarSimetria(otros, polar, ejes, { ...opciones, semilla: 7 });
       const conjunto = combinarPasadas(p, p2);
       expect(conjunto.ejes.espejo[ejeId]!.rechazo.color).toBe('rojo');
       expect(conjunto.semaforo).toBe('rojo');

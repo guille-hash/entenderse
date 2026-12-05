@@ -546,7 +546,9 @@ export interface Combinada {
  * las dos; su error típico sale de los intervalos de cada pasada (semianchura / 1,96, en cuadratura y dividido entre
  * dos), y el color, de `colorDe` sobre ese intervalo conjunto: rojo solo si queda entero fuera de la banda, como en
  * una pasada. Así un ruido simétrico no se vuelve rojo por salir dos veces del mismo lado. Gris si falta en alguna; rojo si lo fue en alguna. Exige semillas distintas y el mismo modelo, temperatura y
- * muestras; el mínimo de perfiles (MINIMO_PERFILES) lo comprueba quien lanza las pasadas.
+ * muestras; el mínimo de perfiles (MINIMO_PERFILES) lo comprueba quien lanza las pasadas. La segunda pasada genera
+ * sus perfiles con su propia semilla: con los mismos perfiles y un redactor determinista o con caché, contaría dos
+ * veces la misma evidencia y estrecharía el intervalo sin motivo (sexta pasada, E2).
  */
 export function combinarPasadas(a: InformeSimetria, b: InformeSimetria): { ejes: Record<Variante, Record<string, Record<Medida, Combinada>>>; semaforo: Exclude<Color, 'gris'> } {
   if (a.semilla === b.semilla) throw new Error('combinarPasadas: las dos pasadas necesitan semillas distintas');
