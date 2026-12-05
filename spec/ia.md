@@ -38,3 +38,29 @@ Fuente: página de precios de Anthropic, https://platform.claude.com/docs/en/abo
 - **Beta (D-016):** con 45 testers y dos recorridos completos cada uno, salen unos 25 $. Propuesta de tope para toda la beta: **50 $**, con alerta al 80 %. Pregunta P-004.
 - **Lanzamiento:** el tope mensual se fija antes de abrir, con el uso de la beta medido. El servidor aplica un tope diario y otro mensual. Al llegar al tope, la web pasa a plantillas y lo dice; nunca deja a nadie sin informe.
 - **Control:** el servidor cuenta los tokens que devuelve la API en cada respuesta (`usage`), sin guardar contenido, y corta al llegar al tope. El límite de gasto de la consola de Anthropic es una segunda barrera.
+
+## 4. Redactor del informe de criterio (C-301)
+
+Versión del prompt `informe-criterio/0.1.0` · 5-dic-2026 · borrador pendiente de la evaluación simétrica (C-304) y de la puerta legal (D-021).
+
+- **Archivos:** el prompt de sistema está en `ia/prompts/informe-criterio/sistema.md`; los hechos, la comprobación y la unión con las plantillas, en `ia/informe-criterio.ts`, con sus pruebas al lado.
+- **La IA no decide nada.** Recibe unos hechos que ya calcula el motor con las mismas reglas que las plantillas (`hechosInforme`):
+  - los ejes de «Lo que te define», en su orden, con su polo, su margen y hasta cuatro respuestas: la opción con su razón y su precio o, si escribió con sus palabras, esas palabras y las opciones a las que se parecen;
+  - los temas abiertos.
+
+  No recibe partidos, siglas, letras de la comparación, situación personal ni variantes (los casos van con su texto base). Es menos de lo que anuncia el consentimiento (`legal/beta/consentimiento-ia.md` §2), nunca más.
+- **Qué escribe:** «Lo que te define», «Tus temas abiertos» y las tres preguntas. **La frase resumen sigue saliendo de la plantilla:** su molde es fijo para cualquier perfil y una IA solo podría cambiarle el sentido (revisión independiente, hallazgo 2). Es una opción por defecto, reversible, que recoge P-053.
+- **Cuándo no se pide nada:** en lenguas sin prompt (hoy, todas salvo el castellano) y si no hay ejes firmes ni temas abiertos (`pedirIA`). Entonces no sale nada del dispositivo.
+- **Comprobación antes de enseñar nada** (`comprobarSalida`):
+  - forma y longitudes (admite el JSON dentro de un bloque de código);
+  - los mismos ejes y temas, en el mismo orden;
+  - cada eje cita su polo y no dice que se inclina hacia el contrario;
+  - citas solo con «», y cada una es un texto completo de los hechos (un trozo podría invertir el sentido);
+  - cada pregunta empieza por «¿» y termina en «?»;
+  - ninguna raíz prohibida fuera de las citas: voto, elecciones, urnas y campañas, etiquetas de bloque y adjetivos que valoran a la persona. Si un polo o una razón hablan de votar, la IA solo puede citarlos completos entre «», igual en los dos lados; una excepción por estar en los hechos dejaba pasar consejo de voto en las preguntas (segunda pasada de la revisión);
+  - ningún término de `content/terminos-vetados.json` con alcance «todo» (nombres, siglas, líderes, lemas y palabras bandera) en todo el texto, con el mismo comprobador que el banco (`factory/vetados.ts`), y ninguno de alcance «principal» fuera de las citas, escrito como en la lista («Podemos» o «Sumar» sí; «podemos» o «sumar», no);
+  - se pueden citar dos rótulos de la web: «No lo tengo claro» y «Lo diría de otra forma».
+
+  Si algo falla, o la IA no responde, la persona recibe el informe de plantillas y el motivo queda para la evaluación (C-304), sin contenido. Una prueba pasa una salida con el mismo molde por cada opción del banco en borrador, en los dos lados de su eje, sin rechazos.
+- **Marca legible por máquina** (art. 50.2): `MarcaIA` con las secciones escritas por la IA, la versión del prompt, el modelo y la fecha. La web la pone en la página y en las exportaciones (carril de Codex), junto a la marca visible de `legal/beta/consentimiento-ia.md` §5.
+- **Límites conocidos:** la lista de términos es una primera barrera, no una prueba de neutralidad; lo que no ve (tono, extensión, matices entre perfiles espejo) lo mide C-304. Revisión independiente en `coord/revisiones/2026-12-05-c301-p1-revisor.md`.
