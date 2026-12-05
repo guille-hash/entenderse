@@ -1,0 +1,28 @@
+# Worker de la IA de Entenderse (C-305). NO DESPLEGADO: desplegarlo exige la autorización escrita de Guille
+# (A-004 cubre crear el Worker en su cuenta), la clave de la API como secreto (P-004) y el espacio KV.
+# Los secretos (ANTHROPIC_API_KEY, BEDROCK_TOKEN, HUELLAS_TESTERS) se ponen con `wrangler secret put`, nunca aquí.
+name = "entenderse-ia"
+main = "worker.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# Sin registros: ni Workers Logs ni trazas (P-021, punto 2). Una prueba comprueba que sigue así.
+[observability]
+enabled = false
+
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = true
+
+[vars]
+PROVEEDOR = "anthropic"
+MODELO = "claude-opus-5-5"
+ORIGENES = ""
+VERSION_CONSENTIMIENTO = ""
+TOPE_DIARIO_USD = "5"
+TOPE_MENSUAL_USD = "50"
+
+[[kv_namespaces]]
+binding = "GASTO"
+id = "PENDIENTE"
