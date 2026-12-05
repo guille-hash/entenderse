@@ -200,6 +200,7 @@ export const RAICES_PROHIBIDAS: readonly RegExp[] = [
   /\bprogres?\b/iu,
   /\bfachas?\b/iu,
   /\bconservador[a-z]*/iu,
+  /\bliberal(es|ismo)?\b/iu,
   /\bliberal[a-z]*/iu,
   /\bsocialista[s]?\b/iu,
   /\bcomunista[s]?\b/iu,
