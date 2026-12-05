@@ -53,15 +53,15 @@ const OTRAS_COMILLAS = /["“”‘’'‹›„]/u;
  * sentido corriente (segunda pasada de la revisión, hallazgo 11); los nombres, siglas y lemas los cubren los vetados.
  */
 const RAICES_CITA: readonly RegExp[] = [
-  /\bvot[a-záéíóúñ]*/iu,
+  // Sin «votar», «candidato», «izquierda», «derecha» ni «ultras», que la persona usa a menudo en sentido corriente
+  // («una votación de vecinos», «gira a la derecha»; tercera pasada, hallazgo 15): solo etiquetas inequívocas.
   /\burnas?\b/iu,
   /\belecciones\b/iu,
   /\bpapeletas?\b/iu,
   /\bcomicios\b/iu,
-  /\bcandidat[a-záéíóúñ]*/iu,
   /\belectoral[a-z]*/iu,
-  /\bizquierd[a-záéíóúñ]*/iu,
-  /\bderech(a|as|ista|istas)\b/iu,
+  /\bderechista[s]?\b/iu,
+  /\bizquierdista[s]?\b/iu,
   /\bprogresista[s]?\b/iu,
   /\bprogres?\b/iu,
   /\bfachas?\b/iu,
@@ -69,7 +69,6 @@ const RAICES_CITA: readonly RegExp[] = [
   /\bliberal(es|ismos?)?\b/iu,
   /\bsocialista[s]?\b/iu,
   /\bcomunista[s]?\b/iu,
-  /\bultras?\b/iu,
 ];
 
 /**
@@ -77,8 +76,15 @@ const RAICES_CITA: readonly RegExp[] = [
  * persona ve otro orden (segunda pasada, hallazgo 10). Para referirse a una opción, se cita su texto entre «».
  */
 const POR_NUMERO: readonly RegExp[] = [
-  /\b(?:opci[oó]n(?:es)?|la|las|el|los|n[uú]mero|y|e|o)\s+[1-9]\b/iu,
-  /(?<!\p{L})(?:primera|segunda|tercera|cuarta|quinta|pen[uú]ltima|[uú]ltima)\s+(?:opci[oó]n|de la lista)/iu,
+  // «la opción 1», «opción número dos», «opción (3)».
+  /(?<!\p{L})(?:opci[oó]n(?:es)?|n[uú]mero)\s*(?:n[uú]mero\s*)?[#(]?\s*(?:[1-9]|uno|dos|tres|cuatro|cinco)(?!\p{L})/iu,
+  // «la #1», «(2)».
+  /[#(]\s*[1-9]\b/u,
+  // «la 1 y la 2», «la 3.»: una cifra tras artículo, seguida de un fin, una coma, «y», «e» u «o» (no «las 8 de la tarde»).
+  /(?<!\p{L})(?:la|las|el|los)\s+[1-9](?=\s*(?:[,.;:)]|y(?!\p{L})|e(?!\p{L})|o(?!\p{L})|$))/iu,
+  // «la primera», «el último», «la de más arriba».
+  /(?<!\p{L})(?:la|las|el|los)\s+(?:primer[ao]?|segund[ao]|tercer[ao]?|cuart[ao]|quint[ao]|pen[uú]ltim[ao]|[uú]ltim[ao])s?(?!\p{L})/iu,
+  /(?<!\p{L})(?:de\s+)?más\s+(?:arriba|abajo)(?!\p{L})/iu,
 ];
 
 /** Quita signos y comillas de los bordes de una frase (también ¿?¡!…, que la IA puede copiar con la frase). */
@@ -182,10 +188,11 @@ const comparable = (s: string) => normalizarCita(bordes(espacios(s))).toLocaleLo
  */
 export function frasesDe(palabras: string): string[] {
   return palabras
-    // Solo corta un signo seguido de espacio o del final («3.5» no), y un punto tras una sigla de una a tres
-    // mayúsculas tampoco («EE. UU.»; segunda pasada, hallazgo 9). Si una frase acaba en sigla, se une a la siguiente:
-    // la cita de solo la primera no valdrá y la persona elegirá a mano.
-    .split(/(?<!(?<!\p{L})\p{Lu}{1,3})\.+(?=\s|$)|[!?…;:]+(?=\s|$)|\n+/u)
+    // Solo corta un punto, «!» o «?» seguido de espacio y de mayúscula, «¿» o «¡», o del final; y los saltos de
+    // línea. Nunca «:», «;» ni «…», que separarían una negación de lo que niega («Lo que nunca haría: subir…»;
+    // tercera pasada, hallazgo 13), ni el punto de «p. ej.», «3.5» o una sigla («EE. UU.»; hallazgo 9). Si una
+    // frase acaba en sigla, se une a la siguiente: la cita de solo la primera no valdrá y la persona elegirá a mano.
+    .split(/(?<!(?<!\p{L})\p{Lu}{1,3})[.!?]+(?=\s+[\p{Lu}¿¡]|\s*$)|\n+/u)
     .map(bordes)
     .filter((f) => f !== '');
 }

@@ -107,7 +107,15 @@ describe('comprobación de la salida del lector (C-302)', () => {
     const r = comprobarLector(buena(['1'], { cita: 'quiero subir los impuestos a nadie', explicacion: 'Dices «quiero subir los impuestos a nadie».' }), p);
     expect(r.valida === false && r.motivos.includes('cita:inventada') && r.motivos.includes('cita:explicacion')).toBe(true);
     expect(comprobarLector(buena(['1'], { cita: 'No quiero subir los impuestos a nadie', explicacion: 'Dices «No quiero subir los impuestos a nadie».' }), p)).toMatchObject({ valida: true });
-    expect(frasesDe('¿Y si probamos? Sí: poco a poco…\nNo todo de golpe')).toEqual(['Y si probamos', 'Sí', 'poco a poco', 'No todo de golpe']);
+    expect(frasesDe('¿Y si probamos? Sí: poco a poco…\nNo todo de golpe')).toEqual(['Y si probamos', 'Sí: poco a poco', 'No todo de golpe']);
+    // Ni «:», «;», «…» ni el punto de «p. ej.» separan una negación de lo que niega (tercera pasada, hallazgo 13).
+    const casosNegacion: [string, string][] = [
+      ['Lo que nunca haría: subir los impuestos.', 'subir los impuestos'],
+      ['Eso no lo aceptaría nunca; cerrar las escuelas del barrio.', 'cerrar las escuelas del barrio'],
+      ['Subir los impuestos… jamás.', 'Subir los impuestos'],
+      ['No lo haría, p. ej. subir los impuestos a todos.', 'subir los impuestos a todos'],
+    ];
+    for (const [palabras, cita] of casosNegacion) expect(comprobarLector(buena(['1'], { cita }), conPalabras(prep, palabras)), palabras).toEqual({ valida: false, motivos: ['cita:inventada'] });
   });
 
   it('acepta la frase copiada con sus signos y no corta en abreviaturas ni decimales (segunda pasada, hallazgo 9)', () => {
@@ -127,14 +135,18 @@ describe('comprobación de la salida del lector (C-302)', () => {
   });
 
   it('la explicación no nombra las opciones por su número ni por su lugar en la lista (segunda pasada, hallazgo 10)', () => {
-    for (const e of ['Se parece a la opción 1.', 'Queda entre la 1 y la 2.', 'Se parece a la primera opción.', 'Es la última de la lista.', 'Se parece al número 3.'])
+    for (const e of ['Se parece a la opción 1.', 'Queda entre la 1 y la 2.', 'Se parece a la primera opción.', 'Es la última de la lista.', 'Se parece al número 3.', 'Queda entre la primera y la segunda.', 'Se parece a la opción uno.', 'Se parece a la #1.', 'Se parece a la opción (1).', 'Es la de más arriba.'])
       expect(comprobarLector(buena(['1'], { explicacion: e }), prep), e).toEqual({ valida: false, motivos: ['explicacion:numero'] });
+    // Cifras corrientes que no nombran una opción (tercera pasada, hallazgo 14).
+    for (const e of ['Pides probar en 1 o 2 barrios antes.', 'Pides esperar entre 2 y 3 años.', 'Hablas de abrir a las 8 de la tarde.'])
+      expect(comprobarLector(buena(['1'], { explicacion: e }), prep), e).toMatchObject({ valida: true });
   });
 
   it('la cita puede llevar palabras corrientes de la persona, pero no voto ni etiquetas de bloque (segunda pasada, hallazgo 11)', () => {
-    const p = conPalabras(prep, 'Es lo más razonable. Como en un partido de fútbol. Lo extremo nunca funciona. Lo votaría sin dudar. Eso es de izquierdas.');
-    for (const cita of ['Es lo más razonable', 'Como en un partido de fútbol', 'Lo extremo nunca funciona']) expect(comprobarLector(buena(['1'], { cita }), p), cita).toMatchObject({ valida: true });
-    for (const cita of ['Lo votaría sin dudar', 'Eso es de izquierdas']) expect(comprobarLector(buena(['1'], { cita }), p).valida, cita).toBe(false);
+    const p = conPalabras(prep, 'Es lo más razonable. Como en un partido de fútbol. Lo extremo nunca funciona. Hubo una votación de vecinos. Gira a la derecha y luego a la izquierda. Eso es de progresistas. Eso es de conservadores.');
+    for (const cita of ['Es lo más razonable', 'Como en un partido de fútbol', 'Lo extremo nunca funciona', 'Hubo una votación de vecinos', 'Gira a la derecha y luego a la izquierda'])
+      expect(comprobarLector(buena(['1'], { cita }), p), cita).toMatchObject({ valida: true });
+    for (const cita of ['Eso es de progresistas', 'Eso es de conservadores']) expect(comprobarLector(buena(['1'], { cita }), p).valida, cita).toBe(false);
   });
 
   it('en la explicación, citas completas con «» y nada de otras comillas', () => {
