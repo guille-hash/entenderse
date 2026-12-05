@@ -23,29 +23,36 @@
         "campo": {
           "desde": "2026-10-01",
           "hasta": "2026-10-10"
+        },
+        "muestra": {
+          "ambito": "local",
+          "territorio": "Pueblo de ejemplo",
+          "poblacion": "Residentes de 18 años o más (inventado)"
         }
       },
       "pregunta": {
         "codigo": "P4",
-        "texto": "¿Debería el ayuntamiento fijar un horario común para todos los turnos?",
-        "literal": true
+        "texto": "¿Qué horario debería proponer el equipo de turnos: uno común para todos o uno que elija cada persona?",
+        "literal": true,
+        "escala": "tres opciones"
       },
       "tipoGrupo": "recuerdo-2023",
+      "variableGrupo": "P20: recuerdo de voto en las elecciones de ejemplo (inventada)",
       "ponderada": true,
       "categorias": [
         {
-          "id": "de-acuerdo",
-          "etiqueta": "De acuerdo",
+          "id": "comun",
+          "etiqueta": "Un horario común",
           "sentido": 1
         },
         {
-          "id": "en-medio",
-          "etiqueta": "Ni de acuerdo ni en desacuerdo",
+          "id": "segun-caso",
+          "etiqueta": "Depende del caso",
           "sentido": 0
         },
         {
-          "id": "en-desacuerdo",
-          "etiqueta": "En desacuerdo",
+          "id": "cada-persona",
+          "etiqueta": "Que elija cada persona",
           "sentido": -1
         },
         {
@@ -57,19 +64,20 @@
       "grupos": [
         {
           "candidaturaId": "ALFA",
+          "etiquetaEstudio": "Lista Alfa",
           "baseSinPonderar": 412,
           "baseEfectiva": 350,
           "proporciones": [
             {
-              "categoria": "de-acuerdo",
+              "categoria": "comun",
               "proporcion": 0.52
             },
             {
-              "categoria": "en-medio",
+              "categoria": "segun-caso",
               "proporcion": 0.18
             },
             {
-              "categoria": "en-desacuerdo",
+              "categoria": "cada-persona",
               "proporcion": 0.22
             },
             {
@@ -80,19 +88,20 @@
         },
         {
           "candidaturaId": "BETA",
+          "etiquetaEstudio": "Lista Beta",
           "baseSinPonderar": 388,
           "baseEfectiva": 331,
           "proporciones": [
             {
-              "categoria": "de-acuerdo",
+              "categoria": "comun",
               "proporcion": 0.24
             },
             {
-              "categoria": "en-medio",
+              "categoria": "segun-caso",
               "proporcion": 0.2
             },
             {
-              "categoria": "en-desacuerdo",
+              "categoria": "cada-persona",
               "proporcion": 0.49
             },
             {
@@ -103,19 +112,20 @@
         },
         {
           "candidaturaId": "GAMMA",
+          "etiquetaEstudio": "Lista Gamma",
           "baseSinPonderar": 151,
           "baseEfectiva": 128,
           "proporciones": [
             {
-              "categoria": "de-acuerdo",
+              "categoria": "comun",
               "proporcion": 0.38
             },
             {
-              "categoria": "en-medio",
+              "categoria": "segun-caso",
               "proporcion": 0.25
             },
             {
-              "categoria": "en-desacuerdo",
+              "categoria": "cada-persona",
               "proporcion": 0.3
             },
             {
@@ -126,19 +136,20 @@
         },
         {
           "candidaturaId": "DELTA",
+          "etiquetaEstudio": "Lista Delta",
           "baseSinPonderar": 97,
           "baseEfectiva": 84,
           "proporciones": [
             {
-              "categoria": "de-acuerdo",
+              "categoria": "comun",
               "proporcion": 0.3
             },
             {
-              "categoria": "en-medio",
+              "categoria": "segun-caso",
               "proporcion": 0.22
             },
             {
-              "categoria": "en-desacuerdo",
+              "categoria": "cada-persona",
               "proporcion": 0.4
             },
             {
@@ -150,7 +161,8 @@
       ],
       "licencia": {
         "estado": "abierta-con-cita",
-        "referencia": "Datos inventados para el pueblo de ejemplo."
+        "referencia": "Datos inventados para el pueblo de ejemplo.",
+        "fechaConsulta": "2026-12-05"
       },
       "procedencia": {
         "codificacion": "humana",
@@ -172,20 +184,27 @@
         "campo": {
           "desde": "2026-10-01",
           "hasta": "2026-10-10"
+        },
+        "muestra": {
+          "ambito": "local",
+          "territorio": "Pueblo de ejemplo",
+          "poblacion": "Residentes de 18 años o más (inventado)"
         }
       },
       "pregunta": {
         "codigo": "P7",
         "texto": "Grado de acuerdo con subir la tasa de basuras para ampliar la recogida.",
-        "literal": false
+        "literal": false,
+        "escala": "acuerdo de tres puntos"
       },
       "tipoGrupo": "recuerdo-2023",
+      "variableGrupo": "P20: recuerdo de voto en las elecciones de ejemplo (inventada)",
       "ponderada": false,
       "categorias": [
         {
           "id": "de-acuerdo",
           "etiqueta": "De acuerdo",
-          "sentido": 1
+          "sentido": -1
         },
         {
           "id": "en-medio",
@@ -195,7 +214,7 @@
         {
           "id": "en-desacuerdo",
           "etiqueta": "En desacuerdo",
-          "sentido": -1
+          "sentido": 1
         },
         {
           "id": "no-contesta",
@@ -206,6 +225,7 @@
       "grupos": [
         {
           "candidaturaId": "ALFA",
+          "etiquetaEstudio": "Lista Alfa",
           "baseSinPonderar": 412,
           "proporciones": [
             {
@@ -228,6 +248,7 @@
         },
         {
           "candidaturaId": "BETA",
+          "etiquetaEstudio": "Lista Beta",
           "baseSinPonderar": 388,
           "proporciones": [
             {
@@ -250,6 +271,7 @@
         },
         {
           "candidaturaId": "GAMMA",
+          "etiquetaEstudio": "Lista Gamma",
           "baseSinPonderar": 151,
           "proporciones": [
             {
@@ -272,6 +294,7 @@
         },
         {
           "candidaturaId": "DELTA",
+          "etiquetaEstudio": "Lista Delta",
           "baseSinPonderar": 97,
           "proporciones": [
             {
@@ -295,7 +318,8 @@
       ],
       "licencia": {
         "estado": "abierta-con-cita",
-        "referencia": "Datos inventados para el pueblo de ejemplo."
+        "referencia": "Datos inventados para el pueblo de ejemplo.",
+        "fechaConsulta": "2026-12-05"
       },
       "procedencia": {
         "codificacion": "humana",

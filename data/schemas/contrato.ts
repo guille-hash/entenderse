@@ -570,8 +570,14 @@ export const CategoriaOpinion = z.strictObject({
 
 export const DistribucionGrupo = z.strictObject({
   candidaturaId: IdCandidatura.meta({ description: 'Electorado: quienes recuerdan haber votado, o tienen intención o simpatía, por esta candidatura.' }),
-  baseSinPonderar: entero(1).meta({ description: 'Personas entrevistadas del grupo, sin ponderar.' }),
-  baseEfectiva: z.number().positive().optional().meta({ description: 'Tamaño efectivo (Kish) si la distribución está ponderada.' }),
+  etiquetaEstudio: texto(200).meta({
+    description: 'Cómo nombra el estudio a este grupo (la categoría de su variable), para comprobar a mano la asignación a la candidatura, también en coaliciones.',
+  }),
+  baseSinPonderar: entero(1).meta({
+    description:
+      'Personas entrevistadas del grupo, sin ponderar: casos reales. Una base ponderada publicada no vale aquí; si el estudio solo publica esa, la opinión no se registra.',
+  }),
+  baseEfectiva: z.number().positive().optional().meta({ description: 'Tamaño efectivo (Kish): obligatorio si la distribución está ponderada y ausente si no lo está.' }),
   proporciones: z
     .array(z.strictObject({ categoria: z.string().max(40), proporcion: z.number().min(0).max(1) }))
     .min(2)
@@ -582,7 +588,7 @@ export const Opinion = z
   .strictObject({
     id: IdOpinion,
     ejeId: IdEje,
-    casos: z.array(IdCaso).min(1).meta({ description: 'Casos del banco cuya decisión mide la pregunta (un caso y su hermano).' }),
+    casos: z.array(IdCaso).min(1).max(2).meta({ description: 'Casos del banco cuya decisión mide la pregunta (un caso y su hermano).' }),
     mide: z
       .enum(['decision', 'mismo-tema'])
       .meta({
@@ -593,23 +599,32 @@ export const Opinion = z
       fuenteId: IdFuente.meta({ description: 'Fuente de tipo «estudio» con el título, el editor, la dirección y la fecha de consulta.' }),
       numero: texto(40).optional().meta({ description: 'Número o código del estudio en su catálogo.' }),
       campo: z.strictObject({ desde: FechaISO, hasta: FechaISO }).refine((c) => c.desde <= c.hasta, 'El campo va de menor a mayor fecha'),
+      muestra: z.strictObject({
+        ambito: z.enum(['estatal', 'autonomico', 'local']).meta({ description: 'Ámbito territorial de la muestra. No se mezclan ámbitos en un ejercicio.' }),
+        territorio: texto(120).optional().meta({ description: 'Comunidad o municipio si el ámbito no es estatal.' }),
+        poblacion: texto(300).meta({ description: 'Población a la que representa (por ejemplo, residentes de 18 años o más con nacionalidad española).' }),
+      }),
     }),
     pregunta: z.strictObject({
       codigo: texto(40).optional().meta({ description: 'Número o código de la pregunta en el cuestionario.' }),
       texto: texto(1000),
+      escala: texto(200).meta({ description: 'Tipo de respuesta: «dos opciones», «acuerdo de cinco puntos», «escala de 0 a 10 agrupada»…' }),
       literal: z.boolean().meta({ description: 'true si es el texto literal del cuestionario; false si es una paráfrasis.' }),
     }),
     tipoGrupo: z
       .enum(['recuerdo-2023', 'intencion-2026', 'simpatia-2026'])
       .meta({ description: 'Cómo se forman los electorados. No se mezclan tipos en una misma opinión ni en un mismo ejercicio.' }),
+    variableGrupo: texto(300).meta({ description: 'Pregunta del estudio con la que se forman los electorados (código y texto o paráfrasis).' }),
     ponderada: z.boolean().meta({ description: 'Si las proporciones están ponderadas por el estudio.' }),
     categorias: z.array(CategoriaOpinion).min(2),
-    grupos: z.array(DistribucionGrupo).min(1),
+    grupos: z.array(DistribucionGrupo).min(2).meta({ description: 'Al menos dos electorados: un solo electorado no sirve para el ejercicio (spec/metodo.md §9.2).' }),
     licencia: z.strictObject({
       estado: z
         .enum(['abierta-con-cita', 'con-permiso', 'pendiente'])
         .meta({ description: 'pendiente: no se publica ninguna cifra (C-112).' }),
-      referencia: texto(500).meta({ description: 'Condiciones de reutilización o permiso, con su fuente.' }),
+      referencia: texto(500).meta({ description: 'Condiciones de reutilización o permiso.' }),
+      url: UrlWeb.optional().meta({ description: 'Dónde constan las condiciones o el permiso.' }),
+      fechaConsulta: FechaISO,
     }),
     procedencia: Procedencia,
   })
@@ -619,6 +634,13 @@ export const Opinion = z
     const sentidos = new Set(o.categorias.map((c) => c.sentido));
     if (!sentidos.has(-1) || !sentidos.has(1))
       ctx.addIssue({ code: 'custom', path: ['categorias'], message: 'La pregunta necesita respuestas hacia los dos polos' });
+    if (!sentidos.has(null))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['categorias'],
+        message: 'Falta la categoría de quien no se pronuncia (con proporción 0 si el estudio no la publica)',
+      });
+    if (new Set(o.casos).size !== o.casos.length) ctx.addIssue({ code: 'custom', path: ['casos'], message: 'Caso repetido' });
     const electorados = o.grupos.map((g) => g.candidaturaId);
     if (new Set(electorados).size !== electorados.length) ctx.addIssue({ code: 'custom', path: ['grupos'], message: 'Electorado repetido' });
     o.grupos.forEach((g, i) => {
@@ -629,6 +651,10 @@ export const Opinion = z
       const suma = g.proporciones.reduce((s, p) => s + p.proporcion, 0);
       if (Math.abs(suma - 1) > 0.02)
         ctx.addIssue({ code: 'custom', path: ['grupos', i, 'proporciones'], message: `Las proporciones suman ${suma.toFixed(3)}, no 1` });
+      if (o.ponderada && g.baseEfectiva === undefined)
+        ctx.addIssue({ code: 'custom', path: ['grupos', i, 'baseEfectiva'], message: 'Una distribución ponderada necesita el tamaño efectivo' });
+      if (!o.ponderada && g.baseEfectiva !== undefined)
+        ctx.addIssue({ code: 'custom', path: ['grupos', i, 'baseEfectiva'], message: 'Sin ponderar no hay tamaño efectivo distinto de la base' });
       if (g.baseEfectiva !== undefined && g.baseEfectiva > g.baseSinPonderar)
         ctx.addIssue({ code: 'custom', path: ['grupos', i, 'baseEfectiva'], message: 'El tamaño efectivo no supera la base sin ponderar' });
     });

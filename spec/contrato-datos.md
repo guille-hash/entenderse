@@ -158,12 +158,12 @@ C-102 fija el método en `spec/metodo.md` y puede ajustar este bloque.
 Lo que responde cada electorado a una pregunta de un estudio, para «Lo que creemos del otro» (`spec/producto-v2.md` §6.5). Las reglas de uso están en `spec/metodo.md` §9.
 
 - **Opinión:** identificador (`OP-####`), eje, los casos cuya decisión mide la pregunta (el caso y su hermano) y si la **mide** (`decision`) o solo comparte el tema (`mismo-tema`, que no entra en el ejercicio).
-- **Estudio:** la fuente (de tipo `estudio`), su número en el catálogo y las fechas de campo.
-- **Pregunta:** código, texto y si es literal o una paráfrasis.
-- **Electorados:** cómo se forman (`recuerdo-2023`, `intencion-2026` o `simpatia-2026`, sin mezclarlos), si las proporciones están ponderadas y, por candidatura, la base sin ponderar, el tamaño efectivo si hay ponderación y una proporción por respuesta.
+- **Estudio:** la fuente (de tipo `estudio`), su número en el catálogo, las fechas de campo y la muestra (ámbito estatal, autonómico o local, territorio y población).
+- **Pregunta:** código, texto, tipo de escala y si es literal o una paráfrasis.
+- **Electorados:** cómo se forman (`recuerdo-2023`, `intencion-2026` o `simpatia-2026`, sin mezclarlos), con qué variable del estudio, si las proporciones están ponderadas y, por candidatura (al menos dos), cómo la nombra el estudio, la base sin ponderar (entrevistas reales, nunca una base ponderada publicada), el tamaño efectivo (obligatorio solo si hay ponderación) y una proporción por respuesta.
 - **Respuestas:** cada una con su código, su texto y su **sentido** respecto al eje de los casos (−1, 0, +1, o `null` si no se pronuncia). Es una convención interna, como el signo de los valores, y nunca se muestra.
-- **Licencia:** `abierta-con-cita`, `con-permiso` o `pendiente`, con su referencia. Con `pendiente` no se publica ninguna cifra (C-112).
-- **Reglas que comprueba el contrato:** respuestas hacia los dos polos, sin códigos ni electorados repetidos, una proporción por respuesta que sumen 1 (±0,02 de redondeo) y un tamaño efectivo que no supera la base. **La integridad:** el eje, la fuente y las candidaturas existen, la fuente es un estudio y los casos existen y son del mismo eje.
+- **Licencia:** `abierta-con-cita`, `con-permiso` o `pendiente`, con su referencia, dirección y fecha de consulta. Con `pendiente` no se publica ninguna cifra (C-112).
+- **Reglas que comprueba el contrato:** respuestas hacia los dos polos y una categoría para quien no se pronuncia (con 0 si el estudio no la publica), uno o dos casos sin repetir, sin códigos ni electorados repetidos, tamaño efectivo si y solo si está ponderada, una proporción por respuesta que sumen 1 (±0,02 de redondeo) y un tamaño efectivo que no supera la base. **La integridad:** el eje, la fuente y las candidaturas existen, la fuente es un estudio y los casos existen, son del mismo eje y, si son dos, hermanos.
 - El tipo es aditivo: el contrato sigue en 0.3.0 (P-050).
 
 ## 4. Qué comprueba `npm run check`
